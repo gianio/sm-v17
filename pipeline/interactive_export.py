@@ -11857,9 +11857,9 @@ map.createPane('resortPane');
 map.getPane('resortPane').style.zIndex=460;            // above overlays, below markers
 map.getPane('resortPane').style.pointerEvents='none';
 const chCantons=L.polyline(CH_CANTONS,{pane:'abstractPane',interactive:false,smoothFactor:0.5,
-  color:'#9fb0c4',weight:1,opacity:.18,fill:false}).addTo(map);
+  color:'#9fb0c4',weight:0,opacity:0,fill:false}).addTo(map);
 const chOutline=L.polygon(CH_BORDER,{pane:'abstractPane',interactive:false,smoothFactor:0.35,
-  color:'#7c8ca3',weight:2.2,opacity:.95,fillColor:'#ffffff',fillOpacity:1,lineJoin:'round'}).addTo(map);
+  color:'#7c8ca3',weight:0,opacity:0,fillColor:'#ffffff',fillOpacity:1,lineJoin:'round'}).addTo(map);
 
 // Resort names/dots used to be drawn straight onto the map as you zoomed in;
 // CH_RESORTS itself stays (the home-area picker in Settings still lists by
@@ -11900,9 +11900,9 @@ function baseFadeT(){
 let _lastFadeOp=-1,_fadeRaf=0;
 const _FADE_EPS=0.02;          // below this the restyle is invisible
 function _applyVectorFade(op,t){
-  chOutline.setStyle({weight:1.1+1.5*(1-op),opacity:.30+.65*(1-op),fillOpacity:Math.max(0,.72-op*.72)});
-  // Canton borders are legible from the very first view and only sharpen.
-  chCantons.setStyle({opacity:.42+.34*t,weight:.9+.9*t});
+  // no border line of its own (the map has it): only the white page under the country
+  chOutline.setStyle({weight:0,opacity:0,fillOpacity:Math.max(0,.72-op*.72)});
+  chCantons.setStyle({opacity:0,weight:0});
 }
 // Three looks by zoom:
 //  - country (< 9.5): a calm grey relief, like a weather map -- the shaded
@@ -13164,7 +13164,7 @@ const VA_HI_Z=9, VA_TERR_Z=12;
 // Pulverqualität and Dichte: the 250 m frame judges slopes by cell averages
 // and came out patchy zoomed out -- the device draws them from zoom 7 on
 // (there are only a few tiles then); Schneetyp keeps its frame / service tiles.
-function vaHiZ(){try{return (vaKey==='pquality'||vaKey==='density')?7:VA_HI_Z;}catch(e){return VA_HI_Z;}}
+function vaHiZ(){return 7;}   // every snow-type view: drawn by the device from zoom 7 (one rendering at every zoom)
 function vaHiZSync(){if(!vaHi)return;const z=vaHiZ();if(vaHi.options.minZoom!==z){vaHi.options.minZoom=z;try{if(vaHi._map)vaHi.redraw();}catch(e){}}}
 // tile canvas size: the terrain tile's own detail zoomed out (one terrain
 // pixel per canvas pixel at 192 of 256), 128 at zoom 10-11, 192 at 12
@@ -13445,7 +13445,7 @@ function vaHiCKey(tag,layer,c,S){return tag+'|'+layer+'|'+c.z+'/'+c.x+'/'+c.y+'|
 function vaHiCachePut(k,px){
   if(vaHiCache.has(k)){vaHiCacheB-=vaHiCache.get(k).length;vaHiCache.delete(k);}
   vaHiCache.set(k,px);vaHiCacheB+=px.length;
-  while(vaHiCacheB>(KB_>1?32e6:12e6)&&vaHiCache.size){const k0=vaHiCache.keys().next().value;vaHiCacheB-=vaHiCache.get(k0).length;vaHiCache.delete(k0);}
+  while(vaHiCacheB>(KB_>1?48e6:24e6)&&vaHiCache.size){const k0=vaHiCache.keys().next().value;vaHiCacheB-=vaHiCache.get(k0).length;vaHiCache.delete(k0);}
 }
 function vaHiTile(c,S,tag,layer,prio,stale){
   if(!vaPk||!tag)return Promise.resolve(null);
@@ -13607,7 +13607,11 @@ let vaTilesDead=false;
 // prerender.mjs) -- the same picture at every zoom, on every device. Only
 // daytime frames exist; at night the map keeps the last daytime frame. Other views,
 // and an export without such tiles (zmin > 5), render on the device.
-const VA_USE_TILE_SERVICE=true;
+// Off: the service's tiles exist only once a day and only for some frames
+// (other times showed the nearest one, up to 30 h away, from an older run),
+// so scrubbing switched between two renderings and between runs. The device
+// renderer draws every frame the same way.
+const VA_USE_TILE_SERVICE=false;
 function vaTiles(){const t=vaMan&&vaMan.tiles;
   return (VA_USE_TILE_SERVICE&&t&&t.base&&t.run&&!vaTilesDead&&vaKey==='ski6'&&(t.zmin||10)<=5
     &&((t.sharp||{}).ski6||[]).length)?t:null;}
@@ -13984,9 +13988,12 @@ function vaPrefetchSoon(){
     const i=vaTagIndex(),n=vaMan.tags.length;
     // the neighbouring FRAMES on the slider's 2 h grid, not the next tag
     const al=(typeof vaAllowedIdx==='function')?vaAllowedIdx():null,cur=b-1;
-    let nb=[i+1,i-1];
-    if(al){const nx=al.find(t=>t>cur),pv=[...al].reverse().find(t=>t<cur);
-      nb=[nx,pv].filter(t=>t!=null).map(t=>{const sv=b;b=t+1;const k=vaTagIndex();b=sv;return k;});}
+    let nb=[i+1,i-1,i+2,i-2,i+3];
+    // up to three frames ahead and two back, nearest first: scrubbing then
+    // finds them drawn already
+    if(al){const nx=al.filter(t=>t>cur).slice(0,3),pv=al.filter(t=>t<cur).slice(-2).reverse(),o=[];
+      for(let k=0;k<3;k++){if(nx[k]!=null)o.push(nx[k]);if(pv[k]!=null)o.push(pv[k]);}
+      nb=o.map(t=>{const sv=b;b=t+1;const k=vaTagIndex();b=sv;return k;});}
     const round=++vaPreRound;
     nb.filter(j=>j>=0&&j<n).forEach(j=>{
       const u=vaFrameUrl(vaKey,j);if(u){const im=new Image();im.src=u;}
@@ -21330,6 +21337,23 @@ async function pkDayColors(i){const g=_pkGeo;if(!g)return null;const dt=simDayTa
   for(let q=0;q<g.N;q++){if(!(g.Z[q]>0))continue;let v=null;try{v=simVa(g.LAT[q],g.LNG[q],g.Z[q],g.S[q],g.A[q]);}catch(e){}
     const c=pkColOf(v);C[q*3]=c[0];C[q*3+1]=c[1];C[q*3+2]=c[2];const k=v&&v.k>0?(SIM_PW_K.includes(v.k)?'P':v.k):0;cnt[k]=(cnt[k]||0)+1;}
   try{simVaReady();}catch(e){}
+  // The colours: read from the very tiles the map draws (same renderer, same
+  // clean-up, zoom 12), so every slope has the class the map shows there.
+  // Where the map has nothing (no snow / outside) the nearest coloured
+  // neighbour fills in, so the model has no empty fields.
+  try{if(await vaPkLoad()){const z=VA_TERR_Z,S=vaTileS(z),n2=Math.pow(2,z),need=new Map(),at=new Int32Array(g.N*3).fill(-1);
+      for(let q=0;q<g.N;q++){const la=g.LAT[q],lo=g.LNG[q],sn=Math.sin(la*Math.PI/180),fx=(lo+180)/360*n2,fy=(0.5-Math.log((1+sn)/(1-sn))/(4*Math.PI))*n2;
+        const tx=Math.floor(fx),ty=Math.floor(fy),key=tx+'/'+ty;if(!need.has(key))need.set(key,{x:tx,y:ty,px:null});
+        at[q*3]=need.size?[...need.keys()].indexOf(key):-1;at[q*3+1]=Math.min(S-1,Math.floor((fx-tx)*S));at[q*3+2]=Math.min(S-1,Math.floor((fy-ty)*S));}
+      const T=[...need.values()];await Promise.all(T.map(t=>vaHiTile({z,x:t.x,y:t.y},S,tag,'ski6',0,()=>false).then(px=>{t.px=px;}).catch(()=>{})));
+      if(T.every(t=>t.px)){const has=new Uint8Array(g.N),M=new Uint8Array(g.N*3);
+        for(let q=0;q<g.N;q++){const t=T[at[q*3]],o=(at[q*3+2]*S+at[q*3+1])*4;if(t&&t.px[o+3]>20){M[q*3]=t.px[o];M[q*3+1]=t.px[o+1];M[q*3+2]=t.px[o+2];has[q]=1;}}
+        const nn=g.n;let any=has.some(x=>x);
+        for(let it=0;any&&it<nn;it++){let ch=0;const H2=has.slice();
+          for(let y=0;y<nn;y++)for(let x=0;x<nn;x++){const q=y*nn+x;if(H2[q])continue;
+            for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=nn||Y>=nn)continue;const r=Y*nn+X;if(!H2[r])continue;
+              M[q*3]=M[r*3];M[q*3+1]=M[r*3+1];M[q*3+2]=M[r*3+2];has[q]=1;ch=1;break;}}if(!ch)break;}
+        if(any){C.set(M);const res={C,cnt,C0:new Uint8Array(M),map:1};_pkCol.set(ck,res);if(_pkCol.size>24)_pkCol.delete(_pkCol.keys().next().value);return res;}}}}catch(e){}
   // calmer like the map: single cells of another class go (3x3 majority),
   // then the borders between classes are blended softly (two light blurs)
   {const n=g.n,ok=q=>g.Z[q]>0,M=new Uint8Array(C);
