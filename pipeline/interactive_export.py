@@ -10129,7 +10129,7 @@ const I18N_DICT={
 "Keine Ebene":["No layer", "Aucune couche", "Nessun livello"],
 "Noch keine Aktivität. Starte deine erste Aufzeichnung.":["No activity yet. Start your first recording.","Pas encore d'activité. Lance ton premier enregistrement.","Nessuna attività. Avvia la tua prima registrazione."],
 "Normal":["Normal","Normale","Normale"],
-"Nur Flächen mit einem Maximum zwischen # und # °C — Firn-Bedingungen.":["Only areas with a maximum between # and # °C — corn snow conditions.","Seulement les zones avec un maximum entre # et # °C — conditions de neige de printemps.","Solo aree con un massimo tra # e # °C — condizioni da firn."],
+"Nur Flächen mit einem Maximum zwischen # und # °C — Sulz-Bedingungen.":["Only areas with a maximum between # and # °C — corn snow conditions.","Seulement les zones avec un maximum entre # et # °C — conditions de neige de printemps.","Solo aree con un massimo tra # e # °C — condizioni da firn."],
 "Nur Flächen, die im ganzen Fenster unter # km/h bleiben — dort bleibt Pulver liegen.":["Only areas that stay below # km/h in the whole window — powder stays put there.","Seulement les zones qui restent sous # km/h toute la fenêtre — la poudreuse y reste.","Solo aree che restano sotto # km/h per tutta la finestra — lì la polvere resta."],
 "Nur Flächen, die im ganzen Fenster unter null bleiben.":["Only areas that stay below zero in the whole window.","Seulement les zones qui restent sous zéro toute la fenêtre.","Solo aree che restano sotto zero per tutta la finestra."],
 "Nur Hänge mit lockerem Pulver, nach Tiefe – alles andere bleibt frei.":["Only slopes with loose powder, by depth – everything else is left blank.","Seulement les pentes en poudreuse, par profondeur – le reste est laissé vide.","Solo pendii con polvere, per profondità – il resto resta vuoto."],
@@ -17436,7 +17436,7 @@ function progConfColor(t){
       return [Math.round(a[1]+(b[1]-a[1])*f),Math.round(a[2]+(b[2]-a[2])*f),Math.round(a[3]+(b[3]-a[3])*f)];}}
   const l=PROG_CONF_STOPS[PROG_CONF_STOPS.length-1];return [l[1],l[2],l[3]];
 }
-const PROG_LABEL={powder:'Powder',drift:'Triebschnee',wet:'Nassschnee',suncrust:'Sonnendeckel',windpressed:'Windgepresst',firn:'Firn',scoured:'Abgeweht',facet:'Altpulver (Race Pow)',thin:'Dünn',surfacehoar:'Oberflächenreif',depthhoar:'Schwimmschnee'};
+const PROG_LABEL={powder:'Powder',drift:'Triebschnee',wet:'Nassschnee',suncrust:'Sonnendeckel',windpressed:'Windgepresst',firn:'Sulz',scoured:'Abgeweht',facet:'Altpulver (Race Pow)',thin:'Dünn',surfacehoar:'Oberflächenreif',depthhoar:'Schwimmschnee'};
 // The area the grid is built over: the current view, clamped to the data, with
 // a little margin so a small pan does not immediately show an empty edge.
 function progViewBounds(){
@@ -18082,7 +18082,7 @@ const SNOW_PATTERNS={
   windpressed:{label:'Windgepresst',hint:'==== tragfähiger Deckel'},
   suncrust:{label:'Sonnendeckel',hint:'raue Schraffur — Bruchharsch'},
   wet:{label:'Nassschnee',hint:'Wellenlinien'},
-  firn:{label:'Firn',hint:'Kreuzraster'},
+  firn:{label:'Sulz',hint:'Kreuzraster'},
   scoured:{label:'Abgeweht',hint:'lockere Strichlinien'},
   compact:{label:'Kompakt',hint:'feine Linien'},
   icy:{label:'Eisig',hint:'harte Doppeldiagonalen'},
@@ -18893,7 +18893,7 @@ function modelSnowAt(lat,lon,ms){
   if(tb!=null&&(tb<2||tb>T))return null;
   return modelSnowCell(p,tb);}
 // do a report and the model say the same? close families count as agreeing
-const PD_FAMILY={pulver:'loose',kantig:'loose',reif:'loose',schwimm:'weak',trieb:'wind',windgepresst:'wind',hart:'wind',abgeblasen:'wind',kruste:'crust',regen:'wet',nass:'wet',sulz:'corn'};
+const PD_FAMILY={nasspulver:'wet',pulver:'loose',kantig:'loose',reif:'loose',schwimm:'weak',trieb:'wind',windgepresst:'wind',hart:'wind',abgeblasen:'wind',kruste:'crust',regen:'wet',nass:'wet',sulz:'corn'};
 function pdAgree(repK,modK){if(!repK||!modK)return null;if(repK===modK)return 2;
   return PD_FAMILY[repK]&&PD_FAMILY[repK]===PD_FAMILY[modK]?1:0;}
 function windStat(k){let mn=1e9,mx=-1e9,su=0,c=0,ss=0,sc=0;
@@ -19622,7 +19622,7 @@ const GROUPS={
     {id:'windpressed',label:'Windgepresst',minZoom:PROG_TYPE_ZOOM,vars:[{l:'progpat',s:'windpressed',label:'Windgepresst'}]},
     {id:'suncrust',label:'Sonnendeckel',minZoom:PROG_TYPE_ZOOM,vars:[{l:'progpat',s:'suncrust',label:'Sonnendeckel'}]},
     {id:'wet',label:'Nassschnee',minZoom:PROG_TYPE_ZOOM,vars:[{l:'progpat',s:'wet',label:'Nassschnee'}]},
-    {id:'firn',label:'Firn',minZoom:PROG_TYPE_ZOOM,vars:[{l:'progpat',s:'firn',label:'Firn'}]},
+    {id:'firn',label:'Sulz',minZoom:PROG_TYPE_ZOOM,vars:[{l:'progpat',s:'firn',label:'Sulz'}]},
     {id:'scoured',label:'Abgeweht',minZoom:PROG_TYPE_ZOOM,vars:[{l:'progpat',s:'scoured',label:'Abgeweht'}]}
   ]}
 };
@@ -19793,7 +19793,7 @@ const LY_VAR_TEXT={
   'snowpack|Einfache Schneearten':'Pulver nach Tiefe, hart, Kruste, Sulz (aufgefirnt auf tragender Basis) und nass / faul.',
   'snowpack|Alle Schneearten':'Alle Oberflächentypen aus dem Modell im Detail.',
   'snowpack|Triebschnee':'Wo der Wind Schnee abgelagert (violett) oder weggeblasen hat (grau).',
-  'temp|0–5 °C':'Nur Flächen mit einem Maximum zwischen 0 und 5 °C — Firn-Bedingungen.'
+  'temp|0–5 °C':'Nur Flächen mit einem Maximum zwischen 0 und 5 °C — Sulz-Bedingungen.'
 };
 // ── «Schneetypen im Detail»: one full screen that explains every class the
 // Skiqualität map can show -- what it is, how the model decides it, which
@@ -19817,7 +19817,7 @@ function stTypes(){const T=stThr(),n=v=>String(Math.round(v*100)/100).replace('.
         'Das ist die Kornform, die SNOWPACK Schicht für Schicht mitrechnet – entstanden aus kalter, klarer Witterung und grossen Temperaturunterschieden in der Decke.'],
    ski:'Fährt sich locker, trägt aber schlecht und ist ein klassischer Schwachschicht-Kandidat. Im Zusammenhang mit dem Lawinenbulletin lesen.'},
   {k:2,name:'Kruste / Harsch',cols:[col(2)],
-   was:'Eine verharschte, gefrorene Oberfläche: Schmelz-Gefrier-Kruste, Windkruste oder Eis. Sie trägt entweder (gut fahrbar bei Firn-Bedingungen) oder bricht durch (schwierig).',
+   was:'Eine verharschte, gefrorene Oberfläche: Schmelz-Gefrier-Kruste, Windkruste oder Eis. Sie trägt entweder (gut fahrbar bei Sulz-Bedingungen) oder bricht durch (schwierig).',
    wie:['Dicke der Kruste: ab '+n(T.CRUST_FINE)+' cm feine Kruste, ab '+n(T.CRUST_BREAKING)+' cm Bruchharsch (tragend oder nicht – je nach Unterlage).',
         'Eis: Dichte der Oberfläche ab '+Math.round(T.ICE_DENSITY_MIN)+' kg/m³.',
         'Liegt mindestens '+n(T.SK_POWDER_MIN)+' cm Pulver darüber, gewinnt das Pulver – die Kruste steckt dann darunter.'],
@@ -21222,7 +21222,7 @@ function simLage(){try{const o=simLageData(),cm=v=>Math.round(v)+' cm',rows=[];l
     :o.f72>=3?'Ausblick: nur wenig Neuschnee.':'Ausblick: trocken.');
   if(o.mx){const N=o.mx.map(r=>r[0].pw),S=o.mx.map(r=>r[2].pw);
     if(N.some(v=>v>=.5)&&!S.some(v=>v>=.5))tip='Schattige Nordhänge, früh am Tag'+(o.wMax>=20?', windgeschützt':'')+'.';
-    else if(N.every(v=>v<.3)&&S.every(v=>v<.3))tip=o.sun>=4?'Firn statt Pulver: Osthänge am Vormittag, Südhänge gegen Mittag.':'Hart und unruhig – eher Piste oder kurze Touren.';
+    else if(N.every(v=>v<.3)&&S.every(v=>v<.3))tip=o.sun>=4?'Sulz statt Pulver: Osthänge am Vormittag, Südhänge gegen Mittag.':'Hart und unruhig – eher Piste oder kurze Touren.';
     else if(N.some(v=>v>=.5)&&S.some(v=>v>=.5))tip='Fast überall gut – früh los, bevor Sonne und Wind arbeiten.';}
   let H=null;try{H=simLageHist();}catch(e){}
   return {head,text:T_.join(' '),rows,tip,hist:H,mx:o.mx};}catch(e){return null;}}
@@ -24030,7 +24030,7 @@ const DEMO_REPORTS=(FEATURES.demoOther?DEMO_DEFS:[]).map((d,i2)=>({id:'d'+(i2+1)
       img:(i%5===0)?demoImg(150+i*9,170+i*11,160+i*5):null});}
   // ---- Demo Schnee-Karten (Zeichnen v3) mit Aspekt/Höhen-Zonen fürs Prognose-Modell ----
   const DC={powder:'#4aa3ff',drift:'#e8590c',wet:'#f59e0b',suncrust:'#f4d03f',windpressed:'#b9c4d4',firn:'#3fb27f',scoured:'#9a8778'};
-  const DCL={powder:'Powder',drift:'Triebschnee',wet:'Nassschnee',suncrust:'Sonnendeckel',windpressed:'Windgepresst',firn:'Firn',scoured:'Abgeweht'};
+  const DCL={powder:'Powder',drift:'Triebschnee',wet:'Nassschnee',suncrust:'Sonnendeckel',windpressed:'Windgepresst',firn:'Sulz',scoured:'Abgeweht'};
   function drawDemoSnap(col){return 'data:image/svg+xml;utf8,'+encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#e9eef3"/>'+
     '<path d="M0 215 L95 150 L175 195 L265 120 L345 170 L400 135 L400 300 L0 300Z" fill="#dee6ec"/>'+
@@ -24534,7 +24534,7 @@ function postEdit(id,ev){if(ev&&ev.stopPropagation)ev.stopPropagation();
   const _np=u=>u&&u!==cd.drawImage&&u!==cd.snapshot&&!(cd.activity&&u===cd.activity.map);
   const imgs=(cd.images&&cd.images.length?cd.images.slice():(r.img?[r.img]:[])).filter(_np);
   const ti=typeof cd.snow==='string'?qsTypeIdx(cd.snow):-1;
-  const q0=cd.qual&&cd.qual.v!=null?+cd.qual.v:(cd.snow==='kantig'?2:null);
+  const q0=(cd.snow==='sulz'||cd.snow==='regen')&&!(cd.qual&&cd.qual.t===QS_QUAL.nass.t)?qsWetStage(cd.snow):cd.qual&&cd.qual.v!=null?+cd.qual.v:(cd.snow==='kantig'?2:null);
   const cm0=cd.powderAmountCm!=null?cd.powderAmountCm:(cd.depthBand?Math.round((cd.depthBand[0]+cd.depthBand[1])/2):15);
   _pe={id:String(id),r,cd,items:imgs.map(u=>({u,old:true})),cover0:imgs[0]||null,removed:[],type:ti,cm:Math.max(QS_CM_MIN,Math.min(QS_CM_MAX,cm0||15)),
     vis:r.visibility||'all',qual:q0,tracks:cd.tracks||null,when0:r.capturedAt||r.createdAt||null};
@@ -26090,6 +26090,8 @@ async function favOpen(id){
 const QS_HATCH='repeating-linear-gradient(135deg,#d62828 0 1.4px,transparent 1.4px 4.5px),#93DFF0';
 const QS_TYPES=[
   {k:'pulver',l:'Pulver',c:'#42a5f5',q:85,depth:true},
+  // powder gone wet (warm, sun, rain on it): how deep it is
+  {k:'nasspulver',l:'Nasser Pulver',c:'rgb(96,150,176)',q:42,depth:true},
   // feathers of hoar on the surface (clear cold nights) -- skis well, but a
   // weak layer once snowed over
   {k:'reif',l:'Oberflächenreif',c:'rgb(120,186,230)',q:null},
@@ -26100,10 +26102,8 @@ const QS_TYPES=[
   // pressed by the wind at the surface (no fresh deposit): from skiable
   // wind-packed snow to wind crust and sastrugi -- not a melt crust
   {k:'windgepresst',l:'Windgepresst',c:'rgb(104,128,160)',q:22,depth:true},
-  {k:'sulz',l:'Sulz (Firn)',c:'rgb(245,166,35)',q:55},
-  {k:'nass',l:'Nass / faul',c:'rgb(146,84,44)',q:45},
-  // rained on: soaked through, sticky, freezes to a crust later
-  {k:'regen',l:'Eingeregnet (durchnässt)',c:'rgb(84,120,156)',q:20},
+  // wet, from corn to rotten and rained-on: the stage on the slider
+  {k:'nass',l:'Nass / Sulz',c:'rgb(214,140,52)',q:45},
   {k:'kruste',l:'Kruste',c:'rgb(219,39,119)',q:30},
   {k:'hart',l:'Hart',c:'rgb(72,82,100)',q:10},
   {k:'abgeblasen',l:'Abgeblasen',c:'#8ea0b4',q:null},
@@ -26112,13 +26112,19 @@ const QS_TYPES=[
   {k:'aper',l:'Kein Schnee (aper)',c:'#b9a27c',q:null},
   // old powder: chosen through Pulver's quality slider (Race Pow, gesetzt,
   // alter Pulver), kept here for older reports and the model's class 11
-  {k:'kantig',l:'Altpulver (Race Pow)',c:'rgb(132,178,176)',q:62,depth:true,hide:true}];
+  {k:'kantig',l:'Altpulver (Race Pow)',c:'rgb(132,178,176)',q:62,depth:true,hide:true},
+  // older reports only (now stages of «Nass / Sulz»)
+  {k:'sulz',l:'Sulz',c:'rgb(245,166,35)',q:55,hide:true},
+  {k:'regen',l:'Eingeregnet (durchnässt)',c:'rgb(84,120,156)',q:20,hide:true}];
 // Pulver's slider: the first three steps are old powder (reported as 'kantig')
 const QS_PW_OLD=3;
-function qsTypeIdx(k){if(k==='kantig')k='pulver';return QS_TYPES.findIndex(t=>t.k===k);}
+function qsTypeIdx(k){if(k==='kantig')k='pulver';if(k==='sulz'||k==='regen')k='nass';return QS_TYPES.findIndex(t=>t.k===k);}
+// the «Nass / Sulz» stage an older key or the model's class stands for
+function qsWetStage(k){return k==='sulz'?1:k==='regen'?3:k==='nass'?2:null;}
 // a small white pictogram per snow type, drawn on the type's legend colour
 const QS_ICON={
   pulver:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>',
+  nasspulver:'<path d="M10 3v12M4.8 6l10.4 6M4.8 12l10.4-6"/><path d="M18 13.5s2.8 3 2.8 4.8a2.8 2.8 0 0 1-5.6 0c0-1.8 2.8-4.8 2.8-4.8z"/>',
   kantig:'<path d="M12 4l2 3.5-2 3.5-2-3.5zM6 12l2-1.5L10 12l-2 1.5zM14 12l2-1.5 2 1.5-2 1.5zM12 13l2 3.5-2 3.5-2-3.5z"/>',
   reif:'<path d="M3.5 20h17"/><path d="M7 20V12M7 15l-2.5-2.5M7 15l2.5-2.5M12 20V8M12 12l-3-3M12 12l3-3M12 16l-3-3M12 16l3-3M17 20v-7M17 16l-2.5-2.5M17 16l2.5-2.5"/>',
   schwimm:'<path d="M3 5h18"/><path d="M3 9h18" stroke-dasharray="2 2.5"/><path d="M5.5 20l2-6h9l2 6z"/><path d="M10 14l-.6 6M14 14l.6 6"/>',
@@ -26141,7 +26147,9 @@ const QS_QUAL={
   pulver:{t:'Wie ist er?',m:'',l:['Race Pow – alt, schnell','gesetzt','alter Pulver','fluffig','super fluffig'],s:['Race Pow','gesetzt','alt','fluffig','super'],c:['#b8c6d8','#8fb0c4','#84b2b0','#64b5f6','#1e88e5'],q:[66,56,62,85,95]},
   hart:{t:'Griffigkeit',l:['griffig – guter Halt','fest','eisig'],s:['griffig','fest','eisig'],c:['#9cc29a','#9ca8b8','#6fb0e0'],q:[16,10,4]},
   kruste:{t:'Deckel',l:['sehr dünn','dünn','bricht durch','trägt'],s:['sehr dünn','dünn','bricht','trägt'],c:['#f2c7c2','#e08c84','#c4574e','#8e2f28'],crust:['thin','thin','breaks','carries']},
-  nass:{t:'Wie nass?',l:['dünne Sulzschicht','weich','faul','sehr faul – Ski sinkt ein'],s:['dünn sulzig','weich','faul','sinkt ein'],c:['#e9cf9e','#cfa26e','#a8754c','#6e4a30'],q:[52,46,38,28]},
+  // the stage of the wet snow: corn just starting, perfect corn, rotten, rained-on
+  nass:{t:'Wie weit?',m:'',l:['Sulz – erst die Oberfläche','Sulz – Stock lässt sich leicht eindrücken','nass – Ski sackt ab','eingeregnet – durchnässt'],s:['Oberfläche','Stock','Ski sackt ab','eingeregnet'],c:['#f6d48e','#e8a84a','#a8754c','#54789c'],q:[55,58,32,20],snow:['sulz','sulz','nass','regen']},
+  nasspulver:{t:'Wie nass?',m:'',l:['feucht – noch fahrbar','nass – klebt','schwer und pappig'],s:['feucht','klebt','pappig'],c:['#a9cde0','#6f9fbc','#4b7590'],q:[52,40,28]},
   kantig:{t:'Wie ist er?',l:['Race-Powder – schnell','gesetzt','kompakt'],s:['Race','gesetzt','kompakt'],c:['#ddd3f2','#b0a2d4','#8a78b8'],q:[70,60,50]},
   reif:{t:'Wie gross?',m:'Reif ',l:['klein (< 5 mm)','mittel (5–20 mm)','gross (> 2 cm)'],s:['klein','mittel','gross'],c:['#d6ebf8','#9fcdee','#5aa6dc']},
   schwimm:{t:'Wo?',m:'Schwimmschnee ',l:['nahe der Oberfläche (< 30 cm)','in der Mitte (30–80 cm)','am Boden / tief (> 80 cm)'],s:['< 30 cm','30–80 cm','am Boden'],c:['#cfc4ea','#9c88cc','#6a54a4']},
@@ -26343,7 +26351,7 @@ function qsModelSync(){const el=document.getElementById('qsModel');if(!el||!qs||
     +(m.why?'<small>'+escapeHtml(m.why)+'</small>':'')+'</div>'
     +'<button type="button" class="qs-m-take'+(same?' on':'')+'" onclick="qsModelTake()">'+(same?'Übernommen':'Stimmt')+'</button>';}
 function qsModelTake(){if(!qs||!qs.model)return;const i=qsTypeIdx(qs.model.k);if(i<0)return;
-  qsPick(i);if(qs.model.k==='kantig')qsQualSet(2);else if(qs.model.k==='pulver'&&!qs.qualSet.pulver)qsQualSet(3);if(QS_TYPES[i].depth&&qs.model.cm>0)qsDepth(Math.min(QS_CM_MAX,qs.model.cm));
+  qsPick(i);if(qsWetStage(qs.model.k)!=null)qsQualSet(qsWetStage(qs.model.k));if(qs.model.k==='kantig')qsQualSet(2);else if(qs.model.k==='pulver'&&!qs.qualSet.pulver)qsQualSet(3);if(QS_TYPES[i].depth&&qs.model.cm>0)qsDepth(Math.min(QS_CM_MAX,qs.model.cm));
   try{haptic(5);}catch(e){}}
 function qsTourSync(){if(!qs||!qs.ll)return;const ll=qs.ll;
   toursEnsure().then(()=>{if(qs)tourPickRender('qsTour',ll[0],ll[1]);}).catch(()=>{});}
@@ -26432,6 +26440,7 @@ async function qsPost(){if(!qs||qs.busy||!qs.ll)return;
     if(Q&&qs.qualSet[t.k]){qv=qs.qual[t.k];cd.qual={t:Q.t,v:qv,l:Q.l[qv]};cd.measurement+=' · '+(Q.crust?'Deckel ':'')+(Q.m||'')+Q.l[qv];
       if(Q.crust)cd.crust=Q.crust[qv];}
     if(t.k==='pulver'&&qv!=null&&qv<QS_PW_OLD)cd.snow='kantig';
+    if(Q&&Q.snow&&qv!=null)cd.snow=Q.snow[qv];
     if(qs.tracks&&t.depth){cd.tracks=qs.tracks;cd.measurement+=' · '+lbOf(TRK_TRACKS,qs.tracks);}
     const tour=tourPickTake();if(tour)cd.tour=tour;
     // what feeds the reported-powder model (thin cover says nothing about the surface)
@@ -26496,7 +26505,8 @@ function qdMapEnd(){if(!qd||qd.src==='gps')return;qdMapMove();qdSuggest();qdLoc(
 function qdMapDrag(){if(qd&&qd.src==='gps'){qd.src='map';qd.acc=null;}}
 // the model's snow type here as the starting point (only until the user turns)
 function qdSuggest(){if(!qd||qd.touched)return;let m=null;try{m=modelSnowAt(qd.ll[0],qd.ll[1],null);}catch(e){}qd.model=m;if(!m)return;
-  const k=m.k==='kantig'?'pulver':m.k,j=QD_T.findIndex(x=>x.t.k===k);if(j>=0)qd.s=j;
+  const k=m.k==='kantig'?'pulver':(m.k==='sulz'||m.k==='regen')?'nass':m.k,j=QD_T.findIndex(x=>x.t.k===k);if(j>=0)qd.s=j;
+  {const ws=qsWetStage(m.k);if(ws!=null){qd.qual.nass=ws;qd.qualF.nass=ws;qd.qualSet.nass=true;}}
   if(m.cm>0)qd.cm=Math.max(QS_CM_MIN,Math.min(QS_CM_MAX,m.cm));
   if(m.k==='kantig'){qd.qual.pulver=2;qd.qualF.pulver=2;qd.qualSet.pulver=true;}}
 function qdGeom(){if(!qd)return;let cx=innerWidth/2,cy=innerHeight-44;
@@ -27536,7 +27546,7 @@ function showUndo(){
 // SLF-style observation reporting wizard
 // ============================================================
 const OBS_TYPE_LIST=[
- {id:'snow',label:'Schneequalität',sub:'Pulver · Harsch · Firn · Nassschnee',color:'#7d6bd6',tint:'rgba(42,138,176,.14)',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4 6l16 12M20 6L4 18"/><path d="M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5M4 6l.2 3.4M4 6l3.4-.2M20 18l-.2-3.4M20 18l-3.4.2M20 6l-3.4-.2M20 6l-.2 3.4M4 18l3.4.2M4 18l.2-3.4"/></svg>'},
+ {id:'snow',label:'Schneequalität',sub:'Pulver · Harsch · Sulz · Nassschnee',color:'#7d6bd6',tint:'rgba(42,138,176,.14)',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4 6l16 12M20 6L4 18"/><path d="M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5M4 6l.2 3.4M4 6l3.4-.2M20 18l-.2-3.4M20 18l-3.4.2M20 6l-3.4-.2M20 6l-.2 3.4M4 18l3.4.2M4 18l.2-3.4"/></svg>'},
  {id:'draw',label:'Zeichnen',sub:'Schneezonen & Route auf die Karte malen',color:'#2563eb',tint:'rgba(37,99,235,.12)',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'},
  {id:'avalanche',label:'Lawine',sub:'Spontan oder ausgelöst',color:'#A83A2E',tint:'rgba(168,58,46,.12)',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M4 20l6-13 4 7"/><path d="M14 20c1-3 3-5 6-6"/></svg>'},
  {id:'whumpf',label:'Wumm-Geräusch',sub:'Setzungsgeräusche im Schnee',color:'#e8590c',tint:'rgba(232,89,12,.12)',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><circle cx="9" cy="15" r="2"/><path d="M14 9c2 1 3 3 3 5M17 5c3 2 4 6 4 10"/></svg>'},
@@ -27548,12 +27558,12 @@ const SNOW_KINDS=[
  {k:'wind_pressed',l:'Windharsch',c:'#0d9488'},
  {k:'melt_crust',l:'Schmelzharsch',c:'#e8590c'},
  {k:'wet',l:'Nassschnee',c:'#7b5cff'},
- {k:'firn',l:'Firn',c:'#C08A2E'}
+ {k:'firn',l:'Sulz',c:'#C08A2E'}
 ];
 const SNOW_LIGHT=[['very_light','sehr leicht'],['light','leicht'],['medium','mittel'],['dense','schwer / feucht']];
 const SNOW_THICK=[['carries','trägt'],['breaks','bricht durch'],['thin','dünn / leicht']];
 const SNOW_WET=[['surface','nur Oberfläche nass'],['sticky','Ski bleibt leicht stecken'],['sink','Ski sinkt ganz ein']];
-const SNOW_FIRN=[['hard','noch hart'],['semi','halb aufgefirnt'],['full','komplett Firn']];
+const SNOW_FIRN=[['hard','noch hart'],['semi','halb aufgesulzt'],['full','komplett aufgesulzt']];
 const ASPECT8=['N','NE','E','SE','S','SW','W','NW'];
 function snowKindLabel(k){const f=SNOW_KINDS.find(x=>x.k===k);return f?f.l:null;}
 const OBS_SIZE=[
@@ -28627,7 +28637,7 @@ function obsSnowFields(kind){
   if(kind==='wind_pressed')f=obsSeg('thickness','Winddeckel',SNOW_THICK);
   if(kind==='melt_crust')f=obsSeg('thickness','Bruchharsch-Deckel',SNOW_THICK);
   if(kind==='wet')f=obsSeg('wetness','Nässegrad',SNOW_WET);
-  if(kind==='firn')f=obsSeg('firnState','Firn-Reife',SNOW_FIRN)+obsFirnTime();
+  if(kind==='firn')f=obsSeg('firnState','Sulz-Reife',SNOW_FIRN)+obsFirnTime();
   // for every snow kind: altitude band (dual handles) + exposure rose
   return f+obsAltBand2('Höhenband')+obsRose('Betroffene Expositionen');
   return '';}
@@ -29591,7 +29601,7 @@ function feedDetailsHTML(r){const cd=r.condition_data||{},rows=[];
       if(sn.lightness)rows.push(['Konsistenz',lb(typeof SNOW_LIGHT!=='undefined'?SNOW_LIGHT:[],sn.lightness)]);
       if(sn.thickness)rows.push(['Deckel',lb(typeof SNOW_THICK!=='undefined'?SNOW_THICK:[],sn.thickness)]);
       if(sn.wetness)rows.push(['Nässe',lb(typeof SNOW_WET!=='undefined'?SNOW_WET:[],sn.wetness)]);
-      if(sn.firnState)rows.push(['Firn',lb(typeof SNOW_FIRN!=='undefined'?SNOW_FIRN:[],sn.firnState)]);
+      if(sn.firnState)rows.push(['Sulz',lb(typeof SNOW_FIRN!=='undefined'?SNOW_FIRN:[],sn.firnState)]);
       if(sn.firnTime)rows.push(['Fahrbereit ab',sn.firnTime]);
       if(sn.altLow!=null&&sn.altHigh!=null)rows.push(['Höhenband',sn.altLow+'–'+sn.altHigh+' m']);
       if(sn.aspects&&sn.aspects.length)rows.push(['Expositionen',sn.aspects.join(' ')]);}
@@ -29675,7 +29685,8 @@ function feedRowHTML(r){const cd=r.condition_data||{},k=feedSnowOf(r),qt=k&&QS_T
     +'<span class="fl-s"'+(qt?' style="--qc:'+qt.c+'"':'')+'><em>'+escapeHtml(what)+'</em>'+(dep?'<strong>'+dep+'</strong>':'')+'<time>'+escapeHtml(feedAgo(rptTimeMs(r)))+'</time></span>'
     +(where?'<small class="fl-w">'+escapeHtml(where)+'</small>':'')+'</span>'
     +(r.likes?'<span class="fl-l">♥ '+r.likes+'</span>':'')+'<span class="fl-c">›</span></button>';}
-function feedSnowOf(r){const s=(r.condition_data||{}).snow;return typeof s==='string'&&QS_TYPES.some(t=>t.k===s)?s:null;}
+// corn and rained-on are stages of «Nass / Sulz» now: older reports join it
+function feedSnowOf(r){let s=(r.condition_data||{}).snow;if(s==='sulz'||s==='regen')s='nass';return typeof s==='string'&&QS_TYPES.some(t=>t.k===s)?s:null;}
 let feedSnow='all';try{const k=localStorage.getItem('ssm_feed_snow');if(k)feedSnow=k;}catch(e){}
 function feedSetSnow(k){feedSnow=feedSnow===k?'all':k;try{localStorage.setItem('ssm_feed_snow',feedSnow);}catch(e){}try{haptic(3);}catch(e){}feedRender();}
 function feedSnowsRender(counts){const el=document.getElementById('feedSnows');if(!el)return;
