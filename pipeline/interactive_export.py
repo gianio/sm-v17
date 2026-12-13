@@ -7449,6 +7449,7 @@ html body.ui-simple.nav-vis:not(.nav-screen):not(.sim-home):not(.ly-open):not(.i
   top:calc(env(safe-area-inset-top,0px) + 62px)!important;width:38px;height:38px;padding:0!important;border-radius:50%!important;border:0!important;background:var(--card,#fff);box-shadow:0 1px 4px rgba(20,32,46,.18)}
 html body.ui-simple #rvFab span{display:none}
 html body.ui-simple #rvFab svg{width:19px;height:19px}
+.rk-dir{margin-bottom:6px}
 .rk-ort{font-style:normal;font-weight:600;color:var(--md-on-surface-var,#4E6A8C)}
 body.ui-simple .tsh-rec{display:none!important}
 .frm{width:100%;margin:2px 0 8px;text-align:center}.frm svg{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}
@@ -21111,9 +21112,10 @@ const SIM_PEAKS=[['Engelberg','Titlis',46.7725,8.4375,3020],['Mürren','Schiltho
   ['Zermatt','Rothorn',46.0210,7.7900,3103],['St. Moritz','Corvatsch',46.4180,9.8210,3303],['Saas-Fee','Mittelallalin',46.0820,7.9260,3456],
   ['Arosa','Weisshorn',46.7850,9.6400,2653],['Pontresina','Diavolezza',46.4130,9.9680,2978],['Les Diablerets','Glacier 3000',46.3260,7.2120,2971],
   ['Elm','Piz Segnas',46.8890,9.2370,2800],['Adelboden','Albristhorn',46.4790,7.5100,2762],['Bad Ragaz','Pizol',46.9650,9.3850,2844]];
-let _simNsW=3;
+let _simNsW=3,_simNsPast=false;try{_simNsPast=localStorage.getItem('ssm_rk_past')==='1';}catch(e){}
+function simNsDir(p){_simNsPast=!!p;try{localStorage.setItem('ssm_rk_past',p?'1':'0');}catch(e){}simNsBoardRender();}
 function simNsSum(lat,lon,elev,a,b){try{const r=fpHourly({lat,lon,elev});let s=0;for(let t=a;t<b;t++)s+=r.h[t]||0;return s;}catch(e){return 0;}}
-function simNsBoard(){const n=Math.max(0,Math.min(T-1,nowIdx)),a=n,b=Math.min(T,n+24*_simNsW);
+function simNsBoard(){const n=Math.max(0,Math.min(T-1,nowIdx)),a=_simNsPast?Math.max(0,n-24*_simNsW):n,b=_simNsPast?n:Math.min(T,n+24*_simNsW);
   const L=SIM_PEAKS.map(p=>{const el=Math.min(p[4],3300),v=simNsSum(p[2],p[3],el,a,b),alt=[];
       [[.04,0],[-.04,0],[0,.05],[0,-.05]].forEach(o=>alt.push(simNsSum(p[2]+o[0],p[3]+o[1],el,a,b)));
       alt.push(simNsSum(p[2],p[3],el-300,a,b));
@@ -21125,8 +21127,10 @@ function simNsBoard(){const n=Math.max(0,Math.min(T-1,nowIdx)),a=n,b=Math.min(T,
     [[.04,0],[-.04,0],[0,.05],[0,-.05]].forEach(o=>alt.push(simNsSum(A.lat+o[0],A.lon+o[1],el,a,b)));
     L.push({p:[A.nm,'Mein Gebiet',A.lat,A.lon,Math.round(el)],v,lo:Math.min(v,...alt),hi:Math.max(v,...alt),fav:1});});
   L.sort((x,y)=>y.v-x.v);
-  const seg='<div class="rk-seg" role="tablist">'+[[1,'24 h'],[3,'3 Tage'],[7,'7 Tage']].map(q=>'<button type="button" aria-selected="'+(q[0]===_simNsW)+'" onclick="_simNsW='+q[0]+';simNsBoardRender()">'+q[1]+'</button>').join('')+'</div>';
-  if(!L.some(x=>x.v>=.5))return seg+'<p class="sh-empty">Kein Neuschnee in Sicht – weder an den Gipfeln noch in deinen Gebieten.</p>';
+  // gefallen (the past window, up to now) or erwartet (from now on)
+  const seg='<div class="rk-seg rk-dir" role="tablist">'+[[1,'Gefallen'],[0,'Erwartet']].map(q=>'<button type="button" aria-selected="'+(!!q[0]===_simNsPast)+'" onclick="simNsDir('+q[0]+')">'+q[1]+'</button>').join('')+'</div>'
+    +'<div class="rk-seg" role="tablist">'+[[1,'24 h'],[3,'3 Tage'],[7,'7 Tage']].map(q=>'<button type="button" aria-selected="'+(q[0]===_simNsW)+'" onclick="_simNsW='+q[0]+';simNsBoardRender()">'+(_simNsPast?'letzte ':'nächste ')+q[1]+'</button>').join('')+'</div>';
+  if(!L.some(x=>x.v>=.5))return seg+'<p class="sh-empty">'+(_simNsPast?'Kein Neuschnee gefallen':'Kein Neuschnee in Sicht')+' – weder an den Gipfeln noch in deinen Gebieten.</p>';
   const mx=Math.max(10,...L.map(x=>x.hi));
   return seg+'<div class="rk-list">'+L.map((x,i)=>{const w=x.v/mx*100,l0=x.lo/mx*100,l1=x.hi/mx*100;
     return '<button type="button" class="rk-r'+(x.fav?' fav':'')+'" onclick="simGo(\'map\');try{map.setView(['+x.p[2]+','+x.p[3]+'],12)}catch(e){};simLayer(\'newsnow\')">'
@@ -21135,11 +21139,11 @@ function simNsBoard(){const n=Math.max(0,Math.min(T-1,nowIdx)),a=n,b=Math.min(T,
       +'<span class="rk-b"><u style="width:'+w.toFixed(1)+'%;background:linear-gradient(90deg,'+fpSnowCol(Math.max(1,x.v*.4))+','+fpSnowCol(x.v)+')"></u>'
       +'<s style="left:'+l0.toFixed(1)+'%;width:'+Math.max(.5,l1-l0).toFixed(1)+'%"></s></span>'
       +'<span class="rk-v'+(i===0?' top':'')+'">'+Math.round(x.v)+'<small> cm</small></span></button>';}).join('')+'</div>'
-    +'<p class="rk-cap">Balken: erwarteter Neuschnee <b>ab jetzt</b> am Gipfel bzw. in deinem Gebiet (★) – Schnee, der heute schon gefallen ist, zählt hier nicht · Linie: Spannweite in der Umgebung und 300 m tiefer.'+simStandTxt()+'</p>';}
+    +'<p class="rk-cap">Balken: '+(_simNsPast?'gefallener Neuschnee <b>bis jetzt</b> (Modell)':'erwarteter Neuschnee <b>ab jetzt</b>')+' am Gipfel bzw. in deinem Gebiet (★) · Linie: Spannweite in der Umgebung und 300 m tiefer.'+(_simNsPast&&nowIdx<24*_simNsW?' Daten reichen nur '+Math.floor(nowIdx/24)+' Tage zurück.':'')+simStandTxt()+'</p>';}
 // when the weather data was computed (shown under the ranking)
 // (CSS) the resort in brackets, lighter
 function simStandTxt(){try{const g=(window.__dataLj&&window.__dataLj.lj&&window.__dataLj.lj.generated)||(typeof vaMan!=='undefined'&&vaMan&&vaMan.generated)||M.generated||null;if(!g)return '';const d=new Date(/Z$|[+-]\d\d:?\d\d$/.test(g)?g:g+'Z');if(isNaN(d))return '';
-  return '<br>Wettermodell gerechnet '+d.toLocaleString('de-CH',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})+' · Prognose, nicht gemessen';}catch(e){return '';}}
+  return '<br>Wettermodell gerechnet '+d.toLocaleString('de-CH',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})+(_simNsPast?' · Modellwerte (die Messstationen auf der Karte zeigen das Gemessene)':' · Prognose, nicht gemessen');}catch(e){return '';}}
 function simNsBoardRender(){const el=document.getElementById('shBoard');if(el)el.innerHTML=simNsBoard();}
 // ── «Lage»: what a snow person would say, from the model over the reference
 // areas: new snow behind and ahead, wind and drift, freezing level, sun, and
@@ -21284,12 +21288,12 @@ let _lgD=null;
 function simLageHTML(L){if(!L)return '';
   let D=null;try{if(simVaReady())D=simAggRose(simRegPts(_lgReg));}catch(e){}if(!_lgD)_lgD=D;
   const days=fpDays().filter(d=>d.rel>=0).slice(0,7),r=v=>Math.round(v);
-  const leg='<span><i class="lg-pw"></i>Pulver 5–40+ cm</span>'+[[12,'Gesetzt'],[1,'Hart'],[2,'Kruste'],[6,'Sulz'],[7,'Nass']].map(x=>'<span><i style="background:rgb('+(VA_PALETTE.ski6[x[0]]||[150,150,150]).slice(0,3).join(',')+')"></i>'+x[1]+'</span>').join('');
+  const leg='<span><i class="lg-pw"></i>Pulver 5–40+ cm</span>'+[[12,'Gesetzt'],[1,'Hart'],[2,'Kruste'],[6,'Sulz'],[7,'Nass'],[10,'Dünn']].map(x=>'<span><i style="background:rgb('+(VA_PALETTE.ski6[x[0]]||[150,150,150]).slice(0,3).join(',')+')"></i>'+x[1]+'</span>').join('');
   const regs='<div class="lg-regs" role="group" aria-label="Region">'+SIM_REG.map(r=>'<button type="button" data-r="'+escapeHtml(r[0])+'" class="'+(r[0]===_lgReg?'on':'')+'" aria-pressed="'+(r[0]===_lgReg)+'" onclick="simLageReg(this.dataset.r)">'+escapeHtml(r[0])+'</button>').join('')+'</div>';
   const pkb='<button type="button" class="lg-peak" onclick="pkPick()" aria-label="Berg wählen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg><b>'+escapeHtml(_pk.n)+'</b><em>'+(_pk.e?_pk.e+' m':'')+'</em><i>ändern</i></button>';
-  const mx=D?pkb+'<div class="lg-rose"><canvas class="lg-mtn" id="lgMtn" aria-label="Schneetyp nach Höhe und Exposition, als Berg; mit dem Finger drehen"></canvas>'
+  const mx=D?'<div class="lg-rose"><canvas class="lg-mtn" id="lgMtn" aria-label="Schneetyp nach Höhe und Exposition, als Berg; mit dem Finger drehen"></canvas>'
     +'<div class="lg-days" role="group" aria-label="Tag wählen">'+days.map((d,ix)=>'<button type="button" class="'+(ix===_lgI?'on':'')+'" aria-pressed="'+(ix===_lgI)+'" onclick="simLageDay('+ix+')">'+escapeHtml(d.rel===0?'Heute':WD()[d.wd].slice(0,2))+'</button>').join('')+'</div>'
-    +'<div class="lg-leg">'+leg+'</div><small>4 × 4 km Gelände um den Gipfel · jeder Hang wie auf der Karte · mit dem Finger drehen</small></div>':'';
+    +'<div class="lg-leg">'+leg+'</div><small>Modellgipfel: die häufigste Schneeart der Schweizer Alpen je Höhe und Ausrichtung (32° steil) · Linien bei 1500, 2000, 2500, 3000 m · mit dem Finger drehen</small></div>':'';
   const H=(L.hist||[]);
   const hist=H.length?'<details class="lg-more"><summary>Verlauf</summary><table class="lg-tb"><thead><tr><th></th><th>Neuschnee</th><th>Wind Kamm</th><th>0 °C</th></tr></thead><tbody>'
     +H.map(x=>'<tr class="'+(x.d.rel===0?'now':x.d.rel>0?'fut':'')+'"><th>'+escapeHtml(simHistLbl(x.d,true))+'</th><td>'+(x.snow>=1?r(x.snow)+' cm':'–')+'</td><td>'
@@ -21374,11 +21378,103 @@ async function pkDayColors(i){const g=_pkGeo;if(!g)return null;const dt=simDayTa
   const res={C,cnt,C0};_pkCol.set(ck,res);if(_pkCol.size>24)_pkCol.delete(_pkCol.keys().next().value);return res;}
 let _pkRetry=0;
 async function peakDay(i){_pkDay=i;const my=++_pkBusy;
-  try{const G=await pkGeom(_pk);if(my!==_pkBusy)return;
-    if(G.ok<G.N/2){if(_pkRetry++<12)setTimeout(()=>{if(my===_pkBusy)peakDay(i);},2500);}
-    else{_pkRetry=0;const r=await pkDayColors(i);if(my!==_pkBusy)return;_pkCur=r;}}catch(e){}
+  try{const r=await mdlDay(i);if(my!==_pkBusy)return;if(r)_mdlCur=r;}catch(e){}
   peakBoot();}
-function peakBoot(){const cv=document.getElementById('lgMtn');if(cv&&!cv._pk&&cv.clientWidth)peakRender(cv);}
+function peakBoot(){const cv=document.getElementById('lgMtn');if(cv&&!cv._pk&&cv.clientWidth)mdlRender(cv);}
+// ── Modellgipfel ───────────────────────────────────────────────────────────
+// One idealised mountain (1200-3300 m, four ridges, so the N / O / S / W faces
+// read as faces) coloured with the Swiss Alps of the chosen day: per height
+// (every 150 m) and aspect (16 directions) the most common snow type over the
+// reference places at a 32° slope -- powder as one group with its median
+// depth, like the map's colours. The colours run continuously over the
+// mountain; between two classes only a narrow seam is blended.
+const MDL_Z0=1200,MDL_Z1=3300,MDL_DZ=150,MDL_NA=16;
+let _mdlCur=null;const _mdlC=new Map();
+async function mdlDay(i){const dt=simDayTags(),x=dt[Math.min(i,dt.length-1)],tag=x&&x.tag||simVaReady();if(!tag)return null;
+  if(_mdlC.has(tag))return _mdlC.get(tag);
+  const f=await vaPkFrame(tag);if(!f)return null;vaEng.setFrame(f.vals,f.ok);
+  const pts=simRegPts('Alle'),NE=Math.round((MDL_Z1-MDL_Z0)/MDL_DZ)+1,cells=[];
+  for(let e=0;e<NE;e++){const row=[];for(let a=0;a<MDL_NA;a++)row.push({n:{},pw:[]});cells.push(row);}
+  for(let pi=0;pi<pts.length;pi++){const P=pts[pi];
+    for(let e=0;e<NE;e++)for(let a=0;a<MDL_NA;a++){let v=null;try{v=simVa(P[1],P[2],MDL_Z0+e*MDL_DZ,32,a*360/MDL_NA);}catch(_){}
+      if(!v||!(v.k>0))continue;const c=cells[e][a],g=SIM_PW_K.includes(v.k)?'P':v.k;c.n[g]=(c.n[g]||0)+1;if(g==='P')c.pw.push(v.pw||0);}
+    if(pi%4===3)await new Promise(r=>setTimeout(r,0));}
+  try{simVaReady();}catch(e){}
+  const K=cells.map(r=>r.map(c=>{let bk=null,bn=0;for(const k in c.n)if(c.n[k]>bn||(c.n[k]===bn&&k==='P')){bn=c.n[k];bk=k;}if(bk==null)return null;
+    if(bk==='P'){const s2=c.pw.sort((x,y)=>x-y),pw=s2[s2.length>>1]||0;return pw<10?3:pw<20?4:pw<30?5:pw<40?8:9;}return +bk;}));
+  // no empty cells: from the nearest filled neighbour (height first, then aspect)
+  for(let it=0;it<NE+MDL_NA;it++){let ch=0;for(let e=0;e<NE;e++)for(let a=0;a<MDL_NA;a++){if(K[e][a]!=null)continue;
+      const nb=[[e-1,a],[e+1,a],[e,(a+1)%MDL_NA],[e,(a+MDL_NA-1)%MDL_NA]].find(([ee,aa])=>ee>=0&&ee<NE&&K[ee][aa]!=null);if(nb){K[e][a]=K[nb[0]][nb[1]];ch=1;}}if(!ch)break;}
+  const RGB=K.map(r=>r.map(k=>k!=null&&VA_PALETTE.ski6[k]?VA_PALETTE.ski6[k].slice(0,3):[214,220,228]));
+  const res={K,RGB,NE};_mdlC.set(tag,res);if(_mdlC.size>8)_mdlC.delete(_mdlC.keys().next().value);return res;}
+// colour at height z and aspect angle (rad, 0 = N): bilinear, with the weights
+// sharpened so two classes meet in a short seam, not a wide muddy band
+function mdlCol(D,z,ang){const fe=Math.max(0,Math.min(D.NE-1,(z-MDL_Z0)/MDL_DZ)),e0=Math.min(D.NE-2,Math.floor(fe)),te=fe-e0;
+  let fa=((ang/(2*Math.PI))*MDL_NA%MDL_NA+MDL_NA)%MDL_NA;const a0=Math.floor(fa),a1=(a0+1)%MDL_NA,ta=fa-a0;
+  const sh=t=>{const u=Math.max(0,Math.min(1,(t-.3)/.4));return u*u*(3-2*u);},we=sh(te),wa=sh(ta),R=D.RGB,o=[0,0,0];
+  for(let k=0;k<3;k++)o[k]=(R[e0][a0][k]*(1-wa)+R[e0][a1][k]*wa)*(1-we)+(R[e0+1][a0][k]*(1-wa)+R[e0+1][a1][k]*wa)*we;return o;}
+// the shape: a cone with four ridges (NO, SO, SW, NW), slightly concave faces
+const MDL_NR=34,MDL_NT=96;
+function mdlH(r,t){const ridge=Math.pow(Math.abs(Math.cos(2*(t-Math.PI/4))),3);
+  const s=Math.pow(Math.max(0,1-r),1.25)*(1+.16*r*ridge)-.03*r*(1-ridge);return MDL_Z0+(MDL_Z1-MDL_Z0)*Math.max(0,Math.min(1,s));}
+function mdlRender(cv){if(cv._pk)cancelAnimationFrame(cv._pk.raf);const st={yaw:2.4,drag:false,raf:0,last:0,lastDraw:0};cv._pk=st;
+  const dpr=Math.min(3,window.devicePixelRatio||1),W0=cv.clientWidth||320,H0=cv.clientHeight||260;cv.width=W0*dpr;cv.height=H0*dpr;
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const pit=.5,cp=Math.cos(pit),sp=Math.sin(pit),Rm=2000,EX=1.4,L0=[-.45,.5,.74],Ln=Math.hypot(...L0);
+  // the mesh in world metres (x east, y north, z height), once
+  const NR=MDL_NR,NT=MDL_NT,V=[];for(let i=0;i<=NR;i++){const r=i/NR;for(let j=0;j<NT;j++){const t=j/NT*2*Math.PI;V.push([Rm*r*Math.sin(t),Rm*r*Math.cos(t),mdlH(r,t),r,t]);}}
+  const vi=(i,j)=>i*NT+((j%NT)+NT)%NT;
+  // contours: per sector the radius where the height crosses the level
+  const LV=[1500,2000,2500,3000];
+  function draw(){g.clearRect(0,0,W0,H0);const D=_mdlCur,ff=getComputedStyle(document.body).fontFamily;
+    if(!D){g.fillStyle='#7A8899';g.font='600 13px '+ff;g.textAlign='center';g.fillText('Modell lädt …',W0/2,H0/2);return;}
+    const zr=(MDL_Z1-MDL_Z0)*EX,R=Rm*1.05,sc=Math.min((W0/2-16)/R,(H0-26)/(zr*cp+2*R*sp)),cx=W0/2,cy=12+sc*(zr*cp+R*sp);
+    const cyw=Math.cos(st.yaw),syw=Math.sin(st.yaw);
+    const P=V.map(v=>{const z=(v[2]-MDL_Z0)*EX,X=v[0]*cyw-v[1]*syw,Y=v[0]*syw+v[1]*cyw;return [cx+X*sc,cy-(z*cp+Y*sp)*sc,Y*cp-z*sp];});
+    const CMP=[['N',0],['O',90],['S',180],['W',270]].map(c=>{const a=c[1]*Math.PI/180,x=R*Math.sin(a),y=R*Math.cos(a),X=x*cyw-y*syw,Y=x*syw+y*cyw;return [c[0],cx+X*sc,cy-Y*sp*sc,Y];});
+    g.textAlign='center';g.font='800 12.5px '+ff;g.fillStyle='rgba(70,84,106,.42)';CMP.forEach(c=>{if(c[3]>0)g.fillText(c[0],c[1],c[2]+4.5);});
+    g.fillStyle='rgba(20,32,46,.07)';g.beginPath();g.ellipse(cx,cy,R*.98*sc,R*.98*sc*sp,0,0,Math.PI*2);g.fill();
+    const F=[];
+    for(let i=0;i<NR;i++)for(let j=0;j<NT;j++){const a=vi(i,j),b=vi(i,j+1),c=vi(i+1,j+1),d=vi(i+1,j);
+      const A=V[a],B=V[b],C=V[c],Dd=V[d];
+      const ux=C[0]-A[0],uy=C[1]-A[1],uz=(C[2]-A[2])*EX,wx=B[0]-Dd[0],wy=B[1]-Dd[1],wz=(B[2]-Dd[2])*EX;
+      let nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx;if(nz<0){nx=-nx;ny=-ny;nz=-nz;}const nl=Math.hypot(nx,ny,nz)||1;
+      const rx=nx*cyw-ny*syw,ry=nx*syw+ny*cyw,sh=.66+.42*Math.max(0,(rx*L0[0]+ry*L0[1]+nz*L0[2])/nl/Ln);
+      const zm=(A[2]+B[2]+C[2]+Dd[2])/4,tm=(j+.5)/NT*2*Math.PI,col=mdlCol(D,zm,tm);
+      F.push([a,b,c,d,(P[a][2]+P[b][2]+P[c][2]+P[d][2])/4,'rgb('+Math.min(255,col[0]*sh|0)+','+Math.min(255,col[1]*sh|0)+','+Math.min(255,col[2]*sh|0)+')']);}
+    // contour segments, only on faces turned to the viewer, a little in front
+    for(const L of LV){for(let j=0;j<NT;j++){const seg=[];for(const jj of [j,j+1]){let pt=null;
+        for(let i=0;i<NR;i++){const h0=V[vi(i,jj)][2],h1=V[vi(i+1,jj)][2];if(h0>=L&&h1<L){const f=(h0-L)/(h0-h1),A=V[vi(i,jj)],B=V[vi(i+1,jj)];pt=[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f];break;}}
+        if(!pt)break;seg.push(pt);}
+      if(seg.length<2)continue;const t=(j+.5)/NT*2*Math.PI,nx=Math.sin(t),ny=Math.cos(t),nyr=nx*syw+ny*cyw;
+      if(nyr*cp>.15)continue;          // the face looks away
+      const pr=(x,y)=>{const z=(L-MDL_Z0)*EX,X=x*cyw-y*syw,Y=x*syw+y*cyw;return [cx+X*sc,cy-(z*cp+Y*sp)*sc,Y*cp-z*sp];};
+      const A=pr(seg[0][0],seg[0][1]),B=pr(seg[1][0],seg[1][1]);F.push([A,B,null,null,(A[2]+B[2])/2-60,L]);}}
+    F.sort((x,y)=>y[4]-x[4]);
+    for(const f of F){if(f[3]===null){g.beginPath();g.moveTo(f[0][0],f[0][1]);g.lineTo(f[1][0],f[1][1]);g.strokeStyle='rgba(16,28,44,.5)';g.lineWidth=.9;g.stroke();continue;}
+      g.beginPath();g.moveTo(P[f[0]][0],P[f[0]][1]);g.lineTo(P[f[1]][0],P[f[1]][1]);g.lineTo(P[f[2]][0],P[f[2]][1]);g.lineTo(P[f[3]][0],P[f[3]][1]);g.closePath();
+      g.fillStyle=f[5];g.fill();g.strokeStyle=f[5];g.lineWidth=.8;g.stroke();}
+    // the level labels on the front, where each contour faces the viewer most
+    g.font='700 10px '+ff;g.textAlign='left';
+    for(const L of LV){let best=null;for(let j=0;j<NT;j+=2){const t=j/NT*2*Math.PI,nyr=Math.sin(t)*syw+Math.cos(t)*cyw;if(best==null||nyr<best[0])best=[nyr,j];}
+      const j=best[1];let pt=null;for(let i=0;i<NR;i++){const h0=V[vi(i,j)][2],h1=V[vi(i+1,j)][2];if(h0>=L&&h1<L){const ff2=(h0-L)/(h0-h1),A=V[vi(i,j)],B=V[vi(i+1,j)];pt=[A[0]+(B[0]-A[0])*ff2,A[1]+(B[1]-A[1])*ff2];break;}}
+      if(!pt)continue;const X=pt[0]*cyw-pt[1]*syw,Y=pt[0]*syw+pt[1]*cyw,z=(L-MDL_Z0)*EX,sx=cx+X*sc+4,sy=cy-(z*cp+Y*sp)*sc-2;
+      g.lineWidth=2.6;g.strokeStyle='rgba(255,255,255,.85)';g.strokeText(L+' m',sx,sy);g.fillStyle='#1B2635';g.fillText(L+' m',sx,sy);}
+    const T0=P[0];g.textAlign='center';g.fillStyle='#15202E';g.beginPath();g.moveTo(T0[0],T0[1]-3);g.lineTo(T0[0]-5,T0[1]-11);g.lineTo(T0[0]+5,T0[1]-11);g.closePath();g.fill();
+    g.font='750 11.5px '+ff;g.lineWidth=3;g.strokeStyle='rgba(255,255,255,.95)';g.strokeText(MDL_Z1+' m',T0[0],T0[1]-15);g.fillText(MDL_Z1+' m',T0[0],T0[1]-15);
+    g.font='800 12.5px '+ff;g.fillStyle='#1B2635';CMP.forEach(c=>{if(c[3]<=0)g.fillText(c[0],c[1],c[2]+4.5);});}
+  function loop(ts){if(cv._pk!==st)return;if(!cv.isConnected)return;
+    const r=cv.getBoundingClientRect(),vis=!document.hidden&&r.bottom>0&&r.top<innerHeight&&r.width>0;
+    // ~30 frames a second is plenty for a slow turn (half the work on a phone)
+    if(vis&&(st.drag||ts-st.lastDraw>32)){if(!st.drag&&st.last)st.yaw+=Math.min(.1,(ts-st.last)/1000)*.22;draw();st.lastDraw=ts;}
+    st.last=ts;st.raf=requestAnimationFrame(loop);}
+  let px=0,py=0,dx=false;
+  cv.onpointerdown=e=>{st.drag=true;dx=false;px=e.clientX;py=e.clientY;};
+  cv.onpointermove=e=>{if(!st.drag)return;const d=e.clientX-px;
+    if(!dx&&Math.abs(d)>6&&Math.abs(d)>Math.abs(e.clientY-py)){dx=true;try{cv.setPointerCapture(e.pointerId);}catch(_){}}
+    if(dx){st.yaw+=d*.012;px=e.clientX;}};
+  cv.onpointerup=cv.onpointercancel=()=>{st.drag=false;};
+  st.raf=requestAnimationFrame(loop);}
 // the low-poly mesh of a peak (cached per terrain and day colours)
 function pkLowPoly(G,cur){if(cur._lp&&cur._lp.g===G)return cur._lp;
   const n=G.n,k=3,m=Math.floor((n-1)/k),n2=m+1,X=new Float32Array(n2*n2),Y=new Float32Array(n2*n2),Z=new Float32Array(n2*n2);
