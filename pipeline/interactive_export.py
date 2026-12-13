@@ -2766,7 +2766,9 @@ try{if(window.visualViewport)visualViewport.addEventListener('resize',fit);}catc
  .raster-smooth{image-rendering:auto}
  /* ...except Skiqualität (snow type): its colours are classes, and a blend
     between two classes is a colour that means nothing -- hard borders there */
- .raster-smooth.va-crisp,.va-hi canvas,.va-hi img,.va-srv img,.va-srv canvas,.va-ovt img{image-rendering:pixelated;image-rendering:crisp-edges}
+ .raster-smooth.va-crisp,.va-srv img,.va-srv canvas,.va-ovt img{image-rendering:pixelated;image-rendering:crisp-edges}
+ /* the device tiles past their terrain zoom (12): scaled up smoothly, no blocks */
+ .va-hi canvas,.va-hi img{image-rendering:auto}
 .va-night-note{position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:650;pointer-events:none;background:rgba(20,24,30,.82);color:#fff;font:600 13px/1.3 system-ui,-apple-system,sans-serif;padding:8px 14px;border-radius:18px;max-width:calc(100% - 32px);text-align:center}
  /* Variant A: sub-layer picker, manifest-driven legend, snow profile. */
  .va-subs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px;grid-column:1/-1}
@@ -13260,7 +13262,7 @@ async function pngDecode(buf){
   return {w,h,rgba};
 }
 async function vaImgBytes(url,maxW){
-  const r=await fetch(vaV(url),{cache:'force-cache'});if(!r.ok)throw new Error('HTTP '+r.status);
+  const r=await fetch(vaV(url),{cache:'force-cache'});if(!r.ok)throw new Error('HTTP '+r.status+' '+String(url).replace(/^https?:\/\/[^/]+/,'').slice(-48));
   const bl=await r.blob();let bm;
   // exact bytes first (no canvas, no noise); a smaller copy for the legend
   // is taken by nearest-neighbour sampling of those same bytes
@@ -13423,7 +13425,7 @@ async function vaHiRun(W,job){
     const cb=(px,err)=>{if(px)vaHiErr.ok++;else{vaHiErr.n++;vaHiErr.last=String(err||'null').slice(0,60);}if(!px){W.sent.delete(key);if(err==='noframe')W.frames=W.frames.filter(t=>t!==tag);}job.res(px);};
     cb._w=W;vaHiCb[id]=cb;
     W.w.postMessage({t:'render',id,tag,q});
-  }catch(e){vaHiErr.n++;vaHiErr.last='run:'+String(e&&e.message||e).slice(0,55);if(W)W.busy=false;job.res(null);vaHiPump();}
+  }catch(e){vaHiErr.n++;vaHiErr.last='run:'+String(e&&e.message||e).slice(0,90);if(W)W.busy=false;job.res(null);vaHiPump();}
 }
 function vaHiPump(){
   const ws=vaHiAlive();
