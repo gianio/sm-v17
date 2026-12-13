@@ -10906,6 +10906,10 @@ function cumRebuild(h0){
   for(let t=0;t<T;t++){const o0=t*NP,o1=(t+1)*NP,s=t*NP,sc=M.snow_scale;
     if(_hasAbl){for(let p=0;p<NP;p++){const v=cum[o0+p]+SNOW[s+p]*sc-ABL[s+p]*_ascale;cum[o1+p]=v>0?v:0;}}
     else {for(let p=0;p<NP;p++)cum[o1+p]=cum[o0+p]+SNOW[s+p]*sc;}}}
+// loaded in the background once the snowpack model is there: Schneehöhe then
+// opens at once, and every point card has the depth at the terrain's height
+(function(){let n=0;const go=()=>{n++;try{if(typeof vaAvailable==='function'&&vaAvailable()&&typeof HS0!=='undefined'){if(!HS0)vaDepthInit().then(()=>{try{hsvWant(b);}catch(e){}});return;}}catch(e){}
+  if(n<40)setTimeout(go,3000);};setTimeout(go,6000);})();
 async function vaDepthInit(){
   if(HS0||_hs0Busy||typeof vaAvailable!=='function'||!vaAvailable()||!vaMan.pack||!M.times||!M.times.length)return;
   _hs0Busy=true;
@@ -18332,7 +18336,7 @@ function isoHiRender(){const V=_isoV;
   const terr=layer==='snow'&&_nsV&&_nsOk&&elevData&&sx/W>=6;
   // Schneehöhe at the terrain's height too, once a cell is ~20 px across
   // (a few dozen cells on screen, each worked out over height once per frame)
-  const kD=layer==='depth'&&elevData&&sx/W>=20?hsvTags(b):null,
+  const kD=layer==='depth'&&elevData&&sx/W>=5?hsvTags(b):null,
         terrD=!!(kD&&HSVF.has(kD[0])&&HSVF.has(kD[1])&&_hsvE);
   const q=Math.min(1,Math.sqrt((terr||terrD?300000:450000)/((x1-x0)*(y1-y0)))),w=Math.max(1,Math.round((x1-x0)*q)),h=Math.max(1,Math.round((y1-y0)*q));
   if(!isoHiCv)isoHiCv=document.createElement('canvas');
@@ -21872,7 +21876,8 @@ function ptLayerValue(lat,lon){const p=ptCell(lat,lon);if(p<0)return null;
   const mean=f=>{let s2=0,n=0;for(let t=a;t<Math.max(a+1,b);t++){const v=f(t);if(v===v){s2+=v;n++;}}return n?s2/n:NaN;};
   const L0=lyLayers(),it=!lyNoneOn()&&L0[lyIndex()]&&L0[lyIndex()][2],id=it&&it.id;
   try{
-    if(id==='newsnow'){const v=nsAtHeight(p,nsAt(p,a,b),fz==null?NaN:fz-melevv(p));return {ic:ic(id),v:'+'+(v<10?v.toFixed(1):Math.round(v))+' cm',s:'Neuschnee',c:fpSnowCol(v)};}
+    if(id==='newsnow'){const v0=(typeof _nsV!=='undefined'&&_nsV&&layer==='snow'&&_nsV[p]===_nsV[p])?_nsV[p]:nsAt(p,a,b),v=nsAtHeight(p,v0,fz==null?NaN:fz-melevv(p));   // the map's own field (capped, forced)
+      return {ic:ic(id),v:'+'+(v<10?v.toFixed(1):Math.round(v))+' cm',s:'Neuschnee',c:fpSnowCol(v)};}
     if(id==='depth'){const v=depthHere(p,b,fz);return {ic:ic(id),v:Math.round(v)+' cm',s:'Schneehöhe',c:depthCss(v)};}
     if(id==='temp'){const dz=fz==null?0:Math.max(-8,Math.min(8,TEMP_LAPSE*(fz-melevv(p))));const v=mean(t=>tvI(t,p))+dz;return {ic:ic(id),v:(v>0?'+':'')+v.toFixed(1)+' °C',s:'Temperatur',c:v>0?'#E5484D':'#3B82F6'};}
     if(id==='wind'){const wk=mainToWind[p];const v=mean(t=>SPD[t*P+wk]/M.spd_mul*3.6);return {ic:ic(id),v:Math.round(v)+' km/h',s:'Wind',c:'#64748B'};}
@@ -21891,7 +21896,9 @@ function ptLayerValue(lat,lon){const p=ptCell(lat,lon);if(p<0)return null;
       if(st){const pow=[3,4,5,8,9].includes(st.k6);
         // the whole depth as well, and how much of it is powder
         // always both numbers: powder depth and the snow height it lies on
-        let hsv=st.hs;if(!(hsv>=1)){try{const e=obsDEM(lat,lon).elev;const h=depthHere(p,b,e);if(h===h&&h>=1)hsv=h;}catch(e){}}
+        // the snow height of the same model and pixel as the class (no second
+        // model: «kein Schnee» next to 35 cm from a 1 km cell was contradictory)
+        let hsv=st.hs;
         const HS=hsv>=1?Math.round(hsv):0,hsT='Schneehöhe '+HS+' cm';
         return {ic:ic(id),v:pow?'Pulver '+(st.pw>=1?st.pw:'<1')+' cm':st.k6===11&&st.opw>=1?'Altpulver '+st.opw+' cm':st.lbl,p:st.p,s:[pow||(st.k6===11&&st.opw>=1)?'von '+HS+' cm Schneehöhe':hsT,pow?(st.thin?'dünne Unterlage':st.why):st.why].filter(Boolean).join(' · '),
           c:st.c,pd:1};}}
