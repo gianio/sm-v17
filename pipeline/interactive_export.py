@@ -21384,7 +21384,7 @@ function pkLowPoly(G,cur){if(cur._lp&&cur._lp.g===G)return cur._lp;
   const T=[],R=Math.max(...Array.from(X).map(Math.abs))*.98,C=cur.C0||cur.C;
   // towards the rim the terrain sinks to the base: a mountain standing on its
   // disc instead of a cut-out block (the middle keeps its real faces)
-  for(let o=0;o<n2*n2;o++){if(!(Z[o]>0))continue;const r=Math.hypot(X[o],Y[o])/R,u=Math.max(0,Math.min(1,(r-.5)/.5)),f=1-.88*u*u*(3-2*u);
+  for(let o=0;o<n2*n2;o++){if(!(Z[o]>0))continue;const r=Math.hypot(X[o],Y[o])/R,u=Math.max(0,Math.min(1,(r-.45)/.5)),f=1-u*u*(3-2*u);
     Z[o]=G.zmin+(Z[o]-G.zmin)*f;}
   // the snow type most cells of a block have
   const maj=(i,j,tri)=>{const t=new Map();let best=null,bc=0;
@@ -21394,8 +21394,29 @@ function pkLowPoly(G,cur){if(cur._lp&&cur._lp.g===G)return cur._lp;
   for(let j=0;j<m;j++)for(let i=0;i<m;i++){const a=j*n2+i,b=a+1,c=a+n2+1,d=a+n2;
     if(!(Z[a]>0&&Z[b]>0&&Z[c]>0&&Z[d]>0))continue;
     const mx=(X[a]+X[c])/2,my=(Y[a]+Y[c])/2;if(Math.hypot(mx,my)>R)continue;      // cut round
-    T.push({v:[a,b,c],c:maj(i,j,0)});T.push({v:[a,c,d],c:maj(i,j,1)});}
-  return cur._lp={g:G,X,Y,Z,T};}
+    // the flat foot (sunk to the base) is left out: no stepped rim
+    const fl=(p,q,r)=>Z[p]-G.zmin<4&&Z[q]-G.zmin<4&&Z[r]-G.zmin<4;
+    if(!fl(a,b,c))T.push({v:[a,b,c],c:maj(i,j,0)});if(!fl(a,c,d))T.push({v:[a,c,d],c:maj(i,j,1)});}
+  // contour lines: every 100 m (every 500 m stronger), cut from the triangles
+  const LN=[];const zlo=Math.ceil(G.zmin/100)*100;
+  for(const t of T){const [a,b,c]=t.v,za=Z[a],zb=Z[b],zc=Z[c],lo=Math.min(za,zb,zc),hi=Math.max(za,zb,zc);
+    for(let L0=Math.max(zlo,Math.ceil(lo/100)*100);L0<=hi;L0+=100){if(L0<=G.zmin+20)continue;const pts=[];
+      for(const [p,q] of [[a,b],[b,c],[c,a]]){const zp=Z[p],zq=Z[q];if((zp<L0)!==(zq<L0)){const f=(L0-zp)/(zq-zp);pts.push([X[p]+(X[q]-X[p])*f,Y[p]+(Y[q]-Y[p])*f]);}}
+      if(pts.length===2){const ux=X[b]-X[a],uy=Y[b]-Y[a],uz=Z[b]-Z[a],vx=X[c]-X[a],vy=Y[c]-Y[a],vz=Z[c]-Z[a];
+        let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;if(nz<0){nx=-nx;ny=-ny;nz=-nz;}const nl=Math.hypot(nx,ny,nz)||1;
+        LN.push([pts[0][0],pts[0][1],L0,pts[1][0],pts[1][1],L0,L0%500===0?2:1,nx/nl,ny/nl,nz/nl]);}}}
+  // the aspect sectors: lines from the summit down the mountain at N, NO, O ...
+  // (the borders between the slope directions), following the terrain
+  const x0=X[0],dxg=X[1]-X[0],y0=Y[0],dyg=Y[n2]-Y[0];
+  const zAt=(x,y)=>{const fi=(x-x0)/dxg,fj=(y-y0)/dyg,i=Math.floor(fi),j=Math.floor(fj);if(i<0||j<0||i>=n2-1||j>=n2-1)return null;
+    const u=fi-i,v=fj-j,q=j*n2+i,z00=Z[q],z10=Z[q+1],z01=Z[q+n2],z11=Z[q+n2+1];if(!(z00>0&&z10>0&&z01>0&&z11>0))return null;
+    return z00*(1-u)*(1-v)+z10*u*(1-v)+z01*(1-u)*v+z11*u*v;};
+  let top=0;for(let o=1;o<n2*n2;o++)if(Z[o]>Z[top])top=o;const tx0=X[top],ty0=Y[top];
+  for(let k8=0;k8<8;k8++){const an=(22.5+45*k8)*Math.PI/180,sx=Math.sin(an),sy=Math.cos(an);let prev=null;
+    for(let st=0;st<=60;st++){const r=R*st/60,x=tx0+sx*r,y=ty0+sy*r;if(Math.hypot(x,y)>R)break;const z=zAt(x,y);if(z==null)break;
+      if(prev){const e=20,zx=(zAt(x+e,y)??z)-(zAt(x-e,y)??z),zy=(zAt(x,y+e)??z)-(zAt(x,y-e)??z),nx=-zx/(2*e),ny=-zy/(2*e),nl=Math.hypot(nx,ny,1);
+        if(z-G.zmin>8)LN.push([prev[0],prev[1],prev[2],x,y,z,3,nx/nl,ny/nl,1/nl]);}prev=[x,y,z];}}
+  return cur._lp={g:G,X,Y,Z,T,LN};}
 function peakRender(cv){if(cv._pk)cancelAnimationFrame(cv._pk.raf);const st={yaw:2.4,drag:false,raf:0,last:0};cv._pk=st;
   const dpr=Math.min(3,window.devicePixelRatio||1),W0=cv.clientWidth||320,H0=cv.clientHeight||260;cv.width=W0*dpr;cv.height=H0*dpr;
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
@@ -21424,10 +21445,20 @@ function peakRender(cv){if(cv._pk)cancelAnimationFrame(cv._pk.raf);const st={yaw
       const rx=nx*cyw-ny*syw,ry=nx*syw+ny*cyw,sh=.62+.48*Math.max(0,(rx*L0[0]+ry*L0[1]+nz*L0[2])/nl/Ln);
       const pr=k=>{const x=LP.X[k],y=LP.Y[k],z=((LP.Z[k]||G.zmin)-G.zmin)*EX,X=x*cyw-y*syw,Y=x*syw+y*cyw;return [cx+X*sc,cy-(z*cp+Y*sp)*sc,Y*cp-z*sp];};
       const A=pr(a),B=pr(b),Cc=pr(c);F.push([A,B,Cc,(A[2]+B[2]+Cc[2])/3,sh,t.c]);}
+    // the lines go into the same depth order as the facets (a hair in front),
+    // so the far side of the mountain hides its own lines
+    const prj=(x,y,z0)=>{const z=(z0-G.zmin)*EX,X=x*cyw-y*syw,Y=x*syw+y*cyw;return [cx+X*sc,cy-(z*cp+Y*sp)*sc,Y*cp-z*sp];};
+    // only on slopes that face the viewer (the far side keeps its lines hidden)
+    for(const l of LP.LN){const nyr=l[7]*syw+l[8]*cyw,nzr=l[9]*EX;if(-nyr*cp+nzr*sp<=0.02)continue;
+      const A=prj(l[0],l[1],l[2]),B=prj(l[3],l[4],l[5]);F.push([A,B,null,(A[2]+B[2])/2-140,0,l[6]]);}
     F.sort((x,y)=>y[3]-x[3]);
-    for(const f of F){const c=f[5],sh=f[4],col='rgb('+Math.min(255,c[0]*sh|0)+','+Math.min(255,c[1]*sh|0)+','+Math.min(255,c[2]*sh|0)+')';
+    for(const f of F){
+      if(!f[2]){const k=f[5];g.beginPath();g.moveTo(f[0][0],f[0][1]);g.lineTo(f[1][0],f[1][1]);
+        g.strokeStyle=k===3?'rgba(255,255,255,.9)':k===2?'rgba(16,28,44,.55)':'rgba(16,28,44,.26)';g.lineWidth=k===3?1.3:k===2?.95:.6;g.stroke();continue;}
+      const c=f[5],sh=f[4],col='rgb('+Math.min(255,c[0]*sh|0)+','+Math.min(255,c[1]*sh|0)+','+Math.min(255,c[2]*sh|0)+')';
+      // no mesh: each facet's edge in its own colour (closes the hairline gaps)
       g.beginPath();g.moveTo(f[0][0],f[0][1]);g.lineTo(f[1][0],f[1][1]);g.lineTo(f[2][0],f[2][1]);g.closePath();
-      g.fillStyle=col;g.fill();g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=.5;g.stroke();}
+      g.fillStyle=col;g.fill();g.strokeStyle=col;g.lineWidth=.7;g.stroke();}
     // the summit: marker and name
     const t=G.top,tx=P[t*3],ty=P[t*3+1];g.fillStyle='#15202E';g.beginPath();g.moveTo(tx,ty-3);g.lineTo(tx-5,ty-11);g.lineTo(tx+5,ty-11);g.closePath();g.fill();
     g.font='750 11.5px '+ff;g.lineWidth=3;g.strokeStyle='rgba(255,255,255,.95)';const lab=Math.round(G.zmax)+' m';
