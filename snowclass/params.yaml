@@ -1,0 +1,67 @@
+# Parameter der Schneeklassen-Engine. Alle Schwellen an einer Stelle, damit
+# die Kalibrierung gegen die Meldungen nur diese Datei aendert.
+
+engine:
+  lapse_rate: -0.0065          # K/m, Temperatur auf die Zellhoehe
+  snow_t_all: 0.5              # degC: darunter faellt alles als Schnee
+  rain_t_all: 2.0              # degC: darueber alles als Regen
+  # Schmelze, erweitertes Temperatur-Index-Modell (Pellicciotti 2005)
+  melt_tf: 0.05                # mm w.e. / h / K
+  melt_srf: 0.0094             # mm w.e. / h / (W/m2)
+  melt_offset: 0.35            # mm/h Waermeverlust (Ausstrahlung), gegen Schmelze
+  albedo_fresh: 0.88
+  albedo_old: 0.55
+  albedo_decay_h: 120          # e-Faltung der Albedo mit dem Alter der Oberflaeche
+  # Wiedergefrieren
+  refreeze_gain: 1.0           # Anteil der negativen Energiebilanz, der Wasser gefriert
+  lwc_hold: 3.0                # mm: so viel Wasser haelt die Oberflaeche
+  lwc_drain: 0.15              # Anteil des Ueberschusses, der pro Stunde versickert
+  wet_cm_per_mm: 0.35          # cm Eindringtiefe pro mm Schmelz-/Regenwasser
+  wet_phase_mm: 1.0            # ab so viel Wasser gilt die Oberflaeche als nass geworden
+  mf_min_depth_cm: 1.5         # so tief muss sie nass gewesen sein, damit ein Firn-Zyklus zaehlt
+  wet_depth_max: 30.0          # cm
+  # Neuschnee und Setzung
+  new_density_min: 68.0        # kg/m3 (Hedstrom & Pomeroy 1998)
+  settle_per_h: 0.004          # Setzung des Neuschnees pro Stunde (bei 0 degC)
+  soft_efold_h: 240            # weicher Schnee wird mit der Zeit tragfaehig (~10 Tage, warm schneller)
+  new_snow_efold_h: 72         # Neuschnee "altert" (zaehlt nach ~3 Tagen kaum mehr als neu)
+  bulk_density_target: 330.0   # kg/m3, Altschnee
+  bulk_settle_h: 240.0         # Zeitkonstante bis dahin
+  surface_reset_cm: 8.0        # so viel Neuschnee begraebt Kruste/Firn -> neue Oberflaeche
+  snowfall_event_cm_h: 0.2     # ab hier zaehlt eine Stunde als Schneefall
+  # Wind
+  wind_ref_height_gain: 0.0004 # +0.04 % Wind pro m ueber dem Wetterpunkt
+  wind_exposure_gain: 0.35     # Luv/Grat-Verstaerkung (ueber Sx)
+  wind_threshold_fresh: 5.0    # m/s: Neuschnee wird ab hier verfrachtet
+  wind_threshold_old: 9.0      # m/s: alter Schnee
+  wind_threshold_age_h: 72     # in dieser Zeit steigt die Schwelle
+  wind_drift_gain: 0.025       # Umverteilung des Schneefalls pro Grad Sx
+  wind_erode_cm_per_ms_h: 0.08 # cm Neuschnee, die pro (m/s ueber Schwelle) und h weg/gepresst werden
+  max_slope_snow: 50.0         # Grad: steiler haelt kein Schnee -> keine Aussage
+  # Niederschlag aus Talstationen: Zuschlag mit der Hoehe
+  precip_gradient_per_100m: 0.06
+  precip_factor_max: 2.0
+
+rules:
+  # Schneehoehe
+  hs_free: [5.0, 15.0]         # cm: Rampe schneefrei -> Schnee
+  # Oberflaechenwasser (mm), nass vs. trocken
+  wet: [1.0, 3.0]
+  very_wet: [6.0, 12.0]        # durchnaesst -> Nassschnee statt Firn
+  # Kruste
+  crust: [0.5, 2.0]            # cm: ab wann eine Kruste da ist
+  crust_thick: [3.0, 6.0]      # cm: ab wann sie traegt (Hart/Eis)
+  soft_below: [5.0, 15.0]      # cm weicher Schnee unter der Kruste -> bricht
+  # Schmelz-Gefrier-Zyklen bis Firn
+  mf_cycles: [1.0, 2.0]
+  # Powder
+  new_snow: [5.0, 15.0]        # cm
+  powder_age_h: [48.0, 96.0]   # Stunden seit dem letzten Schneefall
+  # Wind
+  wind_work: [8.0, 25.0]       # (m/s ueber Schwelle) * h seit Neuschnee
+  # Klassen, die sonst gleichauf liegen: kleine Vorrangstufen
+  priority: {snow_free: 0.03, wet_snow: 0.02, firn: 0.02, breakable_crust: 0.015,
+             hard_ice: 0.01, fresh_powder: 0.01, wind_pressed: 0.005, compact: 0.0}
+
+output:
+  local_hours: [8, 12, 16]     # Morgen, Mittag, Abend (Europe/Zurich)
