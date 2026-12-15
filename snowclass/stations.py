@@ -73,36 +73,53 @@ def _kinds_for(since: datetime | None, until: datetime | None) -> list[tuple[str
     return kinds
 
 
+_PARSED: dict = {}
+
+
+def _parse(a: str, kind: str, age: float, years: frozenset | None, cache_dir: Path) -> dict:
+    """var -> {t: Wert} einer Datei, nur die gewuenschten Jahre; im Prozess zwischengespeichert."""
+    key = (a, kind, years)
+    if key in _PARSED:
+        return _PARSED[key]
+    data = {k: {} for k in COLS}
+    try:
+        txt = _get(URL.format(a=a.lower(), kind=kind), cache_dir / f"{a.lower()}_{kind}.csv", age)
+    except Exception:                                           # Datei fehlt fuer diese Station
+        txt = ""
+    for r in csv.DictReader(io.StringIO(txt), delimiter=";"):
+        ts = r.get("reference_timestamp") or ""
+        if years is not None and ts[6:10] not in years:
+            continue
+        try:
+            t = datetime.strptime(ts, "%d.%m.%Y %H:%M").replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+        for k, c in COLS.items():
+            v = (r.get(c) or "").strip()
+            if v:
+                data[k][t] = float(v)
+    _PARSED[key] = data
+    return data
+
+
 def load_stations(abbrs: list[str], cache_dir: Path, since: datetime | None = None,
                   until: datetime | None = None) -> list[StationSeries]:
     """Stuendliche SMN-Reihen. Mit since/until auch Vorjahre (historische Dateien),
     nur Zeilen in diesem Zeitraum werden gelesen."""
     meta = station_meta(cache_dir)
     cache_dir = Path(cache_dir) / "smn"
-    years = None if since is None else {str(y) for y in range(since.year, (until or since).year + 1)}
+    years = None if since is None else frozenset(str(y) for y in range(since.year, (until or since).year + 1))
     out = []
     for a in abbrs:
         m = meta[a.upper()]
         data = {k: {} for k in COLS}
         for kind, age in _kinds_for(since, until):
-            try:
-                txt = _get(URL.format(a=a.lower(), kind=kind), cache_dir / f"{a.lower()}_{kind}.csv", age)
-            except Exception:                                   # Datei fehlt fuer diese Station
-                continue
-            for r in csv.DictReader(io.StringIO(txt), delimiter=";"):
-                ts = r.get("reference_timestamp") or ""
-                if years is not None and ts[6:10] not in years:
-                    continue
-                try:
-                    t = datetime.strptime(ts, "%d.%m.%Y %H:%M").replace(tzinfo=timezone.utc)
-                except ValueError:
-                    continue
-                if (since and t <= since) or (until and t > until):
-                    continue
-                for k, c in COLS.items():
-                    v = (r.get(c) or "").strip()
-                    if v:
-                        data[k][t] = float(v)
+            for k, d in _parse(a, kind, age, years, cache_dir).items():
+                if since is None and until is None:
+                    data[k].update(d)
+                else:
+                    data[k].update({t: v for t, v in d.items()
+                                    if (since is None or t > since) and (until is None or t <= until)})
         out.append(StationSeries(abbr=a.upper(), elev=float(m["station_height_masl"]),
                                  east=float(m["station_coordinates_lv95_east"]),
                                  north=float(m["station_coordinates_lv95_north"]), data=data))
