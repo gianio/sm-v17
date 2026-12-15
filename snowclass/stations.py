@@ -53,20 +53,51 @@ def _get(url: str, cache: Path, max_age_h: float) -> str:
     return r.content.decode("latin-1")
 
 
-def load_stations(abbrs: list[str], cache_dir: Path) -> list[StationSeries]:
+def station_meta(cache_dir: Path) -> dict:
     cache_dir = Path(cache_dir) / "smn"
-    meta = {r["station_abbr"]: r for r in csv.DictReader(
+    return {r["station_abbr"]: r for r in csv.DictReader(
         io.StringIO(_get(META, cache_dir / "meta.csv", 24 * 7)), delimiter=";")}
+
+
+def _kinds_for(since: datetime | None, until: datetime | None) -> list[tuple[str, float]]:
+    """Welche Dateien den Zeitraum abdecken: historisch (Jahrzehnt), recent (laufendes Jahr), now."""
+    now = datetime.now(timezone.utc)
+    if since is None:
+        return [("recent", 6), ("now", 0.5)]
+    kinds = []
+    for dec in range(since.year // 10 * 10, (until or now).year // 10 * 10 + 1, 10):
+        if dec <= now.year - 1:
+            kinds.append((f"historical_{dec}-{dec + 9}", 24 * 30))
+    if (until or now).year >= now.year:
+        kinds += [("recent", 6), ("now", 0.5)]
+    return kinds
+
+
+def load_stations(abbrs: list[str], cache_dir: Path, since: datetime | None = None,
+                  until: datetime | None = None) -> list[StationSeries]:
+    """Stuendliche SMN-Reihen. Mit since/until auch Vorjahre (historische Dateien),
+    nur Zeilen in diesem Zeitraum werden gelesen."""
+    meta = station_meta(cache_dir)
+    cache_dir = Path(cache_dir) / "smn"
+    years = None if since is None else {str(y) for y in range(since.year, (until or since).year + 1)}
     out = []
     for a in abbrs:
         m = meta[a.upper()]
         data = {k: {} for k in COLS}
-        for kind, age in (("recent", 6), ("now", 0.5)):
-            txt = _get(URL.format(a=a.lower(), kind=kind), cache_dir / f"{a.lower()}_{kind}.csv", age)
+        for kind, age in _kinds_for(since, until):
+            try:
+                txt = _get(URL.format(a=a.lower(), kind=kind), cache_dir / f"{a.lower()}_{kind}.csv", age)
+            except Exception:                                   # Datei fehlt fuer diese Station
+                continue
             for r in csv.DictReader(io.StringIO(txt), delimiter=";"):
+                ts = r.get("reference_timestamp") or ""
+                if years is not None and ts[6:10] not in years:
+                    continue
                 try:
-                    t = datetime.strptime(r["reference_timestamp"], "%d.%m.%Y %H:%M").replace(tzinfo=timezone.utc)
-                except (KeyError, ValueError):
+                    t = datetime.strptime(ts, "%d.%m.%Y %H:%M").replace(tzinfo=timezone.utc)
+                except ValueError:
+                    continue
+                if (since and t <= since) or (until and t > until):
                     continue
                 for k, c in COLS.items():
                     v = (r.get(c) or "").strip()
@@ -95,8 +126,10 @@ class StationDownscaler:
     """Gleiche Schnittstelle wie weather.Downscaler: .times, .hour(h)."""
 
     def __init__(self, stations: list[StationSeries], terrain, roles: dict, params: dict,
-                 start: datetime):
+                 start: datetime, end: datetime | None = None):
         last = min(max(st.data["T"]) for st in stations if st.data["T"])
+        if end is not None:
+            last = min(last, end)
         n = int((last - start).total_seconds() // 3600)
         self.times = [start + timedelta(hours=k + 1) for k in range(n)]
         self.last = self.times[-1]
@@ -109,9 +142,24 @@ class StationDownscaler:
         by = {st.abbr: st for st in stations}
 
         def stack(role, var):
-            ss = [by[a.upper()] for a in roles[role] if any(by[a.upper()].data[var].values())]
-            ss.sort(key=lambda s: s.elev)
-            return np.array([s.elev for s in ss]), np.stack([_series(s, var, self.times) for s in ss])
+            ss, xs = [], []
+            for a in roles[role]:
+                st = by.get(a.upper())
+                if st is None or not st.data[var]:
+                    continue
+                x = _series(st, var, self.times)
+                if np.isnan(x).mean() < 0.5:                   # mindestens die Haelfte gemessen
+                    ss.append(st)
+                    xs.append(np.nan_to_num(x, nan=float(np.nanmean(x))))
+            if not ss:                                          # Rolle leer: alle Stationen mit Daten
+                if role == "all":
+                    raise ValueError(f"keine Station mit {var}")
+                return stack("all", var)
+            order = np.argsort([s.elev for s in ss])
+            return (np.array([ss[i].elev for i in order], np.float32),
+                    np.stack([xs[i] for i in order]))
+
+        roles = {**roles, "all": [st.abbr for st in stations]}
 
         self.zT, self.T = stack("temperature", "T")
         self.zRH, self.RH = stack("temperature", "RH")
