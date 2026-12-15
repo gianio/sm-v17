@@ -9,6 +9,6 @@ ordnet sie einer der 8 Klassen zu, die man in der App melden kann.
     weather.py  stuendliches Wetter (Open-Meteo oder synthetisch) -> pro Zelle
     solar.py    Sonnenstand, Strahlung auf dem geneigten Hang
     engine.py   Zustand der Oberflaeche, Stunde fuer Stunde
-    rules.py    DIE REGELN: Zustand -> Klasse (+ Konfidenz, 2. Klasse)
+    rulebook.py DAS REGELWERK: ~30 Bergfuehrer-Heuristiken -> Klasse + Begruendung
     export.py   GeoTIFF, PNG-Overlay, manifest.json, preview.html
 """

@@ -56,10 +56,12 @@
     <div class="leg" id="legend"></div>
     <h3>Deckkraft</h3>
     <input type="range" id="op" min="0" max="100" value="65" style="width:100%">
+    <h3>Begründungen in diesem Bild</h3>
+    <div id="rulebox" style="font-size:12px"></div>
     <h3>Hinweis</h3>
     <div class="sub" style="font-size:12px;color:var(--mute)">
-      Klick in die Karte: Klasse, Konfidenz, zweitbeste Klasse, Gelände.
-      Gestrichelte Tage = Prognose. Vergangene Tage = Rekonstruktion aus Modellanalyse.
+      Klick in die Karte: Klasse, Regel mit Begründung, Konfidenz, zweitbeste Klasse, Gelände.
+      Gestrichelte Tage = Prognose. Vergangene Tage = aus Messungen rekonstruiert.
       Grau-transparent = zu steil (&gt; 50°), keine Aussage.
     </div>
   </aside>
@@ -72,6 +74,7 @@ const TOD_ORDER = ["08", "12", "16"];
 const TZ = {timeZone: "Europe/Zurich"};
 const ASP = ["N","NO","O","SO","S","SW","W","NW"];
 const L_ = D.legend;
+const RULE = Object.fromEntries(D.rules.map(r => [r.id, r]));
 document.getElementById("title").textContent = "Schneeklassen · " + D.region_name;
 document.getElementById("sub").textContent =
   `${D.res_m} m Raster · Wetter: ${D.weather} · Stand ${new Date(D.created_utc).toLocaleString("de-CH", {...TZ, dateStyle:"short", timeStyle:"short"})} · Engine v${D.version}`;
@@ -114,9 +117,10 @@ map.on("click", async e => {
   let html;
   if (p[0] === D.nodata) html = "<b>Keine Aussage</b> (zu steil / Fels)";
   else {
-    const c = L_[p[0]], s = L_[p[1]];
-    html = `<b>${c.emoji} ${c.label}</b><br>Konfidenz ${(p[2] / 2.55).toFixed(0)} %` +
-      (s ? `<br>danach: ${s.emoji} ${s.label}` : "");
+    const c = L_[p[0] & 7], s = L_[(p[0] >> 3) & 7], r = RULE[p[1]];
+    html = `<b>${c.emoji} ${c.label}</b> <span style="color:#64748b">· Konfidenz ${(p[2] / 2.55).toFixed(0)} %</span>` +
+      (r ? `<div style="margin-top:4px"><b>${r.group}${r.id} ${r.name}</b><br><span style="font-size:12px">${r.text}</span></div>` : "") +
+      (s ? `<div style="margin-top:4px;color:#64748b">danach: ${s.emoji} ${s.label}</div>` : "");
   }
   if (t) html += `<br><span style="color:#64748b">${t[0] * 256 + t[1]} m · ${ASP[t[2] >> 5]} · ${(t[2] & 31) * 2}°</span>`;
   L.popup().setLatLng(e.latlng).setContent(html).openOn(map);
@@ -157,6 +161,12 @@ function render() {
       `<div class="sw" style="background:rgb(${c.rgb})"></div><div>${c.emoji} ${c.label}</div>` +
       `<div class="pct">${(100 * (f.share[c.key] || 0)).toFixed(0)} %</div>`);
   });
+  const rb = document.getElementById("rulebox");
+  rb.innerHTML = Object.entries(f.rule_share).filter(([k]) => RULE[k]).sort((a, b) => b[1] - a[1]).slice(0, 10)
+    .map(([k, v]) => { const r = RULE[k], c = L_.find(x => x.key === r.class);
+      return `<details style="margin:3px 0"><summary style="cursor:pointer"><span class="sw" style="display:inline-block;width:10px;height:10px;background:rgb(${c.rgb})"></span> ` +
+             `${r.group}${r.id} ${r.name} <span class="pct">${(100 * v).toFixed(0)} %</span></summary>` +
+             `<div style="color:var(--mute);padding:3px 0 3px 16px">${r.text}</div></details>`; }).join("");
   renderProbes(i);
 }
 
@@ -173,8 +183,15 @@ function renderProbes(cur) {
     h += `<tr><td>${n}</td>`;
     D.frames.forEach((f, i) => {
       const p = f.probes[n], c = L_[p.class];
-      const tip = c ? `${c.label} (${Math.round(p.conf * 100)}%)\nSchneehöhe ${p.hs_cm} cm · Neuschnee ${p.new_cm} cm · weich ${p.soft_cm} cm\n` +
-        `seit Schneefall ${p.age_h} h · Windarbeit ${p.wind_work}\nWasser ${p.lwc_mm} mm · Kruste ${p.crust_cm} cm · Zyklen ${p.mf_cycles}` : "keine Aussage";
+      const KIND = ["–", "Sonne/Schmelze", "Regen", "Wind"];
+      const rules = (p.rules || []).map(([id, a]) => `  ${RULE[id] ? RULE[id].group + id + " " + RULE[id].name : id}: ${a}`).join("\n");
+      const tip = c ? `${c.label} (${Math.round(p.conf * 100)}%) – ${RULE[p.rule] ? RULE[p.rule].name : ""}\n` +
+        `Regeln:\n${rules}\n` +
+        `Schnee ${p.hs_cm} cm · locker ${p.loose_cm} cm @ ${p.loose_rho} kg/m³ · Neuschnee 72h ${p.new72_cm} cm · Alter ${p.age_h} h\n` +
+        `Kruste ${p.crust_cm} cm (${KIND[p.crust_kind]}) · darauf ${p.crust_depth} cm · weich darunter ${p.soft_below} cm\n` +
+        `Wasser ${p.lwc_mm} mm · nass ${p.wet_cm} cm · Zyklen ${p.mf_cycles} · Nachtfrost ${p.frz12}\n` +
+        `Wind: Sturmstunden ${p.storm_h} · Exposition ${p.expo_tr} · abgelagert ${p.drift_cm} / abgetragen ${p.erode_cm} cm\n` +
+        `umgewandelt ${p.facet} · Reif ${p.hoar} · T ${p.T}° · Q ${p.Q} W/m² · Sonne ${p.sw} W/m² · Wind ${p.u} m/s` : "keine Aussage";
       const bl = f.tag.endsWith('_08') ? 'border-left:1px solid #334155;' : '';
       h += `<td class="c${i === cur ? ' cur' : ''}" title="${tip}" style="${bl}background:${c ? `rgba(${c.rgb},.85)` : '#333'}">${c ? c.emoji : "–"}</td>`;
     });

@@ -28,7 +28,7 @@ python run_snowclass.py --offline           # synthetisches Wetter, ohne Netz
 python tools/test_snowclass.py              # Szenario-Tests aller Klassen
 ```
 
-Laufzeit Grüsch (240 × 240 Zellen, 1. Oktober bis heute, stündlich): ~30 s.
+Laufzeit Grüsch (240 × 240 Zellen, 1. Oktober bis heute, stündlich): ~80 s.
 Ausgabe in `outputs/snowclass/gruesch/` (git-ignoriert):
 
 - `preview.html`: eigenständige Karte auf der swisstopo-Winterkarte mit Tagen,
@@ -36,63 +36,45 @@ Ausgabe in `outputs/snowclass/gruesch/` (git-ignoriert):
 - `manifest.json`: Bounds (LV95 + WGS84), Zeitpunkte (`past`/`forecast`),
   Legende, Anteile pro Klasse. Das ist das Einzige, was die App lesen muss.
 - `layers/class_<datum>_<HH>.png`: RGBA-Overlay WGS84 (Leaflet `imageOverlay`)
-- `layers/data_<…>.png`: R = Klasse, G = zweitbeste Klasse, B = Konfidenz × 255
+- `layers/data_<…>.png`: R = Klasse | zweitbeste Klasse << 3, G = Regel-ID, B = Konfidenz × 255
 - `layers/class_<…>.tif`: GeoTIFF LV95, uint8 mit Farbtabelle (QGIS)
 
 ## Aufbau
 
 ```
 terrain.py    swissALTIRegio (10 m COG) -> 50 m: Neigung, Exposition,
-              Horizont (24 Richtungen, 6 km), Himmelssicht, Winstral-Sx (8 Windrichtungen)
+              Horizont (24 Richtungen, 6 km), Himmelssicht, Winstral-Sx 300 m + 100 m
+              (8 Windrichtungen), TPI 100/500 m (Rinne, Mulde, Kamm), Rauigkeit aus 10 m
 stations.py   GEMESSENES Wetter: SwissMetNet (MeteoSwiss OGD), stündlich bis jetzt
               Temperatur/Feuchte als Höhenprofil (Inversionen!), Niederschlag Schiers
               + Höhenzuschlag, Wind Arosa/Weissfluhjoch, Strahlung -> Direkt/Diffus
 weather.py    Prognose: Open-Meteo (IDW + Temperaturgradient); Composite = Messung,
               danach Prognose; synthetisches Wetter für --offline
 solar.py      Sonnenstand, Strahlung auf dem Hang mit Schatten
-engine.py     Zustand der OBERFLÄCHE pro Zelle, Stunde für Stunde
-rules.py      Zustand -> Klasse (+ Konfidenz, zweitbeste Klasse)
+engine.py     Zustand der OBERFLÄCHE pro Zelle, Stunde für Stunde (Energiebilanz,
+              Wind, Krusten, Firnzyklen, Reif, Kälteumwandlung)
+rulebook.py   DAS REGELWERK: 37 Heuristiken -> Klasse + Begründung + Konfidenz
+make_doc.py   erzeugt REGELWERK.md aus den Regeln
 export.py     GeoTIFF, PNG, manifest.json, preview.html
 params.yaml   alle Schwellen und Faktoren (die Kalibrierung ändert nur diese Datei)
 regions.yaml  Ausschnitte (Grüsch: LV95 2763–2775 / 1197–1209 km, 50 m, Stationen)
 ```
 
-### Zustand pro Zelle (`engine.py`)
+### Regelwerk
 
-Kein Schneedeckenmodell, nur das, was die Oberfläche bestimmt: Schneehöhe und
-Wasserwert, lockerer Neuschnee (setzt sich, altert, wird vom Wind gepresst oder
-von Schmelze verbraucht), weicher Schnee darunter, Stunden seit dem Schneefall,
-Windarbeit seit dem Neuschnee, Wasser in der Oberfläche, Kruste,
-Schmelz-Gefrier-Zyklen.
+Das ausführliche Regelwerk steht in **[`REGELWERK.md`](REGELWERK.md)**. Es enthält 37 benannte
+Heuristiken in 8 Gruppen, wie ein Bergführer sie prüft, mit Begründung, Bedingungen,
+den Grössen der Engine, Quellen und den getesteten Szenarien. Es wird aus dem Code
+erzeugt (`python -m snowclass.make_doc`) und kann darum nicht veralten.
 
-Energie mit erweitertem Temperatur-Index (Pellicciotti 2005): Lufttemperatur
-plus Strahlung auf dem Hang mal (1 − Albedo), Albedo altert mit der Oberfläche.
-Ist die Bilanz negativ, gefriert das Wasser. Ganz gefroren wird es zur Kruste.
-Ein Firn-Zyklus zählt erst, wenn die Oberfläche ≥ 1.5 cm tief nass war
-(Sonnenharsch im Dezember ist kein Firn). ≥ 8 cm Neuschnee begraben Kruste und
-Zyklen, und es entsteht eine neue Oberfläche.
+Kurz: `engine.py` führt pro Zelle stündlich mit, was mit der Oberfläche passiert:
+- Energiebilanz mit Sonne am Hang, Ausstrahlung, Wind und trockener Luft
+- Windtransport mit Luv, Lee, Rinnen und Mulden
+- Krusten aus Sonne, Regen oder Wind
+- Firnzyklen, Durchfrieren in der Nacht, Kälteumwandlung, Oberflächenreif
 
-### Regeln (`rules.py`)
-
-```
-kein Schnee ............................................ Schneefrei
-Oberfläche NASS
-    >= 2 Schmelz-Gefrier-Zyklen auf tragender Basis ..... Firn
-    sonst (erstes Antauen, oder durchnässt) ............. Nassschnee
-Oberfläche GEFROREN mit Kruste
-    dünne Kruste über weichem Schnee .................... Bruchharsch
-    dicke Kruste oder nichts Weiches darunter ........... Hart/Eis
-Oberfläche TROCKEN, ohne Kruste
-    Wind hat seit dem Neuschnee gearbeitet .............. Windgepresst
-    >= ~10 cm Neuschnee, jünger als ~3 Tage ............. Frischer Powder
-    sonst (gesetzter Altschnee) ......................... Kompakt/Race
-```
-
-Jede Bedingung ist eine weiche Rampe (`[a, b]` in `params.yaml → rules`).
-Daraus folgt ein Score pro Klasse, die Konfidenz ist der Abstand zur zweiten.
-Die **Tageszeit** braucht keine eigene Regel: Derselbe Südhang ist am Morgen
-Hart/Eis, am Mittag Firn und am Abend Nassschnee, weil der Zustand stündlich
-weiterläuft.
+`rulebook.py` liest diesen Zustand und entscheidet Klasse, Begründung (Regel-ID im Pixel)
+und Konfidenz.
 
 ## Grenzen des MVP (ehrlich)
 
