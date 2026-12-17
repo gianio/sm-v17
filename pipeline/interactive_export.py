@@ -13172,7 +13172,12 @@ const VA_HI_Z=9, VA_TERR_Z=12;
 // and came out patchy zoomed out -- the device draws them from zoom 7 on
 // (there are only a few tiles then); Schneetyp keeps its frame / service tiles.
 function vaHiZ(){return 7;}   // every snow-type view: drawn by the device from zoom 7 (one rendering at every zoom)
-function vaHiZSync(){if(!vaHi)return;const z=vaHiZ();if(vaHi.options.minZoom!==z){vaHi.options.minZoom=z;try{if(vaHi._map)vaHi.redraw();}catch(e){}}}
+function vaHiZSync(){if(!vaHi)return;const z=vaHiZ();if(vaHi.options.minZoom!==z){vaHi.options.minZoom=z;try{if(vaHi._map)vaHiRelevel();}catch(e){}}}
+// Rebuild the tile levels at a WHOLE zoom. GridLayer.redraw() takes the map's
+// zoom unrounded (zoomSnap 0): tiles were asked for at zoom «8.58», which do
+// not exist -- the terrain came back 404 and a third of the tiles fell back to
+// the coarse frame, a different picture on every device.
+function vaHiRelevel(){if(!vaHi||!vaHi._map)return;vaHi._removeAllTiles();vaHi._tileZoom=undefined;vaHi._resetView();}
 // tile canvas size: the terrain tile's own detail zoomed out (one terrain
 // pixel per canvas pixel at 192 of 256), 128 at zoom 10-11, 192 at 12
 function vaTileS(z){return z>=VA_TERR_Z?192:z>=10?128:192;}
@@ -13455,7 +13460,7 @@ function vaHiCachePut(k,px){
   while(vaHiCacheB>(KB_>1?48e6:24e6)&&vaHiCache.size){const k0=vaHiCache.keys().next().value;vaHiCacheB-=vaHiCache.get(k0).length;vaHiCache.delete(k0);}
 }
 function vaHiTile(c,S,tag,layer,prio,stale){
-  if(!vaPk||!tag)return Promise.resolve(null);
+  if(!vaPk||!tag||!c||!Number.isInteger(c.z))return Promise.resolve(null);
   const k=vaHiCKey(tag,layer,c,S);
   if(vaHiCache.has(k)){const px=vaHiCache.get(k);vaHiCache.delete(k);vaHiCache.set(k,px);return Promise.resolve(px);}
   return vaHiQueue({c,S,tag,layer,prio:prio||0,stale}).then(px=>{
@@ -17322,6 +17327,11 @@ const CvTiles=L.GridLayer.extend({
     try{g.drawImage(src,x0,y0,x1-x0,y1-y0,(p0.x+x0/kx-tx)*f,(p0.y+y0/ky-ty)*f,(x1-x0)/kx*f,(y1-y0)/ky*f);}catch(e){}},
   refresh(){if(!this._map)return;for(const k in this._tiles){const t=this._tiles[k];if(t&&t.el)this._paint(t.el,t.coords);}}
 });
+// Leaflet's GridLayer.redraw() sets the tile zoom from the map's zoom WITHOUT
+// rounding (the map has zoomSnap 0), so after a redraw tiles were requested
+// at zoom 8.58 -- which no tile source has. Rebuild through _resetView, which
+// rounds like every normal view change does.
+L.GridLayer.prototype.redraw=function(){if(this._map){this._removeAllTiles();this._tileZoom=undefined;this._resetView();}return this;};
 {const _uo=L.ImageOverlay.prototype._updateOpacity;L.ImageOverlay.prototype._updateOpacity=function(){_uo.call(this);
   try{if(this._image)this._image.style.display=this.options.opacity>0?'':'none';}catch(e){}};}
 let raster=new CvTiles(cv,[[laMin,loMin],[laMax,loMax]],{opacity:.94,className:'raster-smooth'}).addTo(map);
