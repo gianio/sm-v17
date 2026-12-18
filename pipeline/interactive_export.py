@@ -7468,12 +7468,21 @@ html body.ui-simple.nav-vis:not(.nav-screen):not(.sim-home):not(.ly-open):not(.i
 html body.ui-simple #rvFab span{display:none}
 html body.ui-simple #rvFab svg{width:19px;height:19px}
 .rk-dir{margin-bottom:6px}
-.tn-hd2 b{font:850 21px/1.15 var(--font-d,inherit);letter-spacing:-.01em}.tn-hd2 span{display:block;margin-top:2px;font-size:12.5px;color:#4E6A8C}
+.tn-hd2 .ts-hd-b{flex-wrap:nowrap!important;flex-direction:row!important;gap:8px!important}.tn-hd2 .fav-lbl{display:none!important}.tn-hd2 .ts-star,.tn-hd2 .ts-x{flex:none!important;width:40px!important;min-width:40px!important;height:40px!important;padding:0!important;display:grid!important;place-items:center!important;border-radius:50%!important}
+.tn-hd2{margin:-2px -6px 10px;padding:14px 14px 14px!important;border-radius:20px;background:linear-gradient(135deg,#0E4C9A 0%,#1E6FD9 55%,#3E9BE8 100%);color:#fff;position:relative;overflow:hidden}
+.tn-hd2::before{content:'';position:absolute;inset:0;background-image:var(--topo-d);background-size:360px 260px;opacity:.9;pointer-events:none}
+.tn-hd2>*{position:relative}.tn-hd2 span{color:rgba(255,255,255,.85)!important}
+.tn-hd2 .ts-star,.tn-hd2 .ts-x{background:rgba(255,255,255,.18)!important;color:#fff!important;border:0!important}
+.tn-hd2 b{color:#fff;font:850 21px/1.15 var(--font-d,inherit);letter-spacing:-.01em}.tn-hd2 span{display:block;margin-top:2px;font-size:12.5px;color:#4E6A8C}
 .tn-vw{display:block;grid-column:1/-1;font-style:normal;font-size:11.5px;color:#7A5AD0;margin-top:2px}.tn-vw::before{content:'👀 '}
 .sh-fold h2{cursor:pointer;user-select:none}.sh-fold .sh-fc{font-style:normal;margin-left:6px;color:#4E6A8C;font-size:20px;line-height:1;transition:transform .18s;display:inline-block}
 .sh-fold.open .sh-fc{transform:rotate(90deg)}
 .sh-tot2{display:flex;gap:12px;margin-top:3px;font-size:12px;color:#4E6A8C}.sh-tot2 b{color:#15202E;font:800 13px var(--font-d,inherit)}
-.sh-wk7{height:60px;gap:5px}.sh-wk7 span{width:26px}.sh-wk7 i{font-style:normal;font:700 9.5px/1 var(--font-d,inherit);color:#4E6A8C;min-height:10px}
+.sh-arow .sh-n{flex:1;min-width:0}
+.sh-wk7{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));width:100%;height:auto!important;gap:4px!important;margin-top:10px!important;align-items:end}
+.sh-wk7 span{width:auto!important;height:68px!important;border-radius:10px;padding:4px 0 4px}
+.sh-wk7 span.now{background:#FDECEC}
+.sh-wk7 u{width:60%!important;max-width:26px;border-radius:5px 5px 2px 2px!important}.sh-wk7 i{font-style:normal;font:700 9.5px/1 var(--font-d,inherit);color:#4E6A8C;min-height:10px}
 .sh-wk7 span.past u{opacity:.55}.sh-wk7 span.now small{color:#E5484D;font-weight:900;font-size:11px}
 .sh-test{display:flex;align-items:baseline;gap:8px;margin:-6px 0 14px;padding:9px 12px;border-radius:12px;background:#FFF4D6;color:#5C4400;font-size:12.5px;line-height:1.35}
 .sh-test b{flex:none;padding:2px 7px;border-radius:999px;background:#F5B700;color:#2B2000;font:800 11px/1.3 var(--font-d,inherit);text-transform:uppercase;letter-spacing:.03em}
@@ -7484,7 +7493,18 @@ body.desk #simHome{padding-left:max(28px,calc((100vw - 1240px)/2))!important;pad
 body.desk #simHome .lg-mtn{height:400px!important}
 body.desk #simHome .sd-card,body.desk #simHome .sh-card{max-width:none}
 .sd-t.sd-t2{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;min-width:58px}.sd-t.sd-t2>span{display:flex;align-items:baseline;gap:4px}.sd-t.sd-t2 small{font-size:10px;color:#6B7A8F;width:auto}.sd-t.sd-t2 b{font:800 15px/1 var(--font-d,inherit)}.sd-t.sd-t2 em{font-style:normal;font:700 12.5px/1 var(--font-d,inherit);color:#4E6A8C}
-.sd-r{grid-template-columns:46px 26px minmax(52px,1fr) 52px 56px 44px!important;gap:6px!important}
+.sd-card{padding:4px 14px 10px!important;border-radius:20px!important}
+.sd-sum{border-bottom:0!important;padding:12px 2px 6px!important}.sd-sum span{font:650 13px/1.25 var(--font-d,inherit)!important;color:#4E6A8C}
+.sd-r{grid-template-columns:52px 30px minmax(58px,1fr) 64px 54px 46px!important;column-gap:6px!important;align-items:center!important;min-height:58px;padding:6px 0!important;border-top:1px solid #EEF1F5!important;font-variant-numeric:tabular-nums}
+.sd-r.now{background:linear-gradient(90deg,#EAF2FD,rgba(234,242,253,0));margin:0 -14px;padding-left:14px!important;padding-right:14px!important;border-radius:12px;border-top-color:transparent!important}
+.sd-r.sd-hd{min-height:0;padding:8px 0 4px!important;border-top:0!important;font:700 10px/1.2 var(--font-d,inherit);letter-spacing:.04em;text-transform:uppercase;color:#8A97A8}
+.sd-r.sd-hd span{text-align:center}.sd-r.sd-hd span:first-child,.sd-r.sd-hd span:nth-child(3){text-align:left}
+.sd-d{display:flex;flex-direction:column;gap:2px}.sd-d b{font:750 14px/1 var(--font-d,inherit);color:#15202E}.sd-d small{font-size:11px;color:#8A97A8}.sd-r.now .sd-d b{color:#1259B8}
+.sd-i{display:grid;place-items:center}.sd-i svg{width:26px!important;height:26px!important}
+.sd-s{justify-content:center}.sd-s b{font:800 16px/1 var(--font-d,inherit)!important;color:#1E6FD9!important}.sd-s.nil b{color:#B5BFCC!important}
+.sd-fz{min-width:0!important}.sd-fz small{display:none}.sd-fz b{display:inline-block;padding:4px 8px;border-radius:999px;background:#F1F4F8;font:750 12px/1 var(--font-d,inherit)!important;color:#15202E}
+.sd-t.sd-t2{min-width:0!important}.sd-t.sd-t2 small{display:none}
+.sd-w{justify-self:center}.sd-wr{width:40px!important;height:40px!important}
 .sd-fz{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:52px;gap:2px}.sd-fz small{font-size:10px;color:#6B7A8F}.sd-fz b{font:750 12.5px/1 var(--font-d,inherit);color:#15202E}
 .mdl-sel{display:flex;align-items:center;gap:8px;margin:0 0 6px;font:650 12.5px var(--font-d,inherit);color:#4E6A8C}.mdl-sel select{flex:1;max-width:260px;height:36px;padding:0 10px;border:1px solid #D5DCE5;border-radius:10px;background:#fff;color:#15202E;font:650 14px var(--font-d,inherit)}
 .mdl-regs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 6px;padding:2px 0}.mdl-regs::-webkit-scrollbar{display:none}
@@ -21026,7 +21046,7 @@ function simWeek7(lat,lon,elev){try{const r=fpHourly({lat,lon,elev}),days=fpDays
   return days.map(d=>{let v=0;for(let t=d.t0;t<d.t1;t++)v+=r.h[t]||0;return {d,v};});}catch(e){return [];}}
 function simWeek7HTML(wk){if(!wk.length)return '';const mx=Math.max(10,...wk.map(x=>x.v));
   return '<span class="sh-wk sh-wk7" aria-label="Neuschnee pro Tag">'+wk.map(x=>'<span class="'+(x.d.rel<0?'past':x.d.rel===0?'now':'')+'">'
-    +(x.v>=1?'<i>'+Math.round(x.v)+'</i>':'<i></i>')+'<u style="height:'+(x.v<1?2:Math.max(4,Math.round(x.v/mx*34)))+'px;background:'+(x.v<1?'#D5DAE1':fpSnowCol(x.v))+'"></u><small>'
+    +(x.v>=1?'<i>'+Math.round(x.v)+'</i>':'<i></i>')+'<u style="height:'+(x.v<1?3:Math.max(5,Math.round(x.v/mx*40)))+'px;background:'+(x.v<1?'#D5DAE1':fpSnowCol(x.v))+'"></u><small>'
     +(x.d.rel===0?'H':WD()[x.d.wd].slice(0,2))+'</small></span>').join('')+'</span>';}
 function simAreaRow(A,i){const wk=simWeek7(A.lat,A.lon,A.elev),nx=wk.filter(x=>x.d.rel>0).reduce((s2,x)=>s2+x.v,0),ps=wk.filter(x=>x.d.rel<0).reduce((s2,x)=>s2+x.v,0);
   return '<button type="button" class="sh-row sh-arow" data-i="'+i+'" onclick="simAreaOpen('+i+')"><span class="sh-n"><b>'+escapeHtml(A.nm)+'</b>'
@@ -21105,7 +21125,8 @@ function simDayList(A){const days=fpDays().filter(d=>d.rel>=0).slice(0,7);if(!da
       +'<span class="sd-fz"><small>0 °C</small><b>'+(x.fz===x.fz?Math.max(0,Math.round(x.fz/100)*100)+' m':'–')+'</b></span>'
       +'<span class="sd-t sd-t2">'+(x.mn<1e8?'<span><small>max</small><b style="color:'+(x.mx>=0?'#D9622B':'#2F6FD0')+'">'+fmt(x.mx)+'</b></span><span><small>min</small><em>'+fmt(x.mn)+'</em></span>':'–')+'</span>'
       +(wk>=0?'<span class="sd-w">'+simWindRing(x.wmean,x.gust,x.dir)+'<small>Böen '+Math.round(x.gust)+'</small></span>':'')+'</div>';}).join('');
-  return '<div class="sh-card sd-card"><div class="sd-sum"><b>'+(tot>=1?'+'+Math.round(tot):'0')+'<small> cm</small></b><span>Neuschnee 7 Tage · ab heute 0 Uhr<br><em>Wind: das Blatt zeigt, woher er bläst · Zahl = Mittel km/h</em></span></div>'+rows+'</div>';}
+  return '<div class="sh-card sd-card"><div class="sd-sum"><b>'+(tot>=1?'+'+Math.round(tot):'0')+'<small> cm</small></b><span>Neuschnee<br>in 7 Tagen</span></div>'
+    +'<div class="sd-r sd-hd" aria-hidden="true"><span>Tag</span><span></span><span>Neuschnee</span><span>0 °C</span><span>Temp.</span><span>Wind</span></div>'+rows+'</div>';}
 // ── the mountain in 3D: the same bands and aspects as the rose on a cone,
 // turning by itself, draggable ──
 let _simMtn=null;
@@ -21447,7 +21468,7 @@ function simLageHTML(L){if(!L)return '';
   const pkb='<button type="button" class="lg-peak" onclick="pkPick()" aria-label="Berg wählen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg><b>'+escapeHtml(_pk.n)+'</b><em>'+(_pk.e?_pk.e+' m':'')+'</em><i>ändern</i></button>';
   const mx=D?'<div class="lg-rose">'+mdlRegsHTML()+'<canvas class="lg-mtn" id="lgMtn" aria-label="Schneetyp nach Höhe und Exposition, als Berg; mit dem Finger drehen"></canvas>'
     +'<div class="lg-days" role="group" aria-label="Tag wählen">'+days.map((d,ix)=>'<button type="button" class="'+(ix===_lgI?'on':'')+'" aria-pressed="'+(ix===_lgI)+'" onclick="simLageDay('+ix+')">'+escapeHtml(d.rel===0?'Heute':WD()[d.wd].slice(0,2))+'</button>').join('')+'</div>'
-    +'<div class="lg-leg">'+leg+'</div><small>Modellgipfel der gewählten Region: je Höhenstufe und Ausrichtung die häufigste Schneeart (32° steil) · rot / blau gestrichelt: 0 °C höchster und tiefster Stand des Tages · Pfeile: Wind auf den Kämmen (Ø und Böen) · mit dem Finger drehen</small></div>':'';
+    +'<div class="lg-leg">'+leg+'</div></div>':'';
   const H=(L.hist||[]);
   const hist=H.length?'<details class="lg-more"><summary>Verlauf</summary><table class="lg-tb"><thead><tr><th></th><th>Neuschnee</th><th>Wind Kamm</th><th>0 °C</th></tr></thead><tbody>'
     +H.map(x=>'<tr class="'+(x.d.rel===0?'now':x.d.rel>0?'fut':'')+'"><th>'+escapeHtml(simHistLbl(x.d,true))+'</th><td>'+(x.snow>=1?r(x.snow)+' cm':'–')+'</td><td>'
@@ -21549,7 +21570,7 @@ const MDL_EDGES=[1500,2000,2500,3000],MDL_BZ=[1350,1750,2250,2750,3150],MDL_NA=8
 // regions to choose: the SLF main areas of the Alps (the warning regions'
 // first digit), «Alle» = all of them; points = the centres of their
 // micro-regions (about 130 in the Alps)
-const MDL_REGS=[['','Alle Alpen'],['1','West. Voralpen & BO'],['2','Zentralschweiz & Uri'],['3','Glarus & St. Gallen'],['4','Wallis'],['5','Nord- & Mittelbünden'],['6','Tessin'],['7','Engadin']];
+const MDL_REGS=[['','Alle Gebiete'],['1','West. Voralpen & BO'],['2','Zentralschweiz & Uri'],['3','Glarus & St. Gallen'],['4','Wallis'],['5','Nord- & Mittelbünden'],['6','Tessin'],['7','Engadin']];
 let _mdlReg='';try{const v=localStorage.getItem('ssm_mdl_reg');if(v!=null&&MDL_REGS.some(r=>r[0]===v))_mdlReg=v;}catch(e){}
 function mdlPts(reg){try{return SLF_REG.filter(r=>reg?r.area===reg:'1234567'.includes(r.area)).map(r=>{let sx=0,sy=0,n=0;r.rings[0].forEach(([x,y])=>{sx+=x;sy+=y;n++;});return [r.id,sy/n,sx/n];});}catch(e){return simRegPts('Alle');}}
 function mdlRegSet(k){_mdlReg=k;try{localStorage.setItem('ssm_mdl_reg',k);}catch(e){}try{haptic(3);}catch(e){}
@@ -21601,6 +21622,28 @@ function mdlRender(cv){if(cv._pk)cancelAnimationFrame(cv._pk.raf);const st={yaw:
   // base corners on the ridges between two aspects (22.5 deg, 67.5 ...)
   const BV=[...Array(8)].map((_,k)=>{const a=(k*45+22.5)*Math.PI/180;return [Rm*Math.sin(a),Rm*Math.cos(a)];});
   const onEdge=(k,z)=>{const f=(MDL_Z1-z)/(MDL_Z1-MDL_Z0);return [BV[k][0]*f,BV[k][1]*f,z];};
+  // ── the wind as a flow: particles drift with the crest wind, part around
+  // the pyramid (the lower, the wider it is), part over the top; each leaves
+  // a short fading trail. The ones behind the mountain are drawn before it.
+  const FL=[],FLN=46,UMAX=Rm*1.7,rnd=Math.random;
+  const flNew=(u0)=>({u:u0!=null?u0:(rnd()*2-1)*UMAX,v:(rnd()*2-1)*Rm*1.5,z:MDL_Z0+150+rnd()*(MDL_Z1-MDL_Z0+500),gu:rnd()<.3,tr:[]});
+  for(let i=0;i<FLN;i++)FL.push(flNew());
+  function flowStep(dt,wx){const sp=Math.max(250,Math.min(2200,wx.wMean*30));
+    for(const q of FL){q.u+=(q.gu?sp*Math.max(1.2,Math.min(3,wx.wMax/Math.max(5,wx.wMean))):sp)*dt;
+      if(q.u>UMAX){Object.assign(q,flNew(-UMAX));}}}
+  function flowPos(q,wx){const to=(wx.wDir+180)*Math.PI/180,dx=Math.sin(to),dy=Math.cos(to),lx=dy,ly=-dx;
+    // around the obstacle: pushed sideways near it, by its half width at that height
+    const rp=q.z<MDL_Z1?Rm*1.08*(MDL_Z1-q.z)/(MDL_Z1-MDL_Z0)+120:0,k=Math.exp(-Math.pow(q.u/Math.max(300,rp*1.3),2));
+    let v=q.v;if(rp>0&&Math.abs(v)<rp+150)v=v+(v>=0?1:-1)*Math.max(0,rp+150-Math.abs(v))*k;
+    const zz=q.z+(rp>0?0:Math.max(0,220*k));
+    return [q.u*dx+v*lx,q.u*dy+v*ly,zz];}
+  function flowDraw(pr,wx,back,cyw,syw){g.lineCap='round';
+    for(const q of FL){const w=flowPos(q,wx),P=pr(w[0],w[1],w[2]);
+      if(!back)q.tr.push(P);if(q.tr.length>9)q.tr.shift();
+      const Y=w[0]*syw+w[1]*cyw;if((Y>0)!==back||q.tr.length<2)continue;
+      for(let i=1;i<q.tr.length;i++){const a=i/q.tr.length,A=q.tr[i-1],B=q.tr[i];
+        g.strokeStyle=q.gu?'rgba(18,48,92,'+(.75*a).toFixed(2)+')':'rgba(56,104,170,'+(.55*a).toFixed(2)+')';g.lineWidth=q.gu?1.8:1.2;
+        g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();}}}
   function draw(){g.clearRect(0,0,W0,H0);const D=_mdlCur,ff=getComputedStyle(document.body).fontFamily;
     if(!D){g.fillStyle='#7A8899';g.font='600 13px '+ff;g.textAlign='center';g.fillText('Modell lädt …',W0/2,H0/2);return;}
     const zr=(MDL_Z1-MDL_Z0)*EX,R=Rm*1.12,sc=Math.min((W0/2-70)/R,(H0-40)/(zr*cp+2*R*sp)),cx=W0/2,cy=26+sc*(zr*cp+R*sp);
@@ -21608,6 +21651,7 @@ function mdlRender(cv){if(cv._pk)cancelAnimationFrame(cv._pk.raf);const st={yaw:
     const pr=(x,y,z)=>{const X=x*cyw-y*syw,Y=x*syw+y*cyw,zz=(z-MDL_Z0)*EX;return [cx+X*sc,cy-(zz*cp+Y*sp)*sc,Y*cp-zz*sp];};
     const CMP=[['N',0],['O',90],['S',180],['W',270]].map(c=>{const a=c[1]*Math.PI/180,x=R*Math.sin(a),y=R*Math.cos(a),X=x*cyw-y*syw,Y=x*syw+y*cyw;return [c[0],cx+X*sc,cy-Y*sp*sc,Y];});
     g.fillStyle='rgba(20,32,46,.07)';g.beginPath();g.ellipse(cx,cy,R*sc,R*sc*sp,0,0,Math.PI*2);g.fill();
+    const wxF=D.wx&&D.wx.wMean>=3?D.wx:null;if(wxF){const nt=performance.now();flowStep(Math.min(.08,(nt-(st.ft||nt))/1000),wxF);st.ft=nt;flowDraw(pr,wxF,true,cyw,syw);}
     // faces turned to the viewer (a convex pyramid: the rest is hidden)
     const front=[];
     for(let k=0;k<8;k++){const a=k*45*Math.PI/180,nx=Math.sin(a),ny=Math.cos(a),slope=Rm*Math.cos(Math.PI/8)/((MDL_Z1-MDL_Z0)*EX);
@@ -21643,17 +21687,11 @@ function mdlRender(cv){if(cv._pk)cancelAnimationFrame(cv._pk.raf);const st={yaw:
       // the crest wind: two arrows passing BESIDE the mountain in the direction
       // it blows, each with its number (mean / strongest gust)
       if(wx.wMean>=3){const to=(wx.wDir+180)*Math.PI/180,dx=Math.sin(to),dy=Math.cos(to);
-        // the direction it blows, as seen in the turning picture
-        const A0=pr(-dx*Rm,-dy*Rm,MDL_Z1),B0=pr(dx*Rm,dy*Rm,MDL_Z1);let ux=B0[0]-A0[0],uy=B0[1]-A0[1];const ul=Math.hypot(ux,uy)||1;ux/=ul;uy/=ul;
-        // beside the mountain: in the free upper corners, one arrow each
-        const arrow=(ax,ay,len,lw,lab)=>{const A=[ax-ux*len/2,ay-uy*len/2],B=[ax+ux*len/2,ay+uy*len/2],an=Math.atan2(uy,ux);
-          g.strokeStyle='rgba(30,58,95,.92)';g.fillStyle='rgba(30,58,95,.92)';g.lineWidth=lw;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();
-          g.beginPath();g.moveTo(B[0]+Math.cos(an)*4,B[1]+Math.sin(an)*4);g.lineTo(B[0]-Math.cos(an-.5)*10,B[1]-Math.sin(an-.5)*10);g.lineTo(B[0]-Math.cos(an+.5)*10,B[1]-Math.sin(an+.5)*10);g.closePath();g.fill();
-          g.font='800 10.5px '+ff;g.textAlign='center';g.lineWidth=3;g.strokeStyle='rgba(255,255,255,.92)';g.strokeText(lab,ax,ay+20);g.fillStyle='#1E3A5F';g.fillText(lab,ax,ay+20);};
-        const yA=Math.max(30,T0y-10);
-        arrow(46,yA,46,2.2,'Ø '+Math.round(wx.wMean)+' km/h');
-        arrow(W0-46,yA,54,3.4,'Böen '+Math.round(wx.wMax/5)*5+' km/h');
-        g.font='700 10px '+ff;g.textAlign='center';g.fillStyle='#4E6A8C';g.fillText('Wind '+asp8(wx.wDir),W0-46,yA-16);}}
+        flowDraw(pr,wx,false,cyw,syw);
+        // the numbers: one quiet label in the corner
+        g.font='800 11px '+ff;g.textAlign='left';g.fillStyle='#1E3A5F';g.fillText('Wind '+asp8(wx.wDir),8,16);
+        g.font='650 10.5px '+ff;g.fillStyle='#38689C';g.fillText('Ø '+Math.round(wx.wMean)+' km/h',8,30);
+        g.fillStyle='#12305C';g.fillText('Böen '+Math.round(wx.wMax/5)*5+' km/h',8,43);}}
     const T0=pr(0,0,MDL_Z1);g.textAlign='center';g.fillStyle='#15202E';g.beginPath();g.moveTo(T0[0],T0[1]-3);g.lineTo(T0[0]-5,T0[1]-11);g.lineTo(T0[0]+5,T0[1]-11);g.closePath();g.fill();
     g.font='750 11.5px '+ff;g.lineWidth=3;g.strokeStyle='rgba(255,255,255,.95)';g.strokeText(MDL_Z1+' m',T0[0],T0[1]-15);g.fillStyle='#15202E';g.fillText(MDL_Z1+' m',T0[0],T0[1]-15);}
   function loop(ts){if(cv._pk!==st)return;if(!cv.isConnected)return;
@@ -21788,18 +21826,17 @@ function simSheet(html,cls){simSheetClose();const w=document.createElement('div'
   document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add('on'));return w;}
 function simSheetClose(){const w=document.getElementById('simSheet');if(w)w.remove();}
 const SIM_INFO={
-  lage:['Lage heute','Eine Einschätzung für die Schweizer Alpen, gerechnet aus dem Modell an sechs Referenzgebieten (Davos, Engelberg, Andermatt, St. Moritz, Arosa, Verbier).',
-    [['Matrix','Für jede Höhenstufe und Exposition der häufigste Schneetyp an einem 32°-Hang (Farbe wie auf der Karte) und der Anteil Pulver in Prozent.'],
-     ['Neuschnee','Grösste Summe der letzten 3 bzw. 7 Tage an den Referenzgebieten, auf ihrer typischen Höhe.'],
-     ['Wind','Mittelwind der letzten 48 Stunden, Richtung windgewichtet. Lee = die dem Wind abgewandte Seite: dort lagert sich Triebschnee ab.'],
-     ['Temperatur','Nullgradgrenze aus der Modelltemperatur der letzten 48 Stunden (−0.65 °C pro 100 m).'],
-     ['Sonne','Mittlere Sonnenstunden pro Tag der letzten 2 Tage.'],
-     ['Tipp','Eine Faustregel aus dem Pulveranteil auf Nord- und Südseite, Wind und Sonne – keine Lawinenbeurteilung!']]],
-  areas:['Meine Gebiete','Für jeden Favoriten rechnet die App am gespeicherten Punkt (Koordinate und Höhe des Orts; ohne Höhe 2200 m).',
-    [['Grosse Zahl','Neuschnee der nächsten 7 Tage auf dieser Höhe – die Summe der Tagesbalken darunter.'],
-     ['Rose rechts','Der Berg von oben: Mitte = Gipfel (über 2800 m), aussen = Tal (unter 1800 m), Sektoren = Exposition. Farbe = Schneetyp an einem 32°-Hang im Umkreis.'],
-     ['Tage','Tippe auf Heute, Di, Mi … um die Rose für diesen Tag zu sehen. Bei deinen Gebieten wechselt ein Tipp auf die kleine Rose zum nächsten Tag.'],
-     ['Bedienen','Antippen öffnet die Details. Nach links wischen oder lange drücken entfernt das Gebiet. Mit + suchst du einen neuen Ort.']]],
+  lage:['Lage heute','Ein Modellberg für die gewählte Region: Wie sieht der Schnee je nach Höhe und Ausrichtung aus?',
+    [['Flächen','Jede Fläche ist eine Ausrichtung (N, NO, O …) in einer Höhenstufe. Ihre Farbe ist die häufigste Schneeart dort an einem 32° steilen Hang – gleiche Farben wie auf der Karte.'],
+     ['Linien','Höhenlinien bei 1500, 2000, 2500 und 3000 m.'],
+     ['0 °C','Rot gestrichelt: höchste Nullgradgrenze des Tages. Blau: tiefste.'],
+     ['Wind','Die Pfeile zeigen, wohin der Wind auf den Gipfeln und Graten weht: Mittelwind und stärkste Böen in km/h.'],
+     ['Region','Oben wählbar. «Alle Gebiete» fasst die ganzen Schweizer Alpen zusammen.'],
+     ['Tage','Unter dem Modell: heute oder einer der nächsten Tage.']]],
+  areas:['Meine Gebiete','Neuschnee an deinen Orten, Tag für Tag (auf der Höhe des Orts; ohne Angabe 2200 m).',
+    [['Balken','Neuschnee pro Tag: drei Tage zurück, heute (rotes H) und die nächsten Tage.'],
+     ['Gefallen / erwartet','Summe der letzten drei Tage und der nächsten drei Tage.'],
+     ['Antippen','Öffnet die Prognose für diesen Ort.']]],
   board:['Neuschnee-Rangliste','Neuschnee in bekannten Skigebieten – gemessen dort, wo es zählt: auf dem Gipfel, für den das Gebiet bekannt ist (Engelberg → Titlis, Mürren → Schilthorn), nicht im Dorf.',
     [['Balken','Erwarteter Neuschnee im gewählten Zeitraum (ab jetzt), auf der Gipfelhöhe (höchstens 3300 m).'],
      ['Linie','Spannweite: derselbe Wert an vier Punkten rund 4–5 km rundherum und 300 m tiefer. Eine lange Linie heisst: kleinräumig unsicher.'],
@@ -25834,7 +25871,7 @@ async function profTogglePush(){
   if(willOn){
     if(pushIosNeedsHome()){alert('Auf dem iPhone kommen Benachrichtigungen nur in der App auf dem Home-Bildschirm: im Safari «Teilen» → «Zum Home-Bildschirm», dann dort einschalten (ab iOS 16.4).');return;}
     if(!pushSupported()){alert('Dieser Browser kann keine Benachrichtigungen empfangen.');return;}
-    try{const perm=await pushRequest();if(perm!=='granted'){alert(_pushNative()?'Mitteilungen sind für Snowmapper ausgeschaltet. Bitte in den iPhone-Einstellungen → Mitteilungen → Snowmapper erlauben.':'Benachrichtigungen wurden nicht erlaubt. Bitte in den Browser-Einstellungen für diese Seite erlauben.');return;}}catch(e){}
+    try{const perm=await pushRequest();if(perm!=='granted'){pushDeniedHelp();return;}}catch(e){}
     try{if(!await pushSubscribe())throw new Error('kein Abo');}
     catch(e){toast('Benachrichtigungen konnten nicht eingerichtet werden: '+(e.message||e),'err');return;}
   }
@@ -25846,7 +25883,7 @@ async function profPushTest(btn){
   if(!sb||!sbUser){authShow();return;}
   if(pushIosNeedsHome()){alert('Auf dem iPhone kommen Benachrichtigungen nur in der App auf dem Home-Bildschirm.');return;}
   if(!pushSupported()){alert('Dieser Browser kann keine Benachrichtigungen empfangen.');return;}
-  if((await pushPerm())!=='granted'){toast('Schalte zuerst die Push-Benachrichtigungen ein.','err');return;}
+  if((await pushPerm())!=='granted'){pushDeniedHelp();return;}
   btn.disabled=true;
   try{await pushSubscribe();const{error}=await sb.rpc('push_test');if(error)throw error;
     toast('Gesendet – die Mitteilung sollte in wenigen Sekunden erscheinen.','ok');}
@@ -25865,6 +25902,20 @@ async function profPushTest(btn){
 // edge functions send those through APNs. Android has no Firebase set up yet,
 // so it stays without push for now.
 function _pushNative(){try{return _isNative&&_CAP.getPlatform&&_CAP.getPlatform()==='ios'&&!!_capPlugin('PushNotifications');}catch(e){return false;}}
+// Notifications switched off: say so and, in the app, open the phone's own
+// settings page for Snowmapper (iOS: app-settings:, the app's page with
+// «Mitteilungen»; Android: the app's details page).
+function pushSettingsOpen(){try{const pf=window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform();
+    if(pf==='ios'){location.href='app-settings:';return true;}
+    if(pf==='android'){const AL=_capPlugin('AppLauncher');if(AL&&AL.openUrl){AL.openUrl({url:'app-settings:'});return true;}}}catch(e){}return false;}
+function pushDeniedHelp(){const nat=_pushNative(),ios=nat&&window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='ios';
+  let d=document.getElementById('pushHelp');if(d)d.remove();d=document.createElement('div');d.id='pushHelp';d.className='auth-overlay';d.style.display='flex';
+  d.innerHTML='<div class="auth-modal" role="dialog" aria-modal="true"><h2>Mitteilungen sind ausgeschaltet</h2>'
+    +'<p class="auth-sub">'+(nat?(ios?'Tippe auf «Einstellungen öffnen», dann auf «Mitteilungen» und schalte «Mitteilungen erlauben» ein.':'Öffne die Einstellungen der App und erlaube dort Mitteilungen.')
+      :'Dein Browser blockiert Mitteilungen für diese Seite. Erlaube sie in den Website-Einstellungen (Schloss-Symbol neben der Adresse).')+'</p>'
+    +(nat?'<button class="auth-btn primary" onclick="pushSettingsOpen();document.getElementById(\'pushHelp\').remove()">Einstellungen öffnen</button>':'')
+    +'<button class="auth-btn" onclick="document.getElementById(\'pushHelp\').remove()">'+(nat?'Später':'OK')+'</button></div>';
+  document.body.appendChild(d);}
 async function pushPerm(){if(_pushNative()){try{const r=await _capPlugin('PushNotifications').checkPermissions();return r&&r.receive==='granted'?'granted':(r&&r.receive==='denied'?'denied':'prompt');}catch(e){return 'prompt';}}
   try{return Notification.permission==='default'?'prompt':Notification.permission;}catch(e){return 'denied';}}
 async function pushRequest(){if(_pushNative()){try{const r=await _capPlugin('PushNotifications').requestPermissions();return r&&r.receive==='granted'?'granted':'denied';}catch(e){return 'denied';}}
@@ -25932,7 +25983,7 @@ function pushOffer(){if(document.getElementById('pushOffer'))return;
     +'<div class="auth-switch"><button onclick="document.getElementById(\'pushOffer\').remove()">Später</button></div></div>';
   document.body.appendChild(d);}
 async function pushOfferYes(){const d=document.getElementById('pushOffer');if(d)d.remove();
-  if((await pushRequest())!=='granted'){toast('Mitteilungen sind aus – im Profil kannst du sie später einschalten','info');return;}
+  if((await pushRequest())!=='granted'){pushDeniedHelp();return;}
   try{if(!await pushSubscribe())throw new Error('kein Abo');}
   catch(e){toast('Mitteilungen konnten nicht eingerichtet werden: '+(e.message||e),'err');return;}
   try{if(sb&&sbUser)await sb.from('profiles').update({push_enabled:true}).eq('id',sbUser.id);}catch(e){}
@@ -26018,7 +26069,7 @@ async function favPushOn(){if(!isPro()){proSheet('push');return;}
   if(!sb||!sbUser){authShow();return;}
   if(pushIosNeedsHome()){alert('Auf dem iPhone kommen Benachrichtigungen nur in der App auf dem Home-Bildschirm: im Safari «Teilen» → «Zum Home-Bildschirm», dann dort einschalten (ab iOS 16.4).');return;}
   if(!pushSupported()){alert('Dieser Browser kann keine Benachrichtigungen empfangen.');return;}
-  try{const perm=await pushRequest();if(perm!=='granted'){alert(_pushNative()?'Mitteilungen sind für Snowmapper ausgeschaltet. Bitte in den iPhone-Einstellungen → Mitteilungen → Snowmapper erlauben.':'Benachrichtigungen wurden nicht erlaubt. Bitte in den Browser-Einstellungen für diese Seite erlauben.');return;}}catch(e){}
+  try{const perm=await pushRequest();if(perm!=='granted'){pushDeniedHelp();return;}}catch(e){}
   try{if(!await pushSubscribe())throw new Error('kein Abo');}
   catch(e){toast('Benachrichtigungen konnten nicht eingerichtet werden: '+(e.message||e),'err');return;}
   try{await sb.from('profiles').update({push_enabled:true}).eq('id',sbUser.id);}catch(e){}
