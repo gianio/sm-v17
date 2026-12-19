@@ -7468,6 +7468,23 @@ html body.ui-simple.nav-vis:not(.nav-screen):not(.sim-home):not(.ly-open):not(.i
 html body.ui-simple #rvFab span{display:none}
 html body.ui-simple #rvFab svg{width:19px;height:19px}
 .rk-dir{margin-bottom:6px}
+/* full report: compact, with the post's preview on top */
+.qs-prev{margin:2px 0 12px;padding:12px;border-radius:18px;background:#fff;box-shadow:0 1px 3px rgba(20,32,46,.08),0 0 0 1px rgba(20,32,46,.06)}
+.qs-prev .qs-thumbs{display:flex;gap:8px;overflow-x:auto;margin:0 0 10px;padding:0}
+.qs-prev .qs-thumbs[hidden]{display:none}
+.qs-prev .qs-th{flex:none;width:92px;height:92px;border-radius:12px;background-size:cover;background-position:center;position:relative;cursor:pointer}
+.qs-prev .qs-th.cover{width:132px;height:92px;box-shadow:0 0 0 2.5px #1259B8}
+.qs-prev .qs-th em{position:absolute;left:6px;bottom:6px;font:700 10px/1 var(--font-d,inherit);font-style:normal;color:#fff;background:rgba(18,89,184,.92);padding:3px 6px;border-radius:999px}
+.qs-prev .qs-th button{position:absolute;top:4px;right:4px;width:24px;height:24px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:15px;line-height:1;cursor:pointer}
+.qs-pv-t{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}.qs-pv-t .qs-ic{width:28px!important;height:28px!important}.qs-pv-t .qs-ic svg{width:16px;height:16px}
+.qs-pv-t b{font:800 17px/1.2 var(--font-d,inherit);color:#15202E}.qs-pv-t span{font:650 13px var(--font-d,inherit);color:#1259B8;background:#EAF1FB;border-radius:999px;padding:3px 8px}
+.qs-pv-m{margin:6px 0 0;font-size:12.5px;color:#6B7A8F}
+.qs-pv-c{display:block;width:100%;margin-top:10px;padding:9px 11px;border:1px solid #E3E8EF;border-radius:12px;background:#F7F9FB;font:500 14.5px/1.35 var(--font,inherit);color:#15202E;resize:none;box-sizing:border-box;min-height:40px}
+.qs-pv-c:focus{outline:none;border-color:#1259B8;background:#fff}
+#qsCm{display:none!important}
+.qs-sheet .qs-loc{padding:8px 12px!important;margin-bottom:8px!important;font-size:12.5px}
+.qs-sheet .qs-model{padding:8px 10px!important;margin-bottom:10px!important}
+.qs-sheet .qs-wheel-w{max-height:132px}
 /* point card: one round swatch with the layer's icon, then the words */
 .pt-chip .pt-v.pt2{display:flex!important;align-items:center;gap:10px;padding:6px 8px 6px 6px!important;text-align:left;min-width:0}
 .pt-v.pt2 .pt-sw{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
@@ -7478,22 +7495,23 @@ html body.ui-simple #rvFab svg{width:19px;height:19px}
 .pt-p2{align-self:flex-start;font:700 10.5px/1 var(--font-d,inherit);font-style:normal;padding:3px 7px;border-radius:999px}
 .pt-p2.hi{background:#E3F4E6;color:#1B6E2D}.pt-p2.mid{background:#FFF2D6;color:#8A5A00}.pt-p2.lo{background:#FDE8E7;color:#A12B22}
 .ld{position:fixed;inset:0;z-index:9300;opacity:0;transition:opacity .16s}.ld.on{opacity:1}
-.ld-bg{position:absolute;inset:0;background:rgba(14,22,34,.5)}
-.ld-x{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 70px);padding:0 16px;text-align:center;color:#fff}
-.ld-x>b{display:block;font:750 13px var(--font-d,inherit);letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin-bottom:10px}
-.ld-xg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px;max-width:420px;margin:0 auto}
-.ld-xb{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:#fff;font:650 11.5px/1.2 var(--font-d,inherit);cursor:pointer;padding:0}
-.ld-xb i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);transition:background .15s}
-.ld-xb i svg{width:24px;height:24px}
-.ld-xb.on i{background:#fff;color:#1259B8;box-shadow:0 2px 10px rgba(0,0,0,.25)}
-.ld-arc{position:absolute;left:0;right:0;bottom:0;height:min(270px,46vh);background:radial-gradient(ellipse at 50% 100%,#fff 0,#fff 62%,rgba(255,255,255,0) 63%);}
-.ld-it{position:absolute;width:64px;margin-left:-32px;margin-top:-30px;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;cursor:pointer;color:#15202E;font:700 10.5px/1.15 var(--font-d,inherit)}
-.ld-it i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#EDF1F6;color:#1259B8;transition:transform .12s}
-.ld-it i svg{width:22px;height:22px}
-.ld-it.on i{background:#15202E;color:#fff;transform:scale(1.12);box-shadow:0 0 0 3px #fff,0 0 0 5px #15202E}
-.ld-name{position:absolute;left:0;right:0;bottom:118px;text-align:center;font:800 18px var(--font-d,inherit);color:#15202E}
-.ld-ok{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:68px;height:68px;margin-left:-34px;border:0;border-radius:50%;background:#1259B8;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 11px var(--font-d,inherit);box-shadow:0 6px 18px rgba(18,89,184,.35);cursor:pointer}
-.ld-ok svg{width:24px;height:24px}
+.ld-bg{position:absolute;inset:0;background:rgba(10,16,26,.55);-webkit-backdrop-filter:blur(5px) saturate(.8);backdrop-filter:blur(5px) saturate(.8)}
+.ld-disc,.ld-disc2{position:absolute;border-radius:50%;pointer-events:none}
+.ld-disc2{background:rgba(20,32,46,.38);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.ld-disc{background:rgba(206,218,232,.80);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 10px 36px rgba(0,0,0,.28)}
+.ld-it{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;padding:0;border:0;background:none;cursor:pointer}
+.ld-it i{width:46px;height:46px;margin:3px;border-radius:50%;display:grid;place-items:center;background:var(--lc);color:#fff;box-shadow:0 2px 6px rgba(20,32,46,.25);transition:transform .12s}
+.ld-it i svg{width:23px;height:23px}
+.ld-it.on i{transform:scale(1.16);box-shadow:0 0 0 3px #EEF2F7,0 0 0 5.5px #15202E,0 6px 14px rgba(20,32,46,.3)}
+.ld-name{position:absolute;transform:translateY(-100%);max-width:120px;text-align:right;font:800 15px/1.15 var(--font-d,inherit);color:#15202E;pointer-events:none}
+.ld-xb{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;padding:0;border:0;background:none;cursor:pointer}
+.ld-xb i{width:42px;height:42px;margin:2px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 1.6px rgba(255,255,255,.55)}
+.ld-xb i svg{width:22px;height:22px}
+.ld-xb.on i{background:#fff;color:#1259B8;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.ld-xl{position:absolute;transform:translate(-50%,-50%);font:700 10.5px/1 var(--font-d,inherit);color:#fff;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.5);pointer-events:none}
+.ld-xl.ld-right{transform:translate(-100%,-50%)}.ld-xl.ld-left{transform:translate(0,-50%)}
+.ld-ok{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border:0;border-radius:50%;background:#1259B8;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 10.5px var(--font-d,inherit);box-shadow:0 6px 18px rgba(18,89,184,.35);cursor:pointer;z-index:2}
+.ld-ok svg{width:22px;height:22px}
 body.ld-open #tabBar{visibility:hidden}
 .tn-hd2 .ts-hd-b{flex-wrap:nowrap!important;flex-direction:row!important;gap:8px!important}.tn-hd2 .fav-lbl{display:none!important}.tn-hd2 .ts-star,.tn-hd2 .ts-x{flex:none!important;width:40px!important;min-width:40px!important;height:40px!important;padding:0!important;display:grid!important;place-items:center!important;border-radius:50%!important}
 .tn-hd2{margin:-2px -6px 10px;padding:12px 10px 12px!important;position:relative;overflow:hidden}
@@ -7515,7 +7533,7 @@ body.ld-open #tabBar{visibility:hidden}
 .sh-test b{flex:none;padding:2px 7px;border-radius:999px;background:#F5B700;color:#2B2000;font:800 11px/1.3 var(--font-d,inherit);text-transform:uppercase;letter-spacing:.03em}
 .onb-test{color:#8A6400}
 /* computer: the timeline cannot fold; the home screen uses the width */
-body.desk #tlFold{display:none!important}
+#tlFold{display:none!important}
 body.desk #simHome{padding-left:max(28px,calc((100vw - 1240px)/2))!important;padding-right:max(28px,calc((100vw - 1240px)/2))!important}
 body.desk #simHome .lg-mtn{height:400px!important}
 body.desk #simHome .sd-card,body.desk #simHome .sh-card{max-width:none}
@@ -7547,6 +7565,7 @@ body.ui-simple .tsh-rec{display:none!important}
 .qd-cross{position:absolute;z-index:2;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff)}
 .qd-cross svg{width:100%;height:100%}
 .qd-svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:1;pointer-events:none}
+.qd-svg .qd-when{font:800 11px var(--font-d,inherit);fill:#1259B8}.qd-svg .qd-day{font:800 10.5px var(--font-d,inherit);fill:#15202E}
 .qd-svg .qd-end{font:700 10.5px var(--font-d,inherit);fill:#4E6A8C}
 #qdItems{position:absolute;z-index:2;left:0;top:0;pointer-events:none}
 .qd-it{position:absolute;left:0;top:0;width:48px;height:48px;margin:-24px 0 0 -24px;display:grid;place-items:center;will-change:transform}
@@ -18996,7 +19015,7 @@ function _renderRaster(){
       // the sunshine fallback has no value at night: borrow the nearest daylight hour
       if(v!==v){for(let d=1;d<12&&v!==v;d++){const x=cloudv(Math.max(0,t1-d),p);if(x===x)v=x;else{const y=cloudv(Math.min(T-1,t1+d),p);if(y===y)v=y;}}}
       if(v!==v||v<10||(_hid&&_hid(v)))return null;return cloudCol((v-10)/90);});}
-  else if(layer=="sun"){const vmax=48;setRaster(p=>{let s=0;for(let t=a;t<b;t++)s+=sunv(t,p);if(s<0.3)return null;const c=sunCol(s,vmax);return[c[0],c[1],c[2],205];});}
+  else if(layer=="sun"){const nd=Math.max(1,(b-a)/24),vmax=9;setRaster(p=>{let s=0;for(let t=a;t<b;t++)s+=sunv(t,p);s/=nd;if(s<0.2)return null;const c=sunCol(s,vmax);return[c[0],c[1],c[2],205];});}
   else if(layer=="tsurf"){setRaster(p=>{let mn=1e9,mx=-1e9,su=0,c=0;for(let t=a;t<b;t++){const v=tsurfEst(t,p);mn=Math.min(mn,v);mx=Math.max(mx,v);su+=v;c++;}
       if(stat=="sub0"){if(mx>=0)return null;const x=Math.min(1,-mx/20);return[20,80,180,215];}
       if(stat=="max05"){if(mx<0||mx>5)return null;const x=mx/5;return[200,140-(x*80|0),255-(x*200|0),235];}
@@ -19226,7 +19245,7 @@ function legendFor(l){const sn={avg:'Mittel',max:'Max',min:'Min',sub0:'immer <0�
   if(l=="temp"){let extra="blau = kalt · rot = warm";if(stat=="sub0")extra="nur Zellen, die im ganzen Fenster unter 0°C bleiben";if(stat=="max05")extra="nur Zellen mit Höchstwert 0–5°C";return `<b>Temp 2 m [°C] (${sn})</b><br>${extra}`;}
   if(l=="wind"){const wl=WIND_LVLS[windLvl][1];if(stat=="lt10")return "<b>Wind "+wl+" ("+sn+")</b><br>grün = Höchstwind bleibt unter 10 km/h";return '<b>Wind '+wl+' (km/h, '+sn+')</b><br><div style="height:12px;border-radius:2px;background:linear-gradient(90deg,rgb(30,120,255),rgb(30,240,135),rgb(255,240,0),rgb(255,40,0));margin:4px 0"></div><div style="display:flex;justify-content:space-between;font-size:11px"><span>0</span><span>25</span><span>50</span><span>70+</span></div><div style="margin-top:4px;font-size:12px">Pfeile zeigen die Windrichtung</div>';}
   if(l=="cloud")return "<b>Bewölkung [%]</b><br>zur gewählten Stunde · hellblau = wenig, tiefblau = bedeckt";
-  if(l=="sun")return "<b>Σ Sonnenstunden</b><br>Skala 0–48 h+ · hell→orange = mehr Sonne";
+  if(l=="sun")return "<b>Sonnenstunden pro Tag</b><br>0–9 h · hell→orange = mehr Sonne";
   if(l=="rad")return "<b>Einstrahlung bei klarem Himmel [Wh/m²/Tag]</b><br>Tag: "+dayLabel(bandDoy())+" (= Fensterbeginn)<br>dunkel = Schatten/wenig · gelb = viel<br>inkl. Neigung, Exposition und Geländeschatten";
   if(l=="radsun")return "<b>Effektive Einstrahlung [Wh/m²/Tag]</b><br>Klarer Himmel × Bewölkung (20 % diffus + 80 % × Sonnenschein)<br>Tag: "+dayLabel(bandDoy());
   if(l=="slope")return "<b>Hangneigung (swisstopo)</b><br>alle Klassen ab 30° (30/35/40/45°+)";
@@ -19791,7 +19810,8 @@ const GROUPS={
     // sub-layers; which classes show is picked on the legend.
     {id:'temp',label:'Temperatur',vars:[{l:'temp',s:'avg',label:'Mittel'},{l:'temp',s:'max',label:'Max'},{l:'temp',s:'min',label:'Min'},{l:'tsurf',s:'avg',label:'Oberfläche'}]},
     {id:'wind',label:'Wind',vars:[{l:'wind',s:'avg',label:'Mittel'},{l:'wind',s:'max',label:'Max'},{l:'wind',s:'min',label:'Min'}]},
-    {id:'cloud',label:'Bewölkung',needs:'cloud',vars:[{l:'cloud',s:'avg',label:'Bewölkung'}]}
+    {id:'cloud',label:'Bewölkung',needs:'cloud',vars:[{l:'cloud',s:'avg',label:'Bewölkung'}]},
+    {id:'sunh',label:'Sonne',vars:[{l:'sun',s:'avg',label:'Sonnenstunden pro Tag'}]}
   ]},
   // The Report-Modell layers still exist and the drawings still feed the
   // prognosis -- they are just not in the picker. Drop `menu:false` to bring
@@ -20868,7 +20888,7 @@ addEventListener('pointerdown',e=>{if(!document.body.classList.contains('rep-ope
 // tours nearby), four tabs and one big «Melden», the map with one layer at a
 // time. The full app stays one switch away (profile → Einstellungen).
 const SIM_LAYERS=[['snowpack','Schneetyp','Was liegt wo'],['newsnow','Neuschnee','im gewählten Zeitraum'],
-  ['depth','Schneehöhe','gesamte Decke'],['vapq','Pulverqualität','wie gut der Pulver ist'],['vadens','Dichte','0–20 / 20–40 / 40–60 cm']];
+  ['depth','Schneehöhe','gesamte Decke'],['vapq','Pulverqualität','wie gut der Pulver ist'],['vadens','Dichte','0–20 / 20–40 / 40–60 cm'],['sunh','Sonne','Sonnenstunden pro Tag']];
 // three previews: snow type, new snow (the next 3 days), snow depth
 const SIM_TILES=[['snowpack','Schneetyp',''],['nsn','Neuschnee',''],['depth','Schneehöhe','']];
 // a tile opens the map on its layer and, for new snow, on its time window
@@ -20923,7 +20943,7 @@ function simExtras(open){const el=document.getElementById('simX');if(!el)return;
 // at once (it shows through the dimmed screen). The extras (webcams,
 // stations, routes …) are round switches over the dimmed map, usable while
 // the arc is open. «OK» or a tap on the map closes it.
-const LD_IC={none:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
+const LD_IC={sunh:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',none:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
   snowpack:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',
   newsnow:'<path d="M7 14a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17 7a4 4 0 0 1 0 7"/><path d="M8 18h.01M12 20h.01M16 18h.01"/>',
   depth:'<path d="M4 20h16"/><path d="M7 20V9M12 20V5M17 20v-8"/>',
@@ -20937,18 +20957,34 @@ function ldOpen(){ldClose(true);try{simExtras(false);}catch(e){}
   const on=k=>k==='xstn'?!!(typeof showStations!=='undefined'&&showStations):!!ovOn[k];
   const ex=SIM_EXTRAS.filter(x=>x[0]==='xstn'||OVERLAYS[x[0]]);
   el.innerHTML='<div class="ld-bg" onclick="ldClose()"></div>'
-    +'<div class="ld-x"><b>Auf der Karte</b><div class="ld-xg">'+ex.map(x=>'<button type="button" class="ld-xb'+(on(x[0])?' on':'')+'" data-k="'+x[0]+'" role="switch" aria-checked="'+on(x[0])+'" onclick="ldExtra(this)">'
-      +'<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(OV_ICON[x[0]]||'<circle cx="12" cy="12" r="3"/>')+'</svg></i><span>'+x[1]+'</span></button>').join('')+'</div></div>'
-    +'<div class="ld-arc" id="ldArc"><div class="ld-name" id="ldName"></div><div id="ldItems"></div>'
-    +'<button type="button" class="ld-ok" onclick="ldClose()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>OK</span></button></div>';
+    +'<div class="ld-disc" id="ldDisc"></div><div class="ld-disc2" id="ldDisc2"></div><div class="ld-name" id="ldName"></div><div id="ldItems"></div><div id="ldX"></div>'
+    +'<button type="button" class="ld-ok" id="ldOk" onclick="ldClose()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>OK</span></button>';
   document.body.appendChild(el);document.body.classList.add('ld-open');ld={el};ldRender();requestAnimationFrame(()=>el.classList.add('on'));try{haptic(5);}catch(e){}
   addEventListener('resize',ldRender);}
-function ldRender(){if(!ld)return;const it=ldItems(),cur=ldCur(),box=document.getElementById('ldItems'),arc=document.getElementById('ldArc');if(!box||!arc)return;
-  const W=arc.clientWidth,cx=W/2,cy=arc.clientHeight-44,R=Math.min(150,W/2-38),n=it.length;
-  box.innerHTML=it.map((x,i)=>{const a=Math.PI+(i+.5)/n*Math.PI,px=cx+R*Math.cos(a),py=cy+R*Math.sin(a);
-    return '<button type="button" class="ld-it'+(x[0]===cur?' on':'')+'" style="left:'+px.toFixed(1)+'px;top:'+py.toFixed(1)+'px" onclick="ldPick(\''+x[0]+'\')" aria-pressed="'+(x[0]===cur)+'">'
-      +'<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(LD_IC[x[0]]||LD_IC.snowpack)+'</svg></i><span>'+escapeHtml(x[1])+'</span></button>';}).join('');
-  const nm=document.getElementById('ldName'),c=it.find(x=>x[0]===cur);if(nm)nm.textContent=c?c[1]:'';}
+// each layer its own colour (as the quick report's snow types)
+const LD_COL={sunh:'#F59E0B',none:'#6B7A8F',snowpack:'#4F46E5',newsnow:'#1E88E5',depth:'#0D9488',vapq:'#C026D3',vadens:'#D97706'};
+function ldRender(){if(!ld)return;const it=ldItems(),cur=ldCur(),box=document.getElementById('ldItems'),xb=document.getElementById('ldX');if(!box)return;
+  // the centre: the layers side button (fallback: bottom right)
+  let cx=innerWidth-36,cy=innerHeight*.72;try{const b=document.getElementById('simXFab').getBoundingClientRect();if(b.width){cx=b.left+b.width/2;cy=b.top+b.height/2;}}catch(e){}
+  const a0=164,a1=270,n=it.length,R1=Math.min(176,Math.max(150,innerWidth*.42)),R2=R1+70;
+  const at=(R,f)=>{const a=(a0+(a1-a0)*f)*Math.PI/180;return [cx+R*Math.cos(a),cy+R*Math.sin(a),a];};
+  const d1=document.getElementById('ldDisc'),d2=document.getElementById('ldDisc2');
+  if(d1){const D=2*(R1+34);d1.style.cssText='left:'+(cx-D/2)+'px;top:'+(cy-D/2)+'px;width:'+D+'px;height:'+D+'px';}
+  if(d2){const D=2*(R2+52);d2.style.cssText='left:'+(cx-D/2)+'px;top:'+(cy-D/2)+'px;width:'+D+'px;height:'+D+'px';}
+  const ok=document.getElementById('ldOk');if(ok){ok.style.left=cx+'px';ok.style.top=cy+'px';}
+  // inner arc: the layers (icons only, the chosen one's name in the middle)
+  box.innerHTML=it.map((x,i)=>{const P=at(R1,n<2?.5:i/(n-1));
+    return '<button type="button" class="ld-it'+(x[0]===cur?' on':'')+'" style="left:'+P[0].toFixed(1)+'px;top:'+P[1].toFixed(1)+'px;--lc:'+(LD_COL[x[0]]||'#1259B8')+'" onclick="ldPick(\''+x[0]+'\')" aria-pressed="'+(x[0]===cur)+'" aria-label="'+escapeHtml(x[1])+'" title="'+escapeHtml(x[1])+'">'
+      +'<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">'+(LD_IC[x[0]]||LD_IC.snowpack)+'</svg></i></button>';}).join('');
+  // outer arc: the extras as switches, each with a short label outside
+  const on=k=>k==='xstn'?!!(typeof showStations!=='undefined'&&showStations):!!ovOn[k];
+  const ex=SIM_EXTRAS.filter(x=>x[0]==='xstn'||OVERLAYS[x[0]]),m=ex.length;
+  const SH={webcams:'Webcams',xstn:'Stationen',avalanche:'Bulletin',skitourVec:'Touren',wildlife:'Wild',slope:'Neigung',reports:'Meldungen'};
+  if(xb)xb.innerHTML=ex.map((x,i)=>{const f=m<2?.5:i/(m-1),P=at(R2,f),Q=at(R2+34,f),ly=Q[1];let lx=Q[0],ta=Math.cos(Q[2])<-.35?'right':Math.cos(Q[2])>.35?'left':'center';if(ta==='center'&&lx+34>innerWidth){ta='right';lx=innerWidth-6;}
+    return '<button type="button" class="ld-xb'+(on(x[0])?' on':'')+'" data-k="'+x[0]+'" role="switch" aria-checked="'+on(x[0])+'" aria-label="'+escapeHtml(x[1])+'" style="left:'+P[0].toFixed(1)+'px;top:'+P[1].toFixed(1)+'px" onclick="ldExtra(this)">'
+      +'<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+(OV_ICON[x[0]]||'<circle cx="12" cy="12" r="3"/>')+'</svg></i></button>'
+      +'<span class="ld-xl ld-'+ta+'" style="left:'+lx.toFixed(1)+'px;top:'+ly.toFixed(1)+'px">'+escapeHtml(SH[x[0]]||x[1])+'</span>';}).join('');
+  const nm=document.getElementById('ldName'),c=it.find(x=>x[0]===cur);if(nm){nm.textContent=c?c[1]:'';nm.style.right=Math.max(8,innerWidth-cx-22)+'px';nm.style.top=(cy-50)+'px';}}
 function ldPick(k){try{simLayer(k);}catch(e){}try{haptic(4);}catch(e){}ldRender();}
 function ldExtra(b){const k=b.dataset.k;try{if(k==='xstn')toggleStations();else ovToggle(k);}catch(e){}
   const v=k==='xstn'?!!(typeof showStations!=='undefined'&&showStations):!!ovOn[k];b.classList.toggle('on',v);b.setAttribute('aria-checked',String(v));try{haptic(3);}catch(e){}}
@@ -22144,7 +22180,8 @@ let panelRestore=null,panelCollapsed=false;
 // The time panel folds down to a small pill (time + chevron); remembered.
 function tlMiniSet(t){const e=document.getElementById('tlMiniT');if(e&&e.textContent!==t)e.textContent=t;}
 function tlFoldToggle(force){const bp=document.getElementById('bottomPanel');if(!bp)return;
-  let min=force!=null?!!force:!bp.classList.contains('tl-min');if(document.body.classList.contains('desk'))min=false;
+  // the full timeline always (the simplified chip strip is gone)
+  let min=false;void force;
   bp.classList.toggle('tl-min',min);document.body.classList.toggle('tl-folded',min);
   try{localStorage.setItem('sm_tl_v2',min?'chips':'full');}catch(_){}
   if(min)try{tlChipsRender();}catch(_){}
@@ -26599,6 +26636,10 @@ function qsOpen(o){o=o||{};
   el.innerHTML='<button type="button" class="qs-gps" id="qsGps" onclick="qsGps()" aria-label="Zu meinem Standort" title="Zu meinem Standort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M12 1.5V5M12 19v3.5M1.5 12H5M19 12h3.5"/></svg></button>'
     +'<div class="qs-in"><div class="qs-grab"></div>'
     +'<div class="qs-hd"><b>Schnellmeldung</b><button type="button" class="qs-x" onclick="qsClose()" aria-label="Schliessen">×</button></div>'
+    // the post as it will look: photos (first = cover, tap to make one the cover), title, place and time, text
+    +'<div class="qs-prev" id="qsPrev"><div class="qs-thumbs" id="qsThumbs" hidden></div>'
+    +'<div class="qs-pv-t" id="qsPvT"></div><div class="qs-pv-m" id="qsPvM"></div>'
+    +'<textarea id="qsCmt" class="qs-pv-c" rows="1" maxlength="1000" placeholder="Text (optional)" oninput="if(qs)qs.comment=this.value;this.style.height=\'auto\';this.style.height=Math.min(140,this.scrollHeight)+\'px\'"></textarea></div>'
     +'<div class="qs-loc" id="qsLoc"><span>Standort wird bestimmt…</span></div>'
     // what the model says here: one tap takes it over, then only correct what differs
     +'<div class="qs-model" id="qsModel" hidden></div>'
@@ -26616,13 +26657,12 @@ function qsOpen(o){o=o||{};
     +'<div class="qs-qual" id="qsQual" hidden><div class="qs-lbl"><span class="qs-lic" id="qsQualIc"></span><span id="qsQualT"></span> <b id="qsQualV"></b></div>'
     +'<input type="range" class="qs-range" id="qsQualR" min="0" max="2" step="0.05" value="1" oninput="qsQualSet(+this.value)" aria-label="Zustand">'
     +'<div class="qs-ticks" id="qsQualTk"></div></div>'
-    +'<div class="qs-none" id="qsNone">Keine Menge – nur die Art zählt.</div></div></div>'
+    +'<div class="qs-none" id="qsNone" hidden></div></div></div>'
     +'<div class="qs-tour" id="qsTour"></div>'
     +'<div class="qs-trk" id="qsTrk"><div class="qs-lbl">Spuren</div><div class="qs-seg">'
     +TRK_TRACKS.map(([k,l])=>'<button type="button" data-k="'+k+'" onclick="qsSet(\'tracks\',\''+k+'\',this)">'+escapeHtml(l)+'</button>').join('')+'</div></div>'
     // a comment, if there is more to say
-    +'<div class="qs-cmt" id="qsCmtBox" hidden><textarea id="qsCmt" rows="2" maxlength="1000" placeholder="Was war los? Hang, Gruppe, Verhältnisse …" oninput="if(qs)qs.comment=this.value"></textarea></div>'
-    +'<div class="qs-thumbs" id="qsThumbs" hidden></div>'
+    +'<div class="qs-cmt" id="qsCmtBox" hidden></div>'
     // danger signs and avalanches have their own, fuller report
     // folded: a switch opens the two choices and closes them again
     +'<div class="qs-danger" id="qsDanger"><button type="button" class="qs-dg-h" onclick="qsDangerToggle()" aria-expanded="false" aria-controls="qsDgB">'
@@ -26769,13 +26809,13 @@ function qsLocText(){const el=document.getElementById('qsLoc');if(!el||!qs||!qs.
   const d=obsDEM(qs.ll[0],qs.ll[1]);
   el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'
     +'<span><b>'+(d.elev!=null?d.elev+' m':'–')+(d.aspect?' · '+escapeHtml(d.aspect):'')+'</b>'
-    +'<small>'+(qs.moved?'<span>Punkt verschoben</span>':qs.atMap?'<span>Kartenausschnitt – ⌖ für deinen Standort</span>':(qs.tourPt&&qs.noGps)?'<span>Gipfel der Tour – Punkt auf die Stelle ziehen</span>':qs.noGps?'<span>Kein GPS – Punkt auf die Stelle ziehen</span>':'<span>Dein Standort</span>'+(qs.acc?' ±'+Math.round(qs.acc)+' m':''))
-    +' · <span>Karte verschieben, bis das Kreuz auf der Stelle liegt</span></small></span>';}
+    +'<small>'+(qs.moved?'<span>Punkt verschoben</span>':qs.atMap?'<span>Kartenmitte</span>':(qs.tourPt&&qs.noGps)?'<span>Gipfel der Tour</span>':qs.noGps?'<span>Kein GPS – Punkt auf die Stelle ziehen</span>':'<span>Dein Standort</span>'+(qs.acc?' ±'+Math.round(qs.acc)+' m':''))
++'</small></span>';qsPrevRender();}
 // the wheel: the item in the middle is the one chosen
 function qsWheelScroll(){clearTimeout(_qsWT);_qsWT=setTimeout(()=>{const w=document.getElementById('qsWheel');if(!w||!qs)return;
   const i=Math.max(0,Math.min(QS_TYPES.filter(t=>!t.hide).length-1,Math.round(w.scrollTop/QS_ROW)));if(i!==qs.type){qs.type=i;qsSync();try{haptic(3);}catch(e){}}},70);}
 function qsPick(i){const w=document.getElementById('qsWheel');if(w)w.scrollTo({top:i*QS_ROW,behavior:'smooth'});if(qs){qs.type=i;qsSync();}}
-function qsSync(){if(!qs)return;document.querySelectorAll('#qsWheel .qs-it').forEach((b,i)=>b.classList.toggle('on',i===qs.type));
+function qsSync(){if(!qs)return;setTimeout(qsPrevRender,0);document.querySelectorAll('#qsWheel .qs-it').forEach((b,i)=>b.classList.toggle('on',i===qs.type));
   // one snow type per report: only what belongs to it is shown (depth and
   // tracks for the loose snow, a state slider for the others)
   const d=document.getElementById('qsDep');if(d)d.hidden=!QS_TYPES[qs.type].depth;
@@ -26795,8 +26835,8 @@ function qsQualSync(){if(!qs)return;const k=QS_TYPES[qs.type].k,Q=QS_QUAL[k],box
 // continuous: the slider moves freely, the words follow the nearest step
 function qsQualSet(v){if(!qs)return;const k=QS_TYPES[qs.type].k,Q=QS_QUAL[k];if(!Q)return;
   v=Math.max(0,Math.min(Q.l.length-1,+v||0));const i=Math.round(v),was=qs.qual[k];
-  (qs.qualF||(qs.qualF={}))[k]=v;qs.qual[k]=i;qs.qualSet[k]=true;qsQualSync();if(i!==was){try{haptic(3);}catch(e){}}}
-function qsDepth(cm){if(!qs)return;cm=Math.max(QS_CM_MIN,Math.min(QS_CM_MAX,+cm||QS_CM_MIN));qs.cm=cm;const d=qsCmBand(cm),v=document.getElementById('qsDepV');
+  (qs.qualF||(qs.qualF={}))[k]=v;qs.qual[k]=i;qs.qualSet[k]=true;qsQualSync();qsPrevRender();if(i!==was){try{haptic(3);}catch(e){}}}
+function qsDepth(cm){if(!qs)return;cm=Math.max(QS_CM_MIN,Math.min(QS_CM_MAX,+cm||QS_CM_MIN));qs.cm=cm;setTimeout(qsPrevRender,0);const d=qsCmBand(cm),v=document.getElementById('qsDepV');
   if(v)v.textContent=qsCmText(cm);
   const r=document.getElementById('qsRange');if(r){r.value=cm;r.style.setProperty('--qs-thumb',d[2]);}}
 // photos: several, each with an × to take it out again (up to 6)
@@ -26804,21 +26844,30 @@ function qsPhoto(inp){if(!qs||!inp.files||!inp.files.length)return;
   [...inp.files].forEach(f=>{if(qs.photos.length<6&&/^image\//.test(f.type||'image/'))qs.photos.push(f);});inp.value='';
   if(inp.files&&inp.files.length&&qs.photos.length>=6)toastOnce('qs6','Bis zu 6 Fotos pro Meldung.');
   qsThumbs();try{haptic(4);}catch(e){}}
+function qsPrevRender(){if(!qs)return;const T_=document.getElementById('qsPvT'),M_=document.getElementById('qsPvM');if(!T_)return;
+  const t=QS_TYPES[qs.type],Q=QS_QUAL[t.k],qv=Q&&qs.qualSet[t.k]?Q.l[qs.qual[t.k]]:null;
+  T_.innerHTML=qsIc(t.k,t.c)+'<b>'+escapeHtml(t.l)+'</b>'+(t.depth?'<span>'+escapeHtml(qsCmText(qs.cm))+'</span>':'')+(qv?'<span>'+escapeHtml(qv)+'</span>':'');
+  let d={};try{if(qs.ll)d=obsDEM(qs.ll[0],qs.ll[1]);}catch(e){}
+  const ms=qsWhenMs(),ago=Date.now()-ms,dt=new Date(ms),hh=String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0');
+  if(M_)M_.textContent=[(d.elev!=null?d.elev+' m':''),d.aspect||'',ago<10*6e4?'jetzt':(dt.toDateString()===new Date().toDateString()?'heute ':WD()[dt.getDay()]+' '+dt.getDate()+'. ')+hh].filter(Boolean).join(' · ');}
 function qsThumbs(){if(!qs)return;const box=document.getElementById('qsThumbs'),ph=document.getElementById('qsPh'),n=document.getElementById('qsPhN');
   if(box){box.hidden=!qs.photos.length;box.innerHTML=qs.photos.map((f,i)=>{if(!f._u)f._u=URL.createObjectURL(f);
-    return '<span class="qs-th" style="background-image:url(\''+f._u+'\')"><button type="button" onclick="qsPhotoDel('+i+')" aria-label="Foto entfernen">×</button></span>';}).join('');}
-  if(n)n.textContent=qs.photos.length?'+ Foto':'Foto';if(ph)ph.classList.toggle('more',!!qs.photos.length);}
+    return '<span class="qs-th'+(i===0?' cover':'')+'" style="background-image:url(\''+f._u+'\')" onclick="qsPhotoCover('+i+')">'+(i===0?'<em>Titelbild</em>':'')
+      +'<button type="button" onclick="event.stopPropagation();qsPhotoDel('+i+')" aria-label="Foto entfernen">×</button></span>';}).join('');}
+  if(n)n.textContent=qs.photos.length?'+ Foto':'Foto';if(ph)ph.classList.toggle('more',!!qs.photos.length);qsPrevRender();}
+// a tap on a photo makes it the cover (first in the post)
+function qsPhotoCover(i){if(!qs||!i)return;const f=qs.photos.splice(i,1)[0];qs.photos.unshift(f);qsThumbs();try{haptic(3);}catch(e){}}
 function qsPhotoDel(i){if(!qs)return;const f=qs.photos.splice(i,1)[0];try{if(f&&f._u)URL.revokeObjectURL(f._u);}catch(e){}qsThumbs();}
 // the time of the observation: a local date-time, not in the future, at most 7 days back
 function qsLocalIso(d){const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,16);}
 function qsWhenInit(){const el=document.getElementById('qsWhen');if(!el)return;const now=new Date();
   el.max=qsLocalIso(now);el.min=qsLocalIso(new Date(now.getTime()-7*864e5));el.value=qsLocalIso(now);qsWhenSync();}
-function qsWhenMs(){const el=document.getElementById('qsWhen');const t=el&&el.value?new Date(el.value).getTime():NaN;
+function qsWhenMs(){if(qs&&qs.whenMs)return Math.max(Date.now()-7*864e5,Math.min(Date.now(),qs.whenMs));const el=document.getElementById('qsWhen');const t=el&&el.value?new Date(el.value).getTime():NaN;
   const now=Date.now();return isFinite(t)?Math.max(now-7*864e5,Math.min(now,t)):now;}
 function qsWhenNowSet(){const el=document.getElementById('qsWhen');if(!el)return;el.value=qsLocalIso(new Date());el.hidden=true;qsWhenSync();try{haptic(3);}catch(_){}}
 function qsWhenPick(){const el=document.getElementById('qsWhen');if(!el)return;el.hidden=false;
   try{el.focus();if(el.showPicker)el.showPicker();}catch(_){}}
-function qsWhenSync(){const v=document.getElementById('qsWhenV');if(!v)return;const ms=qsWhenMs(),ago=Date.now()-ms;
+function qsWhenSync(){setTimeout(qsPrevRender,0);const v=document.getElementById('qsWhenV');if(!v)return;const ms=qsWhenMs(),ago=Date.now()-ms;
   {const now=ago<10*6e4,bn=document.getElementById('qsWhenNow'),bo=document.getElementById('qsWhenOther');
    if(bn)bn.classList.toggle('on',now);
    if(bo){bo.classList.toggle('on',!now);const d=new Date(ms);
@@ -26829,9 +26878,8 @@ function qsWhenSync(){const v=document.getElementById('qsWhenV');if(!v)return;co
   try{qsModelSync();}catch(e){}}
 function qsDangerToggle(){const w=document.getElementById('qsDanger'),b=document.getElementById('qsDgB');if(!w||!b)return;
   b.hidden=!b.hidden;w.classList.toggle('on',!b.hidden);const h=w.querySelector('.qs-dg-h');if(h)h.setAttribute('aria-expanded',String(!b.hidden));try{haptic(3);}catch(e){}}
-function qsCmtToggle(){const b=document.getElementById('qsCmtBox');if(!b)return;b.hidden=!b.hidden;
-  const c=document.getElementById('qsCm');if(c)c.classList.toggle('on',!b.hidden);
-  if(!b.hidden){const t=document.getElementById('qsCmt');if(t)setTimeout(()=>t.focus(),50);}}
+// the text sits in the preview: the old comment button just focuses it
+function qsCmtToggle(){const t=document.getElementById('qsCmt');if(t)t.focus();}
 // to the full report for an avalanche or a danger sign, at the same point
 function qsToObs(type){const ll=qs&&qs.ll?qs.ll.slice():null,cm=qs?qs.comment:'';qsClose();
   try{obsOpen();obsStart(type);if(ll&&obsState){obsApplyLoc(ll[0],ll[1],'map');if(cm)obsState.comment=cm;obsRender();}}catch(e){}}
@@ -26886,7 +26934,7 @@ function qdOpen(){
   try{navGo('map');}catch(e){}
   try{if(typeof is3d!=='undefined'&&is3d)close3D();}catch(e){}
   const c=map.getCenter();
-  qd={s:0,cm:15,qual:{},qualF:{},qualSet:{},ll:[c.lat,c.lng],acc:null,src:'map',touched:false,model:null,busy:false,drag:null};
+  qd={s:0,cm:15,qual:{},qualF:{},qualSet:{},ll:[c.lat,c.lng],acc:null,src:'map',touched:false,model:null,busy:false,drag:null,day:0,hm:null};
   qdSuggest();
   let el=document.getElementById('qdial');if(el)el.remove();
   el=document.createElement('div');el.id='qdial';el.className='qd';el.setAttribute('role','dialog');el.setAttribute('aria-label','Schnellmeldung');
@@ -26922,7 +26970,7 @@ function qdSuggest(){if(!qd||qd.touched)return;let m=null;try{m=modelSnowAt(qd.l
 function qdGeom(){if(!qd)return;let cx=innerWidth/2,cy=innerHeight-44;
   try{const b=document.querySelector('#tabBar .tb-mel i');if(b){const r=b.getBoundingClientRect();if(r.width){cx=r.left+r.width/2;cy=r.top+r.height/2;}}}catch(e){}
   const R1=Math.max(118,Math.min(158,Math.min(cx,innerWidth-cx)-32));
-  qd.g={cx,cy,R1,R2:R1-54,R3:R1-94,RO:36};
+  qd.g={cx,cy,R1,R2:R1-54,R3:R1-94,RO:36,R0:Math.min(R1+50,(Math.min(cx,innerWidth-cx)-16)/.93)};
   // the head (place, title, hint) ends just above the ring's top item: placed
   // from the top with the same coordinates as the ring -- «bottom» counted from
   // innerHeight, which on iOS is not the height of this fixed layer, and the
@@ -26933,8 +26981,18 @@ function qdGeom(){if(!qd)return;let cx=innerWidth/2,cy=innerHeight-44;
   try{const tr=top.getBoundingClientRect(),ch=document.getElementById('simChips'),cr=ch&&ch.offsetParent!==null?ch.getBoundingClientRect():null,y0=cr&&cr.height?cr.bottom:70;
     qd.g.kx=innerWidth/2;qd.g.ky=Math.round((y0+tr.top)/2);const k=document.getElementById('qdCross');if(k){k.style.left=qd.g.kx+'px';k.style.top=qd.g.ky+'px';}}catch(e){}
   qdRender();}
+// ── when: a time arc (6–20 h) outside the ring, ‹ › for the day ──
+const QD_T0=6*60,QD_T1=20*60,QD_U0=.13,QD_U1=.87;
+function qdNowMin(){const d=new Date();return d.getHours()*60+d.getMinutes();}
+function qdHm(){return qd.hm==null?qdNowMin():qd.hm;}
+function qdWhenMs(){const d=new Date();d.setDate(d.getDate()+qd.day);d.setHours(0,0,0,0);return Math.min(Date.now(),d.getTime()+qdHm()*6e4);}
+function qdWhenTxt(){const d=new Date(qdWhenMs()),hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  return (qd.day===0?'Heute':qd.day===-1?'Gestern':WD()[d.getDay()]+' '+d.getDate()+'.')+' · '+(qd.hm==null&&qd.day===0?'jetzt':hh);}
+function qdDay(dv){qd.day=Math.max(-6,Math.min(0,qd.day+dv));if(qd.day===0&&qd.hm!=null&&qd.hm>qdNowMin())qd.hm=null;try{haptic(3);}catch(e){}qdRender();}
+function qdTimeSet(v){const u=Math.max(0,Math.min(1,(v-QD_U0)/(QD_U1-QD_U0)));let m=Math.round((QD_T0+u*(QD_T1-QD_T0))/15)*15;
+  if(qd.day===0&&m>=qdNowMin()){qd.hm=null;}else{if(m!==qd.hm){try{haptic(2);}catch(e){}}qd.hm=m;}qdRender();}
 function qdPlaceTop(){const top=document.getElementById('qdTop'),g=qd&&qd.g;if(!top||!g)return;
-  top.style.bottom='auto';top.style.top=Math.max(8,Math.round(g.cy-g.R1-52-top.offsetHeight))+'px';}
+  top.style.bottom='auto';top.style.top=Math.max(8,Math.round(g.cy-g.R0-34-top.offsetHeight))+'px';}
 function qdLoc(){if(!qd)return;const el=document.getElementById('qdLoc');if(!el)return;let d={};try{d=obsDEM(qd.ll[0],qd.ll[1]);}catch(e){}
   const pk=(()=>{try{return nearestPeak(qd.ll[0],qd.ll[1]);}catch(e){return null;}})();
   el.textContent=(qd.src==='gps'?'Dein Standort':'Fadenkreuz')+(pk?' · '+pk:'')+(d.elev!=null?' · '+d.elev+' m':'')+(d.aspect?' '+d.aspect:'')+(qd.acc?' ±'+Math.round(qd.acc)+' m':'');}
@@ -26951,16 +27009,20 @@ function qdGps(){if(!qd)return;if(!navigator.geolocation){toast('Standort ist au
 function qdAng(x,y){return Math.atan2(y-qd.g.cy,x-qd.g.cx);}
 function qdArcV(x,y){const a=qdAng(x,y);if(a>0)return a>Math.PI/2?0:1;return (a+Math.PI)/Math.PI;}
 function qdDown(e){if(!qd||qd.busy)return;const g=qd.g,r=Math.hypot(e.clientX-g.cx,e.clientY-g.cy),A=qdArcs();let z=null;
-  if(Math.abs(r-g.R1)<32)z='ring';
+  const ua=(qdAng(e.clientX,e.clientY)+2*Math.PI)%(2*Math.PI)/Math.PI-1;   // 0 … 1 across the top
+  if(g.R0&&Math.abs(r-g.R0)<16&&ua>QD_U0-.03&&ua<QD_U1+.03)z='time';
+  else if(Math.abs(r-g.R1)<32)z='ring';
   else if(A[0]&&Math.abs(r-g.R2)<20)z=A[0];
   else if(A[1]&&Math.abs(r-g.R3)<18)z=A[1];
   else return;
   if(!z)return;e.preventDefault();try{e.target.setPointerCapture(e.pointerId);}catch(_){}
   qd.drag={z,a:qdAng(e.clientX,e.clientY),x:e.clientX,y:e.clientY,moved:0,last:qdIdx()};
+  if(z==='time'){qdTimeSet(qdArcV(e.clientX,e.clientY));return;}
   if(z!=='ring')qdArcSet(z,qdArcV(e.clientX,e.clientY));}
 function qdMove(e){if(!qd||!qd.drag)return;const D=qd.drag;D.moved=Math.max(D.moved,Math.hypot(e.clientX-D.x,e.clientY-D.y));
   if(D.z==='ring'){const a=qdAng(e.clientX,e.clientY);let d=a-D.a;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;D.a=a;
     qd.s-=d/qdStep();qd.touched=true;const i=qdIdx();if(i!==D.last){D.last=i;try{haptic(3);}catch(_){}}qdRender();}
+  else if(D.z==='time')qdTimeSet(qdArcV(e.clientX,e.clientY));
   else qdArcSet(D.z,qdArcV(e.clientX,e.clientY));}
 function qdUp(e){if(!qd||!qd.drag)return;const D=qd.drag;qd.drag=null;
   if(D.z==='ring'){let target=Math.round(qd.s);
@@ -27000,6 +27062,21 @@ function qdRender(){if(!qd||!qd.g)return;const g=qd.g,t=qdType(),Q=QS_QUAL[t.k],
     return seg;};
   if(A[0])h+=arc(g.R2,A[0],15);
   if(A[1])h+=arc(g.R3,A[1],11);
+  // the time of the report: a thin arc 6–20 h, the knob at the chosen time
+  {const R0=g.R0,pt=u=>{const a=Math.PI*(1+u);return [g.cx+R0*Math.cos(a),g.cy+R0*Math.sin(a)];},uf=m=>QD_U0+(Math.max(QD_T0,Math.min(QD_T1,m))-QD_T0)/(QD_T1-QD_T0)*(QD_U1-QD_U0);
+    const P0=pt(QD_U0),P1=pt(QD_U1),k=uf(qdHm()),PK=pt(k);
+    h+='<path d="M'+P0[0].toFixed(1)+' '+P0[1].toFixed(1)+' A'+R0+' '+R0+' 0 0 1 '+P1[0].toFixed(1)+' '+P1[1].toFixed(1)+'" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="14" stroke-linecap="round"/>';
+    h+='<path d="M'+P0[0].toFixed(1)+' '+P0[1].toFixed(1)+' A'+R0+' '+R0+' 0 0 1 '+PK[0].toFixed(1)+' '+PK[1].toFixed(1)+'" fill="none" stroke="#8FB4E6" stroke-width="6" stroke-linecap="round"/>';
+    [6,9,12,15,18].forEach(hh=>{const q=pt(uf(hh*60));h+='<text x="'+q[0].toFixed(1)+'" y="'+(q[1]-11).toFixed(1)+'" class="qd-end" text-anchor="middle">'+hh+'</text>';});
+    h+='<circle cx="'+PK[0].toFixed(1)+'" cy="'+PK[1].toFixed(1)+'" r="9" fill="#fff" stroke="#1259B8" stroke-width="2.5"/>';
+    // the day arrows at the outer ends
+    const L_=pt(QD_U0-.055),R_=pt(QD_U1+.055);
+    h+='<g class="qd-dt" style="pointer-events:all;cursor:pointer" onclick="qdDay(-1)"><circle cx="'+L_[0].toFixed(1)+'" cy="'+L_[1].toFixed(1)+'" r="15" fill="#fff" stroke="rgba(20,32,46,.12)"/><path d="M'+(L_[0]+3).toFixed(1)+' '+(L_[1]-6).toFixed(1)+' l-6 6 l6 6" fill="none" stroke="#1259B8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>';
+    if(qd.day<0)h+='<g class="qd-dt" style="pointer-events:all;cursor:pointer" onclick="qdDay(1)"><circle cx="'+R_[0].toFixed(1)+'" cy="'+R_[1].toFixed(1)+'" r="15" fill="#fff" stroke="rgba(20,32,46,.12)"/><path d="M'+(R_[0]-3).toFixed(1)+' '+(R_[1]-6).toFixed(1)+' l6 6 l-6 6" fill="none" stroke="#1259B8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>';
+    // «Uhrzeit» where the arc starts, the day under the left arrow (no clock time on top)
+    const S0=pt(QD_U0);h+='<text x="'+(S0[0]+12).toFixed(1)+'" y="'+(S0[1]+20).toFixed(1)+'" class="qd-when" text-anchor="start">Uhrzeit</text>';
+    const dn=qd.day===0?'Heute':qd.day===-1?'Gestern':(()=>{const d=new Date();d.setDate(d.getDate()+qd.day);return WD()[d.getDay()]+' '+d.getDate()+'.';})();
+    h+='<text x="'+L_[0].toFixed(1)+'" y="'+(L_[1]+30).toFixed(1)+'" class="qd-day" text-anchor="'+(L_[0]<40?'start':'middle')+'">'+escapeHtml(dn)+'</text>';}
   sv.innerHTML=h;
   // the types on the ring: the one on top big, the others smaller and fading
   document.querySelectorAll('#qdItems .qd-it').forEach(el=>{const j=+el.dataset.j;let rel=((j-qd.s)%n+n)%n;if(rel>n/2)rel-=n;
@@ -27018,15 +27095,16 @@ function qdClose(){if(!qd)return;removeEventListener('resize',qdGeom);try{map.of
   if(el){el.classList.remove('on');setTimeout(()=>el.remove(),180);}}
 async function qdPost(){if(!qd||qd.busy)return;qd.busy=true;const ok=document.getElementById('qdOk');if(ok){ok.disabled=true;ok.classList.add('busy');}
   const it=QD_T[qdIdx()];
-  qs={type:it.i,cm:qd.cm,ll:qd.ll.slice(),acc:qd.acc,moved:false,noGps:qd.src!=='gps',photos:[],comment:'',busy:false,tracks:null,
+  qs={type:it.i,cm:qd.cm,ll:qd.ll.slice(),acc:qd.acc,moved:false,noGps:qd.src!=='gps',photos:[],comment:'',busy:false,tracks:null,whenMs:(qd.day||qd.hm!=null)?qdWhenMs():null,
       qual:Object.assign({},qd.qual),qualSet:Object.assign({},qd.qualSet),model:qd.model};
   try{await qsPost();}catch(e){}
   if(!qs||qs.posted){qdClose();return;}
   qs=null;if(qd){qd.busy=false;if(ok){ok.disabled=false;ok.classList.remove('busy');}}}
 // «Mehr»: the full report, filled with what the dial has
-function qdMore(){if(!qd)return;const st=qd,it=QD_T[qdIdx()];qdClose();
+function qdMore(){if(!qd)return;const st=qd,it=QD_T[qdIdx()],wm=(qd.day||qd.hm!=null)?qdWhenMs():null;qdClose();
   try{qsOpen();}catch(e){return;}
   setTimeout(()=>{if(!qs)return;try{if(st.src==='gps')qsPlace(st.ll[0],st.ll[1],st.acc);
+    if(wm){const w=document.getElementById('qsWhen');if(w){w.value=qsLocalIso(new Date(wm));w.hidden=false;try{qsWhenSync();}catch(_){}}}
     qsPick(it.i);if(it.t.depth)qsDepth(st.cm);
     if(st.qualSet[it.t.k])qsQualSet(st.qualF[it.t.k]!=null?st.qualF[it.t.k]:st.qual[it.t.k]);}catch(e){}},60);
   // the wheel only scrolls once the sheet is laid out: pick again then, so a
