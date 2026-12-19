@@ -7468,6 +7468,33 @@ html body.ui-simple.nav-vis:not(.nav-screen):not(.sim-home):not(.ly-open):not(.i
 html body.ui-simple #rvFab span{display:none}
 html body.ui-simple #rvFab svg{width:19px;height:19px}
 .rk-dir{margin-bottom:6px}
+/* point card: one round swatch with the layer's icon, then the words */
+.pt-chip .pt-v.pt2{display:flex!important;align-items:center;gap:10px;padding:6px 8px 6px 6px!important;text-align:left;min-width:0}
+.pt-v.pt2 .pt-sw{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+.pt-v.pt2 .pt-sw svg{width:20px!important;height:20px!important;color:#fff;stroke:#fff;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.pt-v.pt2 .pt-tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pt-v.pt2 .pt-tx b{font:800 16px/1.15 var(--font-d,inherit)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(52vw,240px)}
+.pt-v.pt2 .pt-tx small{font-size:12.5px!important;line-height:1.3!important;color:#4E6A8C;max-width:min(52vw,240px)!important;width:auto!important;display:block!important;white-space:normal}
+.pt-p2{align-self:flex-start;font:700 10.5px/1 var(--font-d,inherit);font-style:normal;padding:3px 7px;border-radius:999px}
+.pt-p2.hi{background:#E3F4E6;color:#1B6E2D}.pt-p2.mid{background:#FFF2D6;color:#8A5A00}.pt-p2.lo{background:#FDE8E7;color:#A12B22}
+.ld{position:fixed;inset:0;z-index:9300;opacity:0;transition:opacity .16s}.ld.on{opacity:1}
+.ld-bg{position:absolute;inset:0;background:rgba(14,22,34,.5)}
+.ld-x{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 70px);padding:0 16px;text-align:center;color:#fff}
+.ld-x>b{display:block;font:750 13px var(--font-d,inherit);letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin-bottom:10px}
+.ld-xg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px;max-width:420px;margin:0 auto}
+.ld-xb{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:#fff;font:650 11.5px/1.2 var(--font-d,inherit);cursor:pointer;padding:0}
+.ld-xb i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);transition:background .15s}
+.ld-xb i svg{width:24px;height:24px}
+.ld-xb.on i{background:#fff;color:#1259B8;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.ld-arc{position:absolute;left:0;right:0;bottom:0;height:min(270px,46vh);background:radial-gradient(ellipse at 50% 100%,#fff 0,#fff 62%,rgba(255,255,255,0) 63%);}
+.ld-it{position:absolute;width:64px;margin-left:-32px;margin-top:-30px;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;cursor:pointer;color:#15202E;font:700 10.5px/1.15 var(--font-d,inherit)}
+.ld-it i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#EDF1F6;color:#1259B8;transition:transform .12s}
+.ld-it i svg{width:22px;height:22px}
+.ld-it.on i{background:#15202E;color:#fff;transform:scale(1.12);box-shadow:0 0 0 3px #fff,0 0 0 5px #15202E}
+.ld-name{position:absolute;left:0;right:0;bottom:118px;text-align:center;font:800 18px var(--font-d,inherit);color:#15202E}
+.ld-ok{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:68px;height:68px;margin-left:-34px;border:0;border-radius:50%;background:#1259B8;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 11px var(--font-d,inherit);box-shadow:0 6px 18px rgba(18,89,184,.35);cursor:pointer}
+.ld-ok svg{width:24px;height:24px}
+body.ld-open #tabBar{visibility:hidden}
 .tn-hd2 .ts-hd-b{flex-wrap:nowrap!important;flex-direction:row!important;gap:8px!important}.tn-hd2 .fav-lbl{display:none!important}.tn-hd2 .ts-star,.tn-hd2 .ts-x{flex:none!important;width:40px!important;min-width:40px!important;height:40px!important;padding:0!important;display:grid!important;place-items:center!important;border-radius:50%!important}
 .tn-hd2{margin:-2px -6px 10px;padding:12px 10px 12px!important;position:relative;overflow:hidden}
 .tn-hd2::before{content:'';position:absolute;inset:-20px -10px;background-image:var(--topo-hd);background-size:360px 260px;opacity:1;pointer-events:none}
@@ -9120,7 +9147,7 @@ body.desk .fc-wrap:has(.fc-nav) .fc-nav{display:flex}
     <span class="db-n" style="display:none">Tiefe ab nächstem Modell&shy;lauf</span>
   </div>
 <button id="simLegFab" type="button" class="sim-i" onclick="legInfoToggle(event)" aria-label="Legende"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.01"/></svg></button>
-<button id="simXFab" type="button" onclick="simExtras()" aria-label="Webcams, Stationen und mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></button>
+<button id="simXFab" type="button" onclick="ldOpen()" aria-label="Webcams, Stationen und mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></button>
 <div id="miniLegend" role="button" tabindex="0" aria-label="Legende – Details" onclick="legInfoToggle(event)">
   <div id="mlName"></div>
   <div id="mlUnit"></div>
@@ -15189,7 +15216,7 @@ function tourProfileSVG(t,r){_tpLast=[t,r];
   [lo+pad,hi-pad].forEach(e=>{svg+='<text x="'+(L0-4)+'" y="'+(Y(e)+3).toFixed(1)+'" class="tp-t" text-anchor="end">'+Math.round(e)+'</text>';});
   svg+='<text x="'+(L0-4)+'" y="9" class="tp-t" text-anchor="end">m</text>';
   return '<div id="tourProfBox"><svg class="tour-prof" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Höhenprofil mit Schneetyp entlang der Route">'+svg+'</svg>'
-    +(has?'<p class="tp-cap">'+tr('Farbe und Symbol = Schneetyp entlang der Route · cm = Pulver')+'</p>':'')+'</div>';
++'</div>';
 }
 // The tour in one line: what the descent is like up high and further down,
 // and which way it faces -- "Oben Pulver 15 cm, unten Kruste · Abfahrt N".
@@ -15269,7 +15296,7 @@ function tourSheetRender(t,r){
     +'<button type="button" class="tsh-rec" onclick="trkFromTour()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg>Aufzeichnen</button>'
     +'</div>'+warn
     +'<div class="tour-sulz" id="tourSulzWin"></div>'
-    +'<div class="tour-when">'+(va?'Pulver-Anteil der Abfahrt · Modell '+escapeHtml(r.when||''):'Powder-Modell im Zeitfenster')+' · Modell, kein Lawinenbulletin</div>'+sheetAttr()
+    +'<div class="tour-when">Modell '+(va?escapeHtml(r.when||''):'')+' · kein Lawinenbulletin</div>'+sheetAttr()
     +'</div>';
   tourSheetDragWire(el);
   if(va)setTimeout(()=>{try{tourSulzFill(t);}catch(e){}},50);
@@ -17213,7 +17240,7 @@ function tsRender(onlyMap){
       +(c.me?'':'<button type="button" class="ts-me2" onclick="tsPinReset()" aria-label="Meinen Standort verwenden"><svg viewBox="0 0 24 24"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="6"/></svg></button>'),
       '<button type="button" class="ts-radbtn" onclick="tsRadiusEdit()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><path d="M12 12h8M17 9l3 3-3 3"/></svg>'
       +'<span>Radius anpassen</span><b id="tsRadV">'+tsF.radius+' km</b></button>'
-      +'<div class="ts-hint">Du kommst kurz auf die Karte und ziehst den Rand des Kreises.</div>')
+      +'<div class="ts-hint" hidden></div>')
     +sgrp(IC_G,'Höhenmeter','',
       '<div class="ts-dual3"><b class="ts-gmid" id="tsGM" style="left:'+Math.max(16,Math.min(84,(tsF.gainMin+Math.min(2500,tsF.gainMax))/50))+'%">'+tsGainTxt()+'</b>'
       +'<div class="tg-tr" role="group" aria-label="Höhenmeter von bis"><i id="tsGB" style="left:'+(tsF.gainMin/25)+'%;right:'+(100-tsF.gainMax/25)+'%"></i>'
@@ -20891,6 +20918,42 @@ function simExtras(open){const el=document.getElementById('simX');if(!el)return;
       +'<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(OV_ICON[x[0]]||'<path d="M12 21V10"/><circle cx="12" cy="7" r="2.5"/><path d="M7 4.5a7 7 0 0 1 10 0"/>')+'</svg></i>'
       +'<span>'+x[1]+'</span><em></em></button>').join('')
     +'<button type="button" class="simx-r" onclick="simExtras(false);try{document.getElementById(\'btn3dFloat\').click()}catch(e){}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></i><span>3D-Ansicht</span></button>';}
+// ── Ebenen: a half circle like the quick report ──────────────────────────
+// The layers sit on an arc around «OK» at the bottom; a tap switches the map
+// at once (it shows through the dimmed screen). The extras (webcams,
+// stations, routes …) are round switches over the dimmed map, usable while
+// the arc is open. «OK» or a tap on the map closes it.
+const LD_IC={none:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
+  snowpack:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',
+  newsnow:'<path d="M7 14a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17 7a4 4 0 0 1 0 7"/><path d="M8 18h.01M12 20h.01M16 18h.01"/>',
+  depth:'<path d="M4 20h16"/><path d="M7 20V9M12 20V5M17 20v-8"/>',
+  vapq:'<path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 18.5 12 15.5 7 18.5l1.4-5.7L4 9l5.8-.7z"/>',
+  vadens:'<rect x="4" y="5" width="16" height="4" rx="1"/><rect x="4" y="11" width="16" height="4" rx="1"/><rect x="4" y="17" width="16" height="2" rx="1"/>'};
+let ld=null;
+function ldItems(){const L=[['none','Karte']].concat(SIM_LAYERS.filter(l=>{try{return Object.keys(GROUPS).some(g=>groupItems(g).some(it=>it.id===l[0]));}catch(e){return true;}}).map(l=>[l[0],l[1]]));return L;}
+function ldCur(){try{return lyNoneOn()?'none':simLayerId();}catch(e){return null;}}
+function ldOpen(){ldClose(true);try{simExtras(false);}catch(e){}
+  const el=document.createElement('div');el.id='ldial';el.className='ld';
+  const on=k=>k==='xstn'?!!(typeof showStations!=='undefined'&&showStations):!!ovOn[k];
+  const ex=SIM_EXTRAS.filter(x=>x[0]==='xstn'||OVERLAYS[x[0]]);
+  el.innerHTML='<div class="ld-bg" onclick="ldClose()"></div>'
+    +'<div class="ld-x"><b>Auf der Karte</b><div class="ld-xg">'+ex.map(x=>'<button type="button" class="ld-xb'+(on(x[0])?' on':'')+'" data-k="'+x[0]+'" role="switch" aria-checked="'+on(x[0])+'" onclick="ldExtra(this)">'
+      +'<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(OV_ICON[x[0]]||'<circle cx="12" cy="12" r="3"/>')+'</svg></i><span>'+x[1]+'</span></button>').join('')+'</div></div>'
+    +'<div class="ld-arc" id="ldArc"><div class="ld-name" id="ldName"></div><div id="ldItems"></div>'
+    +'<button type="button" class="ld-ok" onclick="ldClose()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>OK</span></button></div>';
+  document.body.appendChild(el);document.body.classList.add('ld-open');ld={el};ldRender();requestAnimationFrame(()=>el.classList.add('on'));try{haptic(5);}catch(e){}
+  addEventListener('resize',ldRender);}
+function ldRender(){if(!ld)return;const it=ldItems(),cur=ldCur(),box=document.getElementById('ldItems'),arc=document.getElementById('ldArc');if(!box||!arc)return;
+  const W=arc.clientWidth,cx=W/2,cy=arc.clientHeight-44,R=Math.min(150,W/2-38),n=it.length;
+  box.innerHTML=it.map((x,i)=>{const a=Math.PI+(i+.5)/n*Math.PI,px=cx+R*Math.cos(a),py=cy+R*Math.sin(a);
+    return '<button type="button" class="ld-it'+(x[0]===cur?' on':'')+'" style="left:'+px.toFixed(1)+'px;top:'+py.toFixed(1)+'px" onclick="ldPick(\''+x[0]+'\')" aria-pressed="'+(x[0]===cur)+'">'
+      +'<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(LD_IC[x[0]]||LD_IC.snowpack)+'</svg></i><span>'+escapeHtml(x[1])+'</span></button>';}).join('');
+  const nm=document.getElementById('ldName'),c=it.find(x=>x[0]===cur);if(nm)nm.textContent=c?c[1]:'';}
+function ldPick(k){try{simLayer(k);}catch(e){}try{haptic(4);}catch(e){}ldRender();}
+function ldExtra(b){const k=b.dataset.k;try{if(k==='xstn')toggleStations();else ovToggle(k);}catch(e){}
+  const v=k==='xstn'?!!(typeof showStations!=='undefined'&&showStations):!!ovOn[k];b.classList.toggle('on',v);b.setAttribute('aria-checked',String(v));try{haptic(3);}catch(e){}}
+function ldClose(quiet){const el=document.getElementById('ldial');removeEventListener('resize',ldRender);ld=null;document.body.classList.remove('ld-open');
+  if(el){if(quiet)el.remove();else{el.classList.remove('on');setTimeout(()=>el.remove(),180);}}}
 function simExtraTog(k){try{if(k==='xstn')toggleStations();else ovToggle(k);}catch(e){}simExtras(true);}
 // ── small pictures of the maps (same data, same colours) ──
 const _simPv={};let _simVaCand=new Map();
@@ -21223,7 +21286,7 @@ function simAreaRender(A){const e=document.getElementById('simArea');if(!e||e.hi
     +'<div class="sh-sec"><h2>Nächste 7 Tage</h2></div>'+simDayList(A)
     +'<div class="sh-sec"><h2>Wo liegt Pulver?</h2>'+(rose?'<span class="sa-seg"><button type="button" data-m="2d" onclick="simRoseMode(\'2d\')">Von oben</button><button type="button" data-m="3d" onclick="simRoseMode(\'3d\')">3D-Berg</button></span>':'')+'</div>'
     +'<div class="sh-card sa-rose">'+(rose?'<div class="sa-rw">'+rose+'</div><canvas class="sa-mtn" hidden aria-label="Der Berg in 3D, mit dem Finger drehen"></canvas>'
-      +'<p class="sa-cap">Mitte/Spitze = Gipfel, aussen = Tal, Linien = Höhenlinien. Farbe = Schneetyp an einem 32°-Hang. Den 3D-Berg mit dem Finger drehen.</p>'+leg
+      +'<p class="sa-cap">Mitte = Gipfel, aussen = Tal · Farbe = Schneetyp</p>'+leg
       :'<p class="sh-empty">Schneetyp-Modell lädt…</p>')+'</div>'
     +'<button type="button" class="sa-map" onclick="simAreaClose();simAreaGo('+A.lat+','+A.lon+')">Auf der Karte zeigen</button>';
   if(rose)requestAnimationFrame(()=>simRoseMode(m));}
@@ -21310,7 +21373,7 @@ function simNsBoard(){const n=Math.max(0,Math.min(T-1,nowIdx)),a=_simNsPast?Math
       +'<span class="rk-b"><u style="width:'+w.toFixed(1)+'%;background:linear-gradient(90deg,'+fpSnowCol(Math.max(1,x.v*.4))+','+fpSnowCol(x.v)+')"></u>'
       +'<s style="left:'+l0.toFixed(1)+'%;width:'+Math.max(.5,l1-l0).toFixed(1)+'%"></s></span>'
       +'<span class="rk-v'+(i===0?' top':'')+'">'+Math.round(x.v)+'<small> cm</small></span></button>';}).join('')+'</div>'
-    +'<p class="rk-cap">Balken: '+(_simNsPast?'gefallener Neuschnee <b>bis jetzt</b> (Modell)':'erwarteter Neuschnee <b>ab jetzt</b>')+' am Gipfel bzw. in deinem Gebiet (★) · Linie: Spannweite in der Umgebung und 300 m tiefer.'+(_simNsPast&&nowIdx<24*_simNsW?' Daten reichen nur '+Math.floor(nowIdx/24)+' Tage zurück.':'')+simStandTxt()+'</p>';}
+    +(_simNsPast&&nowIdx<24*_simNsW?'<p class="rk-cap">Daten reichen nur '+Math.floor(nowIdx/24)+' Tage zurück.</p>':'');}
 // when the weather data was computed (shown under the ranking)
 // (CSS) the resort in brackets, lighter
 function simStandTxt(){try{const g=(window.__dataLj&&window.__dataLj.lj&&window.__dataLj.lj.generated)||(typeof vaMan!=='undefined'&&vaMan&&vaMan.generated)||M.generated||null;if(!g)return '';const d=new Date(/Z$|[+-]\d\d:?\d\d$/.test(g)?g:g+'Z');if(isNaN(d))return '';
@@ -21840,13 +21903,15 @@ const SIM_INFO={
     [['Balken','Neuschnee pro Tag: drei Tage zurück, heute (rotes H) und die nächsten Tage.'],
      ['Gefallen / erwartet','Summe der letzten drei Tage und der nächsten drei Tage.'],
      ['Antippen','Öffnet die Prognose für diesen Ort.']]],
-  board:['Neuschnee-Rangliste','Neuschnee in bekannten Skigebieten – gemessen dort, wo es zählt: auf dem Gipfel, für den das Gebiet bekannt ist (Engelberg → Titlis, Mürren → Schilthorn), nicht im Dorf.',
-    [['Balken','Erwarteter Neuschnee im gewählten Zeitraum (ab jetzt), auf der Gipfelhöhe (höchstens 3300 m).'],
-     ['Linie','Spannweite: derselbe Wert an vier Punkten rund 4–5 km rundherum und 300 m tiefer. Eine lange Linie heisst: kleinräumig unsicher.'],
-     ['Antippen','Öffnet die Neuschnee-Karte an diesem Gipfel.']]],
-  maps:['Schneekarten','Kleine Bilder der ganzen Schweiz, mit denselben Daten und Farben wie die Karte.',
-    [['Schneetyp','Was jetzt an der Oberfläche liegt: Pulver (nach Tiefe abgestuft), Kruste, Sulz, nass, hart – aus dem Schneedecken-Modell, je Hang nach Steilheit und Exposition.'],
-     ['Neuschnee','Summe in den nächsten 7 bzw. den letzten 3 Tagen, auf die echte Geländehöhe gerechnet.'],
+  board:['Neuschnee-Rangliste','Wo es am meisten Neuschnee gibt – gemessen auf dem Gipfel, für den ein Gebiet bekannt ist (Engelberg → Titlis), nicht im Dorf. Deine Gebiete (★) auf ihrer eigenen Höhe.',
+    [['Gefallen / Erwartet','Neuschnee der letzten Tage bis jetzt, oder ab jetzt die nächsten Tage. Beides sind Modellwerte; gemessene Werte zeigen die Messstationen auf der Karte.'],
+     ['Balken','Neuschnee auf Gipfelhöhe (höchstens 3300 m).'],
+     ['Linie','Wie unsicher der Wert ist: derselbe Wert 4–5 km rundherum und 300 m tiefer. Lange Linie = kleinräumig sehr verschieden.'],
+     ['Antippen','Öffnet die Neuschnee-Karte an diesem Gipfel.'],
+     ['Stand','Das Wettermodell wird zweimal täglich neu gerechnet.']]],
+  maps:['Schneekarten','Die ganze Schweiz auf einen Blick – gleiche Farben wie auf der Karte.',
+    [['Schneetyp','Was jetzt an der Oberfläche liegt: Pulver, Kruste, Sulz, nass, hart – je Hang.'],
+     ['Neuschnee','Neuschnee der nächsten 3 Tage.'],
      ['Schneehöhe','Die gesamte Schneedecke heute.'],
      ['Antippen','Öffnet die Karte mit dieser Ebene.']]],
   tours:['Touren in deiner Nähe','Skitouren im Umkreis von 30 km um deinen Standort (oder die Kartenmitte), sortiert nach dem Anteil Pulver entlang der Route.',
@@ -21930,7 +21995,7 @@ async function simHomeRender(){const h=document.getElementById('simHome');if(!h|
     +'<div class="sh-tiles">'+SIM_TILES.map(l=>'<button type="button" class="sh-tile" data-k="'+l[0]+'" onclick="simTileGo(\''+l[0]+'\')">'+simPvImg(l[0],'sh-tpv')+'<span class="sh-tl"><b>'+l[1]+'</b>'+(l[2]?'<small>'+l[2]+'</small>':'')+'</span></button>').join('')+'</div>'
     +'<div class="sh-leg sh-leg2">'+leg.map(l=>'<span><i style="background:'+l[0]+'"></i>'+l[1]+'</span>').join('')+'</div>'
     +'<div class="sh-sec"><h2>'+simSecIc('tours')+'Touren in deiner Nähe'+simInfoBtn('tours')+'</h2></div><div class="sh-card sh-rows" id="shTours"><div class="sh-empty">Touren werden bewertet…</div></div>'
-    +'<p class="sh-hint">Die offiziellen swisstopo/SAC-Skitouren sind leider noch nicht enthalten – das ist noch in Verhandlung.</p>'
+
     +'<div class="sh-sec"><h2>'+simSecIc('comm')+'Aus der Community'+simInfoBtn('comm')+'</h2><button type="button" onclick="simGo(\'feed\')">Alle ›</button></div>'
     +(pics?'<div class="sh-pics">'+pics+'</div>':'')
     +'<div class="sh-card sh-cmap"><div class="sa-seg sh-days" id="shDays" role="group" aria-label="Tag">'+simCommDays()+'</div><div id="shMap" class="sh-mapel" aria-label="Beiträge auf der Karte"></div><button type="button" class="sh-cgo" onclick="simCommGo()">'
@@ -22241,7 +22306,9 @@ function ptLayerValue(lat,lon){const p=ptCell(lat,lon);if(p<0)return null;
 function ptChipOpen(lat,lon){ptChipClose();const v=ptLayerValue(lat,lon);if(!v){inspOpen(lat,lon);return;}
   const m=L.marker([lat,lon],{icon:L.divIcon({className:'',html:'<div class="insp-xmark"><i></i></div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false,zIndexOffset:2000}).addTo(map);
   const pop=L.marker([lat,lon],{icon:L.divIcon({className:'pt-chip-wrap',iconSize:null,iconAnchor:[0,0],
-    html:'<div class="pt-chip" role="group" aria-label="Wert hier"><button type="button" class="pt-v" onclick="ptChipMore()"><i style="background:'+v.c+'"></i>'+v.ic+'<b>'+escapeHtml(v.v)+'</b>'+(v.p!=null?'<em class="pt-p" title="Wahrscheinlichkeit, dass ein Beobachter hier diese Schneeart findet (kalibriert an SLF-Profilen)">'+v.p+' %</em>':'')+(v.s?'<small>'+escapeHtml(v.s)+'</small>':'')+'</button>'
+    html:'<div class="pt-chip" role="group" aria-label="Wert hier"><button type="button" class="pt-v pt2" onclick="ptChipMore()"><span class="pt-sw" style="background:'+v.c+'">'+v.ic+'</span><span class="pt-tx"><b>'+escapeHtml(v.v)+'</b>'+(v.s?'<small>'+escapeHtml(v.s)+'</small>':'')
+      // how sure the model is: the chance an observer finds this snow type here (calibrated on SLF profiles)
+      +(v.p!=null?'<em class="pt-p2 '+(v.p>=60?'hi':v.p>=35?'mid':'lo')+'" title="So oft fanden Beobachter bei solchen Modellwerten tatsächlich diese Schneeart (SLF-Profile)">Trefferquote '+v.p+' %</em>':'')+'</span></button>'
       // snow type: "is it so?" -- one tap to the quick report, the model's class pre-filled
       +(v.pd?'<button type="button" class="pt-rep" onclick="ptChipReport()" aria-label="Schnee hier melden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>':'')
       +'<button type="button" class="pt-more" onclick="ptChipMore()" aria-label="Mehr Informationen zu diesem Punkt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>'
