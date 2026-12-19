@@ -5857,7 +5857,7 @@ body.desk #tsRadBar{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
  .sh-row .sh-v b.z{color:var(--fg2)}
  .sh-chev{color:var(--fg3,#9AA5B4);font-size:20px}
  .sh-hint{font-size:12.5px;color:var(--fg2);margin:8px 2px 0}
- .sh-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .sh-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
  .sh-tile{height:92px;border:0;border-radius:16px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;cursor:pointer;
    color:#fff;font:700 15px/1.1 var(--font-d);text-align:left}
  .sh-tile small{font-weight:500;font-size:12px;opacity:.9}
@@ -7468,12 +7468,72 @@ html body.ui-simple.nav-vis:not(.nav-screen):not(.sim-home):not(.ly-open):not(.i
 html body.ui-simple #rvFab span{display:none}
 html body.ui-simple #rvFab svg{width:19px;height:19px}
 .rk-dir{margin-bottom:6px}
+/* point card: one round swatch with the layer's icon, then the words */
+.pt-chip .pt-v.pt2{display:flex!important;align-items:center;gap:10px;padding:6px 8px 6px 6px!important;text-align:left;min-width:0}
+.pt-v.pt2 .pt-sw{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+.pt-v.pt2 .pt-sw svg{width:20px!important;height:20px!important;color:#fff;stroke:#fff;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.pt-v.pt2 .pt-tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pt-v.pt2 .pt-tx b{font:800 16px/1.15 var(--font-d,inherit)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(52vw,240px)}
+.pt-v.pt2 .pt-tx small{font-size:12.5px!important;line-height:1.3!important;color:#4E6A8C;max-width:min(52vw,240px)!important;width:auto!important;display:block!important;white-space:normal}
+.pt-p2{align-self:flex-start;font:700 10.5px/1 var(--font-d,inherit);font-style:normal;padding:3px 7px;border-radius:999px}
+.pt-p2.hi{background:#E3F4E6;color:#1B6E2D}.pt-p2.mid{background:#FFF2D6;color:#8A5A00}.pt-p2.lo{background:#FDE8E7;color:#A12B22}
+.ld{position:fixed;inset:0;z-index:9300;opacity:0;transition:opacity .16s}.ld.on{opacity:1}
+.ld-bg{position:absolute;inset:0;background:rgba(14,22,34,.5)}
+.ld-x{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 70px);padding:0 16px;text-align:center;color:#fff}
+.ld-x>b{display:block;font:750 13px var(--font-d,inherit);letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin-bottom:10px}
+.ld-xg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px;max-width:420px;margin:0 auto}
+.ld-xb{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:#fff;font:650 11.5px/1.2 var(--font-d,inherit);cursor:pointer;padding:0}
+.ld-xb i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);transition:background .15s}
+.ld-xb i svg{width:24px;height:24px}
+.ld-xb.on i{background:#fff;color:#1259B8;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.ld-arc{position:absolute;left:0;right:0;bottom:0;height:min(270px,46vh);background:radial-gradient(ellipse at 50% 100%,#fff 0,#fff 62%,rgba(255,255,255,0) 63%);}
+.ld-it{position:absolute;width:64px;margin-left:-32px;margin-top:-30px;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;cursor:pointer;color:#15202E;font:700 10.5px/1.15 var(--font-d,inherit)}
+.ld-it i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#EDF1F6;color:#1259B8;transition:transform .12s}
+.ld-it i svg{width:22px;height:22px}
+.ld-it.on i{background:#15202E;color:#fff;transform:scale(1.12);box-shadow:0 0 0 3px #fff,0 0 0 5px #15202E}
+.ld-name{position:absolute;left:0;right:0;bottom:118px;text-align:center;font:800 18px var(--font-d,inherit);color:#15202E}
+.ld-ok{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:68px;height:68px;margin-left:-34px;border:0;border-radius:50%;background:#1259B8;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 11px var(--font-d,inherit);box-shadow:0 6px 18px rgba(18,89,184,.35);cursor:pointer}
+.ld-ok svg{width:24px;height:24px}
+body.ld-open #tabBar{visibility:hidden}
+.tn-hd2 .ts-hd-b{flex-wrap:nowrap!important;flex-direction:row!important;gap:8px!important}.tn-hd2 .fav-lbl{display:none!important}.tn-hd2 .ts-star,.tn-hd2 .ts-x{flex:none!important;width:40px!important;min-width:40px!important;height:40px!important;padding:0!important;display:grid!important;place-items:center!important;border-radius:50%!important}
+.tn-hd2{margin:-2px -6px 10px;padding:12px 10px 12px!important;position:relative;overflow:hidden}
+.tn-hd2::before{content:'';position:absolute;inset:-20px -10px;background-image:var(--topo-hd);background-size:360px 260px;opacity:1;pointer-events:none}
+.tn-hd2>*{position:relative}
+.tn-hd2 b{color:#0E2A55;font:850 21px/1.15 var(--font-d,inherit);letter-spacing:-.01em}.tn-hd2>div>span{display:block;margin-top:2px;font-size:12.5px;color:#4E6A8C}
+.tn-hd2 .ts-hd-b{display:flex!important}
+.tn-hd2 .ts-star,.tn-hd2 .ts-x{background:#EDF1F6!important;color:#15202E!important}
+.tn-vw{display:block;grid-column:1/-1;font-style:normal;font-size:11.5px;color:#7A5AD0;margin-top:2px}.tn-vw::before{content:'👀 '}
+.sh-fold h2{cursor:pointer;user-select:none}.sh-fold .sh-fc{font-style:normal;margin-left:6px;color:#4E6A8C;font-size:20px;line-height:1;transition:transform .18s;display:inline-block}
+.sh-fold.open .sh-fc{transform:rotate(90deg)}
+.sh-tot2{display:flex;gap:12px;margin-top:3px;font-size:12px;color:#4E6A8C}.sh-tot2 b{color:#15202E;font:800 13px var(--font-d,inherit)}
+.sh-arow .sh-n{flex:1;min-width:0}
+.sh-wk7{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));width:100%;height:auto!important;gap:4px!important;margin-top:10px!important;align-items:end}
+.sh-wk7 span{width:auto!important;height:68px!important;border-radius:10px;padding:4px 0 4px}
+.sh-wk7 u{width:60%!important;max-width:26px;border-radius:5px 5px 2px 2px!important}.sh-wk7 i{font-style:normal;font:700 9.5px/1 var(--font-d,inherit);color:#4E6A8C;min-height:10px}
+.sh-wk7 span.past u{opacity:.55}.sh-wk7 span.now small{color:#E5484D;font-weight:900;font-size:11px}
+.sh-test{display:flex;align-items:baseline;gap:8px;margin:-6px 0 14px;padding:9px 12px;border-radius:12px;background:#FFF4D6;color:#5C4400;font-size:12.5px;line-height:1.35}
+.sh-test b{flex:none;padding:2px 7px;border-radius:999px;background:#F5B700;color:#2B2000;font:800 11px/1.3 var(--font-d,inherit);text-transform:uppercase;letter-spacing:.03em}
+.onb-test{color:#8A6400}
 /* computer: the timeline cannot fold; the home screen uses the width */
 body.desk #tlFold{display:none!important}
 body.desk #simHome{padding-left:max(28px,calc((100vw - 1240px)/2))!important;padding-right:max(28px,calc((100vw - 1240px)/2))!important}
 body.desk #simHome .lg-mtn{height:400px!important}
 body.desk #simHome .sd-card,body.desk #simHome .sh-card{max-width:none}
-.sd-t.sd-t2{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;min-width:40px}.sd-t.sd-t2 b{font:800 15px/1 var(--font-d,inherit)}.sd-t.sd-t2 small{font-size:12px;color:#6B7A8F}
+.sd-t.sd-t2{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;min-width:58px}.sd-t.sd-t2>span{display:flex;align-items:baseline;gap:4px}.sd-t.sd-t2 small{font-size:10px;color:#6B7A8F;width:auto}.sd-t.sd-t2 b{font:800 15px/1 var(--font-d,inherit)}.sd-t.sd-t2 em{font-style:normal;font:700 12.5px/1 var(--font-d,inherit);color:#4E6A8C}
+.sd-card{padding:4px 14px 10px!important;border-radius:20px!important}
+.sd-sum{border-bottom:0!important;padding:12px 2px 6px!important}.sd-sum span{font:650 13px/1.25 var(--font-d,inherit)!important;color:#4E6A8C}
+.sd-r{grid-template-columns:52px 30px minmax(58px,1fr) 64px 54px 46px!important;column-gap:6px!important;align-items:center!important;min-height:58px;padding:6px 0!important;border-top:1px solid #EEF1F5!important;font-variant-numeric:tabular-nums}
+.sd-r.now{background:linear-gradient(90deg,#EAF2FD,rgba(234,242,253,0));margin:0 -14px;padding-left:14px!important;padding-right:14px!important;border-radius:12px;border-top-color:transparent!important}
+.sd-r.sd-hd{min-height:0;padding:8px 0 4px!important;border-top:0!important;font:700 10px/1.2 var(--font-d,inherit);letter-spacing:.04em;text-transform:uppercase;color:#8A97A8}
+.sd-r.sd-hd span{text-align:center}.sd-r.sd-hd span:first-child,.sd-r.sd-hd span:nth-child(3){text-align:left}
+.sd-d{display:flex;flex-direction:column;gap:2px}.sd-d b{font:750 14px/1 var(--font-d,inherit);color:#15202E}.sd-d small{font-size:11px;color:#8A97A8}.sd-r.now .sd-d b{color:#1259B8}
+.sd-i{display:grid;place-items:center}.sd-i svg{width:26px!important;height:26px!important}
+.sd-s{justify-content:center}.sd-s b{font:800 16px/1 var(--font-d,inherit)!important;color:#1E6FD9!important}.sd-s.nil b{color:#B5BFCC!important}
+.sd-fz{min-width:0!important}.sd-fz small{display:none}.sd-fz b{display:inline-block;padding:4px 8px;border-radius:999px;background:#F1F4F8;font:750 12px/1 var(--font-d,inherit)!important;color:#15202E}
+.sd-t.sd-t2{min-width:0!important}.sd-t.sd-t2 small{display:none}
+.sd-w{justify-self:center}.sd-wr{width:40px!important;height:40px!important}
+.sd-fz{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:52px;gap:2px}.sd-fz small{font-size:10px;color:#6B7A8F}.sd-fz b{font:750 12.5px/1 var(--font-d,inherit);color:#15202E}
+.mdl-sel{display:flex;align-items:center;gap:8px;margin:0 0 6px;font:650 12.5px var(--font-d,inherit);color:#4E6A8C}.mdl-sel select{flex:1;max-width:260px;height:36px;padding:0 10px;border:1px solid #D5DCE5;border-radius:10px;background:#fff;color:#15202E;font:650 14px var(--font-d,inherit)}
 .mdl-regs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 6px;padding:2px 0}.mdl-regs::-webkit-scrollbar{display:none}
 .mdl-regs button{flex:none;height:30px;padding:0 11px;border:0;border-radius:999px;background:#EDF1F6;color:#15202E;font:650 12.5px/1 var(--font-d,inherit);cursor:pointer}
 .mdl-regs button.on{background:#15202E;color:#fff}
@@ -9087,7 +9147,7 @@ body.desk .fc-wrap:has(.fc-nav) .fc-nav{display:flex}
     <span class="db-n" style="display:none">Tiefe ab nächstem Modell&shy;lauf</span>
   </div>
 <button id="simLegFab" type="button" class="sim-i" onclick="legInfoToggle(event)" aria-label="Legende"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.01"/></svg></button>
-<button id="simXFab" type="button" onclick="simExtras()" aria-label="Webcams, Stationen und mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></button>
+<button id="simXFab" type="button" onclick="ldOpen()" aria-label="Webcams, Stationen und mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></button>
 <div id="miniLegend" role="button" tabindex="0" aria-label="Legende – Details" onclick="legInfoToggle(event)">
   <div id="mlName"></div>
   <div id="mlUnit"></div>
@@ -15034,7 +15094,7 @@ map.on('zoomend',()=>{if(!ovOn.skitourVec)return;const zok=tourZoomOk();
 // ── one route on its own ───────────────────────────────────────────────────
 let tourIso=null,tourIsoLayer=null,tourFromSearch=false;
 function tourOpen(t,fromSearch){
-  tourIso=t;tourFromSearch=!!fromSearch;
+  tourIso=t;tourFromSearch=!!fromSearch;try{tvMark(t);tvLoad([t.id]);}catch(e){}
   try{tsCloseQuiet();}catch(e){}
   try{tpJoin();tpTrack();}catch(e){}
   document.body.classList.add('tour-open');
@@ -15128,10 +15188,14 @@ function tourProfileSVG(t,r){_tpLast=[t,r];
     const runs=[];for(let i=1;i<segs.length;i++){const k=idx.get(segs[i]),c=r.cls[k],kd=KIND(c),pw=val(r.pw,segs[i]);
       const L=runs[runs.length-1];
       if(L&&L.kd===kd){L.i1=i;if(pw!=null){L.pw+=pw;L.n++;}}else runs.push({kd,c,i0:i-1,i1:i,pw:pw||0,n:pw!=null?1:0});}
-    runs.forEach(u=>{let d='M'+X(segs[u.i0].dist).toFixed(1)+' '+base;
-      for(let i=u.i0;i<=u.i1;i++)d+='L'+X(segs[i].dist).toFixed(1)+' '+Y(segs[i].el).toFixed(1);
-      d+='L'+X(segs[u.i1].dist).toFixed(1)+' '+base+'Z';
-      svg+='<path d="'+d+'" fill="'+(u.kd==='aper'?'#d5d9de':tourClassColor(u.c))+'" fill-opacity="'+(u.kd==='aper'?.5:.62)+'"/>';});
+    // the fill: stretch by stretch in the map's own class colour (powder by
+    // its depth, as on the map) and at the map's strength -- not one colour
+    // per kind of snow at a paler tint
+    {const fr=[];for(let i=1;i<segs.length;i++){const c=r.cls[idx.get(segs[i])],L=fr[fr.length-1];if(L&&L.c===c)L.i1=i;else fr.push({c,i0:i-1,i1:i});}
+      fr.forEach(u=>{let d='M'+X(segs[u.i0].dist).toFixed(1)+' '+base;
+        for(let i=u.i0;i<=u.i1;i++)d+='L'+X(segs[i].dist).toFixed(1)+' '+Y(segs[i].el).toFixed(1);
+        d+='L'+X(segs[u.i1].dist).toFixed(1)+' '+base+'Z';const ap=u.c==null||u.c<=0;
+        svg+='<path d="'+d+'" fill="'+(ap?'#d5d9de':tourClassColor(u.c))+'" fill-opacity="'+(ap?.5:.88)+'"/>';});}
     // a symbol (and the powder in cm) on every stretch wide enough for it
     runs.forEach(u=>{const x0=X(segs[u.i0].dist),x1=X(segs[u.i1].dist),w=x1-x0;if(w<30||u.kd==='aper')return;
       const cx=(x0+x1)/2,cy=base-13,col=tourClassColor(u.c),cm=u.kd==='pulver'&&u.n?Math.round(u.pw/u.n):null;
@@ -15152,7 +15216,7 @@ function tourProfileSVG(t,r){_tpLast=[t,r];
   [lo+pad,hi-pad].forEach(e=>{svg+='<text x="'+(L0-4)+'" y="'+(Y(e)+3).toFixed(1)+'" class="tp-t" text-anchor="end">'+Math.round(e)+'</text>';});
   svg+='<text x="'+(L0-4)+'" y="9" class="tp-t" text-anchor="end">m</text>';
   return '<div id="tourProfBox"><svg class="tour-prof" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Höhenprofil mit Schneetyp entlang der Route">'+svg+'</svg>'
-    +(has?'<p class="tp-cap">'+tr('Farbe und Symbol = Schneetyp entlang der Route · cm = Pulver')+'</p>':'')+'</div>';
++'</div>';
 }
 // The tour in one line: what the descent is like up high and further down,
 // and which way it faces -- "Oben Pulver 15 cm, unten Kruste · Abfahrt N".
@@ -15232,7 +15296,7 @@ function tourSheetRender(t,r){
     +'<button type="button" class="tsh-rec" onclick="trkFromTour()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg>Aufzeichnen</button>'
     +'</div>'+warn
     +'<div class="tour-sulz" id="tourSulzWin"></div>'
-    +'<div class="tour-when">'+(va?'Pulver-Anteil der Abfahrt · Modell '+escapeHtml(r.when||''):'Powder-Modell im Zeitfenster')+' · Modell, kein Lawinenbulletin</div>'+sheetAttr()
+    +'<div class="tour-when">Modell '+(va?escapeHtml(r.when||''):'')+' · kein Lawinenbulletin</div>'+sheetAttr()
     +'</div>';
   tourSheetDragWire(el);
   if(va)setTimeout(()=>{try{tourSulzFill(t);}catch(e){}},50);
@@ -15320,10 +15384,19 @@ function tpTrack(){
 function tpPeople(id){const me=tpKey(),out=[];
   for(const k in tpState){if(k===me)continue;const p=(tpState[k]||[])[0];if(p&&p.tour===String(id))out.push(p);}
   return out;}
+// how many looked at a tour today (anonymous device ids, counted once per day)
+const tvSeen=new Map();let _tvT=0,_tvAt=0;
+function tvCount(id){return tvSeen.get(String(id))||0;}
+function tvMark(t){try{if(!sb||!t||(typeof AN!=='undefined'&&AN.off()))return;const id=String(t.id),k='ssm_tv_'+id;
+    const day=new Date().toISOString().slice(0,10);if(sessionStorage.getItem(k)===day)return;sessionStorage.setItem(k,day);
+    sb.rpc('tour_view',{p_tour:id,p_sid:AN.sid()}).then(()=>{tvSeen.set(id,tvCount(id)+1);tvLoad([id],true);},()=>{});}catch(e){}}
+function tvLoad(ids,force){if(!sb||!ids||!ids.length)return;clearTimeout(_tvT);_tvT=setTimeout(async()=>{
+    try{const{data}=await sb.rpc('tour_views_today',{p_ids:ids.slice(0,400).map(String)});(data||[]).forEach(r=>tvSeen.set(String(r.tour_id),r.n));_tvAt=Date.now();tpRender();}catch(e){}},force?0:400);}
 function tpRender(){
   const el=document.getElementById('tourWatch');
   if(el&&tourIso){const ps=tpPeople(tourIso.id),n=ps.length;
-    if(!n){el.innerHTML='';el.classList.remove('on');}
+    const nv=tvCount(tourIso.id);
+    if(!n){el.innerHTML=nv>=2?'<span><b>'+nv+' Leute</b> haben sich diese Tour heute angeschaut</span>':'';el.classList.toggle('on',nv>=2);}
     else{const av=ps.slice(0,5).map(p=>'<i'+(p.avatar?' style="background-image:url(&quot;'+escapeHtml(p.avatar)+'&quot;)"':'')+'>'
         +(p.avatar?'':escapeHtml(((p.name||'G')[0]||'G').toUpperCase()))+'</i>').join('');
       const named=ps.filter(p=>p.name).slice(0,2).map(p=>p.name);
@@ -15331,7 +15404,8 @@ function tpRender(){
       el.innerHTML='<span class="tw-av">'+av+'</span><span><b>'+who+'</b> sich diese Tour gerade an</span>';
       el.classList.add('on');}}
   if(tsOpen())document.querySelectorAll('.tn-row[data-tid]').forEach(b=>{const n=tpPeople(b.dataset.tid).length,w=b.querySelector('.tn-w');
-    if(w){w.textContent=n?(n>10?'10+':n):'';w.classList.toggle('on',!!n);}});
+    if(w){w.textContent=n?(n>10?'10+':n):'';w.classList.toggle('on',!!n);}
+    const v=tvCount(b.dataset.tid),vv=b.querySelector('.tn-vw');if(vv){vv.textContent=v>=2?v+' heute angeschaut':'';vv.hidden=v<2;}});
 }
 // ── reports that belong to a tour ──────────────────────────────────────────
 // Tagged with it when reported, or lying on the route (within 400 m) and no
@@ -17166,7 +17240,7 @@ function tsRender(onlyMap){
       +(c.me?'':'<button type="button" class="ts-me2" onclick="tsPinReset()" aria-label="Meinen Standort verwenden"><svg viewBox="0 0 24 24"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="6"/></svg></button>'),
       '<button type="button" class="ts-radbtn" onclick="tsRadiusEdit()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><path d="M12 12h8M17 9l3 3-3 3"/></svg>'
       +'<span>Radius anpassen</span><b id="tsRadV">'+tsF.radius+' km</b></button>'
-      +'<div class="ts-hint">Du kommst kurz auf die Karte und ziehst den Rand des Kreises.</div>')
+      +'<div class="ts-hint" hidden></div>')
     +sgrp(IC_G,'Höhenmeter','',
       '<div class="ts-dual3"><b class="ts-gmid" id="tsGM" style="left:'+Math.max(16,Math.min(84,(tsF.gainMin+Math.min(2500,tsF.gainMax))/50))+'%">'+tsGainTxt()+'</b>'
       +'<div class="tg-tr" role="group" aria-label="Höhenmeter von bis"><i id="tsGB" style="left:'+(tsF.gainMin/25)+'%;right:'+(100-tsF.gainMax/25)+'%"></i>'
@@ -17175,6 +17249,7 @@ function tsRender(onlyMap){
       +'<div class="tg-ax"><span>0</span><span>500</span><span>1000</span><span>1500</span><span>2000</span><span>2500+</span></div></div>')
     +grp(IC_S,'Steilste Stelle',chips('slope',TS_SLOPE))
     +'</div>';
+  if(Date.now()-_tvAt>120e3)tvLoad(list.slice(0,60).map(o=>o.t.id));
   const rows=list.slice(0,tsShowN).map((o,i)=>{const r=o.r,g=tourGeo(o.t);
     const nw=tpPeople(o.t.id).length;
     return '<button type="button" class="tn-row" data-tid="'+escapeHtml(String(o.t.id))+'" onclick="tsPick('+i+')"><span class="tn-sc" style="--sc:'+tourColor(r)+'">'+(r?(tourValTxt(r)==='–'?'–':tourValTxt(r)+'%'):'…')+'</span>'
@@ -17182,14 +17257,15 @@ function tsRender(onlyMap){
       +escapeHtml(o.nv>1?(o.t.pname||o.t.name):(o.t.name||'Skitour'))+'</b><span>'+(o.nv>1?o.nv+' Varianten · ':'')+(Math.round(o.d/100)/10)+' km · '
       +(g.gain>0?g.gain+' Hm · ':'')+(g.maxSlope>0?'bis '+g.maxSlope+'°':'')+(g.hi.el!=null?' · '+Math.round(g.hi.el)+' m':'')+'</span>'
       +(function(){let v='';try{v=tourSheetVerdict(o.t,r);}catch(e){}return v?'<em class="tn-v">'+escapeHtml(v)+'</em>':'';})()+'</span>'
+      +'<em class="tn-vw"'+(tvCount(o.t.id)>=2?'':' hidden')+'>'+(tvCount(o.t.id)>=2?tvCount(o.t.id)+' heute angeschaut':'')+'</em>'
       +'<span class="tn-w'+(nw?' on':'')+'" title="schauen gerade">'+(nw?(nw>10?'10+':nw):'')+'</span></button>';}).join('')
     +(list.length>tsShowN?'<button type="button" class="tn-more" onclick="tsMore()">Mehr anzeigen <small>('+(list.length-tsShowN)+' weitere)</small></button>':'');
   if(onlyMap&&el.querySelector('.ts-list')){el.querySelector('.ts-count').textContent=list.length+' Touren';
     el.querySelector('.ts-list').innerHTML=rows||'<div class="tn-empty">Keine Tour passt zu diesen Filtern.</div>';tsSliderSync();return;}
   const keepS=el.scrollTop;
   tsDragWire(el);
-  el.innerHTML='<div class="ts-grab" data-drag></div><div class="tn-hd" data-drag><div><b>Touren finden</b><span>'
-    +(va?'Modell · '+escapeHtml(tourVa.when):'Powder-Modell im Zeitfenster')+'</span></div>'
+  el.innerHTML='<div class="ts-grab" data-drag></div><div class="tn-hd tn-hd2" data-drag><div><b>Die besten Touren</b><span>dort, wo die Verhältnisse jetzt am besten sind'
+    +(va?' · '+escapeHtml(tourVa.when):'')+'</span></div>'
     +'<span class="ts-hd-b"><button type="button" id="tsStar" class="fav-btn ts-star'+(tsIsStar()?' on':'')+'" onclick="tsStarTap(event)" aria-label="Filter merken">'+FAV_STAR+'<span class="fav-lbl">'+(tsIsStar()?'Gemerkt':'Merken')+'</span></button>'
     +'<button type="button" class="ts-x" onclick="event.stopPropagation();tsClose()" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>'
     +ctrls+'<div class="ts-res"><span class="ts-count">'+list.length+' Touren</span><span>nach '+(tsF.focus==='sulz'?'Sulz':'Pulver')+'-Anteil'
@@ -20793,11 +20869,11 @@ addEventListener('pointerdown',e=>{if(!document.body.classList.contains('rep-ope
 // time. The full app stays one switch away (profile → Einstellungen).
 const SIM_LAYERS=[['snowpack','Schneetyp','Was liegt wo'],['newsnow','Neuschnee','im gewählten Zeitraum'],
   ['depth','Schneehöhe','gesamte Decke'],['vapq','Pulverqualität','wie gut der Pulver ist'],['vadens','Dichte','0–20 / 20–40 / 40–60 cm']];
-const SIM_TILES=[['snowpack','Schneetyp','Was liegt wo – jetzt'],['ns7','Neuschnee','nächste 7 Tage'],
-  ['depth','Schneehöhe','gesamte Decke'],['ns3','Neuschnee','letzte 3 Tage']];
+// three previews: snow type, new snow (the next 3 days), snow depth
+const SIM_TILES=[['snowpack','Schneetyp',''],['nsn','Neuschnee',''],['depth','Schneehöhe','']];
 // a tile opens the map on its layer and, for new snow, on its time window
 function simTileGo(k){simGo('map');
-  if(k==='ns7'||k==='ns3'){simLayer('newsnow');try{const w=simNsWin(k);a=w[0];b=Math.max(a+1,w[1]);windowSize=b-a;
+  if(k==='ns7'||k==='ns3'||k==='nsn'){simLayer('newsnow');try{const w=simNsWin(k);a=w[0];b=Math.max(a+1,w[1]);windowSize=b-a;
       if(typeof vaFollowTimeline==='function')vaFollowTimeline();tvFollow();renderAll();try{tlChipsRender();}catch(e){}}catch(e){}}
   else simLayer(k);}
 const SIM_AREAS=[['Davos',46.80,9.83,2300],['Engelberg',46.80,8.42,2200],['Andermatt',46.63,8.59,2300],['St. Moritz',46.47,9.84,2500],
@@ -20842,6 +20918,42 @@ function simExtras(open){const el=document.getElementById('simX');if(!el)return;
       +'<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(OV_ICON[x[0]]||'<path d="M12 21V10"/><circle cx="12" cy="7" r="2.5"/><path d="M7 4.5a7 7 0 0 1 10 0"/>')+'</svg></i>'
       +'<span>'+x[1]+'</span><em></em></button>').join('')
     +'<button type="button" class="simx-r" onclick="simExtras(false);try{document.getElementById(\'btn3dFloat\').click()}catch(e){}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></i><span>3D-Ansicht</span></button>';}
+// ── Ebenen: a half circle like the quick report ──────────────────────────
+// The layers sit on an arc around «OK» at the bottom; a tap switches the map
+// at once (it shows through the dimmed screen). The extras (webcams,
+// stations, routes …) are round switches over the dimmed map, usable while
+// the arc is open. «OK» or a tap on the map closes it.
+const LD_IC={none:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
+  snowpack:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',
+  newsnow:'<path d="M7 14a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17 7a4 4 0 0 1 0 7"/><path d="M8 18h.01M12 20h.01M16 18h.01"/>',
+  depth:'<path d="M4 20h16"/><path d="M7 20V9M12 20V5M17 20v-8"/>',
+  vapq:'<path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 18.5 12 15.5 7 18.5l1.4-5.7L4 9l5.8-.7z"/>',
+  vadens:'<rect x="4" y="5" width="16" height="4" rx="1"/><rect x="4" y="11" width="16" height="4" rx="1"/><rect x="4" y="17" width="16" height="2" rx="1"/>'};
+let ld=null;
+function ldItems(){const L=[['none','Karte']].concat(SIM_LAYERS.filter(l=>{try{return Object.keys(GROUPS).some(g=>groupItems(g).some(it=>it.id===l[0]));}catch(e){return true;}}).map(l=>[l[0],l[1]]));return L;}
+function ldCur(){try{return lyNoneOn()?'none':simLayerId();}catch(e){return null;}}
+function ldOpen(){ldClose(true);try{simExtras(false);}catch(e){}
+  const el=document.createElement('div');el.id='ldial';el.className='ld';
+  const on=k=>k==='xstn'?!!(typeof showStations!=='undefined'&&showStations):!!ovOn[k];
+  const ex=SIM_EXTRAS.filter(x=>x[0]==='xstn'||OVERLAYS[x[0]]);
+  el.innerHTML='<div class="ld-bg" onclick="ldClose()"></div>'
+    +'<div class="ld-x"><b>Auf der Karte</b><div class="ld-xg">'+ex.map(x=>'<button type="button" class="ld-xb'+(on(x[0])?' on':'')+'" data-k="'+x[0]+'" role="switch" aria-checked="'+on(x[0])+'" onclick="ldExtra(this)">'
+      +'<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(OV_ICON[x[0]]||'<circle cx="12" cy="12" r="3"/>')+'</svg></i><span>'+x[1]+'</span></button>').join('')+'</div></div>'
+    +'<div class="ld-arc" id="ldArc"><div class="ld-name" id="ldName"></div><div id="ldItems"></div>'
+    +'<button type="button" class="ld-ok" onclick="ldClose()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>OK</span></button></div>';
+  document.body.appendChild(el);document.body.classList.add('ld-open');ld={el};ldRender();requestAnimationFrame(()=>el.classList.add('on'));try{haptic(5);}catch(e){}
+  addEventListener('resize',ldRender);}
+function ldRender(){if(!ld)return;const it=ldItems(),cur=ldCur(),box=document.getElementById('ldItems'),arc=document.getElementById('ldArc');if(!box||!arc)return;
+  const W=arc.clientWidth,cx=W/2,cy=arc.clientHeight-44,R=Math.min(150,W/2-38),n=it.length;
+  box.innerHTML=it.map((x,i)=>{const a=Math.PI+(i+.5)/n*Math.PI,px=cx+R*Math.cos(a),py=cy+R*Math.sin(a);
+    return '<button type="button" class="ld-it'+(x[0]===cur?' on':'')+'" style="left:'+px.toFixed(1)+'px;top:'+py.toFixed(1)+'px" onclick="ldPick(\''+x[0]+'\')" aria-pressed="'+(x[0]===cur)+'">'
+      +'<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(LD_IC[x[0]]||LD_IC.snowpack)+'</svg></i><span>'+escapeHtml(x[1])+'</span></button>';}).join('');
+  const nm=document.getElementById('ldName'),c=it.find(x=>x[0]===cur);if(nm)nm.textContent=c?c[1]:'';}
+function ldPick(k){try{simLayer(k);}catch(e){}try{haptic(4);}catch(e){}ldRender();}
+function ldExtra(b){const k=b.dataset.k;try{if(k==='xstn')toggleStations();else ovToggle(k);}catch(e){}
+  const v=k==='xstn'?!!(typeof showStations!=='undefined'&&showStations):!!ovOn[k];b.classList.toggle('on',v);b.setAttribute('aria-checked',String(v));try{haptic(3);}catch(e){}}
+function ldClose(quiet){const el=document.getElementById('ldial');removeEventListener('resize',ldRender);ld=null;document.body.classList.remove('ld-open');
+  if(el){if(quiet)el.remove();else{el.classList.remove('on');setTimeout(()=>el.remove(),180);}}}
 function simExtraTog(k){try{if(k==='xstn')toggleStations();else ovToggle(k);}catch(e){}simExtras(true);}
 // ── small pictures of the maps (same data, same colours) ──
 const _simPv={};let _simVaCand=new Map();
@@ -20886,11 +20998,11 @@ function simPvVal(k,la,lo,el,ctx){
     const r=simVa(la,lo,el,sl==null?0:sl,as==null?0:as);return r&&r.k>0?r.k:null;}
   const cx=Math.floor((lo-loMin)/(loMax-loMin)*W),cy=Math.floor((laMax-la)/(laMax-laMin)*H);if(cx<0||cy<0||cx>=W||cy>=H)return null;
   const p=cy*W+cx;if(inDomainEdge(p))return null;
-  if(k==='ns7'||k==='ns3'){let s0=ctx.c.get(p);if(s0==null){s0=nsAt(p,ctx.a,ctx.b);ctx.c.set(p,s0);}
+  if(k==='ns7'||k==='ns3'||k==='nsn'){let s0=ctx.c.get(p);if(s0==null){s0=nsAt(p,ctx.a,ctx.b);ctx.c.set(p,s0);}
     const v=s0>0?nsAtHeight(p,s0,el-melevv(p)):0;return v>=1?simRgb(fpSnowCol(v)):null;}
   if(k==='depth'){const v=depthHere(p,ctx.b,el);return v>=1?depthCol(v):null;}
   return null;}
-function simNsWin(k){const n=Math.max(0,Math.min(T-1,nowIdx));return k==='ns3'?[Math.max(0,n-71),n+1]:[n,Math.min(T,n+168)];}
+function simNsWin(k){const n=Math.max(0,Math.min(T-1,nowIdx));return k==='ns3'?[Math.max(0,n-71),n+1]:k==='nsn'?[n,Math.min(T,n+72)]:[n,Math.min(T,n+168)];}
 const _simPvJob={};
 const SIM_CAT=new Set(['snowpack']);
 function simCatCol(k,v){return VA_PALETTE.ski6[v]||null;}
@@ -20992,11 +21104,17 @@ function simAreas(fv){return fv.length?fv.map(f=>({nm:String(f.name||'Gebiet').r
 let _simAreaList=[];
 // ── area rows: the week's total big, the bars below, and on the right the
 // snow types of the coming days, one day per second ──
-function simAreaRow(A,i){const wk=simWeek(A.lat,A.lon,A.elev),tot=wk.reduce((s2,x)=>s2+x.v,0);
-  let rose='';try{const D=simRoseData(A.lat,A.lon);if(D)rose=simRoseSVG(D,54,false);}catch(e){}
+// snowfall per day around today: three days back, today, three ahead
+function simWeek7(lat,lon,elev){try{const r=fpHourly({lat,lon,elev}),days=fpDays().filter(d=>d.rel>=-3&&d.rel<=3);
+  return days.map(d=>{let v=0;for(let t=d.t0;t<d.t1;t++)v+=r.h[t]||0;return {d,v};});}catch(e){return [];}}
+function simWeek7HTML(wk){if(!wk.length)return '';const mx=Math.max(10,...wk.map(x=>x.v));
+  return '<span class="sh-wk sh-wk7" aria-label="Neuschnee pro Tag">'+wk.map(x=>'<span class="'+(x.d.rel<0?'past':x.d.rel===0?'now':'')+'">'
+    +(x.v>=1?'<i>'+Math.round(x.v)+'</i>':'<i></i>')+'<u style="height:'+(x.v<1?3:Math.max(5,Math.round(x.v/mx*40)))+'px;background:'+(x.v<1?'#D5DAE1':fpSnowCol(x.v))+'"></u><small>'
+    +(x.d.rel===0?'H':WD()[x.d.wd].slice(0,2))+'</small></span>').join('')+'</span>';}
+function simAreaRow(A,i){const wk=simWeek7(A.lat,A.lon,A.elev),nx=wk.filter(x=>x.d.rel>0).reduce((s2,x)=>s2+x.v,0),ps=wk.filter(x=>x.d.rel<0).reduce((s2,x)=>s2+x.v,0);
   return '<button type="button" class="sh-row sh-arow" data-i="'+i+'" onclick="simAreaOpen('+i+')"><span class="sh-n"><b>'+escapeHtml(A.nm)+'</b>'
-    +'<span class="sh-tot'+(tot>=1?'':' z')+'">'+(tot>=1?'+'+Math.round(tot)+'<small> cm</small>':'0<small> cm</small>')+'<em>Neuschnee 7 Tage · ab heute 0 Uhr</em></span>'+simWeekHTML(wk)+'</span>'
-    +(rose?'<span class="sh-rmini" data-ai="'+i+'">'+rose+'<small>Heute</small></span>':'')+'<span class="sh-chev">›</span></button>';}
+    +'<span class="sh-tot2"><span>gefallen <b>'+Math.round(ps)+' cm</b></span><span>erwartet <b>'+Math.round(nx)+' cm</b></span></span>'+simWeek7HTML(wk)+'</span>'
+    +'<span class="sh-chev">›</span></button>';}
 // snow types for the next days: the SNOWPACK frame closest to each day's noon
 function simTagTs(g){return Date.parse(String(g).replace(/T(\d{2})(\d{2})$/,'T$1:$2')+':00Z');}
 function simDayTags(){const tags=(typeof vaMan!=='undefined'&&vaMan&&vaMan.tags)||[];if(!tags.length)return [];
@@ -21051,12 +21169,13 @@ function simWindRing(mean,gust,dir){const c=gust>=60?'#B42318':gust>=40?'#E5484D
 function simDayList(A){const days=fpDays().filter(d=>d.rel>=0).slice(0,7);if(!days.length)return '';
   const r=fpHourly({lat:A.lat,lon:A.lon,elev:A.elev}),pc=ptCell(A.lat,A.lon),wk=pc>=0?mainToWind[pc]:-1;
   const dzT=pc<0?0:Math.max(-8,Math.min(8,TEMP_LAPSE*(A.elev-melevv(pc))));
-  const X=days.map(d=>{let s2=0,mn=1e9,mx=-1e9,sun=0,ws=0,wm=0,n=0,sl=NaN,ss=0,sc=0;const blk=[0,0,0];
+  const X=days.map(d=>{let s2=0,mn=1e9,mx=-1e9,sun=0,ws=0,wm=0,n=0,sl=NaN,ss=0,sc=0,tcx=-99;const blk=[0,0,0];
     for(let t=d.t0;t<d.t1;t++){const v0=r.h[t]||0;s2+=v0;blk[Math.min(2,Math.floor((t-d.t0)/8))]+=v0;
       if(pc>=0){const v=tvI(t,pc)+dzT;if(v===v){if(v<mn)mn=v;if(v>mx)mx=v;}sun+=sunv(t,pc);
+        {const tc=tv(t,pc);if(tc===tc&&!(tc<=tcx))tcx=tc;}
         if(PREC[t*NP+pc]/M.prec_mul>=SL_PREC){const z=melevv(pc)+(tv(t,pc)-SL_T)/SL_LAPSE;if(!(z>=sl))sl=z;}}
       if(wk>=0){const sp=SPD[t*P+wk]/M.spd_mul*3.6,dd=WDIR[t*P+wk]*M.dir_div*Math.PI/180;ws+=sp;if(sp>wm)wm=sp;ss+=Math.sin(dd)*sp;sc+=Math.cos(dd)*sp;n++;}}
-    return {d,s2,blk,mn,mx,sun,sl,wmean:n?ws/n:0,gust:wm*1.5,dir:(Math.atan2(ss,sc)*180/Math.PI+360)%360};});
+    return {d,s2,blk,mn,mx,sun,sl,fz:(pc>=0&&tcx>-99)?melevv(pc)-tcx/TEMP_LAPSE:NaN,wmean:n?ws/n:0,gust:wm*1.5,dir:(Math.atan2(ss,sc)*180/Math.PI+360)%360};});
   const tlo=Math.min(...X.map(x=>x.mn<1e8?x.mn:0)),thi=Math.max(...X.map(x=>x.mx>-1e8?x.mx:0)),trg=Math.max(4,thi-tlo),fmt=v=>(v>0?'+':'')+Math.round(v)+'°';
   const tot=X.reduce((s,x)=>s+x.s2,0),bmx=Math.max(5,...X.map(x=>Math.max(...x.blk)));
   const rows=X.map(x=>{const d=x.d,kind=x.s2>=1?'snow':x.sun>=5?'sun':x.sun>=2?'part':'cloud';
@@ -21064,11 +21183,13 @@ function simDayList(A){const days=fpDays().filter(d=>d.rel>=0).slice(0,7);if(!da
     return '<div class="sd-r'+(d.rel===0?' now':'')+'"><span class="sd-d"><b>'+escapeHtml(simDayLbl(d))+'</b><small>'+d.dn+'.</small></span><i class="sd-i">'+SIM_IC[kind]+'</i>'
       +'<span class="sd-s'+(x.s2>=10?' big':x.s2<1?' nil':'')+'"><b>'+(x.s2<1?'–':(x.s2<10?x.s2.toFixed(1):Math.round(x.s2))+'<small> cm</small>')+'</b>'
         +'<em>'+x.blk.map(v=>'<u style="height:'+(v<.2?2:Math.max(4,Math.round(v/bmx*18)))+'px;background:'+(v<.2?'#DCE2EA':fpSnowCol(v))+'"></u>').join('')+'</em>'
-        +'<small class="sd-sl">'+(x.sl===x.sl&&x.s2>=.5?'Grenze '+Math.max(0,Math.round(x.sl/50)*50)+' m':'&nbsp;')+'</small></span>'
++'</span>'
       // temperature as two plain numbers: the max over the min (no bar)
-      +'<span class="sd-t sd-t2">'+(x.mn<1e8?'<b style="color:'+(x.mx>=0?'#D9622B':'#2F6FD0')+'">'+fmt(x.mx)+'</b><small>'+fmt(x.mn)+'</small>':'–')+'</span>'
+      +'<span class="sd-fz"><small>0 °C</small><b>'+(x.fz===x.fz?Math.max(0,Math.round(x.fz/100)*100)+' m':'–')+'</b></span>'
+      +'<span class="sd-t sd-t2">'+(x.mn<1e8?'<span><small>max</small><b style="color:'+(x.mx>=0?'#D9622B':'#2F6FD0')+'">'+fmt(x.mx)+'</b></span><span><small>min</small><em>'+fmt(x.mn)+'</em></span>':'–')+'</span>'
       +(wk>=0?'<span class="sd-w">'+simWindRing(x.wmean,x.gust,x.dir)+'<small>Böen '+Math.round(x.gust)+'</small></span>':'')+'</div>';}).join('');
-  return '<div class="sh-card sd-card"><div class="sd-sum"><b>'+(tot>=1?'+'+Math.round(tot):'0')+'<small> cm</small></b><span>Neuschnee 7 Tage · ab heute 0 Uhr<br><em>Wind: das Blatt zeigt, woher er bläst · Zahl = Mittel km/h</em></span></div>'+rows+'</div>';}
+  return '<div class="sh-card sd-card"><div class="sd-sum"><b>'+(tot>=1?'+'+Math.round(tot):'0')+'<small> cm</small></b><span>Neuschnee<br>in 7 Tagen</span></div>'
+    +'<div class="sd-r sd-hd" aria-hidden="true"><span>Tag</span><span></span><span>Neuschnee</span><span>0 °C</span><span>Temp.</span><span>Wind</span></div>'+rows+'</div>';}
 // ── the mountain in 3D: the same bands and aspects as the rose on a cone,
 // turning by itself, draggable ──
 let _simMtn=null;
@@ -21165,7 +21286,7 @@ function simAreaRender(A){const e=document.getElementById('simArea');if(!e||e.hi
     +'<div class="sh-sec"><h2>Nächste 7 Tage</h2></div>'+simDayList(A)
     +'<div class="sh-sec"><h2>Wo liegt Pulver?</h2>'+(rose?'<span class="sa-seg"><button type="button" data-m="2d" onclick="simRoseMode(\'2d\')">Von oben</button><button type="button" data-m="3d" onclick="simRoseMode(\'3d\')">3D-Berg</button></span>':'')+'</div>'
     +'<div class="sh-card sa-rose">'+(rose?'<div class="sa-rw">'+rose+'</div><canvas class="sa-mtn" hidden aria-label="Der Berg in 3D, mit dem Finger drehen"></canvas>'
-      +'<p class="sa-cap">Mitte/Spitze = Gipfel, aussen = Tal, Linien = Höhenlinien. Farbe = Schneetyp an einem 32°-Hang. Den 3D-Berg mit dem Finger drehen.</p>'+leg
+      +'<p class="sa-cap">Mitte = Gipfel, aussen = Tal · Farbe = Schneetyp</p>'+leg
       :'<p class="sh-empty">Schneetyp-Modell lädt…</p>')+'</div>'
     +'<button type="button" class="sa-map" onclick="simAreaClose();simAreaGo('+A.lat+','+A.lon+')">Auf der Karte zeigen</button>';
   if(rose)requestAnimationFrame(()=>simRoseMode(m));}
@@ -21252,11 +21373,15 @@ function simNsBoard(){const n=Math.max(0,Math.min(T-1,nowIdx)),a=_simNsPast?Math
       +'<span class="rk-b"><u style="width:'+w.toFixed(1)+'%;background:linear-gradient(90deg,'+fpSnowCol(Math.max(1,x.v*.4))+','+fpSnowCol(x.v)+')"></u>'
       +'<s style="left:'+l0.toFixed(1)+'%;width:'+Math.max(.5,l1-l0).toFixed(1)+'%"></s></span>'
       +'<span class="rk-v'+(i===0?' top':'')+'">'+Math.round(x.v)+'<small> cm</small></span></button>';}).join('')+'</div>'
-    +'<p class="rk-cap">Balken: '+(_simNsPast?'gefallener Neuschnee <b>bis jetzt</b> (Modell)':'erwarteter Neuschnee <b>ab jetzt</b>')+' am Gipfel bzw. in deinem Gebiet (★) · Linie: Spannweite in der Umgebung und 300 m tiefer.'+(_simNsPast&&nowIdx<24*_simNsW?' Daten reichen nur '+Math.floor(nowIdx/24)+' Tage zurück.':'')+simStandTxt()+'</p>';}
+    +(_simNsPast&&nowIdx<24*_simNsW?'<p class="rk-cap">Daten reichen nur '+Math.floor(nowIdx/24)+' Tage zurück.</p>':'');}
 // when the weather data was computed (shown under the ranking)
 // (CSS) the resort in brackets, lighter
 function simStandTxt(){try{const g=(window.__dataLj&&window.__dataLj.lj&&window.__dataLj.lj.generated)||(typeof vaMan!=='undefined'&&vaMan&&vaMan.generated)||M.generated||null;if(!g)return '';const d=new Date(/Z$|[+-]\d\d:?\d\d$/.test(g)?g:g+'Z');if(isNaN(d))return '';
   return '<br>Wettermodell gerechnet '+d.toLocaleString('de-CH',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})+(_simNsPast?' · Modellwerte (die Messstationen auf der Karte zeigen das Gemessene)':' · Prognose, nicht gemessen');}catch(e){return '';}}
+// folded sections of the home screen: closed at the start, open per tap
+const _shOpen={areas:false,board:false};
+function simFold(k){_shOpen[k]=!_shOpen[k];const sec=document.querySelector('.sh-fold[data-f="'+k+'"]'),body=document.getElementById(k==='areas'?'shRows':'shBoard');
+  if(sec)sec.classList.toggle('open',_shOpen[k]);if(body)body.hidden=!_shOpen[k];try{haptic(3);}catch(e){}}
 function simNsBoardRender(){const el=document.getElementById('shBoard');if(el)el.innerHTML=simNsBoard();}
 // ── «Lage»: what a snow person would say, from the model over the reference
 // areas: new snow behind and ahead, wind and drift, freezing level, sun, and
@@ -21379,7 +21504,7 @@ function topoURI(col,seed){let z=seed||7;const R=()=>(z=(z*16807)%2147483647)/21
       const m=(a,b)=>((a[0]+b[0])/2).toFixed(1)+' '+((a[1]+b[1])/2).toFixed(1);
       d+='M'+m(pts[39],pts[0]);for(let i=0;i<40;i++){const a=pts[i],b=pts[(i+1)%40];d+='Q'+a[0].toFixed(1)+' '+a[1].toFixed(1)+' '+m(a,b);}d+='Z';}});
   return 'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="1"/></svg>')+'")';}
-try{const de=document.documentElement.style;de.setProperty('--topo-l',topoURI('rgba(18,89,184,.13)',11));de.setProperty('--topo-d',topoURI('rgba(170,205,255,.13)',23));de.setProperty('--topo-c',topoURI('rgba(18,89,184,.07)',5));}catch(e){}
+try{const de=document.documentElement.style;de.setProperty('--topo-l',topoURI('rgba(18,89,184,.13)',11));de.setProperty('--topo-d',topoURI('rgba(170,205,255,.13)',23));de.setProperty('--topo-c',topoURI('rgba(18,89,184,.07)',5));de.setProperty('--topo-hd',topoURI('rgba(14,42,85,.32)',17));}catch(e){}
 let _lgSer=null,_lgKey='',_lgT=0,_lgI=0;
 async function simLageAnim(){if(!simVaReady()||!vaPk||!vaEng)return;peakDay(_lgI);}
 // the user picks the day of the Alps rose (Heute, Di, Mi …)
@@ -21406,14 +21531,14 @@ function simLageHTML(L){if(!L)return '';
   const pkb='<button type="button" class="lg-peak" onclick="pkPick()" aria-label="Berg wählen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg><b>'+escapeHtml(_pk.n)+'</b><em>'+(_pk.e?_pk.e+' m':'')+'</em><i>ändern</i></button>';
   const mx=D?'<div class="lg-rose">'+mdlRegsHTML()+'<canvas class="lg-mtn" id="lgMtn" aria-label="Schneetyp nach Höhe und Exposition, als Berg; mit dem Finger drehen"></canvas>'
     +'<div class="lg-days" role="group" aria-label="Tag wählen">'+days.map((d,ix)=>'<button type="button" class="'+(ix===_lgI?'on':'')+'" aria-pressed="'+(ix===_lgI)+'" onclick="simLageDay('+ix+')">'+escapeHtml(d.rel===0?'Heute':WD()[d.wd].slice(0,2))+'</button>').join('')+'</div>'
-    +'<div class="lg-leg">'+leg+'</div><small>Modellgipfel der gewählten Region: je Höhenstufe und Ausrichtung die häufigste Schneeart (32° steil) · rot / blau gestrichelt: 0 °C höchster und tiefster Stand des Tages · Pfeile: Wind auf den Kämmen (Ø und Böen) · mit dem Finger drehen</small></div>':'';
+    +'<div class="lg-leg">'+leg+'</div></div>':'';
   const H=(L.hist||[]);
   const hist=H.length?'<details class="lg-more"><summary>Verlauf</summary><table class="lg-tb"><thead><tr><th></th><th>Neuschnee</th><th>Wind Kamm</th><th>0 °C</th></tr></thead><tbody>'
     +H.map(x=>'<tr class="'+(x.d.rel===0?'now':x.d.rel>0?'fut':'')+'"><th>'+escapeHtml(simHistLbl(x.d,true))+'</th><td>'+(x.snow>=1?r(x.snow)+' cm':'–')+'</td><td>'
       +(x.w>=1?escapeHtml(asp8(x.wd))+' '+r(x.w)+' <small>Böen '+Math.round(x.gust/5)*5+'</small>':'–')+'</td><td>'+(x.fzMed===x.fzMed?Math.round(x.fzMed/100)*100+' m':'–')+'</td></tr>').join('')
     +'</tbody></table></details>':'';
   return '<div class="lg-card"><div class="lg-k">Lage heute<button type="button" class="lg-ib" onclick="simInfo(\'lage\')" aria-label="Wie entsteht das?">i</button></div><h2 class="lg-h">'+escapeHtml(L.head)+'</h2>'
-    +mx+'<p class="lg-txt">'+escapeHtml(L.text||'')+(L.tip?' <b>Tipp:</b> '+escapeHtml(L.tip):'')+'</p>'+hist+'</div>';}
+    +mx+hist+'</div>';}
 // «Lage heute» shows one real mountain: a 4 x 4 km patch of terrain around
 // the chosen summit (Terrarium tiles, ~25 m), every point coloured with the
 // snow type the model gives that point's own height, slope and aspect --
@@ -21508,13 +21633,12 @@ const MDL_EDGES=[1500,2000,2500,3000],MDL_BZ=[1350,1750,2250,2750,3150],MDL_NA=8
 // regions to choose: the SLF main areas of the Alps (the warning regions'
 // first digit), «Alle» = all of them; points = the centres of their
 // micro-regions (about 130 in the Alps)
-const MDL_REGS=[['','Alle Alpen'],['1','West. Voralpen & BO'],['2','Zentralschweiz & Uri'],['3','Glarus & St. Gallen'],['4','Wallis'],['5','Nord- & Mittelbünden'],['6','Tessin'],['7','Engadin']];
+const MDL_REGS=[['','Alle Gebiete'],['1','West. Voralpen & BO'],['2','Zentralschweiz & Uri'],['3','Glarus & St. Gallen'],['4','Wallis'],['5','Nord- & Mittelbünden'],['6','Tessin'],['7','Engadin']];
 let _mdlReg='';try{const v=localStorage.getItem('ssm_mdl_reg');if(v!=null&&MDL_REGS.some(r=>r[0]===v))_mdlReg=v;}catch(e){}
 function mdlPts(reg){try{return SLF_REG.filter(r=>reg?r.area===reg:'1234567'.includes(r.area)).map(r=>{let sx=0,sy=0,n=0;r.rings[0].forEach(([x,y])=>{sx+=x;sy+=y;n++;});return [r.id,sy/n,sx/n];});}catch(e){return simRegPts('Alle');}}
 function mdlRegSet(k){_mdlReg=k;try{localStorage.setItem('ssm_mdl_reg',k);}catch(e){}try{haptic(3);}catch(e){}
-  document.querySelectorAll('.mdl-regs button').forEach(b=>{const on=b.dataset.r===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
   _mdlCur=null;peakDay(_pkDay||0);}
-function mdlRegsHTML(){return '<div class="mdl-regs" role="group" aria-label="Region">'+MDL_REGS.map(r=>'<button type="button" data-r="'+r[0]+'" class="'+(r[0]===_mdlReg?'on':'')+'" aria-pressed="'+(r[0]===_mdlReg)+'" onclick="mdlRegSet(this.dataset.r)">'+escapeHtml(r[1])+'</button>').join('')+'</div>';}
+function mdlRegsHTML(){return '<label class="mdl-sel"><span>Region</span><select onchange="mdlRegSet(this.value)" aria-label="Region">'+MDL_REGS.map(r=>'<option value="'+r[0]+'"'+(r[0]===_mdlReg?' selected':'')+'>'+escapeHtml(r[1])+'</option>').join('')+'</select></label>';}
 let _mdlCur=null;const _mdlC=new Map();
 // the day's weather of the region: 0 °C line (highest and lowest of the day,
 // median over the points) and the crest wind (mean, strongest gust, direction)
@@ -21550,85 +21674,94 @@ async function mdlDay(i){const dt=simDayTags(),x=dt[Math.min(i,dt.length-1)],tag
 // the field at height z and aspect angle (rad, 0 = N): no blending
 function mdlCol(D,z,ang){let e=0;while(e<MDL_EDGES.length&&z>=MDL_EDGES[e])e++;
   const a=Math.floor(((ang*180/Math.PI+22.5)%360+360)%360/45)%MDL_NA;return D.RGB[e][a];}
-// the shape: a cone with four ridges (NO, SO, SW, NW), slightly concave faces
-const MDL_NR=34,MDL_NT=96;
-function mdlH(r,t){const ridge=Math.pow(Math.abs(Math.cos(2*(t-Math.PI/4))),3);
-  const s=Math.pow(Math.max(0,1-r),1.25)*(1+.16*r*ridge)-.03*r*(1-ridge);return MDL_Z0+(MDL_Z1-MDL_Z0)*Math.max(0,Math.min(1,s));}
+// ── the Modellgipfel as a pyramid: eight faces (N, NO, O ... NW), each cut
+// into the five height bands -- one flat field per aspect and band, in the
+// colour of its snow type. The band edges are the contour lines.
+const MDL_FACE=['N','NO','O','SO','S','SW','W','NW'],MDL_LV=[MDL_Z0].concat(MDL_EDGES,[MDL_Z1]);
 function mdlRender(cv){if(cv._pk)cancelAnimationFrame(cv._pk.raf);const st={yaw:2.4,drag:false,raf:0,last:0,lastDraw:0};cv._pk=st;
   const dpr=Math.min(3,window.devicePixelRatio||1),W0=cv.clientWidth||320,H0=cv.clientHeight||260;cv.width=W0*dpr;cv.height=H0*dpr;
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
-  const pit=.5,cp=Math.cos(pit),sp=Math.sin(pit),Rm=2000,EX=1.4,L0=[-.45,.5,.74],Ln=Math.hypot(...L0);
-  // the mesh in world metres (x east, y north, z height), once
-  const NR=MDL_NR,NT=MDL_NT,V=[];for(let i=0;i<=NR;i++){const r=i/NR;for(let j=0;j<NT;j++){const t=j/NT*2*Math.PI;V.push([Rm*r*Math.sin(t),Rm*r*Math.cos(t),mdlH(r,t),r,t]);}}
-  const vi=(i,j)=>i*NT+((j%NT)+NT)%NT;
-  // contours: per sector the radius where the height crosses the level
-  const LV=[1500,2000,2500,3000];
+  const pit=.5,cp=Math.cos(pit),sp=Math.sin(pit),Rm=2000,EX=1.25,L0=[-.45,.5,.74],Ln=Math.hypot(...L0);
+  // base corners on the ridges between two aspects (22.5 deg, 67.5 ...)
+  const BV=[...Array(8)].map((_,k)=>{const a=(k*45+22.5)*Math.PI/180;return [Rm*Math.sin(a),Rm*Math.cos(a)];});
+  const onEdge=(k,z)=>{const f=(MDL_Z1-z)/(MDL_Z1-MDL_Z0);return [BV[k][0]*f,BV[k][1]*f,z];};
+  // ── the wind as a flow: particles drift with the crest wind, part around
+  // the pyramid (the lower, the wider it is), part over the top; each leaves
+  // a short fading trail. The ones behind the mountain are drawn before it.
+  const FL=[],FLN=46,UMAX=Rm*1.7,rnd=Math.random;
+  const flNew=(u0)=>({u:u0!=null?u0:(rnd()*2-1)*UMAX,v:(rnd()*2-1)*Rm*1.5,z:MDL_Z0+150+rnd()*(MDL_Z1-MDL_Z0+500),gu:rnd()<.3,tr:[]});
+  for(let i=0;i<FLN;i++)FL.push(flNew());
+  function flowStep(dt,wx){const sp=Math.max(250,Math.min(2200,wx.wMean*30));
+    for(const q of FL){q.u+=(q.gu?sp*Math.max(1.2,Math.min(3,wx.wMax/Math.max(5,wx.wMean))):sp)*dt;
+      if(q.u>UMAX){Object.assign(q,flNew(-UMAX));}}}
+  function flowPos(q,wx){const to=(wx.wDir+180)*Math.PI/180,dx=Math.sin(to),dy=Math.cos(to),lx=dy,ly=-dx;
+    // around the obstacle: pushed sideways near it, by its half width at that height
+    const rp=q.z<MDL_Z1?Rm*1.08*(MDL_Z1-q.z)/(MDL_Z1-MDL_Z0)+120:0,k=Math.exp(-Math.pow(q.u/Math.max(300,rp*1.3),2));
+    let v=q.v;if(rp>0&&Math.abs(v)<rp+150)v=v+(v>=0?1:-1)*Math.max(0,rp+150-Math.abs(v))*k;
+    const zz=q.z+(rp>0?0:Math.max(0,220*k));
+    return [q.u*dx+v*lx,q.u*dy+v*ly,zz];}
+  function flowDraw(pr,wx,back,cyw,syw){g.lineCap='round';
+    for(const q of FL){const w=flowPos(q,wx),P=pr(w[0],w[1],w[2]);
+      if(!back)q.tr.push(P);if(q.tr.length>9)q.tr.shift();
+      const Y=w[0]*syw+w[1]*cyw;if((Y>0)!==back||q.tr.length<2)continue;
+      for(let i=1;i<q.tr.length;i++){const a=i/q.tr.length,A=q.tr[i-1],B=q.tr[i];
+        g.strokeStyle=q.gu?'rgba(18,48,92,'+(.75*a).toFixed(2)+')':'rgba(56,104,170,'+(.55*a).toFixed(2)+')';g.lineWidth=q.gu?1.8:1.2;
+        g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();}}}
+  // labels as small rounded pills (Material chips)
+  const pill=(txt,x,y,bg,fg,align,font)=>{g.font=font;const w=g.measureText(txt).width+12,h=18,x0=Math.max(2,Math.min(W0-w-2,align==='right'?x-w:align==='center'?x-w/2:x));
+    g.fillStyle=bg;g.beginPath();if(g.roundRect)g.roundRect(x0,y-h/2,w,h,9);else g.rect(x0,y-h/2,w,h);g.fill();
+    g.fillStyle=fg;g.textAlign='left';g.textBaseline='middle';g.fillText(txt,x0+6,y+.5);g.textBaseline='alphabetic';};
   function draw(){g.clearRect(0,0,W0,H0);const D=_mdlCur,ff=getComputedStyle(document.body).fontFamily;
     if(!D){g.fillStyle='#7A8899';g.font='600 13px '+ff;g.textAlign='center';g.fillText('Modell lädt …',W0/2,H0/2);return;}
-    const zr=(MDL_Z1-MDL_Z0)*EX,R=Rm*1.05,sc=Math.min((W0/2-16)/R,(H0-26)/(zr*cp+2*R*sp)),cx=W0/2,cy=12+sc*(zr*cp+R*sp);
+    const zr=(MDL_Z1-MDL_Z0)*EX,R=Rm*1.12,sc=Math.min((W0/2-70)/R,(H0-40)/(zr*cp+2*R*sp)),cx=W0/2,cy=26+sc*(zr*cp+R*sp);
     const cyw=Math.cos(st.yaw),syw=Math.sin(st.yaw);
-    const P=V.map(v=>{const z=(v[2]-MDL_Z0)*EX,X=v[0]*cyw-v[1]*syw,Y=v[0]*syw+v[1]*cyw;return [cx+X*sc,cy-(z*cp+Y*sp)*sc,Y*cp-z*sp];});
+    const pr=(x,y,z)=>{const X=x*cyw-y*syw,Y=x*syw+y*cyw,zz=(z-MDL_Z0)*EX;return [cx+X*sc,cy-(zz*cp+Y*sp)*sc,Y*cp-zz*sp];};
     const CMP=[['N',0],['O',90],['S',180],['W',270]].map(c=>{const a=c[1]*Math.PI/180,x=R*Math.sin(a),y=R*Math.cos(a),X=x*cyw-y*syw,Y=x*syw+y*cyw;return [c[0],cx+X*sc,cy-Y*sp*sc,Y];});
-    g.textAlign='center';g.font='800 12.5px '+ff;g.fillStyle='rgba(70,84,106,.42)';CMP.forEach(c=>{if(c[3]>0)g.fillText(c[0],c[1],c[2]+4.5);});
-    g.fillStyle='rgba(20,32,46,.07)';g.beginPath();g.ellipse(cx,cy,R*.98*sc,R*.98*sc*sp,0,0,Math.PI*2);g.fill();
-    const F=[];
-    for(let i=0;i<NR;i++)for(let j=0;j<NT;j++){const a=vi(i,j),b=vi(i,j+1),c=vi(i+1,j+1),d=vi(i+1,j);
-      const A=V[a],B=V[b],C=V[c],Dd=V[d];
-      const ux=C[0]-A[0],uy=C[1]-A[1],uz=(C[2]-A[2])*EX,wx=B[0]-Dd[0],wy=B[1]-Dd[1],wz=(B[2]-Dd[2])*EX;
-      let nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx;if(nz<0){nx=-nx;ny=-ny;nz=-nz;}const nl=Math.hypot(nx,ny,nz)||1;
-      const rx=nx*cyw-ny*syw,ry=nx*syw+ny*cyw,sh=.66+.42*Math.max(0,(rx*L0[0]+ry*L0[1]+nz*L0[2])/nl/Ln);
-      const zm=(A[2]+B[2]+C[2]+Dd[2])/4,tm=(j+.5)/NT*2*Math.PI,col=mdlCol(D,zm,tm);
-      F.push([a,b,c,d,(P[a][2]+P[b][2]+P[c][2]+P[d][2])/4,'rgb('+Math.min(255,col[0]*sh|0)+','+Math.min(255,col[1]*sh|0)+','+Math.min(255,col[2]*sh|0)+')']);}
-    // contour segments, only on faces turned to the viewer, a little in front
-    for(const L of LV){for(let j=0;j<NT;j++){const seg=[];for(const jj of [j,j+1]){let pt=null;
-        for(let i=0;i<NR;i++){const h0=V[vi(i,jj)][2],h1=V[vi(i+1,jj)][2];if(h0>=L&&h1<L){const f=(h0-L)/(h0-h1),A=V[vi(i,jj)],B=V[vi(i+1,jj)];pt=[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f];break;}}
-        if(!pt)break;seg.push(pt);}
-      if(seg.length<2)continue;const t=(j+.5)/NT*2*Math.PI,nx=Math.sin(t),ny=Math.cos(t),nyr=nx*syw+ny*cyw;
-      if(nyr*cp>.15)continue;          // the face looks away
-      const pr=(x,y)=>{const z=(L-MDL_Z0)*EX,X=x*cyw-y*syw,Y=x*syw+y*cyw;return [cx+X*sc,cy-(z*cp+Y*sp)*sc,Y*cp-z*sp];};
-      const A=pr(seg[0][0],seg[0][1]),B=pr(seg[1][0],seg[1][1]);F.push([A,B,null,null,(A[2]+B[2])/2-60,L]);}}
-    F.sort((x,y)=>y[4]-x[4]);
-    for(const f of F){if(f[3]===null){g.beginPath();g.moveTo(f[0][0],f[0][1]);g.lineTo(f[1][0],f[1][1]);g.strokeStyle='rgba(16,28,44,.5)';g.lineWidth=.9;g.stroke();continue;}
-      g.beginPath();g.moveTo(P[f[0]][0],P[f[0]][1]);g.lineTo(P[f[1]][0],P[f[1]][1]);g.lineTo(P[f[2]][0],P[f[2]][1]);g.lineTo(P[f[3]][0],P[f[3]][1]);g.closePath();
-      g.fillStyle=f[5];g.fill();g.strokeStyle=f[5];g.lineWidth=.8;g.stroke();}
-    // the level labels on the front, where each contour faces the viewer most
-    g.font='700 10px '+ff;g.textAlign='left';
-    for(const L of LV){let best=null;for(let j=0;j<NT;j+=2){const t=j/NT*2*Math.PI,nyr=Math.sin(t)*syw+Math.cos(t)*cyw;if(best==null||nyr<best[0])best=[nyr,j];}
-      const j=best[1];let pt=null;for(let i=0;i<NR;i++){const h0=V[vi(i,j)][2],h1=V[vi(i+1,j)][2];if(h0>=L&&h1<L){const ff2=(h0-L)/(h0-h1),A=V[vi(i,j)],B=V[vi(i+1,j)];pt=[A[0]+(B[0]-A[0])*ff2,A[1]+(B[1]-A[1])*ff2];break;}}
-      if(!pt)continue;const X=pt[0]*cyw-pt[1]*syw,Y=pt[0]*syw+pt[1]*cyw,z=(L-MDL_Z0)*EX,sx=cx+X*sc+4,sy=cy-(z*cp+Y*sp)*sc-2;
-      g.lineWidth=2.6;g.strokeStyle='rgba(255,255,255,.85)';g.strokeText(L+' m',sx,sy);g.fillStyle='#1B2635';g.fillText(L+' m',sx,sy);}
-    // the day's 0 °C line, highest and lowest (schematic rings on the mountain)
-    const wx=D.wx;
-    if(wx){const ring=(L,col,dash,lab,side)=>{if(!(L===L))return;const z0=Math.max(MDL_Z0+20,Math.min(MDL_Z1-40,L));
-        let first=true;g.setLineDash(dash);g.strokeStyle=col;g.lineWidth=1.8;g.beginPath();let lp=null,lbest=null;
-        for(let j=0;j<=NT;j++){const t=j/NT*2*Math.PI,nyr=Math.sin(t)*syw+Math.cos(t)*cyw;
-          let r0=null;for(let i=0;i<NR;i++){const h0=mdlH(i/NR,t),h1=mdlH((i+1)/NR,t);if(h0>=z0&&h1<z0){r0=(i+(h0-z0)/(h0-h1))/NR;break;}}
-          if(r0==null){first=true;continue;}
-          const x=Rm*r0*Math.sin(t),y=Rm*r0*Math.cos(t),X=x*cyw-y*syw,Y=x*syw+y*cyw,zz=(z0-MDL_Z0)*EX,sx=cx+X*sc,sy=cy-(zz*cp+Y*sp)*sc;
-          if(nyr*cp>.1){first=true;continue;}           // the back of the mountain
-          if(first){g.moveTo(sx,sy);first=false;}else g.lineTo(sx,sy);
-          if(!lbest||(side>0?sx>lbest[0]:sx<lbest[0]))lbest=[sx,sy];}
-        g.stroke();g.setLineDash([]);
-        if(lbest){g.font='800 10.5px '+ff;g.textAlign=side>0?'left':'right';const tx=lbest[0]+(side>0?6:-6);
-          g.lineWidth=3;g.strokeStyle='rgba(255,255,255,.92)';g.strokeText(lab,tx,lbest[1]+3);g.fillStyle=col;g.fillText(lab,tx,lbest[1]+3);}};
+    {const gr=g.createRadialGradient(cx,cy,0,cx,cy,R*sc);gr.addColorStop(0,'rgba(20,32,46,.16)');gr.addColorStop(.7,'rgba(20,32,46,.06)');gr.addColorStop(1,'rgba(20,32,46,0)');
+      g.save();g.translate(cx,cy);g.scale(1,sp);g.translate(-cx,-cy);g.fillStyle=gr;g.beginPath();g.arc(cx,cy,R*sc,0,Math.PI*2);g.fill();g.restore();}
+    const wxF=D.wx&&D.wx.wMean>=3?D.wx:null;if(wxF){const nt=performance.now();flowStep(Math.min(.08,(nt-(st.ft||nt))/1000),wxF);st.ft=nt;flowDraw(pr,wxF,true,cyw,syw);}
+    // faces turned to the viewer (a convex pyramid: the rest is hidden)
+    const front=[];
+    for(let k=0;k<8;k++){const a=k*45*Math.PI/180,nx=Math.sin(a),ny=Math.cos(a),slope=Rm*Math.cos(Math.PI/8)/((MDL_Z1-MDL_Z0)*EX);
+      const nz=slope,nl=Math.hypot(nx,ny,nz),rx=nx*cyw-ny*syw,ry=nx*syw+ny*cyw;
+      if(-ry*cp+nz*sp<=0)continue;
+      const sh=.7+.38*Math.max(0,(rx*L0[0]+ry*L0[1]+nz*L0[2])/nl/Ln);front.push({k,sh,dep:ry});}
+    front.sort((a,b)=>b.dep-a.dep);
+    for(const F of front){const k=F.k,kl=(k+7)%8,kr=k;            // the face between base corners kl and kr
+      for(let e=0;e<MDL_LV.length-1;e++){const z0=MDL_LV[e],z1=MDL_LV[e+1],c=D.RGB[e][k];
+        const P=[pr(...onEdge(kl,z0)),pr(...onEdge(kr,z0)),pr(...onEdge(kr,z1)),pr(...onEdge(kl,z1))];
+        const col='rgb('+Math.min(255,c[0]*F.sh|0)+','+Math.min(255,c[1]*F.sh|0)+','+Math.min(255,c[2]*F.sh|0)+')';
+        g.beginPath();P.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fillStyle=col;g.fill();g.strokeStyle=col;g.lineWidth=.8;g.stroke();
+        // the band's lower edge = a contour line
+        if(e>0){g.beginPath();g.moveTo(P[0][0],P[0][1]);g.lineTo(P[1][0],P[1][1]);g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.3;g.stroke();}}
+      // the ridges, faintly
+      for(const kk of [kl,kr]){const A=pr(...onEdge(kk,MDL_Z0)),B=pr(0,0,MDL_Z1);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.6;g.stroke();}
+      // the face's aspect at its foot
+      const m=pr(...(()=>{const a=onEdge(kl,MDL_Z0+120),b=onEdge(kr,MDL_Z0+120);return [(a[0]+b[0])/2,(a[1]+b[1])/2,MDL_Z0+120];})());
+      g.font='800 11px '+ff;g.textAlign='center';g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=3;g.fillStyle='#fff';g.fillText(MDL_FACE[k],m[0],m[1]+4);g.shadowBlur=0;g.shadowColor='transparent';}
+    // contour labels on the leftmost front ridge
+    {let best=null;for(let k=0;k<8;k++){const q=pr(...onEdge(k,MDL_Z0));if(!best||q[0]<best[1])best=[k,q[0]];}
+      g.font='700 10px '+ff;g.textAlign='right';
+      for(const L of MDL_EDGES){const q=pr(...onEdge(best[0],L));pill(L+' m',q[0]-6,q[1],'rgba(255,255,255,.92)','#3B4A5E','right','700 10px '+ff);}}
+    const wx=D.wx,T0y=pr(0,0,MDL_Z1)[1];
+    if(wx){// 0 °C of the day: highest and lowest, as octagons across the front faces
+      const ring=(L,col,dash,lab,side)=>{if(!(L===L))return;const z=Math.max(MDL_Z0+20,Math.min(MDL_Z1-40,L));g.setLineDash(dash);g.strokeStyle=col;g.lineWidth=1.9;let lb=null;
+        for(const F of front){const A=pr(...onEdge((F.k+7)%8,z)),B=pr(...onEdge(F.k,z));g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();
+          for(const q of [A,B])if(!lb||(side>0?q[0]>lb[0]:q[0]<lb[0]))lb=q;}
+        g.setLineDash([]);if(lb)pill(lab,lb[0]+(side>0?6:-6),lb[1],col,'#fff',side>0?'left':'right','800 10px '+ff);};
       ring(wx.fzMax,'#E5484D',[6,4],'0 °C max '+(wx.fzMax>MDL_Z1?'> ':'')+Math.round(wx.fzMax/100)*100+' m',1);
       ring(wx.fzMin,'#1E6FD9',[2,3],'0 °C min '+(wx.fzMin<MDL_Z0?'< ':'')+Math.round(wx.fzMin/100)*100+' m',-1);
-      // the crest wind: arrows over the summit in the direction it blows,
-      // the lower one for the mean, the upper (bolder) for the strongest gusts
+      // the crest wind: two arrows passing BESIDE the mountain in the direction
+      // it blows, each with its number (mean / strongest gust)
       if(wx.wMean>=3){const to=(wx.wDir+180)*Math.PI/180,dx=Math.sin(to),dy=Math.cos(to);
-        const arrow=(zz,len,lw,col)=>{const pts2=[-1,1].map(k=>{const x=dx*len*k,y=dy*len*k,X=x*cyw-y*syw,Y=x*syw+y*cyw;return [cx+X*sc,cy-(((zz-MDL_Z0)*EX)*cp+Y*sp)*sc];});
-          const [A,B]=pts2,ang2=Math.atan2(B[1]-A[1],B[0]-A[0]);g.strokeStyle=col;g.fillStyle=col;g.lineWidth=lw;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();
-          g.beginPath();g.moveTo(B[0]+Math.cos(ang2)*4,B[1]+Math.sin(ang2)*4);g.lineTo(B[0]-Math.cos(ang2-.5)*11,B[1]-Math.sin(ang2-.5)*11);g.lineTo(B[0]-Math.cos(ang2+.5)*11,B[1]-Math.sin(ang2+.5)*11);g.closePath();g.fill();};
-        const lm=Math.min(1500,500+wx.wMean*14),lx=Math.min(1700,500+wx.wMax*9);
-        arrow(MDL_Z1+380,lm,2.2,'rgba(30,58,95,.75)');arrow(MDL_Z1+760,lx,3.6,'rgba(30,58,95,.95)');
-        g.font='750 10.5px '+ff;g.textAlign='left';g.fillStyle='#1E3A5F';
-        g.fillText('Wind '+asp8(wx.wDir)+' · Ø '+Math.round(wx.wMean)+' · Böen '+Math.round(wx.wMax/5)*5+' km/h',8,14);}}
-    const T0=P[0];g.textAlign='center';g.fillStyle='#15202E';g.beginPath();g.moveTo(T0[0],T0[1]-3);g.lineTo(T0[0]-5,T0[1]-11);g.lineTo(T0[0]+5,T0[1]-11);g.closePath();g.fill();
-    g.font='750 11.5px '+ff;g.lineWidth=3;g.strokeStyle='rgba(255,255,255,.95)';g.strokeText(MDL_Z1+' m',T0[0],T0[1]-15);g.fillText(MDL_Z1+' m',T0[0],T0[1]-15);
-    g.font='800 12.5px '+ff;g.fillStyle='#1B2635';CMP.forEach(c=>{if(c[3]<=0)g.fillText(c[0],c[1],c[2]+4.5);});}
+        flowDraw(pr,wx,false,cyw,syw);
+        // the numbers: one quiet label in the corner
+        pill('Wind '+asp8(wx.wDir)+' · Ø '+Math.round(wx.wMean)+' km/h',6,14,'#EAF1FB','#1E3A5F','left','750 10.5px '+ff);
+        pill('Böen '+Math.round(wx.wMax/5)*5+' km/h',6,36,'#1E3A5F','#fff','left','750 10.5px '+ff);}}
+    const T0=pr(0,0,MDL_Z1);g.textAlign='center';g.fillStyle='#15202E';g.beginPath();g.moveTo(T0[0],T0[1]-3);g.lineTo(T0[0]-5,T0[1]-11);g.lineTo(T0[0]+5,T0[1]-11);g.closePath();g.fill();
+    pill(MDL_Z1+' m',T0[0],T0[1]-20,'#15202E','#fff','center','800 10.5px '+ff);}
   function loop(ts){if(cv._pk!==st)return;if(!cv.isConnected)return;
     const r=cv.getBoundingClientRect(),vis=!document.hidden&&r.bottom>0&&r.top<innerHeight&&r.width>0;
-    // ~30 frames a second is plenty for a slow turn (half the work on a phone)
     if(vis&&(st.drag||ts-st.lastDraw>32)){if(!st.drag&&st.last)st.yaw+=Math.min(.1,(ts-st.last)/1000)*.22;draw();st.lastDraw=ts;}
     st.last=ts;st.raf=requestAnimationFrame(loop);}
   let px=0,py=0,dx=false;
@@ -21759,25 +21892,26 @@ function simSheet(html,cls){simSheetClose();const w=document.createElement('div'
   document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add('on'));return w;}
 function simSheetClose(){const w=document.getElementById('simSheet');if(w)w.remove();}
 const SIM_INFO={
-  lage:['Lage heute','Eine Einschätzung für die Schweizer Alpen, gerechnet aus dem Modell an sechs Referenzgebieten (Davos, Engelberg, Andermatt, St. Moritz, Arosa, Verbier).',
-    [['Matrix','Für jede Höhenstufe und Exposition der häufigste Schneetyp an einem 32°-Hang (Farbe wie auf der Karte) und der Anteil Pulver in Prozent.'],
-     ['Neuschnee','Grösste Summe der letzten 3 bzw. 7 Tage an den Referenzgebieten, auf ihrer typischen Höhe.'],
-     ['Wind','Mittelwind der letzten 48 Stunden, Richtung windgewichtet. Lee = die dem Wind abgewandte Seite: dort lagert sich Triebschnee ab.'],
-     ['Temperatur','Nullgradgrenze aus der Modelltemperatur der letzten 48 Stunden (−0.65 °C pro 100 m).'],
-     ['Sonne','Mittlere Sonnenstunden pro Tag der letzten 2 Tage.'],
-     ['Tipp','Eine Faustregel aus dem Pulveranteil auf Nord- und Südseite, Wind und Sonne – keine Lawinenbeurteilung!']]],
-  areas:['Meine Gebiete','Für jeden Favoriten rechnet die App am gespeicherten Punkt (Koordinate und Höhe des Orts; ohne Höhe 2200 m).',
-    [['Grosse Zahl','Neuschnee der nächsten 7 Tage auf dieser Höhe – die Summe der Tagesbalken darunter.'],
-     ['Rose rechts','Der Berg von oben: Mitte = Gipfel (über 2800 m), aussen = Tal (unter 1800 m), Sektoren = Exposition. Farbe = Schneetyp an einem 32°-Hang im Umkreis.'],
-     ['Tage','Tippe auf Heute, Di, Mi … um die Rose für diesen Tag zu sehen. Bei deinen Gebieten wechselt ein Tipp auf die kleine Rose zum nächsten Tag.'],
-     ['Bedienen','Antippen öffnet die Details. Nach links wischen oder lange drücken entfernt das Gebiet. Mit + suchst du einen neuen Ort.']]],
-  board:['Neuschnee-Rangliste','Neuschnee in bekannten Skigebieten – gemessen dort, wo es zählt: auf dem Gipfel, für den das Gebiet bekannt ist (Engelberg → Titlis, Mürren → Schilthorn), nicht im Dorf.',
-    [['Balken','Erwarteter Neuschnee im gewählten Zeitraum (ab jetzt), auf der Gipfelhöhe (höchstens 3300 m).'],
-     ['Linie','Spannweite: derselbe Wert an vier Punkten rund 4–5 km rundherum und 300 m tiefer. Eine lange Linie heisst: kleinräumig unsicher.'],
-     ['Antippen','Öffnet die Neuschnee-Karte an diesem Gipfel.']]],
-  maps:['Schneekarten','Kleine Bilder der ganzen Schweiz, mit denselben Daten und Farben wie die Karte.',
-    [['Schneetyp','Was jetzt an der Oberfläche liegt: Pulver (nach Tiefe abgestuft), Kruste, Sulz, nass, hart – aus dem Schneedecken-Modell, je Hang nach Steilheit und Exposition.'],
-     ['Neuschnee','Summe in den nächsten 7 bzw. den letzten 3 Tagen, auf die echte Geländehöhe gerechnet.'],
+  lage:['Lage heute','Ein Modellberg für die gewählte Region: Wie sieht der Schnee je nach Höhe und Ausrichtung aus?',
+    [['Flächen','Jede Fläche ist eine Ausrichtung (N, NO, O …) in einer Höhenstufe. Ihre Farbe ist die häufigste Schneeart dort an einem 32° steilen Hang – gleiche Farben wie auf der Karte.'],
+     ['Linien','Höhenlinien bei 1500, 2000, 2500 und 3000 m.'],
+     ['0 °C','Rot gestrichelt: höchste Nullgradgrenze des Tages. Blau: tiefste.'],
+     ['Wind','Die Pfeile zeigen, wohin der Wind auf den Gipfeln und Graten weht: Mittelwind und stärkste Böen in km/h.'],
+     ['Region','Oben wählbar. «Alle Gebiete» fasst die ganzen Schweizer Alpen zusammen.'],
+     ['Tage','Unter dem Modell: heute oder einer der nächsten Tage.']]],
+  areas:['Meine Gebiete','Neuschnee an deinen Orten, Tag für Tag (auf der Höhe des Orts; ohne Angabe 2200 m).',
+    [['Balken','Neuschnee pro Tag: drei Tage zurück, heute (rotes H) und die nächsten Tage.'],
+     ['Gefallen / erwartet','Summe der letzten drei Tage und der nächsten drei Tage.'],
+     ['Antippen','Öffnet die Prognose für diesen Ort.']]],
+  board:['Neuschnee-Rangliste','Wo es am meisten Neuschnee gibt – gemessen auf dem Gipfel, für den ein Gebiet bekannt ist (Engelberg → Titlis), nicht im Dorf. Deine Gebiete (★) auf ihrer eigenen Höhe.',
+    [['Gefallen / Erwartet','Neuschnee der letzten Tage bis jetzt, oder ab jetzt die nächsten Tage. Beides sind Modellwerte; gemessene Werte zeigen die Messstationen auf der Karte.'],
+     ['Balken','Neuschnee auf Gipfelhöhe (höchstens 3300 m).'],
+     ['Linie','Wie unsicher der Wert ist: derselbe Wert 4–5 km rundherum und 300 m tiefer. Lange Linie = kleinräumig sehr verschieden.'],
+     ['Antippen','Öffnet die Neuschnee-Karte an diesem Gipfel.'],
+     ['Stand','Das Wettermodell wird zweimal täglich neu gerechnet.']]],
+  maps:['Schneekarten','Die ganze Schweiz auf einen Blick – gleiche Farben wie auf der Karte.',
+    [['Schneetyp','Was jetzt an der Oberfläche liegt: Pulver, Kruste, Sulz, nass, hart – je Hang.'],
+     ['Neuschnee','Neuschnee der nächsten 3 Tage.'],
      ['Schneehöhe','Die gesamte Schneedecke heute.'],
      ['Antippen','Öffnet die Karte mit dieser Ebene.']]],
   tours:['Touren in deiner Nähe','Skitouren im Umkreis von 30 km um deinen Standort (oder die Kartenmitte), sortiert nach dem Anteil Pulver entlang der Route.',
@@ -21851,16 +21985,17 @@ async function simHomeRender(){const h=document.getElementById('simHome');if(!h|
         +(qt?'<b class="sh-qs">'+qsIc(qt.k,qt.c,'sm')+'</b>':'')+'<span>'+escapeHtml(qt?qt.l+(dep?' · '+dep:''):(r.sub||''))+'</span></button>';}).join('');}catch(e){}
   const nComm=simCommPow(_shDay).length,L=simLage();
   h.innerHTML='<div class="sh-top"><span class="sh-logo"><img src="icon-192.png?v=2" alt="" width="44" height="44"></span><div><small>'+escapeHtml(date)+'</small><h1>Snowmapper</h1></div><button type="button" class="sh-fb" onclick="rvOpen(\'Startseite\')" aria-label="Feedback senden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5a2 2 0 0 1-2 2H9l-4.5 3.5V6a2 2 0 0 1 2-2H18a2 2 0 0 1 2 2z"/><path d="M12.25 6.9l.95 1.95 2.15.3-1.55 1.5.37 2.13-1.92-1-1.92 1 .37-2.13-1.55-1.5 2.15-.3z" fill="currentColor" stroke="none"/></svg><span>Feedback</span></button></div>'
+    +'<div class="sh-test" role="note"><b>Testversion</b><span>Snowmapper wird noch entwickelt – Werte können falsch sein. Dein Feedback hilft.</span></div>'
     +simLageHTML(L)
-    +'<div class="sh-sec"><h2>'+simSecIc('areas')+(fv.length?'Meine Gebiete':'Gebiete')+simInfoBtn('areas')+'</h2><button type="button" class="sh-add" onclick="simAreaAdd()" aria-label="Gebiet hinzufügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>'
-    +'<div class="sh-card sh-rows" id="shRows">'+rows+'</div>'
-    +'<div class="sh-sec"><h2>'+simSecIc('board')+'Neuschnee-Rangliste'+simInfoBtn('board')+'</h2><button type="button" onclick="simTileGo(\'ns7\')">Karte ›</button></div>'
-    +'<div class="sh-card rk-card" id="shBoard">'+simNsBoard()+'</div>'
+    +'<div class="sh-sec sh-fold'+(_shOpen.areas?' open':'')+'" data-f="areas"><h2 onclick="simFold(\'areas\')">'+simSecIc('areas')+(fv.length?'Meine Gebiete':'Gebiete')+simInfoBtn('areas')+'<i class="sh-fc">›</i></h2><button type="button" class="sh-add" onclick="simAreaAdd()" aria-label="Gebiet hinzufügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>'
+    +'<div class="sh-card sh-rows" id="shRows"'+(_shOpen.areas?'':' hidden')+'>'+rows+'</div>'
+    +'<div class="sh-sec sh-fold'+(_shOpen.board?' open':'')+'" data-f="board"><h2 onclick="simFold(\'board\')">'+simSecIc('board')+'Neuschnee-Rangliste'+simInfoBtn('board')+'<i class="sh-fc">›</i></h2><button type="button" onclick="simTileGo(\'nsn\')">Karte ›</button></div>'
+    +'<div class="sh-card rk-card" id="shBoard"'+(_shOpen.board?'':' hidden')+'>'+simNsBoard()+'</div>'
     +'<div class="sh-sec"><h2>'+simSecIc('maps')+'Schneekarten'+simInfoBtn('maps')+'</h2></div>'
-    +'<div class="sh-tiles">'+SIM_TILES.map(l=>'<button type="button" class="sh-tile" data-k="'+l[0]+'" onclick="simTileGo(\''+l[0]+'\')">'+simPvImg(l[0],'sh-tpv')+'<span class="sh-tl"><b>'+l[1]+'</b><small>'+l[2]+'</small></span></button>').join('')+'</div>'
+    +'<div class="sh-tiles">'+SIM_TILES.map(l=>'<button type="button" class="sh-tile" data-k="'+l[0]+'" onclick="simTileGo(\''+l[0]+'\')">'+simPvImg(l[0],'sh-tpv')+'<span class="sh-tl"><b>'+l[1]+'</b>'+(l[2]?'<small>'+l[2]+'</small>':'')+'</span></button>').join('')+'</div>'
     +'<div class="sh-leg sh-leg2">'+leg.map(l=>'<span><i style="background:'+l[0]+'"></i>'+l[1]+'</span>').join('')+'</div>'
     +'<div class="sh-sec"><h2>'+simSecIc('tours')+'Touren in deiner Nähe'+simInfoBtn('tours')+'</h2></div><div class="sh-card sh-rows" id="shTours"><div class="sh-empty">Touren werden bewertet…</div></div>'
-    +'<p class="sh-hint">Die offiziellen swisstopo/SAC-Skitouren sind leider noch nicht enthalten – das ist noch in Verhandlung.</p>'
+
     +'<div class="sh-sec"><h2>'+simSecIc('comm')+'Aus der Community'+simInfoBtn('comm')+'</h2><button type="button" onclick="simGo(\'feed\')">Alle ›</button></div>'
     +(pics?'<div class="sh-pics">'+pics+'</div>':'')
     +'<div class="sh-card sh-cmap"><div class="sa-seg sh-days" id="shDays" role="group" aria-label="Tag">'+simCommDays()+'</div><div id="shMap" class="sh-mapel" aria-label="Beiträge auf der Karte"></div><button type="button" class="sh-cgo" onclick="simCommGo()">'
@@ -22171,7 +22306,9 @@ function ptLayerValue(lat,lon){const p=ptCell(lat,lon);if(p<0)return null;
 function ptChipOpen(lat,lon){ptChipClose();const v=ptLayerValue(lat,lon);if(!v){inspOpen(lat,lon);return;}
   const m=L.marker([lat,lon],{icon:L.divIcon({className:'',html:'<div class="insp-xmark"><i></i></div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false,zIndexOffset:2000}).addTo(map);
   const pop=L.marker([lat,lon],{icon:L.divIcon({className:'pt-chip-wrap',iconSize:null,iconAnchor:[0,0],
-    html:'<div class="pt-chip" role="group" aria-label="Wert hier"><button type="button" class="pt-v" onclick="ptChipMore()"><i style="background:'+v.c+'"></i>'+v.ic+'<b>'+escapeHtml(v.v)+'</b>'+(v.p!=null?'<em class="pt-p" title="Wahrscheinlichkeit, dass ein Beobachter hier diese Schneeart findet (kalibriert an SLF-Profilen)">'+v.p+' %</em>':'')+(v.s?'<small>'+escapeHtml(v.s)+'</small>':'')+'</button>'
+    html:'<div class="pt-chip" role="group" aria-label="Wert hier"><button type="button" class="pt-v pt2" onclick="ptChipMore()"><span class="pt-sw" style="background:'+v.c+'">'+v.ic+'</span><span class="pt-tx"><b>'+escapeHtml(v.v)+'</b>'+(v.s?'<small>'+escapeHtml(v.s)+'</small>':'')
+      // how sure the model is: the chance an observer finds this snow type here (calibrated on SLF profiles)
+      +(v.p!=null?'<em class="pt-p2 '+(v.p>=60?'hi':v.p>=35?'mid':'lo')+'" title="So oft fanden Beobachter bei solchen Modellwerten tatsächlich diese Schneeart (SLF-Profile)">Trefferquote '+v.p+' %</em>':'')+'</span></button>'
       // snow type: "is it so?" -- one tap to the quick report, the model's class pre-filled
       +(v.pd?'<button type="button" class="pt-rep" onclick="ptChipReport()" aria-label="Schnee hier melden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>':'')
       +'<button type="button" class="pt-more" onclick="ptChipMore()" aria-label="Mehr Informationen zu diesem Punkt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>'
@@ -23928,7 +24065,7 @@ function toast(msg,kind){msg=trMsg(msg);const w=document.getElementById('toastWr
 // Language, a short tour of the five places, the disclaimer (must be
 // accepted), Face ID as an app lock, location. Re-runnable from settings.
 const ONB_SLIDES=[
- ['','Warum Snowmapper?','Snowmapper rechnet für jeden Hang die Schneedecke – aus MeteoSchweiz-Wetter, Gelände, Messstationen und euren Meldungen. So siehst du, wie viel Schnee liegt und wie er ist.','<svg class="onb-ill" viewBox="0 0 300 172" aria-hidden="true"><path d="M62 36 C110 36 120 84 150 84" class="onb-flow" style="animation-delay:0s"/><path d="M62 132 C110 132 120 84 150 84" class="onb-flow" style="animation-delay:0.4s"/><path d="M238 36 C190 36 180 84 150 84" class="onb-flow" style="animation-delay:0.8s"/><path d="M238 132 C190 132 180 84 150 84" class="onb-flow" style="animation-delay:1.2s"/><circle cx="150" cy="84" r="30" class="onb-ring"/><circle cx="150" cy="84" r="30" class="onb-core"/><g transform="translate(150 84)"><path d="M-14 9-4-9 3 2 7-4 15 9Z" fill="#fff"/><circle cx="8" cy="-10" r="3.2" fill="#9fd0ff"/></g><g class="onb-node" transform="translate(40 36)"><circle r="22"/><path d="M-9 5h15a5 5 0 0 0 0-10 7 7 0 0 0-13-2 5 5 0 0 0-2 12z" class="w"/></g><g class="onb-node" transform="translate(40 132)"><circle r="22"/><path d="M-12 8-3-7 2 1 5-3 12 8Z" class="w"/></g><g class="onb-node" transform="translate(260 36)"><circle r="22"/><rect x="-11" y="-9" width="22" height="5" rx="2" class="l1"/><rect x="-11" y="-2" width="22" height="5" rx="2" class="l2"/><rect x="-11" y="5" width="22" height="5" rx="2" class="l3"/></g><g class="onb-node" transform="translate(260 132)"><circle r="22"/><circle cx="-5" cy="-4" r="4" class="w"/><circle cx="6" cy="-4" r="4" class="w"/><path d="M-12 9a7 7 0 0 1 14 0M-1 9a7 7 0 0 1 14 0" class="w"/></g><text x="40" y="71" class="onb-lb">Wetter</text><text x="40" y="168" class="onb-lb">Gelände</text><text x="260" y="71" class="onb-lb">Schneedecke</text><text x="260" y="168" class="onb-lb">Meldungen</text></svg>'],
+ ['','Warum Snowmapper?','Snowmapper rechnet für jeden Hang die Schneedecke – aus MeteoSchweiz-Wetter, Gelände, Messstationen und euren Meldungen. So siehst du, wie viel Schnee liegt und wie er ist.<br><b class="onb-test">Das ist eine Testversion:</b> Daten und Funktionen können noch falsch sein oder sich ändern. Sag uns über «Feedback», was nicht stimmt.','<svg class="onb-ill" viewBox="0 0 300 172" aria-hidden="true"><path d="M62 36 C110 36 120 84 150 84" class="onb-flow" style="animation-delay:0s"/><path d="M62 132 C110 132 120 84 150 84" class="onb-flow" style="animation-delay:0.4s"/><path d="M238 36 C190 36 180 84 150 84" class="onb-flow" style="animation-delay:0.8s"/><path d="M238 132 C190 132 180 84 150 84" class="onb-flow" style="animation-delay:1.2s"/><circle cx="150" cy="84" r="30" class="onb-ring"/><circle cx="150" cy="84" r="30" class="onb-core"/><g transform="translate(150 84)"><path d="M-14 9-4-9 3 2 7-4 15 9Z" fill="#fff"/><circle cx="8" cy="-10" r="3.2" fill="#9fd0ff"/></g><g class="onb-node" transform="translate(40 36)"><circle r="22"/><path d="M-9 5h15a5 5 0 0 0 0-10 7 7 0 0 0-13-2 5 5 0 0 0-2 12z" class="w"/></g><g class="onb-node" transform="translate(40 132)"><circle r="22"/><path d="M-12 8-3-7 2 1 5-3 12 8Z" class="w"/></g><g class="onb-node" transform="translate(260 36)"><circle r="22"/><rect x="-11" y="-9" width="22" height="5" rx="2" class="l1"/><rect x="-11" y="-2" width="22" height="5" rx="2" class="l2"/><rect x="-11" y="5" width="22" height="5" rx="2" class="l3"/></g><g class="onb-node" transform="translate(260 132)"><circle r="22"/><circle cx="-5" cy="-4" r="4" class="w"/><circle cx="6" cy="-4" r="4" class="w"/><path d="M-12 9a7 7 0 0 1 14 0M-1 9a7 7 0 0 1 14 0" class="w"/></g><text x="40" y="71" class="onb-lb">Wetter</text><text x="40" y="168" class="onb-lb">Gelände</text><text x="260" y="71" class="onb-lb">Schneedecke</text><text x="260" y="168" class="onb-lb">Meldungen</text></svg>'],
  ['','Schnee auf der Karte','Skiqualität, Neuschnee, Wind und mehr – über das Ebenen-Symbol rechts. Tippe in der Legende auf eine Farbe, um sie ein- oder auszublenden.','<svg class="onb-ill" viewBox="0 0 300 150" aria-hidden="true"><rect x="10" y="8" width="230" height="134" rx="16" class="onb-mapbg"/><path d="M20 110c40-20 60-60 100-55s60 40 110 20M20 80c50-25 70-50 110-45s60 30 100 10M20 130c40-10 80-30 120-25s60 15 90 5" class="onb-cont"/><ellipse cx="70" cy="70" rx="34" ry="18" fill="#93c5f0" class="onb-blob" style="animation-delay:0s"/><ellipse cx="140" cy="52" rx="26" ry="14" fill="#3b7dd6" class="onb-blob" style="animation-delay:0.4s"/><ellipse cx="170" cy="100" rx="32" ry="16" fill="#2454b2" class="onb-blob" style="animation-delay:0.8s"/><ellipse cx="95" cy="108" rx="22" ry="12" fill="#3b7dd6" class="onb-blob" style="animation-delay:1.2s"/><ellipse cx="200" cy="62" rx="18" ry="10" fill="#182e78" class="onb-blob" style="animation-delay:1.6s"/><g transform="translate(252 22)"><rect y="0" width="38" height="20" rx="6" fill="#182e78" class="onb-chip"/><rect y="26" width="38" height="20" rx="6" fill="#2454b2" class="onb-chip"/><rect y="52" width="38" height="20" rx="6" fill="#3b7dd6" class="onb-chip t"/><rect y="78" width="38" height="20" rx="6" fill="#93c5f0" class="onb-chip"/></g></svg>'],
  ['','Zeit wählen','Unten die Zeitleiste: vergangene Tage und Prognose. Die Karte rechnet sofort neu.',
   // a small timeline that shows the main gesture (the handle being dragged),
@@ -23989,7 +24126,7 @@ function onbRender(){const el=document.getElementById('onbCard');if(!el)return;c
       +'<button class="onb-link" onclick="onb.step++;onb.slide=0;onbRender()">Tour überspringen</button>';}
   else if(k==='disc'){const ok=!!onb.disc;
     h='<div class="onb-hero warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>'
-      +'<h1>Haftungsausschluss</h1><p><b>Experimentelle Modelldaten.</b> Snowmapper zeigt modellierte Schnee-, Pulver- und Skiqualitäts-Schätzungen sowie Meldungen anderer Nutzer. Die App ist <b>kein Lawinenbulletin</b> und ersetzt nicht die Beurteilung des SLF. Entscheidungen im Gelände triffst du auf <b>eigenes Risiko</b>.</p>'
+      +'<h1>Haftungsausschluss</h1><p class="onb-test"><b>Testversion.</b> Diese App ist in der Testphase und nicht fertig.</p><p><b>Experimentelle Modelldaten.</b> Snowmapper zeigt modellierte Schnee-, Pulver- und Skiqualitäts-Schätzungen sowie Meldungen anderer Nutzer. Die App ist <b>kein Lawinenbulletin</b> und ersetzt nicht die Beurteilung des SLF. Entscheidungen im Gelände triffst du auf <b>eigenes Risiko</b>.</p>'
       +'<p class="onb-fine">Datenschutz: Für Konto, Meldungen und Fotos werden E-Mail, Standort und Bilddaten bei Supabase (EU) gespeichert. Meldungen dürfen ohne Namen zur Verbesserung und zum Training der Schneemodelle verwendet werden. Du kannst Konto und Beiträge jederzeit löschen.</p>'
       +'<label class="onb-chk"><input type="checkbox" '+(ok?'checked':'')+' onchange="onb.disc=this.checked;onbRender()"><span>Ich habe verstanden, dass dies experimentelle Daten sind und kein Lawinenbulletin ersetzt.</span></label>'
       +'<button class="onb-pri" '+(ok?'':'disabled')+' onclick="try{localStorage.setItem(\'ssm_disclaimer_v\'+DISC_VER,\'1\')}catch(e){};onbNext()">Akzeptieren</button>';}
@@ -25804,7 +25941,7 @@ async function profTogglePush(){
   if(willOn){
     if(pushIosNeedsHome()){alert('Auf dem iPhone kommen Benachrichtigungen nur in der App auf dem Home-Bildschirm: im Safari «Teilen» → «Zum Home-Bildschirm», dann dort einschalten (ab iOS 16.4).');return;}
     if(!pushSupported()){alert('Dieser Browser kann keine Benachrichtigungen empfangen.');return;}
-    try{const perm=await pushRequest();if(perm!=='granted'){alert(_pushNative()?'Mitteilungen sind für Snowmapper ausgeschaltet. Bitte in den iPhone-Einstellungen → Mitteilungen → Snowmapper erlauben.':'Benachrichtigungen wurden nicht erlaubt. Bitte in den Browser-Einstellungen für diese Seite erlauben.');return;}}catch(e){}
+    try{const perm=await pushRequest();if(perm!=='granted'){pushDeniedHelp();return;}}catch(e){}
     try{if(!await pushSubscribe())throw new Error('kein Abo');}
     catch(e){toast('Benachrichtigungen konnten nicht eingerichtet werden: '+(e.message||e),'err');return;}
   }
@@ -25816,7 +25953,7 @@ async function profPushTest(btn){
   if(!sb||!sbUser){authShow();return;}
   if(pushIosNeedsHome()){alert('Auf dem iPhone kommen Benachrichtigungen nur in der App auf dem Home-Bildschirm.');return;}
   if(!pushSupported()){alert('Dieser Browser kann keine Benachrichtigungen empfangen.');return;}
-  if((await pushPerm())!=='granted'){toast('Schalte zuerst die Push-Benachrichtigungen ein.','err');return;}
+  if((await pushPerm())!=='granted'){pushDeniedHelp();return;}
   btn.disabled=true;
   try{await pushSubscribe();const{error}=await sb.rpc('push_test');if(error)throw error;
     toast('Gesendet – die Mitteilung sollte in wenigen Sekunden erscheinen.','ok');}
@@ -25835,6 +25972,20 @@ async function profPushTest(btn){
 // edge functions send those through APNs. Android has no Firebase set up yet,
 // so it stays without push for now.
 function _pushNative(){try{return _isNative&&_CAP.getPlatform&&_CAP.getPlatform()==='ios'&&!!_capPlugin('PushNotifications');}catch(e){return false;}}
+// Notifications switched off: say so and, in the app, open the phone's own
+// settings page for Snowmapper (iOS: app-settings:, the app's page with
+// «Mitteilungen»; Android: the app's details page).
+function pushSettingsOpen(){try{const pf=window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform();
+    if(pf==='ios'){location.href='app-settings:';return true;}
+    if(pf==='android'){const AL=_capPlugin('AppLauncher');if(AL&&AL.openUrl){AL.openUrl({url:'app-settings:'});return true;}}}catch(e){}return false;}
+function pushDeniedHelp(){const nat=_pushNative(),ios=nat&&window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='ios';
+  let d=document.getElementById('pushHelp');if(d)d.remove();d=document.createElement('div');d.id='pushHelp';d.className='auth-overlay';d.style.display='flex';
+  d.innerHTML='<div class="auth-modal" role="dialog" aria-modal="true"><h2>Mitteilungen sind ausgeschaltet</h2>'
+    +'<p class="auth-sub">'+(nat?(ios?'Tippe auf «Einstellungen öffnen», dann auf «Mitteilungen» und schalte «Mitteilungen erlauben» ein.':'Öffne die Einstellungen der App und erlaube dort Mitteilungen.')
+      :'Dein Browser blockiert Mitteilungen für diese Seite. Erlaube sie in den Website-Einstellungen (Schloss-Symbol neben der Adresse).')+'</p>'
+    +(nat?'<button class="auth-btn primary" onclick="pushSettingsOpen();document.getElementById(\'pushHelp\').remove()">Einstellungen öffnen</button>':'')
+    +'<button class="auth-btn" onclick="document.getElementById(\'pushHelp\').remove()">'+(nat?'Später':'OK')+'</button></div>';
+  document.body.appendChild(d);}
 async function pushPerm(){if(_pushNative()){try{const r=await _capPlugin('PushNotifications').checkPermissions();return r&&r.receive==='granted'?'granted':(r&&r.receive==='denied'?'denied':'prompt');}catch(e){return 'prompt';}}
   try{return Notification.permission==='default'?'prompt':Notification.permission;}catch(e){return 'denied';}}
 async function pushRequest(){if(_pushNative()){try{const r=await _capPlugin('PushNotifications').requestPermissions();return r&&r.receive==='granted'?'granted':'denied';}catch(e){return 'denied';}}
@@ -25902,7 +26053,7 @@ function pushOffer(){if(document.getElementById('pushOffer'))return;
     +'<div class="auth-switch"><button onclick="document.getElementById(\'pushOffer\').remove()">Später</button></div></div>';
   document.body.appendChild(d);}
 async function pushOfferYes(){const d=document.getElementById('pushOffer');if(d)d.remove();
-  if((await pushRequest())!=='granted'){toast('Mitteilungen sind aus – im Profil kannst du sie später einschalten','info');return;}
+  if((await pushRequest())!=='granted'){pushDeniedHelp();return;}
   try{if(!await pushSubscribe())throw new Error('kein Abo');}
   catch(e){toast('Mitteilungen konnten nicht eingerichtet werden: '+(e.message||e),'err');return;}
   try{if(sb&&sbUser)await sb.from('profiles').update({push_enabled:true}).eq('id',sbUser.id);}catch(e){}
@@ -25988,7 +26139,7 @@ async function favPushOn(){if(!isPro()){proSheet('push');return;}
   if(!sb||!sbUser){authShow();return;}
   if(pushIosNeedsHome()){alert('Auf dem iPhone kommen Benachrichtigungen nur in der App auf dem Home-Bildschirm: im Safari «Teilen» → «Zum Home-Bildschirm», dann dort einschalten (ab iOS 16.4).');return;}
   if(!pushSupported()){alert('Dieser Browser kann keine Benachrichtigungen empfangen.');return;}
-  try{const perm=await pushRequest();if(perm!=='granted'){alert(_pushNative()?'Mitteilungen sind für Snowmapper ausgeschaltet. Bitte in den iPhone-Einstellungen → Mitteilungen → Snowmapper erlauben.':'Benachrichtigungen wurden nicht erlaubt. Bitte in den Browser-Einstellungen für diese Seite erlauben.');return;}}catch(e){}
+  try{const perm=await pushRequest();if(perm!=='granted'){pushDeniedHelp();return;}}catch(e){}
   try{if(!await pushSubscribe())throw new Error('kein Abo');}
   catch(e){toast('Benachrichtigungen konnten nicht eingerichtet werden: '+(e.message||e),'err');return;}
   try{await sb.from('profiles').update({push_enabled:true}).eq('id',sbUser.id);}catch(e){}
@@ -26772,12 +26923,18 @@ function qdGeom(){if(!qd)return;let cx=innerWidth/2,cy=innerHeight-44;
   try{const b=document.querySelector('#tabBar .tb-mel i');if(b){const r=b.getBoundingClientRect();if(r.width){cx=r.left+r.width/2;cy=r.top+r.height/2;}}}catch(e){}
   const R1=Math.max(118,Math.min(158,Math.min(cx,innerWidth-cx)-32));
   qd.g={cx,cy,R1,R2:R1-54,R3:R1-94,RO:36};
-  const top=document.getElementById('qdTop');if(top)top.style.bottom=(innerHeight-cy+R1+40)+'px';
+  // the head (place, title, hint) ends just above the ring's top item: placed
+  // from the top with the same coordinates as the ring -- «bottom» counted from
+  // innerHeight, which on iOS is not the height of this fixed layer, and the
+  // title slid down onto the ring
+  const top=document.getElementById('qdTop');qdPlaceTop();
   const ok=document.getElementById('qdOk');if(ok){ok.style.left=cx+'px';ok.style.top=cy+'px';}
   // the crosshair: in the middle of the map between the layer chips and the dial
   try{const tr=top.getBoundingClientRect(),ch=document.getElementById('simChips'),cr=ch&&ch.offsetParent!==null?ch.getBoundingClientRect():null,y0=cr&&cr.height?cr.bottom:70;
     qd.g.kx=innerWidth/2;qd.g.ky=Math.round((y0+tr.top)/2);const k=document.getElementById('qdCross');if(k){k.style.left=qd.g.kx+'px';k.style.top=qd.g.ky+'px';}}catch(e){}
   qdRender();}
+function qdPlaceTop(){const top=document.getElementById('qdTop'),g=qd&&qd.g;if(!top||!g)return;
+  top.style.bottom='auto';top.style.top=Math.max(8,Math.round(g.cy-g.R1-52-top.offsetHeight))+'px';}
 function qdLoc(){if(!qd)return;const el=document.getElementById('qdLoc');if(!el)return;let d={};try{d=obsDEM(qd.ll[0],qd.ll[1]);}catch(e){}
   const pk=(()=>{try{return nearestPeak(qd.ll[0],qd.ll[1]);}catch(e){return null;}})();
   el.textContent=(qd.src==='gps'?'Dein Standort':'Fadenkreuz')+(pk?' · '+pk:'')+(d.elev!=null?' · '+d.elev+' m':'')+(d.aspect?' '+d.aspect:'')+(qd.acc?' ±'+Math.round(qd.acc)+' m':'');}
@@ -26854,7 +27011,9 @@ function qdRender(){if(!qd||!qd.g)return;const g=qd.g,t=qdType(),Q=QS_QUAL[t.k],
   const T_=document.getElementById('qdT'),V=document.getElementById('qdV'),H=document.getElementById('qdHint');
   if(T_)T_.textContent=t.l;
   if(V){const p=[];if(t.depth)p.push(qsCmText(qd.cm));if(Q)p.push(qd.qualSet[t.k]?Q.l[qd.qual[t.k]]:Q.t+' – Bogen ziehen');V.textContent=p.join(' · ');}
-  if(H)H.textContent=!qd.touched&&qd.model?'Vorschlag vom Modell – passt es, einfach «Stimmt»':'Ring drehen · Bögen ziehen · Mitte = posten';}
+  if(H)H.textContent=!qd.touched&&qd.model?'Vorschlag vom Modell – passt es, einfach «Stimmt»':'Ring drehen · Bögen ziehen · Mitte = posten';
+  // a longer name can wrap onto two lines: the head moves up with it
+  const hh=(document.getElementById('qdTop')||{}).offsetHeight;if(hh!==qd._hh){qd._hh=hh;qdPlaceTop();}}
 function qdClose(){if(!qd)return;removeEventListener('resize',qdGeom);try{map.off('move',qdMapMove);map.off('moveend',qdMapEnd);map.off('dragstart',qdMapDrag);}catch(e){}qd=null;const el=document.getElementById('qdial');document.body.classList.remove('qd-open');
   if(el){el.classList.remove('on');setTimeout(()=>el.remove(),180);}}
 async function qdPost(){if(!qd||qd.busy)return;qd.busy=true;const ok=document.getElementById('qdOk');if(ok){ok.disabled=true;ok.classList.add('busy');}
