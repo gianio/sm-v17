@@ -9035,6 +9035,56 @@ body.desk .fc-wrap:has(.fc-nav) .fc-nav{display:flex}
   box-shadow:0 1px 2px rgba(16,24,40,.08),0 4px 14px rgba(16,24,40,.14)!important}
 #miniLegend #mlName{height:48px!important;width:48px!important}
 #ovChips .ov-chip svg,#miniLegend #mlName svg{width:22px!important;height:22px!important}
+/* ── Home, redesign: a bold gradient hero with white contour lines, the page
+   with faint contours, glass cards (Material 3 shapes and type), pop colours
+   for the section icons, and scroll-driven reveal where supported ── */
+#simHome{--h-ink:#0F172A;--h-sub:#475569;--h-glass:rgba(255,255,255,.72);--h-line:rgba(255,255,255,.65);
+  background:#EEF1F8 var(--topo-p) 0 0/360px 260px repeat!important;isolation:isolate}
+#simHome>*{position:relative;z-index:1}
+#simHome>.sh-hero2{position:absolute!important;z-index:0!important;left:0;right:0;top:0;height:clamp(340px,52vh,420px);pointer-events:none;overflow:hidden;
+  background:linear-gradient(155deg,#4338CA 0%,#2563EB 38%,#0EA5E9 68%,#2DD4BF 100%)}
+#simHome>.sh-hero2::before{content:'';position:absolute;inset:-40px;background:var(--topo-w) 0 0/420px 300px repeat;opacity:.9;transform:rotate(-4deg)}
+#simHome>.sh-hero2::after{content:'';position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(180deg,rgba(238,241,248,0),#EEF1F8)}
+#simHome>.sh-hero2 i{position:absolute;width:280px;height:280px;right:-80px;top:-90px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35),rgba(255,255,255,0) 65%);filter:blur(6px)}
+#simHome .sh-top{padding-top:4px}
+#simHome .sh-top h1{color:#fff!important;font-size:34px!important;font-weight:900!important;letter-spacing:-.035em!important;text-shadow:0 2px 14px rgba(30,27,120,.35)}
+#simHome .sh-top small{color:rgba(255,255,255,.86)!important;font-weight:750;letter-spacing:.08em;text-transform:uppercase;font-size:11.5px}
+#simHome .sh-logo{box-shadow:0 8px 24px rgba(30,27,120,.35),0 0 0 2px rgba(255,255,255,.75)!important;border-radius:16px!important}
+#simHome .sh-fb{background:rgba(255,255,255,.18)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:none!important}
+#simHome .sh-fb svg{color:#fff!important}
+#simHome .sh-fb{width:44px;height:44px;padding:0!important;justify-content:center;border-radius:50%!important}#simHome .sh-fb span{display:none}#simHome .sh-fb svg{width:21px;height:21px}
+#simHome .sh-top h1{font-size:clamp(28px,8.4vw,34px)!important}
+#simHome .sh-sec h2{font-size:clamp(17px,5vw,20px)!important;white-space:nowrap;min-width:0}
+#simHome .sh-sec button{white-space:nowrap}
+#simHome .sh-sec h2{margin-right:10px}
+#simHome .sh-test{background:rgba(255,255,255,.16)!important;color:#fff!important;border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:16px!important}
+#simHome .sh-test b{background:#FDE047!important;color:#3F2E00!important}
+/* glass cards: M3 extra-large shape, soft tonal elevation */
+#simHome .sh-card,#simHome .lg-card,#simHome .sh-tile{background:var(--h-glass)!important;-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+  border:1px solid var(--h-line);border-radius:28px!important;box-shadow:0 1px 2px rgba(15,23,42,.05),0 16px 40px -12px rgba(49,46,129,.22)!important}
+#simHome .sh-tile{border-radius:22px!important}
+#simHome .lg-card{color:var(--h-ink)!important}
+/* section titles: M3 title-large, icon in a pop-colour container */
+#simHome .sh-sec h2{font-size:21px!important;font-weight:850!important;letter-spacing:-.02em;color:var(--h-ink)}
+#simHome .sh-si{width:36px!important;height:36px!important;border-radius:12px!important;box-shadow:0 6px 16px -4px rgba(15,23,42,.35)!important}
+#simHome .sh-si svg{width:19px!important;height:19px!important}
+#simHome .sh-sec:nth-of-type(5n+1) .sh-si{background:linear-gradient(145deg,#14B8A6,#0E7490)!important}
+#simHome .sh-sec:nth-of-type(5n+2) .sh-si{background:linear-gradient(145deg,#8B5CF6,#4338CA)!important}
+#simHome .sh-sec:nth-of-type(5n+3) .sh-si{background:linear-gradient(145deg,#3B82F6,#1D4ED8)!important}
+#simHome .sh-sec:nth-of-type(5n+4) .sh-si{background:linear-gradient(145deg,#F97316,#DB2777)!important}
+#simHome .sh-sec:nth-of-type(5n+5) .sh-si{background:linear-gradient(145deg,#EC4899,#9333EA)!important}
+#simHome .sh-sec button:not(.sh-add){color:#4338CA}
+#simHome .sh-add{background:linear-gradient(145deg,#6366F1,#2563EB)!important;color:#fff!important;box-shadow:0 6px 14px -4px rgba(67,56,202,.5)!important}
+#simHome .sh-row{transition:background .15s}#simHome .sh-row:active{background:rgba(99,102,241,.08)!important}
+#simHome :is(h1,h2){text-wrap:balance}
+/* cards rise in as they scroll into view (progressive enhancement) */
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion:no-preference){
+    #simHome .sh-card,#simHome .sh-tiles{animation:shRise linear both;animation-timeline:view();animation-range:entry 0% entry 28%}
+    @keyframes shRise{from{opacity:.001;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}}}
+html.dark #simHome{--h-ink:#E8EEF8;--h-sub:#A9B6C8;--h-glass:rgba(22,30,44,.66);--h-line:rgba(255,255,255,.08);background:#0B1220 var(--topo-d) 0 0/360px 260px repeat!important}
+html.dark #simHome>.sh-hero2{background:linear-gradient(155deg,#1E1B4B 0%,#1E3A8A 45%,#0E7490 100%)}
+html.dark #simHome>.sh-hero2::after{background:linear-gradient(180deg,rgba(11,18,32,0),#0B1220)}
 </style>
 <script>
 /* Theme, before anything is painted: a flash of the wrong palette is worse
@@ -21661,7 +21711,7 @@ function topoURI(col,seed){let z=seed||7;const R=()=>(z=(z*16807)%2147483647)/21
       const m=(a,b)=>((a[0]+b[0])/2).toFixed(1)+' '+((a[1]+b[1])/2).toFixed(1);
       d+='M'+m(pts[39],pts[0]);for(let i=0;i<40;i++){const a=pts[i],b=pts[(i+1)%40];d+='Q'+a[0].toFixed(1)+' '+a[1].toFixed(1)+' '+m(a,b);}d+='Z';}});
   return 'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="1"/></svg>')+'")';}
-try{const de=document.documentElement.style;de.setProperty('--topo-l',topoURI('rgba(18,89,184,.13)',11));de.setProperty('--topo-d',topoURI('rgba(170,205,255,.13)',23));de.setProperty('--topo-c',topoURI('rgba(18,89,184,.07)',5));de.setProperty('--topo-hd',topoURI('rgba(14,42,85,.32)',17));}catch(e){}
+try{const de=document.documentElement.style;de.setProperty('--topo-l',topoURI('rgba(18,89,184,.13)',11));de.setProperty('--topo-d',topoURI('rgba(170,205,255,.13)',23));de.setProperty('--topo-c',topoURI('rgba(18,89,184,.07)',5));de.setProperty('--topo-hd',topoURI('rgba(14,42,85,.32)',17));de.setProperty('--topo-w',topoURI('rgba(255,255,255,.26)',29));de.setProperty('--topo-p',topoURI('rgba(79,70,229,.07)',41));}catch(e){}
 let _lgSer=null,_lgKey='',_lgT=0,_lgI=0;
 async function simLageAnim(){if(!simVaReady()||!vaPk||!vaEng)return;peakDay(_lgI);}
 // the user picks the day of the Alps rose (Heute, Di, Mi …)
@@ -22155,7 +22205,7 @@ async function simHomeRender(){const h=document.getElementById('simHome');if(!h|
       return '<button type="button" class="sh-pic'+(okImg(r)?'':' qr')+'" style="'+bg+'" onclick="simHomeHide();feedOpenAt('+JSON.stringify(String(r.id)).replace(/"/g,'&quot;')+')">'
         +(qt?'<b class="sh-qs">'+qsIc(qt.k,qt.c,'sm')+'</b>':'')+'<span>'+escapeHtml(qt?qt.l+(dep?' · '+dep:''):(r.sub||''))+'</span></button>';}).join('');}catch(e){}
   const nComm=simCommPow(_shDay).length,L=simLage();
-  h.innerHTML='<div class="sh-top"><span class="sh-logo"><img src="icon-192.png?v=2" alt="" width="44" height="44"></span><div><small>'+escapeHtml(date)+'</small><h1>Snowmapper</h1></div><button type="button" class="sh-fb" onclick="rvOpen(\'Startseite\')" aria-label="Feedback senden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5a2 2 0 0 1-2 2H9l-4.5 3.5V6a2 2 0 0 1 2-2H18a2 2 0 0 1 2 2z"/><path d="M12.25 6.9l.95 1.95 2.15.3-1.55 1.5.37 2.13-1.92-1-1.92 1 .37-2.13-1.55-1.5 2.15-.3z" fill="currentColor" stroke="none"/></svg><span>Feedback</span></button></div>'
+  h.innerHTML='<div class="sh-hero2" aria-hidden="true"><i></i></div><div class="sh-top"><span class="sh-logo"><img src="icon-192.png?v=2" alt="" width="44" height="44"></span><div><small>'+escapeHtml(date)+'</small><h1>Snowmapper</h1></div><button type="button" class="sh-fb" onclick="rvOpen(\'Startseite\')" aria-label="Feedback senden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5a2 2 0 0 1-2 2H9l-4.5 3.5V6a2 2 0 0 1 2-2H18a2 2 0 0 1 2 2z"/><path d="M12.25 6.9l.95 1.95 2.15.3-1.55 1.5.37 2.13-1.92-1-1.92 1 .37-2.13-1.55-1.5 2.15-.3z" fill="currentColor" stroke="none"/></svg><span>Feedback</span></button></div>'
     +'<div class="sh-test" role="note"><b>Testversion</b><span>Snowmapper wird noch entwickelt – Werte können falsch sein. Dein Feedback hilft.</span></div>'
     +simLageHTML(L)
     +'<div class="sh-sec sh-fold'+(_shOpen.areas?' open':'')+'" data-f="areas"><h2 onclick="simFold(\'areas\')">'+simSecIc('areas')+(fv.length?'Meine Gebiete':'Gebiete')+simInfoBtn('areas')+'<i class="sh-fc">›</i></h2><button type="button" class="sh-add" onclick="simAreaAdd()" aria-label="Gebiet hinzufügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>'
