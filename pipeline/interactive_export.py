@@ -17647,73 +17647,19 @@ function renderRadiation(){const doy=bandDoy();
     if(layer=="radsun"){const cc=rad2cube[p];let s=0;for(let t=a;t<b;t++)s+=sunv(t,cc);const sf=Math.max(0,Math.min(1,s/(0.42*win)));val*=(0.2+0.8*sf);}
     const o=p*4;if(val<vmax*0.02){d[o+3]=0;continue;}const c=radColor(val/vmax);d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=205;}
   rcx.putImageData(img,0,0);radOverlay.setUrl(rcv.toDataURL());}
-// ── Sonnenstunden: per day, with the terrain's own shadows ─────────────────
-// Each map tile reads the terrain (terrarium DEM) of its area: slope and the
-// horizon in 16 directions. For every half hour of the chosen day the sun's
-// position says whether a spot is lit (sun above the horizon, slope facing
-// it); the weather's sunshine fraction of that hour (cloud) weighs it. The
-// sum is the hours of sun at that spot. Day = today and the next 3 days.
-let sunDay=0,sunTiles=null;const SUN_N=128,SUN_K=16,_sunTer=new Map(),_sunHrs=new Map();
+// ── Sonnenstunden: how many hours of the chosen day the sun is not hidden
+// by cloud (the weather model's sunshine, summed over the day). The timeline
+// gives way to day buttons: today and the next 3 days.
+let sunDay=0;
 function sunDayStart(d){const x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()+d);return x.getTime();}
 function sunDayHours(d){const t0=sunDayStart(d),t1=t0+864e5,L_=[];for(let t=0;t<T;t++){const ms=Date.parse(M.times[t]+'Z');if(ms>=t0&&ms<t1)L_.push([t,ms]);}return L_;}
 function sunDayOk(d){return sunDayHours(d).length>=20;}
 function sunDayLbl(d){const x=new Date(sunDayStart(d));return d===0?'Heute':d===1?'Morgen':WD()[x.getDay()]+' '+x.getDate()+'.';}
-// terrain of one terrarium tile: elevation at SUN_N x SUN_N, normal, horizon per direction
-async function sunTerrain(key){if(_sunTer.has(key)){const v=_sunTer.get(key);_sunTer.delete(key);_sunTer.set(key,v);return v;}
-  const rgba=await vaTerrBytes(key),[tz,tx,ty]=key.split('/').map(Number),N=SUN_N,E=new Float32Array(N*N),f=256/N;
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0;for(let j=0;j<f;j++)for(let i=0;i<f;i++){const o=((y*f+j)*256+x*f+i)*4;s+=rgba[o]*256+rgba[o+1]+rgba[o+2]/256-32768;}E[y*N+x]=Math.max(-50,s/(f*f));}
-  const n2=Math.pow(2,tz),latC=Math.atan(Math.sinh(Math.PI*(1-2*(ty+.5)/n2)))*180/Math.PI,pm=40075016*Math.cos(latC*Math.PI/180)/n2/N;
-  const NX=new Float32Array(N*N),NY=new Float32Array(N*N),NZ=new Float32Array(N*N),HOR=new Uint8Array(SUN_K*N*N);
-  const e=(x,y)=>E[Math.max(0,Math.min(N-1,y))*N+Math.max(0,Math.min(N-1,x))];
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const gx=(e(x+1,y)-e(x-1,y))/(2*pm),gy=(e(x,y-1)-e(x,y+1))/(2*pm),l=Math.hypot(gx,gy,1),p=y*N+x;NX[p]=-gx/l;NY[p]=-gy/l;NZ[p]=1/l;}
-  const ST=[1,2,3,4,6,8,11,15,20,27,36,48,64];
-  for(let k=0;k<SUN_K;k++){const az=k*2*Math.PI/SUN_K,dx=Math.sin(az),dy=-Math.cos(az);
-    for(let y=0;y<N;y++)for(let x=0;x<N;x++){const e0=E[y*N+x];let mx=0;
-      for(const d of ST){const X=Math.round(x+dx*d),Y=Math.round(y+dy*d);if(X<0||Y<0||X>=N||Y>=N)break;const t=(E[Y*N+X]-e0)/(d*pm);if(t>mx)mx=t;}
-      HOR[k*N*N+y*N+x]=Math.min(255,Math.round(Math.atan(mx)*180/Math.PI*2.8));}}
-  const lat=new Float32Array(N),lon=new Float32Array(N);
-  for(let y=0;y<N;y++)lat[y]=Math.atan(Math.sinh(Math.PI*(1-2*(ty+(y+.5)/N)/n2)))*180/Math.PI;
-  for(let x=0;x<N;x++)lon[x]=(tx+(x+.5)/N)/n2*360-180;
-  const v={E,NX,NY,NZ,HOR,lat,lon,latC};_sunTer.set(key,v);while(_sunTer.size>36)_sunTer.delete(_sunTer.keys().next().value);return v;}
-// hours of sun on day d for every cell of one terrain tile
-async function sunHours(key,d){const hk=key+'|'+d;if(_sunHrs.has(hk))return _sunHrs.get(hk);
-  const G=await sunTerrain(key),N=SUN_N,Hh=new Float32Array(N*N).fill(-1),hrs=sunDayHours(d);
-  // the weather cell of every terrain cell (outside the model: none)
-  const cell=new Int32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const la=G.lat[y],lo=G.lon[x];
-    const cx2=Math.round((lo-loMin)/(loMax-loMin)*(W-1)),cy2=Math.round((laMax-la)/(laMax-laMin)*(H-1));
-    cell[y*N+x]=(cx2<0||cy2<0||cx2>=W||cy2>=H)?-1:cy2*W+cx2;}
-  for(let i=0;i<N*N;i++)if(cell[i]>=0)Hh[i]=0;
-  const la=G.latC*Math.PI/180;
-  for(const [t,ms] of hrs){for(const off of [.25,.75]){const dt=new Date(ms+off*36e5),doy=Math.floor((dt-new Date(Date.UTC(dt.getUTCFullYear(),0,0)))/864e5);
-      const decl=23.45*Math.PI/180*Math.sin(2*Math.PI*(284+doy)/365),utcH=dt.getUTCHours()+dt.getUTCMinutes()/60;
-      const ha=((utcH+G.lon[N>>1]/15)-12)*15*Math.PI/180,sinEl=Math.sin(la)*Math.sin(decl)+Math.cos(la)*Math.cos(decl)*Math.cos(ha);
-      if(sinEl<=0.01)continue;const el=Math.asin(sinEl);
-      let az=Math.acos(Math.max(-1,Math.min(1,(Math.sin(decl)-sinEl*Math.sin(la))/(Math.cos(el)*Math.cos(la)+1e-9))));if(ha>0)az=2*Math.PI-az;
-      const sx=Math.sin(az)*Math.cos(el),sy=Math.cos(az)*Math.cos(el),sz=sinEl,elD=el*180/Math.PI*2.8;
-      const kf=az/(2*Math.PI)*SUN_K,k0=Math.floor(kf)%SUN_K,k1=(k0+1)%SUN_K,w1=kf-Math.floor(kf),o0=k0*N*N,o1=k1*N*N;
-      for(let i=0;i<N*N;i++){const c=cell[i];if(c<0)continue;const w=sunv(t,c);if(w<=0.02)continue;
-        if(G.NX[i]*sx+G.NY[i]*sy+G.NZ[i]*sz<=0)continue;
-        if(elD<=G.HOR[o0+i]*(1-w1)+G.HOR[o1+i]*w1)continue;
-        Hh[i]+=0.5*Math.min(1,w);}}}
-  _sunHrs.set(hk,Hh);while(_sunHrs.size>80)_sunHrs.delete(_sunHrs.keys().next().value);return Hh;}
-async function sunPaint(cv,c){const S=cv.width,tz=Math.min(c.z,12),f=Math.pow(2,c.z-tz),key=tz+'/'+Math.floor(c.x/f)+'/'+Math.floor(c.y/f),d=sunDay;
-  const Hh=await sunHours(key,d);if(d!==sunDay)return;const N=SUN_N,sub=N/f,ox=(c.x%f)*sub,oy=(c.y%f)*sub;
-  const g=cv.getContext('2d'),img=g.createImageData(S,S),D=img.data;
-  for(let y=0;y<S;y++){const fy=Math.max(0,Math.min(N-1.001,oy+(y+.5)/S*sub-.5)),y0=fy|0,ty_=fy-y0;
-    for(let x=0;x<S;x++){const fx=Math.max(0,Math.min(N-1.001,ox+(x+.5)/S*sub-.5)),x0=fx|0,tx_=fx-x0,i=y0*N+x0;
-      const a=Hh[i],b_=Hh[i+1],c_=Hh[i+N],d_=Hh[i+N+1];if(a<0||b_<0||c_<0||d_<0)continue;
-      const v=(a*(1-tx_)+b_*tx_)*(1-ty_)+(c_*(1-tx_)+d_*tx_)*ty_,col=sunRamp(v),o=(y*S+x)*4;D[o]=col[0];D[o+1]=col[1];D[o+2]=col[2];D[o+3]=Math.min(235,col[3]+30);}}
-  g.putImageData(img,0,0);}
-const SunTiles=L.GridLayer.extend({createTile(c,done){const t=document.createElement('canvas');t.width=t.height=256;
-  sunPaint(t,c).then(()=>done(null,t),e=>done(null,t));return t;}});
-function sunSync(){const on=layer==='sun';document.body.classList.toggle('sun-mode',on);
-  if(on){if(!sunDayOk(sunDay))sunDay=0;if(!sunTiles)sunTiles=new SunTiles({opacity:.88,zIndex:6,className:'ly-data',maxNativeZoom:14,updateWhenZooming:false,keepBuffer:1});
-    if(!map.hasLayer(sunTiles))map.addLayer(sunTiles);sunDaysRender();}
-  else if(sunTiles&&map.hasLayer(sunTiles))map.removeLayer(sunTiles);}
+function sunSync(){const on=layer==='sun';document.body.classList.toggle('sun-mode',on);if(on){if(!sunDayOk(sunDay))sunDay=0;sunDaysRender();}}
 function sunDaysRender(){const el=document.getElementById('sunDays');if(!el)return;
   el.innerHTML='<span class="sd-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>Sonnenstunden</span>'
     +'<div class="sd-b">'+[0,1,2,3].map(d=>'<button type="button"'+(d===sunDay?' class="on"':'')+(sunDayOk(d)?'':' disabled')+' onclick="sunDaySet('+d+')">'+escapeHtml(sunDayLbl(d))+'</button>').join('')+'</div>';}
-function sunDaySet(d){if(d===sunDay||!sunDayOk(d))return;sunDay=d;try{haptic(3);}catch(e){}sunDaysRender();if(sunTiles)sunTiles.redraw();try{lyInfoRender();}catch(e){}}
+function sunDaySet(d){if(d===sunDay||!sunDayOk(d))return;sunDay=d;try{haptic(3);}catch(e){}sunDaysRender();try{renderRaster();}catch(e){}try{lyInfoRender();}catch(e){}}
 // --- Quick-Powder-Reports: Demo-Punkte + Heatmap-Overlay (dunkelblau = tief & fluffy) ---
 const DEMO_QPR=[
 [46.797,9.827,55,95],[46.81,9.85,50,90],[46.78,9.80,45,88],[46.83,9.81,40,85],[46.77,9.87,52,92],
@@ -19161,7 +19107,7 @@ function _renderRaster(){
       // the sunshine fallback has no value at night: borrow the nearest daylight hour
       if(v!==v){for(let d=1;d<12&&v!==v;d++){const x=cloudv(Math.max(0,t1-d),p);if(x===x)v=x;else{const y=cloudv(Math.min(T-1,t1+d),p);if(y===y)v=y;}}}
       if(v!==v||v<10||(_hid&&_hid(v)))return null;return cloudCol((v-10)/90);});}
-  else if(layer=="sun"){setRaster(_=>null);}
+  else if(layer=="sun"){const hr=sunDayHours(sunDay);setRaster(p=>{if(!hr.length)return null;let s=0;for(const [t] of hr)s+=sunv(t,p);return sunRamp(s);});}
   else if(layer=="tsurf"){setRaster(p=>{let mn=1e9,mx=-1e9,su=0,c=0;for(let t=a;t<b;t++){const v=tsurfEst(t,p);mn=Math.min(mn,v);mx=Math.max(mx,v);su+=v;c++;}
       if(stat=="sub0"){if(mx>=0)return null;const x=Math.min(1,-mx/20);return[20,80,180,215];}
       if(stat=="max05"){if(mx<0||mx>5)return null;const x=mx/5;return[200,140-(x*80|0),255-(x*200|0),235];}
@@ -19391,7 +19337,7 @@ function legendFor(l){const sn={avg:'Mittel',max:'Max',min:'Min',sub0:'immer <0�
   if(l=="temp"){let extra="blau = kalt · rot = warm";if(stat=="sub0")extra="nur Zellen, die im ganzen Fenster unter 0°C bleiben";if(stat=="max05")extra="nur Zellen mit Höchstwert 0–5°C";return `<b>Temp 2 m [°C] (${sn})</b><br>${extra}`;}
   if(l=="wind"){const wl=WIND_LVLS[windLvl][1];if(stat=="lt10")return "<b>Wind "+wl+" ("+sn+")</b><br>grün = Höchstwind bleibt unter 10 km/h";return '<b>Wind '+wl+' (km/h, '+sn+')</b><br><div style="height:12px;border-radius:2px;background:linear-gradient(90deg,rgb(30,120,255),rgb(30,240,135),rgb(255,240,0),rgb(255,40,0));margin:4px 0"></div><div style="display:flex;justify-content:space-between;font-size:11px"><span>0</span><span>25</span><span>50</span><span>70+</span></div><div style="margin-top:4px;font-size:12px">Pfeile zeigen die Windrichtung</div>';}
   if(l=="cloud")return "<b>Bewölkung [%]</b><br>zur gewählten Stunde · hellblau = wenig, tiefblau = bedeckt";
-  if(l=="sun"){let h="<b>Sonnenstunden "+(typeof sunDayLbl==='function'?sunDayLbl(sunDay):'')+"</b><br><small>mit Bewölkung und Geländeschatten</small><br>";for(let i=SUN_B.length-1;i>=0;i--)h+=`<div><i style="background:rgba(${SUN_C[i].slice(0,3).join(',')},${(SUN_C[i][3]/255).toFixed(2)})"></i>${SUN_B[i]}${i===SUN_B.length-1?'+':'–'+SUN_B[i+1]} h</div>`;return h;}
+  if(l=="sun"){let h="<b>Sonnenstunden "+(typeof sunDayLbl==='function'?sunDayLbl(sunDay):'')+"</b><br><small>Stunden ohne Wolken vor der Sonne</small><br>";for(let i=SUN_B.length-1;i>=0;i--)h+=`<div><i style="background:rgba(${SUN_C[i].slice(0,3).join(',')},${(SUN_C[i][3]/255).toFixed(2)})"></i>${SUN_B[i]}${i===SUN_B.length-1?'+':'–'+SUN_B[i+1]} h</div>`;return h;}
   if(l=="rad")return "<b>Einstrahlung bei klarem Himmel [Wh/m²/Tag]</b><br>Tag: "+dayLabel(bandDoy())+" (= Fensterbeginn)<br>dunkel = Schatten/wenig · gelb = viel<br>inkl. Neigung, Exposition und Geländeschatten";
   if(l=="radsun")return "<b>Effektive Einstrahlung [Wh/m²/Tag]</b><br>Klarer Himmel × Bewölkung (20 % diffus + 80 % × Sonnenschein)<br>Tag: "+dayLabel(bandDoy());
   if(l=="slope")return "<b>Hangneigung (swisstopo)</b><br>alle Klassen ab 30° (30/35/40/45°+)";
@@ -19619,10 +19565,10 @@ function legKey(l){l=l||layer;return l==='snowpack'?'va:'+vaKey:l;}
 const LEG_FIXED=new Set(['wind','cloud','va:wind','snow','depth','temp','tsurf']);
 // Temperature and wind are filtered by a slider instead: "only where it stays
 // below X". The top of the scale means no filter.
-const THR={temp:{min:-20,max:20,step:1,all:20,def:10,u:'°C',lbl:'Nur wo kälter als'},
+const THR={temp:{min:-20,max:20,step:1,all:20,def:0,u:'°C',lbl:'Nur wo kälter als'},
            wind:{min:5,max:80,step:5,all:80,def:10,u:'km/h',lbl:'Nur wo weniger Wind als'}};
 const thrVal={};
-for(const k in THR){let v=null;try{v=localStorage.getItem('ssm_thr_'+k);}catch(e){}thrVal[k]=v!=null&&!isNaN(+v)?+v:THR[k].def;}
+for(const k in THR){let v=null;try{v=localStorage.getItem('ssm_thr2_'+k);}catch(e){}thrVal[k]=v!=null&&!isNaN(+v)?+v:THR[k].def;}
 function thrKey(l){l=l||layer;return l==='tsurf'?'temp':THR[l]?l:null;}
 function thrHides(l,v){const k=thrKey(l);if(!k)return false;const c=THR[k],x=thrVal[k];return x<c.all&&v>=x;}
 function thrTxt(k){const c=THR[k],x=thrVal[k];return x>=c.all?tr('alle'):'< '+x+' '+c.u;}
@@ -19649,7 +19595,7 @@ function thrFloatSync(){let el=document.getElementById('thrFloat');const k=thrKe
   el.classList.toggle('all',x>=c.all);el.hidden=false;document.body.classList.add('thr-on');}
 function thrSet(k,v,live){thrVal[k]=v;const e=document.getElementById('thrV');if(e)e.textContent=thrTxt(k);
   {const f=document.getElementById('thrFloat');if(f)f.classList.toggle('all',v>=THR[k].all);}
-  if(!live){try{localStorage.setItem('ssm_thr_'+k,String(v));}catch(x){}}
+  if(!live){try{localStorage.setItem('ssm_thr2_'+k,String(v));}catch(x){}}
   if(_thrRaf)return;_thrRaf=requestAnimationFrame(()=>{_thrRaf=0;try{renderRaster();}catch(x){}try{miniLegendRender();}catch(x){}});}
 // the snow-quality views always show every class: a map with holes in it
 // read as "no snow there"
@@ -21035,7 +20981,7 @@ addEventListener('pointerdown',e=>{if(!document.body.classList.contains('rep-ope
 // tours nearby), four tabs and one big «Melden», the map with one layer at a
 // time. The full app stays one switch away (profile → Einstellungen).
 const SIM_LAYERS=[['snowpack','Schneetyp','Was liegt wo'],['newsnow','Neuschnee','im gewählten Zeitraum'],
-  ['depth','Schneehöhe','gesamte Decke'],['vapq','Pulverqualität','wie gut der Pulver ist'],['vadens','Dichte','0–20 / 20–40 / 40–60 cm'],['sunh','Sonne','Sonnenstunden pro Tag']];
+  ['depth','Schneehöhe','gesamte Decke'],['vapq','Pulverqualität','wie gut der Pulver ist'],['vadens','Dichte','0–20 / 20–40 / 40–60 cm'],['temp','Temperatur','nur unter der Grenze'],['sunh','Sonne','Sonnenstunden pro Tag']];
 // three previews: snow type, new snow (the next 3 days), snow depth
 const SIM_TILES=[['snowpack','Schneetyp',''],['nsn','Neuschnee',''],['depth','Schneehöhe','']];
 // a tile opens the map on its layer and, for new snow, on its time window
@@ -21057,7 +21003,10 @@ function simHomeHide(){const h=document.getElementById('simHome');if(h)h.hidden=
 function simGo(t){simExtras(false);
   if(t==='home'){try{navGo('map');}catch(e){}try{inspClose();}catch(e){}simAreaClose();
     const h=document.getElementById('simHome');if(!h)return;h.hidden=false;document.body.classList.add('sim-home');
-    simHomeRender();h.scrollTop=0;try{navSync();}catch(e){}return;}
+    // back from the map: the home screen where it was left, not at the top
+    if(!h._stOn){h._stOn=1;h.addEventListener('scroll',()=>{if(!h.hidden&&h.clientHeight)h._st=h.scrollTop;},{passive:true});}
+    const y0=h._st||0;simHomeRender();h.scrollTop=y0;requestAnimationFrame(()=>{if(!h.hidden)h.scrollTop=y0;});setTimeout(()=>{if(!h.hidden&&Math.abs(h.scrollTop-y0)>4&&h.scrollHeight>y0)h.scrollTop=y0;},250);
+    try{navSync();}catch(e){}return;}
   if(t==='report'){try{qdOpen();}catch(e){try{navGo('map');qsOpen();}catch(_){}}return;}
   if(t==='map'){try{navGo('map');}catch(e){}simChipsRender();return;}
   try{navGo(t);}catch(e){}}
@@ -21098,6 +21047,7 @@ const LD_IC={
   depth:'<path d="M2.5 20c3-3.2 6-4.2 9.5-4.2s6.5 1 9.5 4.2z" fill="currentColor" fill-opacity=".22"/><path d="M2.5 20c3-3.2 6-4.2 9.5-4.2s6.5 1 9.5 4.2"/><path d="M15.5 3v14.5M15.5 5h3M15.5 8.5h2M15.5 12h3"/>',
   vapq:'<path d="M10 3.5l1.6 4.4L16 9.5l-4.4 1.6L10 15.5l-1.6-4.4L4 9.5l4.4-1.6z" fill="currentColor" fill-opacity=".22"/><path d="M10 3.5l1.6 4.4L16 9.5l-4.4 1.6L10 15.5l-1.6-4.4L4 9.5l4.4-1.6z"/><path d="M18 14l.8 2.2 2.2.8-2.2.8L18 20l-.8-2.2-2.2-.8 2.2-.8z"/>',
   vadens:'<path d="M3 7.5c3-1.6 6-1.6 9 0s6 1.6 9 0" /><path d="M3 12.5c3-1.6 6-1.6 9 0s6 1.6 9 0"/><path d="M3 17.5c3-1.6 6-1.6 9 0s6 1.6 9 0V21H3z" fill="currentColor" fill-opacity=".22"/><path d="M7 9.8v.1M15 10v.1M11 14.8v.1"/>',
+  temp:'<path d="M14 14.6V5a2 2 0 0 0-4 0v9.6a4 4 0 1 0 4 0z" fill="currentColor" fill-opacity=".22"/><path d="M14 14.6V5a2 2 0 0 0-4 0v9.6a4 4 0 1 0 4 0z"/><path d="M12 9v7"/><path d="M18 4l1.5 1.5M19.5 4 18 5.5"/>',
   sunh:'<circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity=".3"/><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>'};
 let ld=null;
 function ldItems(){const L=[['none','Karte']].concat(SIM_LAYERS.filter(l=>{try{return Object.keys(GROUPS).some(g=>groupItems(g).some(it=>it.id===l[0]));}catch(e){return true;}}).map(l=>[l[0],l[1]]));return L;}
@@ -21111,7 +21061,7 @@ function ldOpen(){ldClose(true);try{simExtras(false);}catch(e){}
   document.body.appendChild(el);document.body.classList.add('ld-open');ld={el,rot:0};ldRender();requestAnimationFrame(()=>el.classList.add('on'));try{haptic(5);}catch(e){}
   el.addEventListener('pointerdown',ldDown);el.addEventListener('wheel',ldWheel,{passive:false});
   addEventListener('resize',ldRender);}
-const LD_COL={sunh:'#F59E0B',none:'#6B7A8F',snowpack:'#4F46E5',newsnow:'#1E88E5',depth:'#0D9488',vapq:'#C026D3',vadens:'#D97706'};
+const LD_COL={temp:'#0EA5E9',sunh:'#F59E0B',none:'#6B7A8F',snowpack:'#4F46E5',newsnow:'#1E88E5',depth:'#0D9488',vapq:'#C026D3',vadens:'#D97706'};
 // The layers sit on a wheel around the side button: turn it (drag, scroll
 // or tap an icon) and the icon in the fixed marker is the chosen layer.
 let LD_SLOT=225,LD_STEP=16;
@@ -21849,13 +21799,14 @@ function mdlRegsHTML(){return '<label class="mdl-sel"><span>Region</span><select
 let _mdlCur=null;const _mdlC=new Map();
 // the day's weather of the region: 0 °C line (highest and lowest of the day,
 // median over the points) and the crest wind (mean, strongest gust, direction)
-function mdlDayWx(day,pts){try{const fzHi=[],fzLo=[];let ws=0,wn=0,gust=0,ss=0,sc=0;
+function mdlDayWx(day,pts){try{const fzHi=[],fzLo=[],nsL=[];let ws=0,wn=0,gust=0,ss=0,sc=0;
     for(const Q of pts){const pc=ptCell(Q[1],Q[2]);if(pc<0)continue;let tmx=-99,tmn=99;
       for(let t=day.t0;t<day.t1;t++){const tt=tv(t,pc);if(tt===tt){if(tt>tmx)tmx=tt;if(tt<tmn)tmn=tt;}}
       const ze=melevv(pc);if(tmx>-99){fzHi.push(ze-tmx/TEMP_LAPSE);fzLo.push(ze-tmn/TEMP_LAPSE);}
+      try{const n_=nsAt(pc,day.t0,day.t1);if(n_===n_)nsL.push(n_);}catch(_){}
       const wk=mainToWind[pc];if(wk>=0)for(let t=day.t0;t<day.t1;t++){const sp=crestWind(t,pc,wk),dd=WDIR[t*P+wk]*M.dir_div*Math.PI/180;ws+=sp;wn++;if(sp*CREST_GUST>gust)gust=sp*CREST_GUST;ss+=Math.sin(dd)*sp;sc+=Math.cos(dd)*sp;}}
     const med=a=>{a.sort((x,y)=>x-y);return a.length?a[a.length>>1]:NaN;};
-    return {fzMax:med(fzHi),fzMin:med(fzLo),wMean:wn?ws/wn:0,wMax:gust,wDir:(Math.atan2(ss,sc)*180/Math.PI+360)%360};}catch(e){return null;}}
+    return {fzMax:med(fzHi),fzMin:med(fzLo),wMean:wn?ws/wn:0,wMax:gust,wDir:(Math.atan2(ss,sc)*180/Math.PI+360)%360,snow:nsL.length?med(nsL):0};}catch(e){return null;}}
 async function mdlDay(i){const dt=simDayTags(),x=dt[Math.min(i,dt.length-1)],tag=x&&x.tag||simVaReady();if(!tag)return null;
   const key=tag+'|'+_mdlReg;if(_mdlC.has(key))return _mdlC.get(key);
   const f=await vaPkFrame(tag);if(!f)return null;vaEng.setFrame(f.vals,f.ok);
@@ -21915,10 +21866,21 @@ function mdlRender(cv){if(cv._pk)cancelAnimationFrame(cv._pk.raf);const st={yaw:
         g.strokeStyle=q.gu?'rgba(18,48,92,'+(.75*a).toFixed(2)+')':'rgba(56,104,170,'+(.55*a).toFixed(2)+')';g.lineWidth=q.gu?1.8:1.2;
         g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();}}}
   // labels as small rounded pills (Material chips)
-  const pill=(txt,x,y,bg,fg,align,font)=>{g.font=font;const w=g.measureText(txt).width+12,h=18,x0=Math.max(2,Math.min(W0-w-2,align==='right'?x-w:align==='center'?x-w/2:x));
+  let BX=[];
+  const pill=(txt,x,y,bg,fg,align,font,avoid)=>{g.font=font;const w=g.measureText(txt).width+12,h=18,x0=Math.max(2,Math.min(W0-w-2,align==='right'?x-w:align==='center'?x-w/2:x));
+    if(avoid&&BX.some(b=>x0<b[2]+3&&x0+w>b[0]-3&&y-h/2<b[3]+2&&y+h/2>b[1]-2))return;BX.push([x0,y-h/2,x0+w,y+h/2]);
     g.fillStyle=bg;g.beginPath();if(g.roundRect)g.roundRect(x0,y-h/2,w,h,9);else g.rect(x0,y-h/2,w,h);g.fill();
     g.fillStyle=fg;g.textAlign='left';g.textBaseline='middle';g.fillText(txt,x0+6,y+.5);g.textBaseline='alphabetic';};
-  function draw(){g.clearRect(0,0,W0,H0);const D=_mdlCur,ff=getComputedStyle(document.body).fontFamily;
+  // snowflakes when it snows that day: more flakes for more snow, drifting
+  // with the wind; a few behind the mountain (fainter), most in front
+  const SF=[];const sfNew=top=>({x:rnd()*W0,y:top?-6-rnd()*20:rnd()*H0,r:1.6+rnd()*2.4,v:18+rnd()*26,ph:rnd()*6.3,back:rnd()<.35});
+  function snowStep(dt,wx){const want=wx&&wx.snow>=1?Math.round(Math.min(90,14+wx.snow*4)):0;while(SF.length<want)SF.push(sfNew(false));if(SF.length>want)SF.length=want;
+    let wxs=0;if(wx&&wx.wMean>=10){const to=(wx.wDir+180)*Math.PI/180,cyw=Math.cos(st.yaw),syw=Math.sin(st.yaw);wxs=(Math.sin(to)*cyw-Math.cos(to)*syw)*Math.min(40,wx.wMean*.8);}
+    for(const f of SF){f.y+=f.v*dt*(f.back?.7:1);f.ph+=dt*1.6;f.x+=(Math.sin(f.ph)*10+wxs)*dt;if(f.y>H0+6||f.x<-10||f.x>W0+10)Object.assign(f,sfNew(true),{x:wxs>0?rnd()*W0*.8:wxs<0?W0*.2+rnd()*W0*.8:rnd()*W0});}}
+  function snowDraw(back){for(const f of SF){if(f.back!==back)continue;g.beginPath();g.arc(f.x,f.y,f.r*(back?.8:1),0,Math.PI*2);
+      g.fillStyle=back?'rgba(150,180,220,.45)':'rgba(120,160,215,.85)';g.fill();g.lineWidth=1;g.strokeStyle=back?'rgba(255,255,255,.5)':'rgba(255,255,255,.95)';g.stroke();}}
+  function draw(){g.clearRect(0,0,W0,H0);BX=[];const D=_mdlCur,ff=getComputedStyle(document.body).fontFamily;
+    {const nt=performance.now();snowStep(Math.min(.08,(nt-(st.st||nt))/1000),D&&D.wx);st.st=nt;}snowDraw(true);
     if(!D){g.fillStyle='#7A8899';g.font='600 13px '+ff;g.textAlign='center';g.fillText('Modell lädt …',W0/2,H0/2);return;}
     const zr=(MDL_Z1-MDL_Z0)*EX,R=Rm*1.12,sc=Math.min((W0/2-70)/R,(H0-40)/(zr*cp+2*R*sp)),cx=W0/2,cy=26+sc*(zr*cp+R*sp);
     const cyw=Math.cos(st.yaw),syw=Math.sin(st.yaw);
@@ -21926,7 +21888,7 @@ function mdlRender(cv){if(cv._pk)cancelAnimationFrame(cv._pk.raf);const st={yaw:
     const CMP=[['N',0],['O',90],['S',180],['W',270]].map(c=>{const a=c[1]*Math.PI/180,x=R*Math.sin(a),y=R*Math.cos(a),X=x*cyw-y*syw,Y=x*syw+y*cyw;return [c[0],cx+X*sc,cy-Y*sp*sc,Y];});
     {const gr=g.createRadialGradient(cx,cy,0,cx,cy,R*sc);gr.addColorStop(0,'rgba(20,32,46,.16)');gr.addColorStop(.7,'rgba(20,32,46,.06)');gr.addColorStop(1,'rgba(20,32,46,0)');
       g.save();g.translate(cx,cy);g.scale(1,sp);g.translate(-cx,-cy);g.fillStyle=gr;g.beginPath();g.arc(cx,cy,R*sc,0,Math.PI*2);g.fill();g.restore();}
-    const wxF=D.wx&&D.wx.wMean>=3?D.wx:null;if(wxF){const nt=performance.now();flowStep(Math.min(.08,(nt-(st.ft||nt))/1000),wxF);st.ft=nt;flowDraw(pr,wxF,true,cyw,syw);}
+    const wxF=D.wx&&D.wx.wMean>=10?D.wx:null;if(wxF){const nt=performance.now();flowStep(Math.min(.08,(nt-(st.ft||nt))/1000),wxF);st.ft=nt;flowDraw(pr,wxF,true,cyw,syw);}
     // faces turned to the viewer (a convex pyramid: the rest is hidden)
     const front=[];
     for(let k=0;k<8;k++){const a=k*45*Math.PI/180,nx=Math.sin(a),ny=Math.cos(a),slope=Rm*Math.cos(Math.PI/8)/((MDL_Z1-MDL_Z0)*EX);
@@ -21946,10 +21908,6 @@ function mdlRender(cv){if(cv._pk)cancelAnimationFrame(cv._pk.raf);const st={yaw:
       // the face's aspect at its foot
       const m=pr(...(()=>{const a=onEdge(kl,MDL_Z0+120),b=onEdge(kr,MDL_Z0+120);return [(a[0]+b[0])/2,(a[1]+b[1])/2,MDL_Z0+120];})());
       g.font='800 11px '+ff;g.textAlign='center';g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=3;g.fillStyle='#fff';g.fillText(MDL_FACE[k],m[0],m[1]+4);g.shadowBlur=0;g.shadowColor='transparent';}
-    // contour labels on the leftmost front ridge
-    {let best=null;for(let k=0;k<8;k++){const q=pr(...onEdge(k,MDL_Z0));if(!best||q[0]<best[1])best=[k,q[0]];}
-      g.font='700 10px '+ff;g.textAlign='right';
-      for(const L of MDL_EDGES){const q=pr(...onEdge(best[0],L));pill(L+' m',q[0]-6,q[1],'rgba(255,255,255,.92)','#3B4A5E','right','700 10px '+ff);}}
     const wx=D.wx,T0y=pr(0,0,MDL_Z1)[1];
     if(wx){// 0 °C of the day: highest and lowest, as octagons across the front faces
       const ring=(L,col,dash,lab,side)=>{if(!(L===L))return;const z=Math.max(MDL_Z0+20,Math.min(MDL_Z1-40,L));g.setLineDash(dash);g.strokeStyle=col;g.lineWidth=1.9;let lb=null;
@@ -21961,12 +21919,18 @@ function mdlRender(cv){if(cv._pk)cancelAnimationFrame(cv._pk.raf);const st={yaw:
       // the crest wind: two arrows passing BESIDE the mountain in the direction
       // it blows, each with its number (mean / strongest gust)
       if(wx.wMean>=3){const to=(wx.wDir+180)*Math.PI/180,dx=Math.sin(to),dy=Math.cos(to);
-        flowDraw(pr,wx,false,cyw,syw);
+        if(wx.wMean>=10)flowDraw(pr,wx,false,cyw,syw);
         // the numbers: one quiet label in the corner
         pill('Wind '+asp8(wx.wDir)+' · Ø '+Math.round(wx.wMean)+' km/h',6,14,'#EAF1FB','#1E3A5F','left','750 10.5px '+ff);
         pill('Böen '+Math.round(wx.wMax/5)*5+' km/h',6,36,'#1E3A5F','#fff','left','750 10.5px '+ff);}}
+    // contour labels on the leftmost front ridge
+    {let best=null;for(let k=0;k<8;k++){const q=pr(...onEdge(k,MDL_Z0));if(!best||q[0]<best[1])best=[k,q[0]];}
+      g.font='700 10px '+ff;g.textAlign='right';
+      for(const L of MDL_EDGES){const q=pr(...onEdge(best[0],L));pill(L+' m',q[0]-6,q[1],'rgba(255,255,255,.92)','#3B4A5E','right','700 10px '+ff,true);}}
     const T0=pr(0,0,MDL_Z1);g.textAlign='center';g.fillStyle='#15202E';g.beginPath();g.moveTo(T0[0],T0[1]-3);g.lineTo(T0[0]-5,T0[1]-11);g.lineTo(T0[0]+5,T0[1]-11);g.closePath();g.fill();
-    pill(MDL_Z1+' m',T0[0],T0[1]-20,'#15202E','#fff','center','800 10.5px '+ff);}
+    pill(MDL_Z1+' m',T0[0],T0[1]-20,'#15202E','#fff','center','800 10.5px '+ff);
+    snowDraw(false);
+    if(wx&&wx.snow>=1)pill('Schneefall '+(wx.snow<10?wx.snow.toFixed(0):Math.round(wx.snow))+' cm',W0-6,14,'#EAF1FB','#1E3A5F','right','750 10.5px '+ff);}
   function loop(ts){if(cv._pk!==st)return;if(!cv.isConnected)return;
     const r=cv.getBoundingClientRect(),vis=!document.hidden&&r.bottom>0&&r.top<innerHeight&&r.width>0;
     if(vis&&(st.drag||ts-st.lastDraw>32)){if(!st.drag&&st.last)st.yaw+=Math.min(.1,(ts-st.last)/1000)*.22;draw();st.lastDraw=ts;}
