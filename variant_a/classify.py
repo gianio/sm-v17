@@ -1252,11 +1252,11 @@ def classify_powder(hs, powder, slw):
 
 
 # ── Pulverqualität: not how much powder, how good it skis ─────────────────
-# Lightness of the top 20 cm decides most (80 kg/m3 = «Champagner», 230 =
+# Lightness of the top 20 cm decides most (80 kg/m3 = «Yeti-Powder», 230 =
 # heavy), depth a little (a thin layer over crust skis worse), a wind-pressed
 # surface takes a step off. Only where there is dry powder at all.
 PQ_LABELS = ["none", "pq_heavy", "pq_fair", "pq_good", "pq_very_good", "pq_champagne"]
-PQ_DE = ["–", "schwer", "mässig", "gut", "sehr gut", "Champagner"]
+PQ_DE = ["–", "schwer", "mässig", "gut", "sehr gut", "Yeti-Powder"]
 PQ_RGBA = {0: (0, 0, 0, 0), 1: (176, 190, 205, 225), 2: (125, 200, 230, 232), 3: (46, 150, 220, 238),
            4: (88, 70, 210, 242), 5: (200, 50, 200, 246)}
 PQ_RHO_BEST, PQ_RHO_WORST = 80.0, 230.0   # kg/m3
