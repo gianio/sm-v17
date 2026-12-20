@@ -7568,6 +7568,7 @@ body.ui-simple .tsh-rec{display:none!important}
 .qd-svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:1;pointer-events:none}
 .qd-svg .qd-when{font:800 11px var(--font-d,inherit);fill:#1259B8}.qd-svg .qd-day{font:800 10.5px var(--font-d,inherit);fill:#15202E}
 .qd-svg .qd-end{font:700 10.5px var(--font-d,inherit);fill:#4E6A8C}
+#qdHint.qd-tnow{font-weight:800;font-size:15px;color:#1259B8}
 #qdItems{position:absolute;z-index:2;left:0;top:0;pointer-events:none}
 .qd-it{position:absolute;left:0;top:0;width:48px;height:48px;margin:-24px 0 0 -24px;display:grid;place-items:center;will-change:transform}
 .qd-it .qs-ic{width:44px;height:44px;box-shadow:0 2px 6px rgba(20,32,46,.18),inset 0 0 0 1px rgba(0,0,0,.1)}
@@ -7627,6 +7628,7 @@ body.np-open #tabBar{visibility:hidden}
 .qd-title span{font:700 15px/1.25 var(--font-d,inherit);color:#1259B8;min-height:1.25em}
 .qd-title small{font-size:12px;color:#4E6A8C}
 body.qd-open #tabBar .tb-mel i{opacity:0}
+body.qd-open #mapFabs,body.qd-open #simXFab,body.qd-open #simLegFab,body.qd-open #simInfo,body.qd-open #simXBtn,body.qd-open #appBar,body.qd-open #brandMark,body.qd-open #mapAcc,body.qd-open #rvFab,body.qd-open #infoFab,body.qd-open #cmpFab{visibility:hidden}
 .qs-it span{min-width:0;overflow-wrap:anywhere}
 .qs-wheel-w{width:min(300px,86%)!important}
 .qs-lic{display:inline-flex;vertical-align:middle;margin-right:6px}
@@ -27119,9 +27121,7 @@ function qdRender(){if(!qd||!qd.g)return;const g=qd.g,t=qdType(),Q=QS_QUAL[t.k],
   const sv=document.getElementById('qdSvg');if(!sv)return;
   let h='<circle cx="'+g.cx+'" cy="'+g.cy+'" r="'+(g.R1+36)+'" fill="rgba(0,0,0,0)" style="pointer-events:all"/>'
     +'<circle cx="'+g.cx+'" cy="'+g.cy+'" r="'+g.R1+'" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="62"/>'
-    +'<circle cx="'+g.cx+'" cy="'+g.cy+'" r="'+(g.R1+31)+'" fill="none" stroke="rgba(20,32,46,.08)" stroke-width="1"/>'
-    // the pointer: the type under it is the one chosen
-    +'<path d="M'+(g.cx-9)+' '+(g.cy-g.R1-36)+' L'+(g.cx+9)+' '+(g.cy-g.R1-36)+' L'+g.cx+' '+(g.cy-g.R1-27)+'Z" fill="#15202E"/>';
+    +'<circle cx="'+g.cx+'" cy="'+g.cy+'" r="'+(g.R1+31)+'" fill="none" stroke="rgba(20,32,46,.08)" stroke-width="1"/>';
   const arc=(r,kind,w)=>{let seg='',val=0,end=['',''];
     if(kind==='depth'){const span=QS_CM_MAX-QS_CM_MIN;QS_DEPTH.forEach(d=>{const lo=Math.max(QS_CM_MIN,d[0]),hi=Math.min(QS_CM_MAX,d[1]==null?QS_CM_MAX:d[1]);if(hi<=lo)return;
         seg+='<path d="'+qdArcPath(r,(lo-QS_CM_MIN)/span,(hi-QS_CM_MIN)/span)+'" fill="none" stroke="'+d[2]+'" stroke-width="'+w+'"/>';});
@@ -27140,18 +27140,18 @@ function qdRender(){if(!qd||!qd.g)return;const g=qd.g,t=qdType(),Q=QS_QUAL[t.k],
     {const G0=pt(QD_U0-.035),G1=pt(QD_U1+.035);h+='<path d="M'+G0[0].toFixed(1)+' '+G0[1].toFixed(1)+' A'+R0+' '+R0+' 0 0 1 '+G1[0].toFixed(1)+' '+G1[1].toFixed(1)+'" fill="none" stroke="rgba(0,0,0,0)" stroke-width="52" style="pointer-events:stroke"/>';}
     h+='<path d="M'+P0[0].toFixed(1)+' '+P0[1].toFixed(1)+' A'+R0+' '+R0+' 0 0 1 '+P1[0].toFixed(1)+' '+P1[1].toFixed(1)+'" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="14" stroke-linecap="round"/>';
     h+='<path d="M'+P0[0].toFixed(1)+' '+P0[1].toFixed(1)+' A'+R0+' '+R0+' 0 0 1 '+PK[0].toFixed(1)+' '+PK[1].toFixed(1)+'" fill="none" stroke="#8FB4E6" stroke-width="6" stroke-linecap="round"/>';
-    [6,9,12,15,18].forEach(hh=>{const q=pt(uf(hh*60));h+='<text x="'+q[0].toFixed(1)+'" y="'+(q[1]-11).toFixed(1)+'" class="qd-end" text-anchor="middle">'+hh+'</text>';});
+    {const po=(u,r)=>{const a=Math.PI*(1+u);return [g.cx+r*Math.cos(a),g.cy+r*Math.sin(a)];};
+     [6,9,12,15,18].forEach(hh=>{const u=uf(hh*60);if(Math.abs(u-k)<.045)return;const q=po(u,R0+21);h+='<text x="'+Math.max(8,Math.min(innerWidth-8,q[0])).toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" class="qd-end" text-anchor="middle">'+hh+'</text>';});
+     const ua=uf(7*60+20),ub=ua+.085,Pa=po(ua,R0+20),Pb=po(ub,R0+20);
+     h+='<path id="qdUz" d="M'+Pa[0].toFixed(1)+' '+Pa[1].toFixed(1)+' A'+(R0+20)+' '+(R0+20)+' 0 0 1 '+Pb[0].toFixed(1)+' '+Pb[1].toFixed(1)+'" fill="none"/>'
+       +'<text class="qd-when" dy="4"><textPath href="#qdUz">Uhrzeit</textPath></text>';}
     const dragT=qd.drag&&qd.drag.z==='time';
     h+='<circle cx="'+PK[0].toFixed(1)+'" cy="'+PK[1].toFixed(1)+'" r="'+(dragT?13:11)+'" fill="#fff" stroke="#1259B8" stroke-width="3"/>';
-    if(dragT){const a=Math.PI*(1+k),bx=g.cx+(R0+46)*Math.cos(a),by=Math.max(22,g.cy+(R0+46)*Math.sin(a)),d=new Date(qdWhenMs()),tx=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-      const bxc=Math.max(36,Math.min(innerWidth-36,bx));
-      h+='<rect x="'+(bxc-32).toFixed(1)+'" y="'+(by-17).toFixed(1)+'" width="64" height="34" rx="17" fill="#15202E"/><text x="'+bxc.toFixed(1)+'" y="'+(by+6).toFixed(1)+'" text-anchor="middle" style="font:800 17px var(--font-d,inherit);fill:#fff">'+(qd.hm==null&&qd.day===0?'jetzt':tx)+'</text>';}
     // the day arrows at the outer ends
-    const L_=pt(QD_U0-.055),R_=pt(QD_U1+.055);
+    const L_=pt(QD_U0-.055),R_=pt(QD_U1+.055);L_[0]=Math.max(19,L_[0]);R_[0]=Math.min(innerWidth-19,R_[0]);
     h+='<g class="qd-dt" style="pointer-events:all;cursor:pointer" onclick="qdDay(-1)"><circle cx="'+L_[0].toFixed(1)+'" cy="'+L_[1].toFixed(1)+'" r="15" fill="#fff" stroke="rgba(20,32,46,.12)"/><path d="M'+(L_[0]+3).toFixed(1)+' '+(L_[1]-6).toFixed(1)+' l-6 6 l6 6" fill="none" stroke="#1259B8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>';
     if(qd.day<0)h+='<g class="qd-dt" style="pointer-events:all;cursor:pointer" onclick="qdDay(1)"><circle cx="'+R_[0].toFixed(1)+'" cy="'+R_[1].toFixed(1)+'" r="15" fill="#fff" stroke="rgba(20,32,46,.12)"/><path d="M'+(R_[0]-3).toFixed(1)+' '+(R_[1]-6).toFixed(1)+' l6 6 l-6 6" fill="none" stroke="#1259B8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>';
     // «Uhrzeit» where the arc starts, the day under the left arrow (no clock time on top)
-    const S0=pt(QD_U0);h+='<text x="'+(S0[0]+12).toFixed(1)+'" y="'+(S0[1]+20).toFixed(1)+'" class="qd-when" text-anchor="start">Uhrzeit</text>';
     const dn=qd.day===0?'Heute':qd.day===-1?'Gestern':(()=>{const d=new Date();d.setDate(d.getDate()+qd.day);return WD()[d.getDay()]+' '+d.getDate()+'.';})();
     h+='<text x="'+L_[0].toFixed(1)+'" y="'+(L_[1]+30).toFixed(1)+'" class="qd-day" text-anchor="'+(L_[0]<40?'start':'middle')+'">'+escapeHtml(dn)+'</text>';}
   sv.innerHTML=h;
@@ -27165,7 +27165,8 @@ function qdRender(){if(!qd||!qd.g)return;const g=qd.g,t=qdType(),Q=QS_QUAL[t.k],
   const T_=document.getElementById('qdT'),V=document.getElementById('qdV'),H=document.getElementById('qdHint');
   if(T_)T_.textContent=t.l;
   if(V){const p=[];if(t.depth)p.push(qsCmText(qd.cm));if(Q)p.push(qd.qualSet[t.k]?Q.l[qd.qual[t.k]]:Q.t+' – Bogen ziehen');V.textContent=p.join(' · ');}
-  if(H)H.textContent=!qd.touched&&qd.model?'Vorschlag vom Modell – passt es, einfach «Stimmt»':'Ring drehen · Bögen ziehen · Mitte = posten';
+  if(H){const dT=qd.drag&&qd.drag.z==='time';H.classList.toggle('qd-tnow',!!dT);
+    H.textContent=dT?qdWhenTxt():!qd.touched&&qd.model?'Vorschlag vom Modell – passt es, einfach «Stimmt»':'Ring drehen · Bögen ziehen · Mitte = posten';}
   // a longer name can wrap onto two lines: the head moves up with it
   const hh=(document.getElementById('qdTop')||{}).offsetHeight;if(hh!==qd._hh){qd._hh=hh;qdPlaceTop();}}
 function qdClose(){if(!qd)return;removeEventListener('resize',qdGeom);try{map.off('move',qdMapMove);map.off('moveend',qdMapEnd);map.off('dragstart',qdMapDrag);}catch(e){}qd=null;const el=document.getElementById('qdial');document.body.classList.remove('qd-open');
