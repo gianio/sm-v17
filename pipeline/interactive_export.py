@@ -7495,24 +7495,25 @@ html body.ui-simple #rvFab svg{width:19px;height:19px}
 .pt-p2{align-self:flex-start;font:700 10.5px/1 var(--font-d,inherit);font-style:normal;padding:3px 7px;border-radius:999px}
 .pt-p2.hi{background:#E3F4E6;color:#1B6E2D}.pt-p2.mid{background:#FFF2D6;color:#8A5A00}.pt-p2.lo{background:#FDE8E7;color:#A12B22}
 .ld{position:fixed;inset:0;z-index:9300;opacity:0;transition:opacity .16s}.ld.on{opacity:1}
-.ld-bg{position:absolute;inset:0;background:rgba(10,16,26,.55);-webkit-backdrop-filter:blur(5px) saturate(.8);backdrop-filter:blur(5px) saturate(.8)}
-.ld-disc,.ld-disc2{position:absolute;border-radius:50%;pointer-events:none}
-.ld-disc2{background:rgba(20,32,46,.38);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-.ld-disc{background:rgba(206,218,232,.80);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 10px 36px rgba(0,0,0,.28)}
-.ld-it{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;padding:0;border:0;background:none;cursor:pointer}
-.ld-it i{width:46px;height:46px;margin:3px;border-radius:50%;display:grid;place-items:center;background:var(--lc);color:#fff;box-shadow:0 2px 6px rgba(20,32,46,.25);transition:transform .12s}
-.ld-it i svg{width:23px;height:23px}
-.ld-it.on i{transform:scale(1.16);box-shadow:0 0 0 3px #EEF2F7,0 0 0 5.5px #15202E,0 6px 14px rgba(20,32,46,.3)}
+.ld-bg{position:absolute;inset:0;background:rgba(236,241,247,.52);-webkit-backdrop-filter:blur(6px) saturate(.9);backdrop-filter:blur(6px) saturate(.9)}
+.ld-disc{position:absolute;border-radius:50%;pointer-events:none;background:rgba(246,249,252,.5);-webkit-backdrop-filter:blur(22px) saturate(1.1);backdrop-filter:blur(22px) saturate(1.1);box-shadow:0 10px 40px rgba(20,32,46,.16),inset 0 0 0 1px rgba(255,255,255,.7)}
+.ld-it{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;padding:0;border:0;background:none;cursor:grab;touch-action:none}
+.ld-it i{width:46px;height:46px;margin:3px;border-radius:50%;display:grid;place-items:center;background:var(--lc);color:#fff;box-shadow:0 2px 6px rgba(20,32,46,.22);transition:transform .15s}
+.ld-it i svg{width:26px;height:26px}
+.ld-it.on i{transform:scale(1.14)}
+.ld-sel{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;box-shadow:0 0 0 3px #15202E,0 0 0 6px rgba(255,255,255,.8);pointer-events:none}
+.ld{touch-action:none}
 .ld-name{position:absolute;transform:translateY(-100%);max-width:120px;text-align:right;font:800 15px/1.15 var(--font-d,inherit);color:#15202E;pointer-events:none}
-.ld-xb{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;padding:0;border:0;background:none;cursor:pointer}
-.ld-xb i{width:42px;height:42px;margin:2px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 1.6px rgba(255,255,255,.55)}
+.ld-hd{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 16px);text-align:center;font:800 11px/1 var(--font-d,inherit);letter-spacing:.08em;text-transform:uppercase;color:#4A5A6E}
+.ld-xg{position:absolute;left:14px;right:14px;top:calc(env(safe-area-inset-top,0px) + 36px);display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px;max-width:420px;margin:0 auto}
+.ld-xb{display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;border:0;background:none;cursor:pointer;color:#15202E}
+.ld-xb i{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.28);color:#15202E;box-shadow:inset 0 0 0 1.8px rgba(21,32,46,.55);transition:background .12s,color .12s}
 .ld-xb i svg{width:22px;height:22px}
-.ld-xb.on i{background:#fff;color:#1259B8;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-.ld-xl{position:absolute;transform:translate(-50%,-50%);font:700 10.5px/1 var(--font-d,inherit);color:#fff;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.5);pointer-events:none}
-.ld-xl.ld-right{transform:translate(-100%,-50%)}.ld-xl.ld-left{transform:translate(0,-50%)}
+.ld-xb.on i{background:#15202E;color:#fff;box-shadow:0 3px 10px rgba(20,32,46,.25)}
+.ld-xb b{font:700 11px/1 var(--font-d,inherit);white-space:nowrap}
 .ld-ok{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border:0;border-radius:50%;background:#1259B8;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 10.5px var(--font-d,inherit);box-shadow:0 6px 18px rgba(18,89,184,.35);cursor:pointer;z-index:2}
 .ld-ok svg{width:22px;height:22px}
-body.ld-open #tabBar{visibility:hidden}
+body.ld-open #tabBar,body.ld-open #mapAcc,body.ld-open #brandMark,body.ld-open #brandTop,body.ld-open #rvFab,body.ld-open #infoFab,body.ld-open #cmpFab,body.ld-open #appBar{visibility:hidden}
 .tn-hd2 .ts-hd-b{flex-wrap:nowrap!important;flex-direction:row!important;gap:8px!important}.tn-hd2 .fav-lbl{display:none!important}.tn-hd2 .ts-star,.tn-hd2 .ts-x{flex:none!important;width:40px!important;min-width:40px!important;height:40px!important;padding:0!important;display:grid!important;place-items:center!important;border-radius:50%!important}
 .tn-hd2{margin:-2px -6px 10px;padding:12px 10px 12px!important;position:relative;overflow:hidden}
 .tn-hd2::before{content:'';position:absolute;inset:-20px -10px;background-image:var(--topo-hd);background-size:360px 260px;opacity:1;pointer-events:none}
@@ -7582,7 +7583,43 @@ body.ui-simple .tsh-rec{display:none!important}
   box-shadow:0 1px 4px rgba(20,32,46,.12);font:650 12.5px/1.2 var(--font-d,inherit);cursor:pointer;text-align:left}
 .qd-loc svg{width:16px;height:16px;flex:none;color:#1259B8}.qd-loc span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qd-loc i{font-style:normal;font-size:16px;color:#1259B8}
-.qd-more{flex:none;height:40px;padding:0 14px;border:0;border-radius:999px;background:#15202E;color:#fff;font:750 13px/1 var(--font-d,inherit);cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px}
+.qd-act{flex:1;min-width:0;height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:999px;background:#fff;color:#15202E;font:750 13.5px/1 var(--font-d,inherit);cursor:pointer;box-shadow:0 1px 4px rgba(20,32,46,.12)}
+.qd-act svg{width:19px;height:19px;flex:none;color:#1259B8}.qd-dg svg{color:#E5484D}.qd-pp{background:#15202E;color:#fff}.qd-pp svg{color:#fff}
+.np{position:fixed;inset:0;z-index:9450;background:var(--md-surface,#F8F9FC);display:flex;flex-direction:column;transform:translateY(16px);opacity:0;transition:opacity .18s,transform .18s}
+.np.on{transform:none;opacity:1}
+.np-hd{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;border-bottom:1px solid rgba(20,32,46,.08);background:var(--card,#fff)}
+.np-hd b{flex:1;text-align:center;font:800 16px var(--font-d,inherit);color:#15202E}
+.np-x{width:38px;height:38px;border:0;border-radius:50%;background:none;font-size:26px;line-height:1;color:#15202E;cursor:pointer}
+.np-go{height:36px;padding:0 16px;border:0;border-radius:999px;background:#1259B8;color:#fff;font:800 14px var(--font-d,inherit);cursor:pointer}.np-go:disabled{opacity:.6}
+.np-body{flex:1;overflow-y:auto;padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 24px);display:flex;flex-direction:column;gap:12px}
+.np-media{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -14px;padding:0 14px}.np-media::-webkit-scrollbar{display:none}
+.np-ph{position:relative;flex:none;width:min(72vw,300px);aspect-ratio:4/5;border-radius:16px;background:#dde3ea center/cover;scroll-snap-align:start;box-shadow:0 2px 10px rgba(20,32,46,.12)}
+.np-ph em{position:absolute;left:10px;top:10px;padding:4px 9px;border-radius:999px;background:rgba(21,32,46,.78);color:#fff;font:750 11px/1 var(--font-d,inherit);font-style:normal}
+.np-del{position:absolute;right:8px;top:8px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(21,32,46,.72);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.np-mv{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:10px}
+.np-mv button{width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#15202E;font:800 20px/1 inherit;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.np-add{flex:none;width:110px;aspect-ratio:4/5;border:2px dashed rgba(18,89,184,.4);border-radius:16px;background:rgba(18,89,184,.05);color:#1259B8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:750 13px var(--font-d,inherit);cursor:pointer}
+.np-add svg{width:28px;height:28px}.np-add.big{width:100%;aspect-ratio:auto;height:210px}.np-add small{font:600 11px var(--font-d,inherit);color:#4A5A6E}
+.np-snow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--card,#fff);box-shadow:0 1px 4px rgba(20,32,46,.08)}
+.np-sn{display:flex;align-items:center;gap:6px;font:700 14px var(--font-d,inherit);color:#15202E}.np-sn svg,.np-sn .qs-ic{width:22px;height:22px}
+.np-sn em{font-style:normal;font-weight:650;color:#4A5A6E}.np-sn em::before{content:'· '}
+.np-pl{display:flex;align-items:center;gap:5px;font:600 12.5px var(--font-d,inherit);color:#4A5A6E}.np-pl svg{width:15px;height:15px;color:#1259B8}
+.np-cap{position:relative}
+.np-cap textarea{width:100%;box-sizing:border-box;min-height:96px;padding:12px 14px 24px;border:0;border-radius:14px;background:var(--card,#fff);box-shadow:0 1px 4px rgba(20,32,46,.08);font:500 15.5px/1.45 inherit;color:#15202E;resize:none;outline:none}
+.np-cap textarea:focus{box-shadow:0 0 0 2px #1259B8}
+.np-cnt{position:absolute;right:12px;bottom:8px;font:600 10.5px var(--font-d,inherit);color:#8796A8}
+.np-sug{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-height:34px}.np-sug::-webkit-scrollbar{display:none}
+.np-sug button{flex:none;height:34px;padding:0 12px;border:0;border-radius:999px;background:#1259B8;color:#fff;font:700 13px var(--font-d,inherit);cursor:pointer;display:flex;align-items:center;gap:6px}
+.np-sug button.soft{background:rgba(18,89,184,.1);color:#1259B8}
+.np-u i{width:22px;height:22px;border-radius:50%;background:#dbe6f5 center/cover;color:#1259B8;font:800 11px/22px inherit;font-style:normal;text-align:center}
+.np-hint{font:600 12.5px/34px var(--font-d,inherit);color:#8796A8}
+.np-tags{display:flex;flex-wrap:wrap;gap:6px}.np-t{padding:5px 10px;border-radius:999px;background:#EAF1FB;color:#1259B8;font:700 12px var(--font-d,inherit)}.np-tu{background:#F1ECFB;color:#6D28D9}
+.cap-tag{color:#1259B8;font-weight:700}.cap-at{color:#6D28D9;font-weight:700;text-decoration:none}
+body.np-open #tabBar{visibility:hidden}
+.qd-dgm{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:auto;max-width:440px}.qd-dgm[hidden]{display:none}
+.qd-dgm button{height:36px;padding:0 13px;border:0;border-radius:999px;background:#FDECEC;color:#B4232A;font:750 12.5px/1 var(--font-d,inherit);cursor:pointer;box-shadow:0 1px 4px rgba(20,32,46,.12)}
+.qd-where{font:650 12px/1.2 var(--font-d,inherit);color:#4A5A6E;max-width:440px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.qd-more-old{flex:none;height:40px;padding:0 14px;border:0;border-radius:999px;background:#15202E;color:#fff;font:750 13px/1 var(--font-d,inherit);cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px}
 .qd-more small{font:600 9.5px/1 var(--font-d,inherit);opacity:.75}
 .qd-x{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:#fff;color:#15202E;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(20,32,46,.12)}
 .qd-title{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
@@ -8415,6 +8452,7 @@ body.leg-open:not(.desk) #rvFab,body.leg-open:not(.desk) #infoFab{visibility:hid
 html body.ui-simple:not(.desk) #brandTop span{display:none}
 html body.ui-simple:not(.desk) #brandTop{top:calc(env(safe-area-inset-top,0px) + 10px)}
 html body.ui-simple:not(.desk) #brandTop{left:10px!important}html body.ui-simple:not(.desk) #brandTop img{width:34px;height:34px}
+html body.ui-simple:not(.desk) #simChips{display:none!important}
 html body.ui-simple:not(.desk) #simChips{top:calc(env(safe-area-inset-top,0px) + 10px)!important;left:50px!important;right:48px!important;padding:0 2px!important;gap:3px!important}
 html body.ui-simple:not(.desk) #simChips button{height:34px!important;padding:0 8.5px!important;font-size:12px!important;letter-spacing:-.015em}
 html body.ui-simple:not(.desk) #simChips .sim-i{width:32px!important;padding:0!important}
@@ -11378,6 +11416,10 @@ function tempCol(t){return rampStops(TEMP_STOPS,Math.max(-20,Math.min(20,t)));}
 // yellow, orange, crimson and a dark plum for storm; lighter = calmer
 const WIND_STOPS=[[0,'#CDEBC0'],[.18,'#F3D560'],[.38,'#EC8834'],[.7,'#C02848'],[1,'#7A1858']].map(s=>[s[0],s[1],_hx(s[1])]);
 function rampBYR(x){return rampStops(WIND_STOPS,Math.max(0,Math.min(1,x)));}
+// sunshine hours per day in classes: grey-blue overcast to deep yellow
+const SUN_B=[0,1,2,4,6,8],SUN_C=[[120,134,160,120],[176,190,206,150],[255,236,170,175],[255,214,90,190],[252,176,40,200],[240,128,20,210]];
+function sunRamp(h){let k=0;while(k+1<SUN_B.length&&h>=SUN_B[k+1])k++;if(k>=SUN_B.length-1)return SUN_C[k].slice();
+  const f=(h-SUN_B[k])/(SUN_B[k+1]-SUN_B[k]),A=SUN_C[k],B=SUN_C[k+1];return A.map((v,i)=>Math.round(v+(B[i]-v)*f));}
 function sunCol(h,vmax){const x=Math.min(1,h/Math.max(1,vmax));return[255,250-x*135|0,210-x*210|0];}
 const TH=[-15,-10,-5,0,5,10];
 function tClass(v){let c=0;for(const t of TH)if(v>=t)c++;return c;}
@@ -19015,7 +19057,7 @@ function _renderRaster(){
       // the sunshine fallback has no value at night: borrow the nearest daylight hour
       if(v!==v){for(let d=1;d<12&&v!==v;d++){const x=cloudv(Math.max(0,t1-d),p);if(x===x)v=x;else{const y=cloudv(Math.min(T-1,t1+d),p);if(y===y)v=y;}}}
       if(v!==v||v<10||(_hid&&_hid(v)))return null;return cloudCol((v-10)/90);});}
-  else if(layer=="sun"){const nd=Math.max(1,(b-a)/24),vmax=9;setRaster(p=>{let s=0;for(let t=a;t<b;t++)s+=sunv(t,p);s/=nd;if(s<0.2)return null;const c=sunCol(s,vmax);return[c[0],c[1],c[2],205];});}
+  else if(layer=="sun"){const nd=Math.max(1,(b-a)/24);setRaster(p=>{let s=0;for(let t=a;t<b;t++)s+=sunv(t,p);return sunRamp(s/nd);});}
   else if(layer=="tsurf"){setRaster(p=>{let mn=1e9,mx=-1e9,su=0,c=0;for(let t=a;t<b;t++){const v=tsurfEst(t,p);mn=Math.min(mn,v);mx=Math.max(mx,v);su+=v;c++;}
       if(stat=="sub0"){if(mx>=0)return null;const x=Math.min(1,-mx/20);return[20,80,180,215];}
       if(stat=="max05"){if(mx<0||mx>5)return null;const x=mx/5;return[200,140-(x*80|0),255-(x*200|0),235];}
@@ -19245,7 +19287,7 @@ function legendFor(l){const sn={avg:'Mittel',max:'Max',min:'Min',sub0:'immer <0�
   if(l=="temp"){let extra="blau = kalt · rot = warm";if(stat=="sub0")extra="nur Zellen, die im ganzen Fenster unter 0°C bleiben";if(stat=="max05")extra="nur Zellen mit Höchstwert 0–5°C";return `<b>Temp 2 m [°C] (${sn})</b><br>${extra}`;}
   if(l=="wind"){const wl=WIND_LVLS[windLvl][1];if(stat=="lt10")return "<b>Wind "+wl+" ("+sn+")</b><br>grün = Höchstwind bleibt unter 10 km/h";return '<b>Wind '+wl+' (km/h, '+sn+')</b><br><div style="height:12px;border-radius:2px;background:linear-gradient(90deg,rgb(30,120,255),rgb(30,240,135),rgb(255,240,0),rgb(255,40,0));margin:4px 0"></div><div style="display:flex;justify-content:space-between;font-size:11px"><span>0</span><span>25</span><span>50</span><span>70+</span></div><div style="margin-top:4px;font-size:12px">Pfeile zeigen die Windrichtung</div>';}
   if(l=="cloud")return "<b>Bewölkung [%]</b><br>zur gewählten Stunde · hellblau = wenig, tiefblau = bedeckt";
-  if(l=="sun")return "<b>Sonnenstunden pro Tag</b><br>0–9 h · hell→orange = mehr Sonne";
+  if(l=="sun"){let h="<b>Sonnenstunden pro Tag</b><br>";for(let i=SUN_B.length-1;i>=0;i--)h+=`<div><i style="background:rgba(${SUN_C[i].slice(0,3).join(',')},${(SUN_C[i][3]/255).toFixed(2)})"></i>${SUN_B[i]}${i===SUN_B.length-1?'+':'–'+SUN_B[i+1]} h</div>`;return h;}
   if(l=="rad")return "<b>Einstrahlung bei klarem Himmel [Wh/m²/Tag]</b><br>Tag: "+dayLabel(bandDoy())+" (= Fensterbeginn)<br>dunkel = Schatten/wenig · gelb = viel<br>inkl. Neigung, Exposition und Geländeschatten";
   if(l=="radsun")return "<b>Effektive Einstrahlung [Wh/m²/Tag]</b><br>Klarer Himmel × Bewölkung (20 % diffus + 80 % × Sonnenschein)<br>Tag: "+dayLabel(bandDoy());
   if(l=="slope")return "<b>Hangneigung (swisstopo)</b><br>alle Klassen ab 30° (30/35/40/45°+)";
@@ -20943,52 +20985,76 @@ function simExtras(open){const el=document.getElementById('simX');if(!el)return;
 // at once (it shows through the dimmed screen). The extras (webcams,
 // stations, routes …) are round switches over the dimmed map, usable while
 // the arc is open. «OK» or a tap on the map closes it.
-const LD_IC={sunh:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',none:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
-  snowpack:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',
-  newsnow:'<path d="M7 14a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17 7a4 4 0 0 1 0 7"/><path d="M8 18h.01M12 20h.01M16 18h.01"/>',
-  depth:'<path d="M4 20h16"/><path d="M7 20V9M12 20V5M17 20v-8"/>',
-  vapq:'<path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 18.5 12 15.5 7 18.5l1.4-5.7L4 9l5.8-.7z"/>',
-  vadens:'<rect x="4" y="5" width="16" height="4" rx="1"/><rect x="4" y="11" width="16" height="4" rx="1"/><rect x="4" y="17" width="16" height="2" rx="1"/>'};
+// the layer wheel's icons: duotone (a soft fill under the line)
+const LD_IC={
+  none:'<path d="M3 18.5 9 6l4 7 2.5-3.5L21 18.5z" fill="currentColor" fill-opacity=".22"/><path d="M3 18.5 9 6l4 7 2.5-3.5L21 18.5z"/><path d="m7.2 9.8 1.8 1.4 1.6-1.5"/>',
+  snowpack:'<path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5"/><path d="M9.6 4.2 12 6.2l2.4-2M9.6 19.8 12 17.8l2.4 2M4.6 10.4l3.1-.6-1-3M19.4 13.6l-3.1.6 1 3M4.6 13.6l3.1.6-1 3M19.4 10.4l-3.1-.6 1-3"/>',
+  newsnow:'<path d="M7 13.5a4 4 0 0 1-.5-7.96A5.5 5.5 0 0 1 17.2 6.6 3.6 3.6 0 0 1 17 13.5z" fill="currentColor" fill-opacity=".22"/><path d="M7 13.5a4 4 0 0 1-.5-7.96A5.5 5.5 0 0 1 17.2 6.6 3.6 3.6 0 0 1 17 13.5"/><path d="M8 17v3M6.6 18.5h2.8M15 16.5v3M13.6 18h2.8M11.5 19.5v2.2"/>',
+  depth:'<path d="M2.5 20c3-3.2 6-4.2 9.5-4.2s6.5 1 9.5 4.2z" fill="currentColor" fill-opacity=".22"/><path d="M2.5 20c3-3.2 6-4.2 9.5-4.2s6.5 1 9.5 4.2"/><path d="M15.5 3v14.5M15.5 5h3M15.5 8.5h2M15.5 12h3"/>',
+  vapq:'<path d="M10 3.5l1.6 4.4L16 9.5l-4.4 1.6L10 15.5l-1.6-4.4L4 9.5l4.4-1.6z" fill="currentColor" fill-opacity=".22"/><path d="M10 3.5l1.6 4.4L16 9.5l-4.4 1.6L10 15.5l-1.6-4.4L4 9.5l4.4-1.6z"/><path d="M18 14l.8 2.2 2.2.8-2.2.8L18 20l-.8-2.2-2.2-.8 2.2-.8z"/>',
+  vadens:'<path d="M3 7.5c3-1.6 6-1.6 9 0s6 1.6 9 0" /><path d="M3 12.5c3-1.6 6-1.6 9 0s6 1.6 9 0"/><path d="M3 17.5c3-1.6 6-1.6 9 0s6 1.6 9 0V21H3z" fill="currentColor" fill-opacity=".22"/><path d="M7 9.8v.1M15 10v.1M11 14.8v.1"/>',
+  sunh:'<circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity=".3"/><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>'};
 let ld=null;
 function ldItems(){const L=[['none','Karte']].concat(SIM_LAYERS.filter(l=>{try{return Object.keys(GROUPS).some(g=>groupItems(g).some(it=>it.id===l[0]));}catch(e){return true;}}).map(l=>[l[0],l[1]]));return L;}
 function ldCur(){try{return lyNoneOn()?'none':simLayerId();}catch(e){return null;}}
 function ldOpen(){ldClose(true);try{simExtras(false);}catch(e){}
   const el=document.createElement('div');el.id='ldial';el.className='ld';
+  el.innerHTML='<div class="ld-bg" onclick="ldClose()"></div>'
+    +'<div class="ld-hd">Extras</div><div class="ld-xg" id="ldX"></div>'
+    +'<div class="ld-disc" id="ldDisc"></div><div id="ldItems"></div><div class="ld-sel" id="ldSel"></div><div class="ld-name" id="ldName"></div>'
+    +'<button type="button" class="ld-ok" id="ldOk" onclick="ldClose()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>OK</span></button>';
+  document.body.appendChild(el);document.body.classList.add('ld-open');ld={el,rot:0};ldRender();requestAnimationFrame(()=>el.classList.add('on'));try{haptic(5);}catch(e){}
+  el.addEventListener('pointerdown',ldDown);el.addEventListener('wheel',ldWheel,{passive:false});
+  addEventListener('resize',ldRender);}
+const LD_COL={sunh:'#F59E0B',none:'#6B7A8F',snowpack:'#4F46E5',newsnow:'#1E88E5',depth:'#0D9488',vapq:'#C026D3',vadens:'#D97706'};
+// The layers sit on a wheel around the side button: turn it (drag, scroll
+// or tap an icon) and the icon in the fixed marker is the chosen layer.
+let LD_SLOT=225,LD_STEP=16;
+function ldRender(){if(!ld)return;const it=ldItems(),cur=ldCur(),box=document.getElementById('ldItems'),xb=document.getElementById('ldX');if(!box)return;
   const on=k=>k==='xstn'?!!(typeof showStations!=='undefined'&&showStations):!!ovOn[k];
   const ex=SIM_EXTRAS.filter(x=>x[0]==='xstn'||OVERLAYS[x[0]]);
-  el.innerHTML='<div class="ld-bg" onclick="ldClose()"></div>'
-    +'<div class="ld-disc" id="ldDisc"></div><div class="ld-disc2" id="ldDisc2"></div><div class="ld-name" id="ldName"></div><div id="ldItems"></div><div id="ldX"></div>'
-    +'<button type="button" class="ld-ok" id="ldOk" onclick="ldClose()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>OK</span></button>';
-  document.body.appendChild(el);document.body.classList.add('ld-open');ld={el};ldRender();requestAnimationFrame(()=>el.classList.add('on'));try{haptic(5);}catch(e){}
-  addEventListener('resize',ldRender);}
-// each layer its own colour (as the quick report's snow types)
-const LD_COL={sunh:'#F59E0B',none:'#6B7A8F',snowpack:'#4F46E5',newsnow:'#1E88E5',depth:'#0D9488',vapq:'#C026D3',vadens:'#D97706'};
-function ldRender(){if(!ld)return;const it=ldItems(),cur=ldCur(),box=document.getElementById('ldItems'),xb=document.getElementById('ldX');if(!box)return;
-  // the centre: the layers side button (fallback: bottom right)
-  let cx=innerWidth-36,cy=innerHeight*.72;try{const b=document.getElementById('simXFab').getBoundingClientRect();if(b.width){cx=b.left+b.width/2;cy=b.top+b.height/2;}}catch(e){}
-  const a0=164,a1=270,n=it.length,R1=Math.min(176,Math.max(150,innerWidth*.42)),R2=R1+70;
-  const at=(R,f)=>{const a=(a0+(a1-a0)*f)*Math.PI/180;return [cx+R*Math.cos(a),cy+R*Math.sin(a),a];};
-  const d1=document.getElementById('ldDisc'),d2=document.getElementById('ldDisc2');
-  if(d1){const D=2*(R1+34);d1.style.cssText='left:'+(cx-D/2)+'px;top:'+(cy-D/2)+'px;width:'+D+'px;height:'+D+'px';}
-  if(d2){const D=2*(R2+52);d2.style.cssText='left:'+(cx-D/2)+'px;top:'+(cy-D/2)+'px;width:'+D+'px;height:'+D+'px';}
-  const ok=document.getElementById('ldOk');if(ok){ok.style.left=cx+'px';ok.style.top=cy+'px';}
-  // inner arc: the layers (icons only, the chosen one's name in the middle)
-  box.innerHTML=it.map((x,i)=>{const P=at(R1,n<2?.5:i/(n-1));
-    return '<button type="button" class="ld-it'+(x[0]===cur?' on':'')+'" style="left:'+P[0].toFixed(1)+'px;top:'+P[1].toFixed(1)+'px;--lc:'+(LD_COL[x[0]]||'#1259B8')+'" onclick="ldPick(\''+x[0]+'\')" aria-pressed="'+(x[0]===cur)+'" aria-label="'+escapeHtml(x[1])+'" title="'+escapeHtml(x[1])+'">'
-      +'<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">'+(LD_IC[x[0]]||LD_IC.snowpack)+'</svg></i></button>';}).join('');
-  // outer arc: the extras as switches, each with a short label outside
-  const on=k=>k==='xstn'?!!(typeof showStations!=='undefined'&&showStations):!!ovOn[k];
-  const ex=SIM_EXTRAS.filter(x=>x[0]==='xstn'||OVERLAYS[x[0]]),m=ex.length;
   const SH={webcams:'Webcams',xstn:'Stationen',avalanche:'Bulletin',skitourVec:'Touren',wildlife:'Wild',slope:'Neigung',reports:'Meldungen'};
-  if(xb)xb.innerHTML=ex.map((x,i)=>{const f=m<2?.5:i/(m-1),P=at(R2,f),Q=at(R2+34,f),ly=Q[1];let lx=Q[0],ta=Math.cos(Q[2])<-.35?'right':Math.cos(Q[2])>.35?'left':'center';if(ta==='center'&&lx+34>innerWidth){ta='right';lx=innerWidth-6;}
-    return '<button type="button" class="ld-xb'+(on(x[0])?' on':'')+'" data-k="'+x[0]+'" role="switch" aria-checked="'+on(x[0])+'" aria-label="'+escapeHtml(x[1])+'" style="left:'+P[0].toFixed(1)+'px;top:'+P[1].toFixed(1)+'px" onclick="ldExtra(this)">'
-      +'<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+(OV_ICON[x[0]]||'<circle cx="12" cy="12" r="3"/>')+'</svg></i></button>'
-      +'<span class="ld-xl ld-'+ta+'" style="left:'+lx.toFixed(1)+'px;top:'+ly.toFixed(1)+'px">'+escapeHtml(SH[x[0]]||x[1])+'</span>';}).join('');
-  const nm=document.getElementById('ldName'),c=it.find(x=>x[0]===cur);if(nm){nm.textContent=c?c[1]:'';nm.style.right=Math.max(8,innerWidth-cx-22)+'px';nm.style.top=(cy-50)+'px';}}
-function ldPick(k){try{simLayer(k);}catch(e){}try{haptic(4);}catch(e){}ldRender();}
+  if(xb)xb.innerHTML=ex.map(x=>'<button type="button" class="ld-xb'+(on(x[0])?' on':'')+'" data-k="'+x[0]+'" role="switch" aria-checked="'+on(x[0])+'" aria-label="'+escapeHtml(x[1])+'" onclick="ldExtra(this)">'
+      +'<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+(OV_ICON[x[0]]||'<circle cx="12" cy="12" r="3"/>')+'</svg></i><b>'+escapeHtml(SH[x[0]]||x[1])+'</b></button>').join('');
+  // a quarter circle in the right corner, sitting just above the timeline
+  let cx=innerWidth,cy=innerHeight*.78;try{const b=document.getElementById('bottomPanel').getBoundingClientRect();if(b.height&&b.top>innerHeight*.4)cy=b.top-10;}catch(e){}
+  let Q=Math.min(340,innerWidth*.86);
+  try{const gb=xb.getBoundingClientRect().bottom;if(gb>0)Q=Math.max(190,Math.min(Q,cy-gb-14));}catch(e){}
+  const R=Q-44;LD_STEP=Math.max(13,Math.min(24,62/R*180/Math.PI));
+  ld.g={cx,cy,R};ld.it=it;
+  const i0=it.findIndex(x=>x[0]===cur);if(!ld.drag)ld.rot=i0<0?0:i0;
+  const d1=document.getElementById('ldDisc');if(d1)d1.style.cssText='left:'+(cx-Q)+'px;top:'+(cy-Q)+'px;width:'+Q+'px;height:'+Q+'px;border-radius:'+Q+'px 0 0 0';
+  const ok=document.getElementById('ldOk');if(ok){ok.style.left=(cx-46)+'px';ok.style.top=(cy-46)+'px';}
+  const sl=document.getElementById('ldSel');if(sl){const a=LD_SLOT*Math.PI/180;sl.style.left=(cx+R*Math.cos(a))+'px';sl.style.top=(cy+R*Math.sin(a))+'px';}
+  box.innerHTML=it.map((x,i)=>'<button type="button" class="ld-it" data-i="'+i+'" style="--lc:'+(LD_COL[x[0]]||'#1259B8')+'" onclick="if(event.detail===0)ldSpin('+i+')" aria-label="'+escapeHtml(x[1])+'" title="'+escapeHtml(x[1])+'">'
+      +'<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(LD_IC[x[0]]||LD_IC.snowpack)+'</svg></i></button>').join('');
+  const nm=document.getElementById('ldName');if(nm){nm.style.right='14px';nm.style.top=(cy-84)+'px';}
+  ldPos();}
+function ldPos(){if(!ld||!ld.g)return;const {cx,cy,R}=ld.g,n=ld.it.length,sel=Math.max(0,Math.min(n-1,Math.round(ld.rot)));
+  document.querySelectorAll('#ldItems .ld-it').forEach(b=>{const i=+b.dataset.i,deg=LD_SLOT+(i-ld.rot)*LD_STEP,a=deg*Math.PI/180,off=Math.abs(deg-LD_SLOT);
+    const op=Math.max(0,Math.min(1,deg<LD_SLOT?(deg-178)/9:(267-deg)/8));b.style.left=(cx+R*Math.cos(a)).toFixed(1)+'px';b.style.top=(cy+R*Math.sin(a)).toFixed(1)+'px';
+    b.style.opacity=op.toFixed(2);b.style.pointerEvents=op<.4?'none':'';b.classList.toggle('on',i===sel);b.setAttribute('aria-pressed',String(i===sel));});
+  const nm=document.getElementById('ldName');if(nm)nm.textContent=ld.it[sel]?ld.it[sel][1]:'';
+  if(ld.tick!==sel){if(ld.tick!=null&&ld.drag)try{haptic(2);}catch(e){}ld.tick=sel;}}
+function ldAng(e){const g=ld.g;return Math.atan2(e.clientY-g.cy,e.clientX-g.cx)*180/Math.PI;}
+function ldDown(e){if(!ld||!ld.g||e.target.closest('.ld-ok,.ld-xg,.ld-hd'))return;const g=ld.g,d=Math.hypot(e.clientX-g.cx,e.clientY-g.cy);if(d<g.R-60||d>g.R+48)return;
+  e.preventDefault();cancelAnimationFrame(ld.anim);const b=e.target.closest('.ld-it');
+  ld.drag={a:ldAng(e),r:ld.rot,x:e.clientX,y:e.clientY,moved:false,hit:b?+b.dataset.i:null};
+  try{ld.el.setPointerCapture(e.pointerId);}catch(_){}
+  ld.el.addEventListener('pointermove',ldMove);ld.el.addEventListener('pointerup',ldUp);ld.el.addEventListener('pointercancel',ldUp);}
+function ldMove(e){const D=ld&&ld.drag;if(!D)return;let da=ldAng(e)-D.a;da=((da+540)%360)-180;
+  if(!D.moved&&Math.hypot(e.clientX-D.x,e.clientY-D.y)>6)D.moved=true;if(!D.moved)return;
+  ld.rot=Math.max(-.45,Math.min(ld.it.length-.55,D.r-da/LD_STEP));ldPos();}
+function ldUp(){const D=ld&&ld.drag;if(!D)return;ld.el.removeEventListener('pointermove',ldMove);ld.el.removeEventListener('pointerup',ldUp);ld.el.removeEventListener('pointercancel',ldUp);
+  ld.drag=null;ldSpin(D.moved?Math.round(ld.rot):(D.hit!=null?D.hit:Math.round(ld.rot)));}
+function ldWheel(e){if(!ld)return;e.preventDefault();const t=Date.now();if(t-(ld.wt||0)<140)return;ld.wt=t;ldSpin(Math.round(ld.rot)+(e.deltaY+e.deltaX>0?1:-1));}
+function ldSpin(i){if(!ld)return;i=Math.max(0,Math.min(ld.it.length-1,i));const r0=ld.rot,t0=performance.now(),T=Math.min(320,120+Math.abs(i-r0)*60);cancelAnimationFrame(ld.anim);
+  const step=t=>{if(!ld)return;const f=Math.min(1,(t-t0)/T),k=1-Math.pow(1-f,3);ld.rot=r0+(i-r0)*k;ldPos();if(f<1)ld.anim=requestAnimationFrame(step);else ldPick(ld.it[i][0]);};
+  ld.anim=requestAnimationFrame(step);}
+function ldPick(k){if(k===ldCur())return;try{simLayer(k);}catch(e){}try{haptic(4);}catch(e){}}
 function ldExtra(b){const k=b.dataset.k;try{if(k==='xstn')toggleStations();else ovToggle(k);}catch(e){}
   const v=k==='xstn'?!!(typeof showStations!=='undefined'&&showStations):!!ovOn[k];b.classList.toggle('on',v);b.setAttribute('aria-checked',String(v));try{haptic(3);}catch(e){}}
-function ldClose(quiet){const el=document.getElementById('ldial');removeEventListener('resize',ldRender);ld=null;document.body.classList.remove('ld-open');
+function ldClose(quiet){const el=document.getElementById('ldial');removeEventListener('resize',ldRender);if(ld)cancelAnimationFrame(ld.anim);ld=null;document.body.classList.remove('ld-open');
   if(el){if(quiet)el.remove();else{el.classList.remove('on');setTimeout(()=>el.remove(),180);}}}
 function simExtraTog(k){try{if(k==='xstn')toggleStations();else ovToggle(k);}catch(e){}simExtras(true);}
 // ── small pictures of the maps (same data, same colours) ──
@@ -21415,7 +21481,7 @@ function simNsBoard(){const n=Math.max(0,Math.min(T-1,nowIdx)),a=_simNsPast?Math
 function simStandTxt(){try{const g=(window.__dataLj&&window.__dataLj.lj&&window.__dataLj.lj.generated)||(typeof vaMan!=='undefined'&&vaMan&&vaMan.generated)||M.generated||null;if(!g)return '';const d=new Date(/Z$|[+-]\d\d:?\d\d$/.test(g)?g:g+'Z');if(isNaN(d))return '';
   return '<br>Wettermodell gerechnet '+d.toLocaleString('de-CH',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})+(_simNsPast?' · Modellwerte (die Messstationen auf der Karte zeigen das Gemessene)':' · Prognose, nicht gemessen');}catch(e){return '';}}
 // folded sections of the home screen: closed at the start, open per tap
-const _shOpen={areas:false,board:false};
+const _shOpen={areas:true,board:false};
 function simFold(k){_shOpen[k]=!_shOpen[k];const sec=document.querySelector('.sh-fold[data-f="'+k+'"]'),body=document.getElementById(k==='areas'?'shRows':'shBoard');
   if(sec)sec.classList.toggle('open',_shOpen[k]);if(body)body.hidden=!_shOpen[k];try{haptic(3);}catch(e){}}
 function simNsBoardRender(){const el=document.getElementById('shBoard');if(el)el.innerHTML=simNsBoard();}
@@ -24610,7 +24676,7 @@ function reportPopupHTML(r){
       +(cm!=null&&!what?('<span class="rpop-chip dep" style="--cc:'+col+'">'+cm+' cm</span>'):'')
       +other+stars
     +'</div>'
-    +(r.caption?('<p class="rpop-cap">'+escapeHtml(r.caption)+'</p>'):'')
+    +(r.caption?('<p class="rpop-cap">'+capHtml(r.caption,r.condition_data)+'</p>'):'')
     +'<button class="rpop-cta" onclick="feedOpenAt(\''+r.id+'\')">Details ansehen \u2192</button>'
     +'</div></div>';}
 // A drawn snow map is about the SNOW, so its marker shows the dominant snow
@@ -26901,6 +26967,7 @@ async function qsPost(){if(!qs||qs.busy||!qs.ll)return;
     if(Q&&Q.snow&&qv!=null)cd.snow=Q.snow[qv];
     if(qs.tracks&&t.depth){cd.tracks=qs.tracks;cd.measurement+=' · '+lbOf(TRK_TRACKS,qs.tracks);}
     const tour=tourPickTake();if(tour)cd.tour=tour;
+    if(qs.extra)Object.assign(cd,qs.extra);
     // what feeds the reported-powder model (thin cover says nothing about the surface)
     if(t.q!=null){cd.quick=true;cd.powderQuality=(qv!=null&&Q.q)?Q.q[qv]:t.q;cd.powderAmountCm=cm;cd.powder=t.k==='pulver'&&cd.snow==='pulver';}
     const cmt=(qs.comment||'').trim().slice(0,1000);
@@ -26940,9 +27007,12 @@ function qdOpen(){
   el=document.createElement('div');el.id='qdial';el.className='qd';el.setAttribute('role','dialog');el.setAttribute('aria-label','Schnellmeldung');
   el.innerHTML='<div class="qd-bg"></div>'
     +'<div class="qd-top" id="qdTop"><div class="qd-row">'
-    +'<button type="button" class="qd-loc" onclick="qdGps()" aria-label="Ort: mein Standort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="qdLoc"></span><i>⌖</i></button>'
-    +'<button type="button" class="qd-more" onclick="qdMore()">Mehr<small>Zeit, Ort, Foto</small></button>'
+    +'<button type="button" class="qd-act" onclick="qdGps()" aria-label="Fadenkreuz auf meinen Standort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Standort</span></button>'
+    +'<button type="button" class="qd-act qd-dg" onclick="qdDanger(this)" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg><span>Gefahr</span></button>'
+    +'<button type="button" class="qd-act qd-pp" onclick="npOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.2 6.8v.1"/></svg><span>Post</span></button>'
     +'<button type="button" class="qd-x" onclick="qdClose()" aria-label="Schliessen">×</button></div>'
+    +'<div class="qd-dgm" id="qdDgm" hidden role="menu"><button type="button" role="menuitem" onclick="qdToObs(\'avalanche\')">Lawine</button><button type="button" role="menuitem" onclick="qdToObs(\'whumpf\')">Wumm / Risse</button><button type="button" role="menuitem" onclick="qdToObs(null)">Anderes Gefahrenzeichen</button></div>'
+    +'<div class="qd-where" id="qdLoc"></div>'
     +'<div class="qd-title"><b id="qdT"></b><span id="qdV"></span><small id="qdHint"></small></div></div>'
     +'<div class="qd-cross" id="qdCross" aria-hidden="true"><svg viewBox="0 0 46 46" fill="none" stroke="#15202E" stroke-width="2.4" stroke-linecap="round"><circle cx="23" cy="23" r="9"/><path d="M23 2v11M23 33v11M2 23h11M33 23h11"/><circle cx="23" cy="23" r="1.6" fill="#E5484D" stroke="none"/></svg></div>'
     +'<svg class="qd-svg" id="qdSvg" aria-hidden="true"></svg><div id="qdItems"></div>'
@@ -27100,16 +27170,82 @@ async function qdPost(){if(!qd||qd.busy)return;qd.busy=true;const ok=document.ge
   try{await qsPost();}catch(e){}
   if(!qs||qs.posted){qdClose();return;}
   qs=null;if(qd){qd.busy=false;if(ok){ok.disabled=false;ok.classList.remove('busy');}}}
-// «Mehr»: the full report, filled with what the dial has
-function qdMore(){if(!qd)return;const st=qd,it=QD_T[qdIdx()],wm=(qd.day||qd.hm!=null)?qdWhenMs():null;qdClose();
-  try{qsOpen();}catch(e){return;}
-  setTimeout(()=>{if(!qs)return;try{if(st.src==='gps')qsPlace(st.ll[0],st.ll[1],st.acc);
-    if(wm){const w=document.getElementById('qsWhen');if(w){w.value=qsLocalIso(new Date(wm));w.hidden=false;try{qsWhenSync();}catch(_){}}}
-    qsPick(it.i);if(it.t.depth)qsDepth(st.cm);
-    if(st.qualSet[it.t.k])qsQualSet(st.qualF[it.t.k]!=null?st.qualF[it.t.k]:st.qual[it.t.k]);}catch(e){}},60);
-  // the wheel only scrolls once the sheet is laid out: pick again then, so a
-  // scroll clamped during the opening animation does not leave a neighbour
-  setTimeout(()=>{if(qs&&qs.type!==it.i){const w=document.getElementById('qsWheel');if(w)w.scrollTo({top:it.i*QS_ROW});qs.type=it.i;qsSync();}},500);}
+// «Gefahr»: avalanche or danger sign -> the full observation, at the crosshair
+function qdDanger(b){const m=document.getElementById('qdDgm');if(!m)return;m.hidden=!m.hidden;if(b)b.classList.toggle('on',!m.hidden);try{haptic(3);}catch(e){}try{qdPlaceTop();}catch(e){}}
+let _obsPendLL=null;
+function qdToObs(type){if(!qd)return;const ll=qd.ll.slice();qdClose();_obsPendLL=ll;
+  try{obsOpen();if(type)obsStart(type);}catch(e){}}
+// «Post»: a post editor like the photo apps -- photos (add, remove, order),
+// a caption with #hashtags and @people, and the snow from the dial as a tag
+const NP_TAGS=['pulver','powder','firn','sulz','skitour','freeride','splitboard','neuschnee','bruchharsch','lawinengefahr','sonnenaufgang','gipfel','wald','spuren','frühling'];
+let np=null;
+function npOpen(){if(!qd)return;const it=QD_T[qdIdx()];
+  np={type:it.i,cm:qd.cm,ll:qd.ll.slice(),acc:qd.acc,src:qd.src,whenMs:(qd.day||qd.hm!=null)?qdWhenMs():null,qual:Object.assign({},qd.qual),qualSet:Object.assign({},qd.qualSet),model:qd.model,photos:[],text:'',ment:{},busy:false};
+  qdClose();
+  let el=document.getElementById('npSheet');if(el)el.remove();
+  el=document.createElement('div');el.id='npSheet';el.className='np';el.setAttribute('role','dialog');el.setAttribute('aria-label','Neuer Post');
+  el.innerHTML='<div class="np-hd"><button type="button" class="np-x" onclick="npClose()" aria-label="Verwerfen">×</button><b>Neuer Post</b><button type="button" class="np-go" id="npGo" onclick="npPost()">Teilen</button></div>'
+    +'<div class="np-body"><div class="np-media" id="npMedia"></div>'
+    +'<div class="np-snow" id="npSnow"></div>'
+    +'<div class="np-cap"><textarea id="npText" rows="4" maxlength="1000" placeholder="Schreib etwas … #pulver @freund" oninput="npInput()" onkeyup="npInput()" onclick="npInput()"></textarea><div class="np-cnt" id="npCnt">0 / 1000</div></div>'
+    +'<div class="np-sug" id="npSug"></div><div class="np-tags" id="npTags"></div></div>'
+    +'<input type="file" id="npFile" accept="image/*" multiple hidden onchange="npPhoto(this)">';
+  document.body.appendChild(el);document.body.classList.add('np-open');
+  npMedia();npSnow();npInput();requestAnimationFrame(()=>el.classList.add('on'));try{haptic(5);}catch(e){}}
+function npClose(force){if(!np)return;if(!force&&(np.photos.length||np.text.trim())&&!confirm('Post verwerfen?'))return;
+  np.photos.forEach(f=>{try{if(f._u)URL.revokeObjectURL(f._u);}catch(e){}});np=null;document.body.classList.remove('np-open');
+  const el=document.getElementById('npSheet');if(el){el.classList.remove('on');setTimeout(()=>el.remove(),200);}}
+function npSnow(){const el=document.getElementById('npSnow');if(!el||!np)return;const t=QS_TYPES[np.type],Q=QS_QUAL[t.k],qv=Q&&np.qualSet[t.k]?Q.l[np.qual[t.k]]:null;
+  let d={};try{d=obsDEM(np.ll[0],np.ll[1]);}catch(e){}let pk=null;try{pk=nearestPeak(np.ll[0],np.ll[1]);}catch(e){}
+  const ms=np.whenMs||Date.now(),ago=Date.now()-ms,dt=new Date(ms),hh=String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0');
+  el.innerHTML='<span class="np-sn">'+qsIc(t.k,t.c)+'<b>'+escapeHtml(t.l)+'</b>'+(t.depth?'<em>'+escapeHtml(qsCmText(np.cm))+'</em>':'')+(qv?'<em>'+escapeHtml(qv)+'</em>':'')+'</span>'
+    +'<span class="np-pl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'
+    +escapeHtml([pk||'',d.elev!=null?d.elev+' m':'',d.aspect||'',ago<10*6e4?'jetzt':(dt.toDateString()===new Date().toDateString()?'heute ':WD()[dt.getDay()]+' '+dt.getDate()+'. ')+hh].filter(Boolean).join(' · '))+'</span>';}
+function npMedia(){const el=document.getElementById('npMedia');if(!el||!np)return;
+  const add='<button type="button" class="np-add'+(np.photos.length?'':' big')+'" onclick="document.getElementById(\'npFile\').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.5"/></svg><span>'+(np.photos.length?'Mehr':'Fotos hinzufügen')+'</span>'+(np.photos.length?'':'<small>bis zu 6 · das erste ist das Titelbild</small>')+'</button>';
+  el.innerHTML=np.photos.map((f,i)=>{if(!f._u)f._u=URL.createObjectURL(f);const n=np.photos.length;
+    return '<div class="np-ph'+(i===0?' cover':'')+'" style="background-image:url(\''+f._u+'\')">'+(i===0?'<em>Titelbild</em>':'')
+      +'<button type="button" class="np-del" onclick="npDel('+i+')" aria-label="Foto entfernen">×</button>'
+      +'<span class="np-mv">'+(i>0?'<button type="button" onclick="npMove('+i+',-1)" aria-label="Nach vorne">‹</button>':'')+(i<n-1?'<button type="button" onclick="npMove('+i+',1)" aria-label="Nach hinten">›</button>':'')+'</span></div>';}).join('')+(np.photos.length<6?add:'');}
+function npPhoto(inp){if(!np||!inp.files)return;[...inp.files].forEach(f=>{if(np.photos.length<6&&/^image\//.test(f.type||'image/'))np.photos.push(f);});inp.value='';npMedia();try{haptic(4);}catch(e){}}
+function npDel(i){if(!np)return;const f=np.photos.splice(i,1)[0];try{if(f&&f._u)URL.revokeObjectURL(f._u);}catch(e){}npMedia();try{haptic(3);}catch(e){}}
+function npMove(i,d){if(!np)return;const j=i+d;if(j<0||j>=np.photos.length)return;const a=np.photos;[a[i],a[j]]=[a[j],a[i]];npMedia();try{const c=document.getElementById('npMedia').children[j];if(c)c.scrollIntoView({inline:'nearest',block:'nearest'});}catch(e){}try{haptic(2);}catch(e){}}
+// the word under the cursor: «#pu» or «@an» opens suggestions
+function npTok(){const t=document.getElementById('npText');if(!t)return null;const v=t.value,c=t.selectionStart||v.length,m=/(^|\s)([#@])([\wÀ-ž.-]*)$/.exec(v.slice(0,c));return m?{k:m[2],q:m[3],s:c-m[3].length-1,e:c}:null;}
+let _npUT=0;
+function npInput(){if(!np)return;const t=document.getElementById('npText');np.text=t.value;const c=document.getElementById('npCnt');if(c)c.textContent=np.text.length+' / 1000';
+  t.style.height='auto';t.style.height=Math.min(260,Math.max(96,t.scrollHeight))+'px';
+  const tok=npTok(),sg=document.getElementById('npSug');
+  if(tok&&tok.k==='#'){const q=tok.q.toLowerCase(),L=NP_TAGS.filter(x=>x.startsWith(q)&&x!==q).slice(0,8);if(q&&!L.includes(q))L.push(q);
+    sg.innerHTML=L.map(x=>'<button type="button" onclick="npIns(\'#\',\''+jsArg(x)+'\')">#'+escapeHtml(x)+'</button>').join('');}
+  else if(tok&&tok.k==='@'){clearTimeout(_npUT);if(!tok.q){sg.innerHTML='<span class="np-hint">Namen tippen …</span>';}else _npUT=setTimeout(()=>npUsers(tok.q),220);}
+  else sg.innerHTML=NP_TAGS.slice(0,8).map(x=>'<button type="button" class="soft" onclick="npAdd(\'#'+jsArg(x)+'\')">#'+escapeHtml(x)+'</button>').join('');
+  npTagsRender();}
+async function npUsers(q){const sg=document.getElementById('npSug');if(!sg||!np)return;
+  if(!sb){sg.innerHTML='<span class="np-hint">Offline – keine Suche</span>';return;}
+  try{const{data}=await sb.from('profiles').select('id,username,avatar_url').ilike('username',q.replace(/[%_]/g,'')+'%').limit(6);
+    const tok=npTok();if(!tok||tok.k!=='@'||!np)return;
+    sg.innerHTML=(data||[]).filter(u=>u.username).map(u=>'<button type="button" class="np-u" onclick="npMention(\''+jsArg(u.id)+'\',\''+jsArg(u.username)+'\')"><i'+(u.avatar_url?' style="background-image:'+cssUrl(u.avatar_url)+'"':'')+'>'+(u.avatar_url?'':escapeHtml(u.username.slice(0,1).toUpperCase()))+'</i>@'+escapeHtml(u.username)+'</button>').join('')||'<span class="np-hint">Niemand gefunden</span>';}
+  catch(e){sg.innerHTML='';}}
+function npIns(k,w){const t=document.getElementById('npText'),tok=npTok();if(!t||!tok)return;const v=t.value,ins=k+w+' ';
+  t.value=v.slice(0,tok.s)+ins+v.slice(tok.e);const c=tok.s+ins.length;t.focus();try{t.setSelectionRange(c,c);}catch(e){}npInput();try{haptic(2);}catch(e){}}
+function npMention(id,u){if(!np)return;np.ment[u.toLowerCase()]={id,u};npIns('@',u);}
+function npAdd(x){const t=document.getElementById('npText');if(!t)return;const v=t.value;t.value=v+(v&&!/\s$/.test(v)?' ':'')+x+' ';t.focus();try{t.setSelectionRange(t.value.length,t.value.length);}catch(e){}npInput();}
+function npParse(){const txt=np?np.text:'',tags=[...new Set((txt.match(/#[\wÀ-ž-]+/g)||[]).map(x=>x.slice(1).toLowerCase()))].slice(0,20);
+  const ment=[...new Set((txt.match(/@[\wÀ-ž.-]+/g)||[]).map(x=>x.slice(1).toLowerCase()))].map(u=>np.ment[u]).filter(Boolean).slice(0,20);return{tags,ment};}
+function npTagsRender(){const el=document.getElementById('npTags');if(!el||!np)return;const{tags,ment}=npParse();
+  el.innerHTML=(tags.length||ment.length)?tags.map(x=>'<span class="np-t">#'+escapeHtml(x)+'</span>').join('')+ment.map(m=>'<span class="np-t np-tu">@'+escapeHtml(m.u)+'</span>').join(''):'';}
+async function npPost(){if(!np||np.busy)return;np.busy=true;const go=document.getElementById('npGo');if(go){go.disabled=true;go.textContent='Teilt…';}
+  const{tags,ment}=npParse(),extra={};if(tags.length)extra.tags=tags;if(ment.length)extra.mentions=ment;
+  qs={type:np.type,cm:np.cm,ll:np.ll.slice(),acc:np.acc,moved:false,noGps:np.src!=='gps',photos:np.photos.slice(),comment:np.text,busy:false,tracks:null,whenMs:np.whenMs,
+      qual:Object.assign({},np.qual),qualSet:Object.assign({},np.qualSet),model:np.model,extra};
+  try{await qsPost();}catch(e){}
+  if(!qs||qs.posted){npClose(true);return;}
+  qs=null;if(np){np.busy=false;if(go){go.disabled=false;go.textContent='Teilen';}}}
+// a caption with its #hashtags and @people marked (people open their profile)
+function capHtml(txt,cd){const M_={};try{((cd&&cd.mentions)||[]).forEach(m=>{if(m&&m.u)M_[String(m.u).toLowerCase()]=m;});}catch(e){}
+  return escapeHtml(txt||'').replace(/(^|\s)#([\wÀ-ž-]+)/g,'$1<span class="cap-tag">#$2</span>').replace(/(^|\s)@([\wÀ-ž.-]+)/g,(a,sp,u)=>{const m=M_[u.toLowerCase()];
+    return sp+(m?'<a class="cap-at" href="#" onclick="event.preventDefault();event.stopPropagation();viewUser(\''+jsArg(m.id)+'\',\''+jsArg(m.u)+'\')">@'+u+'</a>':'<span class="cap-at">@'+u+'</span>');});}
 // ── Bestes Pulver in deiner Nähe ─────────────────────────────────────────
 // The three tours within 30 km (of you once the position is known, else of
 // the map centre) with the most powder on the descent, from the same
@@ -29046,7 +29182,7 @@ async function drawPublish(barBtn,barCap){
   btn.disabled=false;btn.textContent=fromBar?'Posten':'Veröffentlichen';
 }
 function obsStart(type){obsState=obsNewState(type);obsOpenCards=new Set();
-  if(obsDeviceFix){obsApplyLoc(obsDeviceFix.lat,obsDeviceFix.lon,'device');}
+  if(_obsPendLL){obsApplyLoc(_obsPendLL[0],_obsPendLL[1],'map');_obsPendLL=null;}else if(obsDeviceFix){obsApplyLoc(obsDeviceFix.lat,obsDeviceFix.lon,'device');}
   obsState.observedAt=new Date();
   document.getElementById('obsNav').style.display='';obsRender();haptic(8);}
 function obsClose(){if(obsState&&(obsState.media.length||obsState.comment)){if(!confirm('Meldung verwerfen?'))return;}
@@ -30314,7 +30450,7 @@ function feedVisual(r,col){
       +'<button class="fc-nav next" aria-label="Weiter" onclick="event.stopPropagation();fcStep(\''+id+'\',1)">›</button></div>';}
   if(photo)return '<div class="feed-card-visual" onclick="feedImgTap(\''+r.id+'\',event,0)"><img src="'+shown(photo)+'" alt="" loading="lazy" decoding="async"/></div>';
   if(drawn)return '';
-  if(r.caption)return '<div class="feed-tx" style="background:linear-gradient(150deg,'+col+'14,rgba(255,255,255,0) 75%)"><span class="feed-tx-bar" style="background:'+col+'"></span>'+escapeHtml(r.caption)+'</div>';
+  if(r.caption)return '<div class="feed-tx" style="background:linear-gradient(150deg,'+col+'14,rgba(255,255,255,0) 75%)"><span class="feed-tx-bar" style="background:'+col+'"></span>'+capHtml(r.caption,r.condition_data)+'</div>';
   return '';
 }
 function feedWireCarousels(){document.querySelectorAll('.fc-carousel').forEach(c=>{if(c._w)return;c._w=1;
@@ -30819,7 +30955,7 @@ function feedRender(){
       <div class="feed-card-body">
         ${(r.condition_data&&r.condition_data.tour)?`<button type="button" class="fc-tour" onclick="event.stopPropagation();tourOpenById('${escapeHtml(String(r.condition_data.tour.id))}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l6-10 4 6 2-3 4 7z"/></svg>${escapeHtml(r.condition_data.tour.name||'Tour')}<i>›</i></button>`:''}
         ${(r.condition_data&&r.condition_data.title)?`<div class="feed-card-title">${escapeHtml(r.condition_data.title)}</div>`:''}
-        ${r.img&&r.caption?`<div class="feed-card-caption">${escapeHtml(r.caption)}</div>`:''}
+        ${r.img&&r.caption?`<div class="feed-card-caption">${capHtml(r.caption,r.condition_data)}</div>`:''}
       </div>
       <div class="feed-card-read">
         ${feedFactsHTML(r)||((r.condition_data&&r.condition_data.zones&&r.condition_data.zones.length)?rptVizHTML(r.condition_data.zones,36):
