@@ -7586,6 +7586,13 @@ body.ui-simple .tsh-rec{display:none!important}
 .qd-loc i{font-style:normal;font-size:16px;color:#1259B8}
 .qd-act{flex:1;min-width:0;height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:999px;background:#fff;color:#15202E;font:750 13.5px/1 var(--font-d,inherit);cursor:pointer;box-shadow:0 1px 4px rgba(20,32,46,.12)}
 .qd-act svg{width:19px;height:19px;flex:none;color:#1259B8}.qd-dg svg{color:#E5484D}.qd-pp{background:#15202E;color:#fff}.qd-pp svg{color:#fff}
+#sunDays{display:none}
+body.sun-mode #sunDays{display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px}
+body.sun-mode #btmMain,body.sun-mode #tlChipsW,body.sun-mode #tlMini,body.sun-mode #tlFold{display:none!important}
+#sunDays .sd-l{display:flex;align-items:center;gap:6px;font:800 13px var(--font-d,inherit);color:#15202E}#sunDays .sd-l svg{width:17px;height:17px;color:#F59E0B}
+#sunDays .sd-b{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#sunDays .sd-b button{height:40px;border:0;border-radius:12px;background:rgba(20,32,46,.06);color:#15202E;font:750 13.5px var(--font-d,inherit);cursor:pointer}
+#sunDays .sd-b button.on{background:#F59E0B;color:#fff;box-shadow:0 2px 8px rgba(245,158,11,.35)}#sunDays .sd-b button:disabled{opacity:.35}
 .np{position:fixed;inset:0;z-index:9450;background:var(--md-surface,#F8F9FC);display:flex;flex-direction:column;transform:translateY(16px);opacity:0;transition:opacity .18s,transform .18s}
 .np.on{transform:none;opacity:1}
 .np-hd{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;border-bottom:1px solid rgba(20,32,46,.08);background:var(--card,#fff)}
@@ -7617,6 +7624,18 @@ body.ui-simple .tsh-rec{display:none!important}
 .np-tags{display:flex;flex-wrap:wrap;gap:6px}.np-t{padding:5px 10px;border-radius:999px;background:#EAF1FB;color:#1259B8;font:700 12px var(--font-d,inherit)}.np-tu{background:#F1ECFB;color:#6D28D9}
 .cap-tag{color:#1259B8;font-weight:700}.cap-at{color:#6D28D9;font-weight:700;text-decoration:none}
 body.np-open #tabBar{visibility:hidden}
+.qd-cf{position:absolute;inset:0;z-index:6;pointer-events:auto;background:rgba(15,23,42,.28);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .16s}
+.qd-cf.on{opacity:1}
+.qd-cf-in{width:100%;max-width:440px;box-sizing:border-box;margin:0 10px calc(env(safe-area-inset-bottom,0px) + 12px);padding:18px 18px 14px;border-radius:24px;background:#fff;box-shadow:0 18px 40px rgba(15,23,42,.3);display:flex;flex-direction:column;gap:10px;transform:translateY(14px);transition:transform .18s}
+.qd-cf.on .qd-cf-in{transform:none}
+.qd-cf-h{font:800 18px var(--font-d,inherit);color:#0F172A}
+.qd-cf-s{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:#F3F6FA}.qd-cf-s .qs-ic{width:44px;height:44px;flex:none}
+.qd-cf-s span{display:flex;flex-direction:column;gap:2px}.qd-cf-s b{font:800 16px var(--font-d,inherit);color:#0F172A}.qd-cf-s small{font:600 13px var(--font-d,inherit);color:#475569}
+.qd-cf-r{display:flex;align-items:center;gap:8px;font:600 13.5px var(--font-d,inherit);color:#334155;padding:0 4px}.qd-cf-r svg{width:17px;height:17px;flex:none;color:#1259B8}
+.qd-cf-ok{height:50px;border:0;border-radius:16px;background:#1259B8;color:#fff;font:800 16px var(--font-d,inherit);cursor:pointer;margin-top:4px;box-shadow:0 6px 16px rgba(18,89,184,.35)}.qd-cf-ok:disabled{opacity:.6}
+.qd-cf-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qd-cf-2 button{height:44px;border:0;border-radius:14px;background:#EEF3FA;color:#1259B8;font:750 14.5px var(--font-d,inherit);cursor:pointer}
+.qd-cf-2 .qd-cf-no{background:#FDECEC;color:#B4232A}
 .qd-dgm{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:auto;max-width:440px}.qd-dgm[hidden]{display:none}
 .qd-dgm button{height:36px;padding:0 13px;border:0;border-radius:999px;background:#FDECEC;color:#B4232A;font:750 12.5px/1 var(--font-d,inherit);cursor:pointer;box-shadow:0 1px 4px rgba(20,32,46,.12)}
 .qd-where{font:650 12px/1.2 var(--font-d,inherit);color:#4A5A6E;max-width:440px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
@@ -8745,6 +8764,21 @@ html.cap-ios body:not(.nav-screen):not(.trk-open):not(.wcv-open):not(.rp-open) #
 .pt-rep svg{width:16px;height:16px}
 /* «+» alone (aria-label says Melden): the value keeps the room */
 .pt-rep{width:38px;height:38px;padding:0!important;justify-content:center;margin-left:4px}.pt-rep svg{width:19px;height:19px}
+/* the point card, modern: frosted card, square swatch, actions on the right, × in the corner */
+.pt-chip.pm{border-radius:22px;padding:8px 8px 8px 8px;gap:8px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
+  box-shadow:0 14px 34px rgba(15,23,42,.22),0 2px 6px rgba(15,23,42,.08),0 0 0 1px rgba(15,23,42,.06)}
+.pt-chip.pm::after{background:rgba(255,255,255,.9);border-radius:2px}
+.pt-chip.pm .pt-v.pt2{padding:0 4px 0 0!important;gap:11px;border-radius:14px}
+.pt-chip.pm .pt-sw{width:46px;height:46px;border-radius:15px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 0 -14px 20px rgba(0,0,0,.08)}
+.pt-chip.pm .pt-sw svg{width:22px!important;height:22px!important}
+.pt-chip.pm .pt-tx b{font:800 17px/1.1 var(--font-d,inherit)!important;letter-spacing:-.01em;color:#0F172A}
+.pt-chip.pm .pt-tx small{font:600 12px/1.3 var(--font-d,inherit)!important;color:#64748B}
+.pt-chip.pm .pt-p2{margin-top:2px}
+.pt-chip.pm .pm-acts{display:flex;gap:6px;padding-left:8px;border-left:1px solid rgba(15,23,42,.08)}
+.pt-chip.pm .pt-rep{width:40px;height:40px;margin:0;border-radius:14px!important;background:#1259B8!important;color:#fff!important;box-shadow:0 4px 10px rgba(18,89,184,.3)}
+.pt-chip.pm .pt-more{width:40px;height:40px;border-radius:14px!important;background:#EEF3FA!important;color:#1259B8!important}
+.pt-chip.pm .pt-x{position:absolute;right:-8px;top:-8px;width:24px;height:24px;border-radius:50%;background:#fff!important;color:#475569!important;font:500 16px/24px inherit;
+  box-shadow:0 2px 6px rgba(15,23,42,.2);z-index:2;padding:0}
 .pt-v>b{max-width:min(46vw,220px)}
 /* quick report: the model's suggestion -- an M3 outlined card with one tonal action */
 .qs-model{display:flex;align-items:center;gap:10px;margin:-2px 0 12px;padding:10px 10px 10px 12px;border-radius:16px;
@@ -9228,6 +9262,7 @@ body.desk .fc-wrap:has(.fc-nav) .fc-nav{display:flex}
   <button type="button" id="tlFold" onclick="tlFoldToggle()" aria-label="Zeitleiste einklappen" title="Zeitleiste ein-/ausklappen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
   <button type="button" id="tlMini" onclick="tlPresetsToggle(event,null,'tlMini')" aria-label="Zeitraum wählen oder Zeitleiste öffnen" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b id="tlMiniT">Zeit</b><svg class="up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
   <div id="tlChipsW"><div id="tlChips" role="toolbar" aria-label="Zeitpunkt wählen"></div><button type="button" id="tlChipsOpen" onclick="tlFoldToggle(false)" aria-label="Zeitleiste aufklappen" title="Zeitleiste aufklappen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button></div>
+  <div id="sunDays"></div>
   <div id="btmMain">
     <div id="tlDetail">
       <button class="tl-corner tl-corner-l tl-play" id="tlPlayBtn" hidden onclick="tlPlayToggle()" aria-label="Animation abspielen"><svg viewBox="0 0 24 24"><path class="pl" d="M8 5.5v13l11-6.5z"/><path class="pa" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
@@ -17612,6 +17647,73 @@ function renderRadiation(){const doy=bandDoy();
     if(layer=="radsun"){const cc=rad2cube[p];let s=0;for(let t=a;t<b;t++)s+=sunv(t,cc);const sf=Math.max(0,Math.min(1,s/(0.42*win)));val*=(0.2+0.8*sf);}
     const o=p*4;if(val<vmax*0.02){d[o+3]=0;continue;}const c=radColor(val/vmax);d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=205;}
   rcx.putImageData(img,0,0);radOverlay.setUrl(rcv.toDataURL());}
+// ── Sonnenstunden: per day, with the terrain's own shadows ─────────────────
+// Each map tile reads the terrain (terrarium DEM) of its area: slope and the
+// horizon in 16 directions. For every half hour of the chosen day the sun's
+// position says whether a spot is lit (sun above the horizon, slope facing
+// it); the weather's sunshine fraction of that hour (cloud) weighs it. The
+// sum is the hours of sun at that spot. Day = today and the next 3 days.
+let sunDay=0,sunTiles=null;const SUN_N=128,SUN_K=16,_sunTer=new Map(),_sunHrs=new Map();
+function sunDayStart(d){const x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()+d);return x.getTime();}
+function sunDayHours(d){const t0=sunDayStart(d),t1=t0+864e5,L_=[];for(let t=0;t<T;t++){const ms=Date.parse(M.times[t]+'Z');if(ms>=t0&&ms<t1)L_.push([t,ms]);}return L_;}
+function sunDayOk(d){return sunDayHours(d).length>=20;}
+function sunDayLbl(d){const x=new Date(sunDayStart(d));return d===0?'Heute':d===1?'Morgen':WD()[x.getDay()]+' '+x.getDate()+'.';}
+// terrain of one terrarium tile: elevation at SUN_N x SUN_N, normal, horizon per direction
+async function sunTerrain(key){if(_sunTer.has(key)){const v=_sunTer.get(key);_sunTer.delete(key);_sunTer.set(key,v);return v;}
+  const rgba=await vaTerrBytes(key),[tz,tx,ty]=key.split('/').map(Number),N=SUN_N,E=new Float32Array(N*N),f=256/N;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0;for(let j=0;j<f;j++)for(let i=0;i<f;i++){const o=((y*f+j)*256+x*f+i)*4;s+=rgba[o]*256+rgba[o+1]+rgba[o+2]/256-32768;}E[y*N+x]=Math.max(-50,s/(f*f));}
+  const n2=Math.pow(2,tz),latC=Math.atan(Math.sinh(Math.PI*(1-2*(ty+.5)/n2)))*180/Math.PI,pm=40075016*Math.cos(latC*Math.PI/180)/n2/N;
+  const NX=new Float32Array(N*N),NY=new Float32Array(N*N),NZ=new Float32Array(N*N),HOR=new Uint8Array(SUN_K*N*N);
+  const e=(x,y)=>E[Math.max(0,Math.min(N-1,y))*N+Math.max(0,Math.min(N-1,x))];
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const gx=(e(x+1,y)-e(x-1,y))/(2*pm),gy=(e(x,y-1)-e(x,y+1))/(2*pm),l=Math.hypot(gx,gy,1),p=y*N+x;NX[p]=-gx/l;NY[p]=-gy/l;NZ[p]=1/l;}
+  const ST=[1,2,3,4,6,8,11,15,20,27,36,48,64];
+  for(let k=0;k<SUN_K;k++){const az=k*2*Math.PI/SUN_K,dx=Math.sin(az),dy=-Math.cos(az);
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){const e0=E[y*N+x];let mx=0;
+      for(const d of ST){const X=Math.round(x+dx*d),Y=Math.round(y+dy*d);if(X<0||Y<0||X>=N||Y>=N)break;const t=(E[Y*N+X]-e0)/(d*pm);if(t>mx)mx=t;}
+      HOR[k*N*N+y*N+x]=Math.min(255,Math.round(Math.atan(mx)*180/Math.PI*2.8));}}
+  const lat=new Float32Array(N),lon=new Float32Array(N);
+  for(let y=0;y<N;y++)lat[y]=Math.atan(Math.sinh(Math.PI*(1-2*(ty+(y+.5)/N)/n2)))*180/Math.PI;
+  for(let x=0;x<N;x++)lon[x]=(tx+(x+.5)/N)/n2*360-180;
+  const v={E,NX,NY,NZ,HOR,lat,lon,latC};_sunTer.set(key,v);while(_sunTer.size>36)_sunTer.delete(_sunTer.keys().next().value);return v;}
+// hours of sun on day d for every cell of one terrain tile
+async function sunHours(key,d){const hk=key+'|'+d;if(_sunHrs.has(hk))return _sunHrs.get(hk);
+  const G=await sunTerrain(key),N=SUN_N,Hh=new Float32Array(N*N).fill(-1),hrs=sunDayHours(d);
+  // the weather cell of every terrain cell (outside the model: none)
+  const cell=new Int32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const la=G.lat[y],lo=G.lon[x];
+    const cx2=Math.round((lo-loMin)/(loMax-loMin)*(W-1)),cy2=Math.round((laMax-la)/(laMax-laMin)*(H-1));
+    cell[y*N+x]=(cx2<0||cy2<0||cx2>=W||cy2>=H)?-1:cy2*W+cx2;}
+  for(let i=0;i<N*N;i++)if(cell[i]>=0)Hh[i]=0;
+  const la=G.latC*Math.PI/180;
+  for(const [t,ms] of hrs){for(const off of [.25,.75]){const dt=new Date(ms+off*36e5),doy=Math.floor((dt-new Date(Date.UTC(dt.getUTCFullYear(),0,0)))/864e5);
+      const decl=23.45*Math.PI/180*Math.sin(2*Math.PI*(284+doy)/365),utcH=dt.getUTCHours()+dt.getUTCMinutes()/60;
+      const ha=((utcH+G.lon[N>>1]/15)-12)*15*Math.PI/180,sinEl=Math.sin(la)*Math.sin(decl)+Math.cos(la)*Math.cos(decl)*Math.cos(ha);
+      if(sinEl<=0.01)continue;const el=Math.asin(sinEl);
+      let az=Math.acos(Math.max(-1,Math.min(1,(Math.sin(decl)-sinEl*Math.sin(la))/(Math.cos(el)*Math.cos(la)+1e-9))));if(ha>0)az=2*Math.PI-az;
+      const sx=Math.sin(az)*Math.cos(el),sy=Math.cos(az)*Math.cos(el),sz=sinEl,elD=el*180/Math.PI*2.8;
+      const kf=az/(2*Math.PI)*SUN_K,k0=Math.floor(kf)%SUN_K,k1=(k0+1)%SUN_K,w1=kf-Math.floor(kf),o0=k0*N*N,o1=k1*N*N;
+      for(let i=0;i<N*N;i++){const c=cell[i];if(c<0)continue;const w=sunv(t,c);if(w<=0.02)continue;
+        if(G.NX[i]*sx+G.NY[i]*sy+G.NZ[i]*sz<=0)continue;
+        if(elD<=G.HOR[o0+i]*(1-w1)+G.HOR[o1+i]*w1)continue;
+        Hh[i]+=0.5*Math.min(1,w);}}}
+  _sunHrs.set(hk,Hh);while(_sunHrs.size>80)_sunHrs.delete(_sunHrs.keys().next().value);return Hh;}
+async function sunPaint(cv,c){const S=cv.width,tz=Math.min(c.z,12),f=Math.pow(2,c.z-tz),key=tz+'/'+Math.floor(c.x/f)+'/'+Math.floor(c.y/f),d=sunDay;
+  const Hh=await sunHours(key,d);if(d!==sunDay)return;const N=SUN_N,sub=N/f,ox=(c.x%f)*sub,oy=(c.y%f)*sub;
+  const g=cv.getContext('2d'),img=g.createImageData(S,S),D=img.data;
+  for(let y=0;y<S;y++){const fy=Math.max(0,Math.min(N-1.001,oy+(y+.5)/S*sub-.5)),y0=fy|0,ty_=fy-y0;
+    for(let x=0;x<S;x++){const fx=Math.max(0,Math.min(N-1.001,ox+(x+.5)/S*sub-.5)),x0=fx|0,tx_=fx-x0,i=y0*N+x0;
+      const a=Hh[i],b_=Hh[i+1],c_=Hh[i+N],d_=Hh[i+N+1];if(a<0||b_<0||c_<0||d_<0)continue;
+      const v=(a*(1-tx_)+b_*tx_)*(1-ty_)+(c_*(1-tx_)+d_*tx_)*ty_,col=sunRamp(v),o=(y*S+x)*4;D[o]=col[0];D[o+1]=col[1];D[o+2]=col[2];D[o+3]=Math.min(235,col[3]+30);}}
+  g.putImageData(img,0,0);}
+const SunTiles=L.GridLayer.extend({createTile(c,done){const t=document.createElement('canvas');t.width=t.height=256;
+  sunPaint(t,c).then(()=>done(null,t),e=>done(null,t));return t;}});
+function sunSync(){const on=layer==='sun';document.body.classList.toggle('sun-mode',on);
+  if(on){if(!sunDayOk(sunDay))sunDay=0;if(!sunTiles)sunTiles=new SunTiles({opacity:.88,zIndex:6,className:'ly-data',maxNativeZoom:14,updateWhenZooming:false,keepBuffer:1});
+    if(!map.hasLayer(sunTiles))map.addLayer(sunTiles);sunDaysRender();}
+  else if(sunTiles&&map.hasLayer(sunTiles))map.removeLayer(sunTiles);}
+function sunDaysRender(){const el=document.getElementById('sunDays');if(!el)return;
+  el.innerHTML='<span class="sd-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>Sonnenstunden</span>'
+    +'<div class="sd-b">'+[0,1,2,3].map(d=>'<button type="button"'+(d===sunDay?' class="on"':'')+(sunDayOk(d)?'':' disabled')+' onclick="sunDaySet('+d+')">'+escapeHtml(sunDayLbl(d))+'</button>').join('')+'</div>';}
+function sunDaySet(d){if(d===sunDay||!sunDayOk(d))return;sunDay=d;try{haptic(3);}catch(e){}sunDaysRender();if(sunTiles)sunTiles.redraw();try{lyInfoRender();}catch(e){}}
 // --- Quick-Powder-Reports: Demo-Punkte + Heatmap-Overlay (dunkelblau = tief & fluffy) ---
 const DEMO_QPR=[
 [46.797,9.827,55,95],[46.81,9.85,50,90],[46.78,9.80,45,88],[46.83,9.81,40,85],[46.77,9.87,52,92],
@@ -19059,7 +19161,7 @@ function _renderRaster(){
       // the sunshine fallback has no value at night: borrow the nearest daylight hour
       if(v!==v){for(let d=1;d<12&&v!==v;d++){const x=cloudv(Math.max(0,t1-d),p);if(x===x)v=x;else{const y=cloudv(Math.min(T-1,t1+d),p);if(y===y)v=y;}}}
       if(v!==v||v<10||(_hid&&_hid(v)))return null;return cloudCol((v-10)/90);});}
-  else if(layer=="sun"){const nd=Math.max(1,(b-a)/24);setRaster(p=>{let s=0;for(let t=a;t<b;t++)s+=sunv(t,p);return sunRamp(s/nd);});}
+  else if(layer=="sun"){setRaster(_=>null);}
   else if(layer=="tsurf"){setRaster(p=>{let mn=1e9,mx=-1e9,su=0,c=0;for(let t=a;t<b;t++){const v=tsurfEst(t,p);mn=Math.min(mn,v);mx=Math.max(mx,v);su+=v;c++;}
       if(stat=="sub0"){if(mx>=0)return null;const x=Math.min(1,-mx/20);return[20,80,180,215];}
       if(stat=="max05"){if(mx<0||mx>5)return null;const x=mx/5;return[200,140-(x*80|0),255-(x*200|0),235];}
@@ -19289,7 +19391,7 @@ function legendFor(l){const sn={avg:'Mittel',max:'Max',min:'Min',sub0:'immer <0�
   if(l=="temp"){let extra="blau = kalt · rot = warm";if(stat=="sub0")extra="nur Zellen, die im ganzen Fenster unter 0°C bleiben";if(stat=="max05")extra="nur Zellen mit Höchstwert 0–5°C";return `<b>Temp 2 m [°C] (${sn})</b><br>${extra}`;}
   if(l=="wind"){const wl=WIND_LVLS[windLvl][1];if(stat=="lt10")return "<b>Wind "+wl+" ("+sn+")</b><br>grün = Höchstwind bleibt unter 10 km/h";return '<b>Wind '+wl+' (km/h, '+sn+')</b><br><div style="height:12px;border-radius:2px;background:linear-gradient(90deg,rgb(30,120,255),rgb(30,240,135),rgb(255,240,0),rgb(255,40,0));margin:4px 0"></div><div style="display:flex;justify-content:space-between;font-size:11px"><span>0</span><span>25</span><span>50</span><span>70+</span></div><div style="margin-top:4px;font-size:12px">Pfeile zeigen die Windrichtung</div>';}
   if(l=="cloud")return "<b>Bewölkung [%]</b><br>zur gewählten Stunde · hellblau = wenig, tiefblau = bedeckt";
-  if(l=="sun"){let h="<b>Sonnenstunden pro Tag</b><br>";for(let i=SUN_B.length-1;i>=0;i--)h+=`<div><i style="background:rgba(${SUN_C[i].slice(0,3).join(',')},${(SUN_C[i][3]/255).toFixed(2)})"></i>${SUN_B[i]}${i===SUN_B.length-1?'+':'–'+SUN_B[i+1]} h</div>`;return h;}
+  if(l=="sun"){let h="<b>Sonnenstunden "+(typeof sunDayLbl==='function'?sunDayLbl(sunDay):'')+"</b><br><small>mit Bewölkung und Geländeschatten</small><br>";for(let i=SUN_B.length-1;i>=0;i--)h+=`<div><i style="background:rgba(${SUN_C[i].slice(0,3).join(',')},${(SUN_C[i][3]/255).toFixed(2)})"></i>${SUN_B[i]}${i===SUN_B.length-1?'+':'–'+SUN_B[i+1]} h</div>`;return h;}
   if(l=="rad")return "<b>Einstrahlung bei klarem Himmel [Wh/m²/Tag]</b><br>Tag: "+dayLabel(bandDoy())+" (= Fensterbeginn)<br>dunkel = Schatten/wenig · gelb = viel<br>inkl. Neigung, Exposition und Geländeschatten";
   if(l=="radsun")return "<b>Effektive Einstrahlung [Wh/m²/Tag]</b><br>Klarer Himmel × Bewölkung (20 % diffus + 80 % × Sonnenschein)<br>Tag: "+dayLabel(bandDoy());
   if(l=="slope")return "<b>Hangneigung (swisstopo)</b><br>alle Klassen ab 30° (30/35/40/45°+)";
@@ -19687,6 +19789,7 @@ function layerOpacitySet(pct){
 function showOverlay(){
   try{if(typeof is3d!=='undefined'&&is3d)upd3dSoon();}catch(e){}
   [slopeWMTS,reliefWMTS,aspectGrid,roughImg,radOverlay,qprOverlay,prognosisOverlay].forEach(x=>map.removeLayer(x));
+  try{sunSync();}catch(e){}
   const grid=(layer=="snow"||layer=="depth"||layer=="temp"||layer=="sun"||layer=="wind"||layer=="powder"||layer=="tsurf"||layer=="skiable"||layer=="cloud");
   const radg=(layer=="rad"||layer=="radsun");
   // While SNOWPACK is up it IS the map layer: every base layer under it used
@@ -22411,12 +22514,12 @@ function ptLayerValue(lat,lon){const p=ptCell(lat,lon);if(p<0)return null;
 function ptChipOpen(lat,lon){ptChipClose();const v=ptLayerValue(lat,lon);if(!v){inspOpen(lat,lon);return;}
   const m=L.marker([lat,lon],{icon:L.divIcon({className:'',html:'<div class="insp-xmark"><i></i></div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false,zIndexOffset:2000}).addTo(map);
   const pop=L.marker([lat,lon],{icon:L.divIcon({className:'pt-chip-wrap',iconSize:null,iconAnchor:[0,0],
-    html:'<div class="pt-chip" role="group" aria-label="Wert hier"><button type="button" class="pt-v pt2" onclick="ptChipMore()"><span class="pt-sw" style="background:'+v.c+'">'+v.ic+'</span><span class="pt-tx"><b>'+escapeHtml(v.v)+'</b>'+(v.s?'<small>'+escapeHtml(v.s)+'</small>':'')
+    html:'<div class="pt-chip pm" role="group" aria-label="Wert hier"><button type="button" class="pt-v pt2" onclick="ptChipMore()"><span class="pt-sw" style="background:'+v.c+'">'+v.ic+'</span><span class="pt-tx"><b>'+escapeHtml(v.v)+'</b>'+(v.s?'<small>'+escapeHtml(v.s)+'</small>':'')
       // how sure the model is: the chance an observer finds this snow type here (calibrated on SLF profiles)
       +(v.p!=null?'<em class="pt-p2 '+(v.p>=60?'hi':v.p>=35?'mid':'lo')+'" title="So oft fanden Beobachter bei solchen Modellwerten tatsächlich diese Schneeart (SLF-Profile)">Trefferquote '+v.p+' %</em>':'')+'</span></button>'
       // snow type: "is it so?" -- one tap to the quick report, the model's class pre-filled
-      +(v.pd?'<button type="button" class="pt-rep" onclick="ptChipReport()" aria-label="Schnee hier melden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>':'')
-      +'<button type="button" class="pt-more" onclick="ptChipMore()" aria-label="Mehr Informationen zu diesem Punkt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>'
+      +'<span class="pm-acts">'+('<button type="button" class="pt-rep" onclick="ptChipReport()" aria-label="Schnee hier melden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>')
+      +'<button type="button" class="pt-more" onclick="ptChipMore()" aria-label="Mehr Informationen zu diesem Punkt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button></span>'
       +'<button type="button" class="pt-x" onclick="ptChipClose()" aria-label="Schliessen">×</button></div>'}),zIndexOffset:2100,keyboard:false}).addTo(map);
   _ptChip={lat,lon,m,pop};try{haptic(3);}catch(e){}
   try{L.DomEvent.disableClickPropagation(pop.getElement());}catch(e){}
@@ -22434,7 +22537,12 @@ function ptChipFit(){if(!_ptChip)return;const w=_ptChip.pop.getElement(),el=w&&w
 try{map.on('move zoom',()=>{if(_ptChip)ptChipFit();});addEventListener('resize',()=>{if(_ptChip)ptChipFit();});}catch(e){}
 function ptChipClose(){if(!_ptChip)return;try{map.removeLayer(_ptChip.m);map.removeLayer(_ptChip.pop);}catch(e){}_ptChip=null;}
 function ptChipMore(){if(!_ptChip)return;const {lat,lon}=_ptChip;ptChipClose();inspOpen(lat,lon);}
-function ptChipReport(){ptChipClose();try{qsOpen();}catch(e){}}
+function ptChipReport(){const P_=_ptChip?[_ptChip.lat,_ptChip.lon]:null;ptChipClose();try{qdOpen();}catch(e){return;}
+  if(!qd||!P_)return;
+  // the point under the dial's crosshair: the report is for this spot
+  try{const r=map.getContainer().getBoundingClientRect(),sz=map.getSize(),z=Math.max(map.getZoom(),12),pp=map.project(L.latLng(P_[0],P_[1]),z);
+    map.setView(map.unproject(pp.add(L.point(sz.x/2-(qd.g.kx-r.left),sz.y/2-(qd.g.ky-r.top))),z),z,{animate:false});}catch(e){}
+  qd.ll=P_;qd.src='map';try{qdSuggest();qdLoc();qdRender();}catch(e){}}
 // the chip follows the layer, the time and the window
 function ptChipRefresh(){if(_ptChip){const {lat,lon}=_ptChip;ptChipOpen(lat,lon);}}
 // ── Unsichere Stellen: where the snow-type class is a close call ─────────
@@ -27171,13 +27279,26 @@ function qdRender(){if(!qd||!qd.g)return;const g=qd.g,t=qdType(),Q=QS_QUAL[t.k],
   const hh=(document.getElementById('qdTop')||{}).offsetHeight;if(hh!==qd._hh){qd._hh=hh;qdPlaceTop();}}
 function qdClose(){if(!qd)return;removeEventListener('resize',qdGeom);try{map.off('move',qdMapMove);map.off('moveend',qdMapEnd);map.off('dragstart',qdMapDrag);}catch(e){}qd=null;const el=document.getElementById('qdial');document.body.classList.remove('qd-open');
   if(el){el.classList.remove('on');setTimeout(()=>el.remove(),180);}}
-async function qdPost(){if(!qd||qd.busy)return;qd.busy=true;const ok=document.getElementById('qdOk');if(ok){ok.disabled=true;ok.classList.add('busy');}
+// «Stimmt» first asks once more: a short summary, then post, change or drop
+function qdPost(){if(!qd||qd.busy)return;const it=QD_T[qdIdx()],t=it.t,Q=QS_QUAL[t.k],qv=Q&&qd.qualSet[t.k]?Q.l[qd.qual[t.k]]:null;
+  let d={};try{d=obsDEM(qd.ll[0],qd.ll[1]);}catch(e){}let pk=null;try{pk=nearestPeak(qd.ll[0],qd.ll[1]);}catch(e){}
+  const el=document.getElementById('qdial');if(!el)return;let c=document.getElementById('qdCf');if(c)c.remove();
+  c=document.createElement('div');c.id='qdCf';c.className='qd-cf';
+  c.innerHTML='<div class="qd-cf-in" role="dialog" aria-label="Meldung bestätigen"><b class="qd-cf-h">Stimmt das so?</b>'
+    +'<div class="qd-cf-s">'+qsIc(t.k,t.c)+'<span><b>'+escapeHtml(t.l)+'</b><small>'+escapeHtml([t.depth?qsCmText(qd.cm):'',qv||''].filter(Boolean).join(' · ')||'—')+'</small></span></div>'
+    +'<div class="qd-cf-r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'+escapeHtml([pk||'',d.elev!=null?d.elev+' m':'',d.aspect||''].filter(Boolean).join(' · ')||'Fadenkreuz')+'</div>'
+    +'<div class="qd-cf-r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'+escapeHtml(qdWhenTxt())+'</div>'
+    +'<button type="button" class="qd-cf-ok" onclick="qdPostNow()">Bestätigen &amp; posten</button>'
+    +'<div class="qd-cf-2"><button type="button" onclick="qdCfClose()">Ändern</button><button type="button" class="qd-cf-no" onclick="qdCfClose();qdClose()">Verwerfen</button></div></div>';
+  el.appendChild(c);requestAnimationFrame(()=>c.classList.add('on'));try{haptic(4);}catch(e){}}
+function qdCfClose(){const c=document.getElementById('qdCf');if(c)c.remove();}
+async function qdPostNow(){if(!qd||qd.busy)return;qd.busy=true;{const b_=document.querySelector('.qd-cf-ok');if(b_){b_.disabled=true;b_.textContent='Postet …';}}const ok=document.getElementById('qdOk');if(ok){ok.disabled=true;ok.classList.add('busy');}
   const it=QD_T[qdIdx()];
   qs={type:it.i,cm:qd.cm,ll:qd.ll.slice(),acc:qd.acc,moved:false,noGps:qd.src!=='gps',photos:[],comment:'',busy:false,tracks:null,whenMs:(qd.day||qd.hm!=null)?qdWhenMs():null,
       qual:Object.assign({},qd.qual),qualSet:Object.assign({},qd.qualSet),model:qd.model};
   try{await qsPost();}catch(e){}
   if(!qs||qs.posted){qdClose();return;}
-  qs=null;if(qd){qd.busy=false;if(ok){ok.disabled=false;ok.classList.remove('busy');}}}
+  qs=null;qdCfClose();if(qd){qd.busy=false;if(ok){ok.disabled=false;ok.classList.remove('busy');}}}
 // «Gefahr»: avalanche or danger sign -> the full observation, at the crosshair
 function qdDanger(b){const m=document.getElementById('qdDgm');if(!m)return;m.hidden=!m.hidden;if(b)b.classList.toggle('on',!m.hidden);try{haptic(3);}catch(e){}try{qdPlaceTop();}catch(e){}}
 let _obsPendLL=null;
