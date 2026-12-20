@@ -1076,7 +1076,7 @@ def old_powder_as_powder(ski6, powder):
 
 
 def classify_ski6(hs, powder, crust, sdens, slw, soft=None, base=None, refrozen=None, facet=None, scour=None,
-                  sun=None, rf=None):
+                  sun=None, rf=None, sm=None):
     """Vectorised SKI6 class (uint8) from interpolated metric fields.
 
     With powder_facet (facet) loose snow that is mostly facets, depth hoar or
@@ -1142,6 +1142,9 @@ def classify_ski6(hs, powder, crust, sdens, slw, soft=None, base=None, refrozen=
     # rf: {"rf_powder": ..., ...} -- with RF_MAP on the surface correction decides
     if rf_probs is not None and RF_MAP >= 0.5:
         lab = ski6_rf(lab, rf_probs, pw, hs)
+    # sm: {"sm_locker_neu": ..., ...} -- with SM_MAP on the Stufenmodell decides (stufen.py)
+    if sm is not None and SM_MAP >= 0.5:
+        lab = ski6_sm(lab, sm, pw, hs)
     return lab
 
 
@@ -1186,6 +1189,47 @@ def ski6_rf(lab, rf, powder, hs):
                     [np.where(tiers, lab, tier_pw), 2, np.where(lab == 6, 6, 7), np.where(lab == 12, 12, 1),
                      11, np.where((lab == 2) & ~(h >= THIN_COVER_HS), 2, 10), 0], default=lab)
     use = (k >= 0) & (h >= SK_THIN_POWDER_HS)
+    return np.where(use, out, lab).astype(np.uint8)
+
+
+# ── Kartenklasse aus dem Stufenmodell (stufen.py, sm_*) ─────────────────────
+# Wahrscheinlichkeiten der fünf Oberflächenklassen der SLF-Beobachter, gelernt auf
+# 7 Wintern Beobachtungen (snow-research-2, hindcast/stufen/live_pruefung.py), dazu
+# die Frost-Tau-Zyklen der IMIS-Oberflächentemperatur und die Nachführung mit den
+# Meldungen der Umgebung. Mit SM_MAP >= 0.5 bestimmt es die Klasse (vor dem RF);
+# die Regeln liefern, was es nicht kennt: Pulverstufe (sagt es Neuschnee), Sulz
+# gegen nass (sagt es feucht), gesetzt gegen hart (sagt es tragfähig). Kein /
+# wenig Schnee (0, 10) bleibt aus den Regeln. SM_W_*: Entscheidungsgewichte.
+SM_MAP = 0.0
+SM_CLASSES = ("locker_neu", "locker_kantig", "feucht", "tragfaehig", "bruechig")
+SM_W_LOCKER_NEU = SM_W_LOCKER_KANTIG = SM_W_FEUCHT = SM_W_TRAGFAEHIG = SM_W_BRUECHIG = 1.0
+
+
+def sm_weights():
+    g = globals()
+    return np.array([float(g[f"SM_W_{c.upper()}"]) for c in SM_CLASSES])
+
+
+def sm_class(sm):
+    """Index in SM_CLASSES der gewichteten Wahrscheinlichkeiten, -1 wo das Modell nicht lief."""
+    arrs = [np.asarray(sm.get(f"sm_{c}", 0.0), float) for c in SM_CLASSES]
+    shape = np.broadcast(*arrs).shape
+    P = np.stack([np.broadcast_to(a, shape) for a in arrs], -1) * sm_weights()
+    k = P.argmax(-1)
+    return np.where(P.sum(-1) > 0, k, -1)
+
+
+def ski6_sm(lab, sm, powder, hs):
+    """SKI6-Klasse aus den Stufenmodell-Wahrscheinlichkeiten; `lab` = Klasse ohne Stufenmodell."""
+    lab = np.asarray(lab, np.uint8)
+    pw = np.asarray(powder, float); h = np.asarray(hs, float)
+    k = sm_class(sm)
+    tiers = np.isin(lab, (3, 4, 5, 8, 9))
+    tier_pw = np.where(pw < SK_P1, 3, np.where(pw < SK_P2, 4, np.where(pw < SK_P3, 5, np.where(pw < SK_P4, 8, 9))))
+    out = np.select([k == 0, k == 1, k == 2, k == 3, k == 4],
+                    [np.where(tiers, lab, tier_pw), 11, np.where(lab == 6, 6, 7), np.where(lab == 12, 12, 1), 2],
+                    default=lab)
+    use = (k >= 0) & (h >= SK_THIN_POWDER_HS) & (lab != 0) & (lab != 10)
     return np.where(use, out, lab).astype(np.uint8)
 
 
@@ -1321,6 +1365,7 @@ SNOW_TYPE_KEYS = (
     "CRUST_FINE", "CRUST_BREAKING", "MF_CRUST_DENSITY_MIN", "CRUST_DENSITY_MIN", "ICE_DENSITY_MIN",
     "SK_WET_LWC", "SOFT_LWC", "SULZ_SOFT_MIN", "SULZ_SOFT_MAX", "SULZ_LWC_MAX", "SULZ_BASE_MIN",
     "RF_MAP", "RF_W_POWDER", "RF_W_CRUST", "RF_W_WET", "RF_W_HARD", "RF_W_FACETED", "RF_W_THIN", "RF_W_NONE",
+    "SM_MAP", "SM_W_LOCKER_NEU", "SM_W_LOCKER_KANTIG", "SM_W_FEUCHT", "SM_W_TRAGFAEHIG", "SM_W_BRUECHIG",
 )
 SNOW_TYPE_DEFAULTS = {k: globals()[k] for k in SNOW_TYPE_KEYS}
 

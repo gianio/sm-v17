@@ -126,6 +126,9 @@ PACK_METS = [  # (metric, byte = clip(round(value * mul), 0, 255))
     # surface correction: probability per class, 1 byte each (0.4 % steps)
     ("rf_powder", 255.0), ("rf_crust", 255.0), ("rf_wet", 255.0), ("rf_hard", 255.0),
     ("rf_faceted", 255.0), ("rf_thin", 255.0), ("rf_none", 255.0),
+    # Stufenmodell (stufen.py): probability per observer class, 1 byte each
+    ("sm_locker_neu", 255.0), ("sm_locker_kantig", 255.0), ("sm_feucht", 255.0), ("sm_tragfaehig", 255.0),
+    ("sm_bruechig", 255.0),
 ]
 PACK_RUNS_PER_ROW = 256
 
@@ -198,7 +201,8 @@ def export_pack(out_dir: Path, runs, results, layer_ts, wps, grid, shade, mets, 
             "SK_FACET_SHARE", "SK_DENSE_MAX", "SK_HARD_DENS", "SK_THIN_CRUST_HS", "SK_SCOUR_PW", "SK_CRUST_PW", "MF_CRUST_DENSITY_MIN",
             "CRUST_DENSITY_MIN", "TOP_MELT_CM", "SUN_MELT_LW", "SUN_BURY_CM", "SUN_DAYS",
             "RF_MAP", "RF_W_POWDER", "RF_W_CRUST", "RF_W_WET", "RF_W_HARD", "RF_W_FACETED", "RF_W_THIN",
-            "RF_W_NONE")},
+            "RF_W_NONE", "SM_MAP", "SM_W_LOCKER_NEU", "SM_W_LOCKER_KANTIG", "SM_W_FEUCHT", "SM_W_TRAGFAEHIG",
+            "SM_W_BRUECHIG")},
         "grid": {"crs": "EPSG:21781", "xll": grid.xll, "yll": grid.yll, "cs": grid.cs,
                  "nr": grid.nr, "nc": grid.nc},
         "shade": "terrain/shade.png",
@@ -216,6 +220,12 @@ def export_pack(out_dir: Path, runs, results, layer_ts, wps, grid, shade, mets, 
                    "ski6": classify.SKI6_LABELS, "wind": classify.WIND_LABELS,
                    "powder": classify.POWDER_LABELS},
     }
+    # Stufenmodell: classes, forcing parameters and the users' reports of the
+    # last 72 h -- the app nudges the sm_* probabilities per pixel with them
+    from . import stufen
+    st = stufen.pack_entry()
+    if st is not None:
+        index["stufen"] = st
     # terrain/precip.png: the 1 km precipitation ratio (variant_a/precip.py)
     # as round(R*100) on the LV03 grid, 255 = no correction. The app scales
     # new snow with it exactly like grid_frames does for the coarse frames.

@@ -57,6 +57,7 @@ from pathlib import Path
 import numpy as np
 
 HOURS_BACK = 72
+LAST_FETCHED = None         # (rows, likes, stale, trust) of the last cycle()
 MATCH_KM = 12.0
 MATCH_DZ = 300.0            # report height may sit this far outside the bands
 DAMP_CM = 10.0
@@ -537,7 +538,9 @@ def cycle(wps, runs, results, layer_ts, mets, factors, now=None, fetched=None):
     """One live cycle: fetch, compare, suggest, check, maybe apply.
 
     Returns (new_factors, rows, summary)."""
+    global LAST_FETCHED
     rows_db, likes, stale, trust = fetched if fetched is not None else fetch(now=now)
+    LAST_FETCHED = (rows_db, likes, stale, trust)          # also nudges the Stufenmodell (stufen.meldungen)
     obs = observations(rows_db, likes, stale, trust)
     rows, summ = compare(obs, wps, runs, results, layer_ts, mets, now=now)
     steps = suggest_steps(rows)

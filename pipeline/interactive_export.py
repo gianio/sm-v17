@@ -11104,7 +11104,7 @@ async function vaDepthInit(){
     if(!tag||bd>36*3600e3)return;           // the season run does not reach the window
     const f=await vaPkFrame(tag);if(!f)return;
     // an engine of its own: the map and the point card keep theirs
-    const E=vaHiEngine();E.init(vaPk,vaEng.shade,vaEng.forest,vaEng.precip);E.setFrame(f.vals,f.ok);
+    const E=vaHiEngine();E.init(vaPk,vaEng.shade,vaEng.forest,vaEng.precip);E.setFrame(f.vals,f.ok,f.tag);
     const m=new Float64Array(E.nm),ih=E.mi.total_hs_cm,out=new Float32Array(NP),R=45000;
     if(ih==null)return;
     let busyT=performance.now();
@@ -11155,10 +11155,10 @@ function hsvGrid(tag){
       const f=await vaPkFrame(tag);if(!f)return;
       if(!_hsvE){_hsvE=vaHiEngine();_hsvE.init(vaPk,vaEng.shade,vaEng.forest,vaEng.precip);}
       const E=_hsvE,ih=E.mi.total_hs_cm;if(ih==null)return;
-      E.setFrame(f.vals,f.ok);
+      E.setFrame(f.vals,f.ok,f.tag);
       const m=new Float64Array(E.nm),out=new Float32Array(NP),R=45000;let busyT=performance.now();
       for(let p=0;p<NP;p++){
-        if(performance.now()-busyT>12){await new Promise(r=>setTimeout(r,0));busyT=performance.now();E.setFrame(f.vals,f.ok);}
+        if(performance.now()-busyT>12){await new Promise(r=>setTimeout(r,0));busyT=performance.now();E.setFrame(f.vals,f.ok,f.tag);}
         const el=melevv(p);if(!(el>0))continue;
         const y=(p/W)|0,x=p-y*W,la=laMax-(laMax-laMin)*y/Math.max(1,H-1),lo=loMin+(loMax-loMin)*x/Math.max(1,W-1);
         const en=E.wgs2lv03(la,lo);
@@ -11190,7 +11190,7 @@ function hsvProfile(tag,p){
   if(F&&E){const ih=E.mi.total_hs_cm,y=(p/W)|0,x=p-y*W;
     const la=laMax-(laMax-laMin)*y/Math.max(1,H-1),lo=loMin+(loMax-loMin)*x/Math.max(1,W-1),en=E.wgs2lv03(la,lo);
     let near=1e12;for(let j=0;j<E.wps.length;j++){const w=E.wps[j],dx=w.e-en[0],dy=w.n-en[1],d=dx*dx+dy*dy;if(d<near)near=d;}
-    if(near<=45000*45000){E.setFrame(F.vals,F.ok);const m=new Float64Array(E.nm),cand=E.candidates(en[0],en[1],60000);
+    if(near<=45000*45000){E.setFrame(F.vals,F.ok,F.tag);const m=new Float64Array(E.nm),cand=E.candidates(en[0],en[1],60000);
       out=new Float32Array(HSV_NZ);
       for(let i=0;i<HSV_NZ;i++){if(!E.evalAt(en[0],en[1],Math.max(1,i*HSV_DZ),0,0,0,cand,m)){out[i]=NaN;continue;}
         E.adjPrecip(m,en[0],en[1]);const v=m[ih];out[i]=v>0.5?v:0;}}}
@@ -12839,7 +12839,11 @@ function vaHiEngine(){
       for(var ti=0;ti<tb.length;ti++)if(!tb[ti])tb[ti]=[0,0,0,0];}
     E.gatedIdx=(pk.gated||[]).map(function(m){return E.mi[m];});
   };
-  E.setFrame=function(vals,ok){E.vals=vals;E.ok=ok;};
+  E.setFrame=function(vals,ok,tag){E.vals=vals;E.ok=ok;E.frameH=E.tagH(tag);};
+  // frame tag "YYYY-MM-DDTHHMM" (UTC) -> hours since 2000-01-01 (stufen.stunde); null without a tag
+  E.tagH=function(tag){if(!tag||tag.length<13)return null;
+    var t=Date.UTC(+tag.slice(0,4),+tag.slice(5,7)-1,+tag.slice(8,10),+tag.slice(11,13),+tag.slice(13,15)||0);
+    return isNaN(t)?null:Math.floor((t-Date.UTC(2000,0,1))/3600000);};
   // Nearest weather points to a point, from a candidate list.
   function nearest(e,n,cand,k,outI,outD){
     var c=0;
@@ -12910,6 +12914,7 @@ function vaHiEngine(){
   // omitted). Returns false outside the model.
   E.evalAt=function(e,n,elev,slope,aspect,shade,cand,out,mets){
     var nm=E.nm;mets=mets||E.allMets||(E.allMets=Array.from({length:nm},function(_,i){return i;}));
+    E._pos=[e,n,elev,slope||0,aspect||0];
     if(!_acc||_acc.length<nm){_acc=new Float64Array(nm);_gacc=new Float64Array(8);}
     var gacc=E._g||(E._g=new Float64Array(8)),i;
     for(i=0;i<mets.length;i++)out[mets[i]]=0;
@@ -13029,7 +13034,48 @@ function vaHiEngine(){
       var w=T['RF_W_'+c.toUpperCase()],p=m[k]*(w!=null?w:1);if(p>bp){bp=p;best=j;}}
     return best;
   };
+  // Stufenmodell (variant_a/stufen.py, classify.ski6_sm): sm_* = probability of
+  // the five observer surface classes; the users' reports of the last 72 h
+  // nudge it at this pixel (stufen.nachfuehren_grid: the same formula).
+  E.SMC=['locker_neu','locker_kantig','feucht','tragfaehig','bruechig'];
+  E.smClass=function(m){
+    var T=E.pk.thresholds,x=E.mi,j;
+    if(x.sm_locker_neu==null||!(T.SM_MAP>=0.5))return -1;
+    var p=[0,0,0,0,0],s=0;
+    for(j=0;j<5;j++){var ij=x['sm_'+E.SMC[j]];p[j]=ij!=null?m[ij]:0;s+=p[j];}
+    if(!(s>0))return -1;
+    var st=E.pk.stufen,P=E._pos,F=st&&st.forcing,M=st&&st.meldungen;
+    if(F&&M&&M.length&&P&&E.frameH!=null){
+      var side=!(P[3]>=10)?2:((((P[4]%360)+360)%360>=270||((P[4]%360)+360)%360<90)?0:1),
+          ev=[0,0,0,0,0],tot=0,R=30000;
+      for(var i=0;i<M.length;i++){var r=M[i],age=E.frameH-r[5];if(age<0||age>72)continue;
+        var dx=r[0]-P[0],dy=r[1]-P[1];if(dx>R||dx<-R||dy>R||dy<-R)continue;
+        var d=Math.sqrt(dx*dx+dy*dy)/1000;if(d>30)continue;
+        var w=Math.exp(-d/F.D-Math.abs(P[2]-r[2])/F.Z-age/F.T)*(r[3]===side?1:F.s)*r[6];
+        if(!(w>0))continue;
+        for(j=0;j<5;j++)if(r[4][j]){ev[j]+=w*r[4][j];tot+=w*r[4][j];}}
+      if(tot>0){var mx=-1e300,lp=[0,0,0,0,0];
+        for(j=0;j<5;j++){lp[j]=Math.log(Math.min(1,Math.max(1e-6,p[j]/s)))+F.a*ev[j];if(lp[j]>mx)mx=lp[j];}
+        s=0;for(j=0;j<5;j++){p[j]=Math.exp(lp[j]-mx);s+=p[j];}}
+    }
+    var best=-1,bp=0;
+    for(j=0;j<5;j++){var wt=T['SM_W_'+E.SMC[j].toUpperCase()],q=(p[j]/s)*(wt!=null?wt:1);if(q>bp){bp=q;best=j;}}
+    return best;
+  };
   E.clsSki6=function(m){
+    var L=E.clsSki6rf(m),T=E.pk.thresholds;
+    if(!(T.SM_MAP>=0.5))return L;
+    var k=E.smClass(m);if(k<0||L===0||L===10)return L;
+    var x=E.mi,tp=T.SK_THIN_POWDER_HS!=null?T.SK_THIN_POWDER_HS:3;
+    if(!(m[x.total_hs_cm]>=tp))return L;
+    if(k===0){if(L===3||L===4||L===5||L===8||L===9)return L;var pw=m[x.powder_depth_cm];
+      return pw<T.SK_P1?3:pw<T.SK_P2?4:(T.SK_P3==null||pw<T.SK_P3)?5:(T.SK_P4==null||pw<T.SK_P4)?8:9;}
+    if(k===1)return 11;
+    if(k===2)return L===6?6:7;
+    if(k===3)return L===12?12:1;
+    return 2;
+  };
+  E.clsSki6rf=function(m){
     var L=E.clsSki6rules(m),T=E.pk.thresholds;
     if(!(T.RF_MAP>=0.5))return L;
     var k=E.rfClass(m);if(k<0)return L;
@@ -13550,7 +13596,7 @@ function vaHiWorkerInit(pk,sh,fo,pr){
   const src='var E=('+vaHiEngine.toString()+')(),F={},FK=[];onmessage=function(ev){var d=ev.data;'
     +'if(d.t==="init")E.init(d.pk,d.sh,d.fo,d.pr);'
     +'else if(d.t==="frame"){if(!F[d.tag])FK.push(d.tag);F[d.tag]={v:d.vals,o:d.ok};while(FK.length>4)delete F[FK.shift()];}'
-    +'else if(d.t==="render"){try{var f=F[d.tag];if(!f)throw new Error("noframe");E.setFrame(f.v,f.o);'
+    +'else if(d.t==="render"){try{var f=F[d.tag];if(!f)throw new Error("noframe");E.setFrame(f.v,f.o,d.tag);'
     +'var o=E.render(d.q);postMessage({id:d.id,px:o},[o.buffer]);}'
     +'catch(e){postMessage({id:d.id,px:null,err:String(e&&e.message||e)});}}};';
   for(let i=0;i<n;i++){
@@ -13579,7 +13625,7 @@ async function vaPkFrame(tag){
     for(let m=0;m<nm;m++)vals[r*nm+m]=b[m]/pk.mul[m];
     ok[r]=b[nm]?1:0;
   }
-  const f={vals,ok};vaPkFrames.set(tag,f);
+  const f={vals,ok,tag};vaPkFrames.set(tag,f);
   if(vaPkFrames.size>12)vaPkFrames.delete(vaPkFrames.keys().next().value);
   return f;
 }
@@ -13630,7 +13676,7 @@ async function vaHiRun(W,job){
     }
     const fr=await vaPkFrame(tag);
     const q={z:c.z,x:c.x,y:c.y,size:S,layer,tkey:key,tz,tx,ty,tbytes:tb};
-    if(!W){vaEng.setFrame(fr.vals,fr.ok);if(!tb)q.tbytes=await vaTerrBytes(key);job.res(vaEng.render(q));return;}
+    if(!W){vaEng.setFrame(fr.vals,fr.ok,fr.tag);if(!tb)q.tbytes=await vaTerrBytes(key);job.res(vaEng.render(q));return;}
     if(W.frames.indexOf(tag)<0){
       W.w.postMessage({t:'frame',tag,vals:fr.vals,ok:fr.ok});W.frames.push(tag);
       while(W.frames.length>4)W.frames.shift();
@@ -14321,7 +14367,7 @@ function vaPointFrame(){
   if(!vaAvailable()||!vaMan.pack||(vaPkTried&&!vaPk&&!_vaPkP))return null;
   // at night the frame the map keeps showing (the last daytime one)
   const tag=(vaTilesActive()&&vaSrvTag())||(vaMan.tags||[])[vaTagIndex()];if(!tag||_vaPtFail.has(tag))return null;
-  if(vaPk&&vaEng&&vaPkFrames.has(tag)){const f=vaPkFrames.get(tag);vaEng.setFrame(f.vals,f.ok);return tag;}
+  if(vaPk&&vaEng&&vaPkFrames.has(tag)){const f=vaPkFrames.get(tag);vaEng.setFrame(f.vals,f.ok,f.tag);return tag;}
   if(!ovOn.variantA)return null;          // fetched only while the SNOWPACK layer is on
   if(_vaPtWant!==tag){_vaPtWant=tag;(async()=>{
     try{if(!(await vaPkLoad())){_vaPtFail.add(tag);}else await vaPkFrame(tag);}catch(e){_vaPtFail.add(tag);}
@@ -14346,7 +14392,7 @@ function vaPointPix(lat,lon){
   const ck=[tag,lk,z,x,y].join('|');let R=_vaPix.k===ck?_vaPix.v:null;
   if(!R){const by=vaTerrC.get(key);
     if(!by){vaTerrBytes(key).then(()=>vaPointReopen(),()=>{});return 'loading';}
-    vaEng.setFrame(fr.vals,fr.ok);
+    vaEng.setFrame(fr.vals,fr.ok,fr.tag);
     const out=vaEng.render({z,x,y,size:S,layer:lk,tkey:key,tz,tx,ty,tbytes:by,track:true});
     R=out.trk;if(!R)return null;_vaPix.k=ck;_vaPix.v=R;}
   const px=Math.max(0,Math.min(S-1,Math.floor((gx-x)*S))),py=Math.max(0,Math.min(S-1,Math.floor((gy-y)*S))),i=py*S+px;
@@ -14986,7 +15032,7 @@ async function tourVaPrepare(){
       await vaPkLoad();if(!vaPk||!vaEng)return false;
       const f=await vaPkFrame(w.tag);
       if(!tourVa.eng){const E=vaHiEngine();E.init(vaPk,vaEng.shade,vaEng.forest,vaEng.precip);tourVa.eng=E;}
-      tourVa.eng.setFrame(f.vals,f.ok);
+      tourVa.eng.setFrame(f.vals,f.ok,f.tag);
       tourVa.key=w.key;tourVa.tag=w.tag;tourVa.when=w.when;tourVa.scores=new Map();tourVa.done=false;tourVa.run++;
       return true;
     }catch(e){return false;}
@@ -15225,7 +15271,7 @@ async function tourSulzWindow(t){
   if(!idx.length)return null;
   const E=vaHiEngine();E.init(vaPk,vaEng.shade,vaEng.forest,vaEng.precip);
   const out=[];
-  for(const [i,h] of idx){try{const f=await vaPkFrame(vaMan.tags[i]);E.setFrame(f.vals,f.ok);
+  for(const [i,h] of idx){try{const f=await vaPkFrame(vaMan.tags[i]);E.setFrame(f.vals,f.ok,f.tag);
     const r=tourVaScoreOne(t,E);if(r)out.push({h,sulz:r.sulz});}catch(e){}}
   if(!out.length)return null;
   const best=Math.max(...out.map(o=>o.sulz));
@@ -15352,7 +15398,7 @@ async function tourMapR(t,r){if(!r||!r.cls||!vaPk||!vaEng)return null;const w=to
   const cls=Int8Array.from(r.cls),hs=Float32Array.from(r.hs),pw=Float32Array.from(r.pw);let got=0;
   for(let i=0;i<n;i++){const s1=segs[i],sn=Math.sin(s1.lat*Math.PI/180),gx=(s1.lon+180)/360*N2,gy=(0.5-Math.log((1+sn)/(1-sn))/(4*Math.PI))*N2,x=Math.floor(gx),y=Math.floor(gy);
     const key=z+'/'+x+'/'+y,ck=w.tag+'|'+key;let R=_tmTile.get(ck);
-    if(!R){let tb=null;try{tb=await vaTerrBytes(key);}catch(e){continue;}vaEng.setFrame(fr.vals,fr.ok);
+    if(!R){let tb=null;try{tb=await vaTerrBytes(key);}catch(e){continue;}vaEng.setFrame(fr.vals,fr.ok,fr.tag);
       const out=vaEng.render({z,x,y,size:S,layer:'ski6',tkey:key,tz:z,tx:x,ty:y,tbytes:tb,track:true});R=out&&out.trk;if(!R)continue;
       _tmTile.set(ck,R);if(_tmTile.size>48)_tmTile.delete(_tmTile.keys().next().value);}
     const px=Math.max(0,Math.min(S-1,Math.floor((gx-x)*S))),py=Math.max(0,Math.min(S-1,Math.floor((gy-y)*S))),pi=py*S+px;
@@ -21333,7 +21379,7 @@ const _simSeries=new Map();
 async function simRoseSeries(lat,lon){const cur=simVaReady();if(!cur||!vaPk||!vaEng)return null;
   const key=lat.toFixed(3)+'|'+lon.toFixed(3)+'|'+cur;if(_simSeries.has(key))return _simSeries.get(key);
   const dt=simDayTags();if(!dt.length)return null;const out=[];let last=null;
-  for(const x of dt){let D=null;if(x.tag){try{const f=await vaPkFrame(x.tag);if(f){vaEng.setFrame(f.vals,f.ok);D=simRoseRaw(lat,lon);}}catch(e){}}
+  for(const x of dt){let D=null;if(x.tag){try{const f=await vaPkFrame(x.tag);if(f){vaEng.setFrame(f.vals,f.ok,f.tag);D=simRoseRaw(lat,lon);}}catch(e){}}
     if(!D)D=last;out.push({d:x.d,D});if(D)last=D;}
   try{simVaReady();}catch(e){}            // back to the frame the map shows
   const res=out.some(o=>o.D)?out:null;_simSeries.set(key,res);if(_simSeries.size>40)_simSeries.delete(_simSeries.keys().next().value);return res;}
@@ -21785,7 +21831,7 @@ function pkColOf(v){const grey=[226,231,238];if(!v||!(v.k>0))return grey;
 // colours of the patch for day i (the frame the day buttons use), cached
 async function pkDayColors(i){const g=_pkGeo;if(!g)return null;const dt=simDayTags(),x=dt[Math.min(i,dt.length-1)];
   const tag=x&&x.tag||simVaReady();if(!tag)return null;const ck=g.key+'|'+tag;if(_pkCol.has(ck))return _pkCol.get(ck);
-  const f=await vaPkFrame(tag);if(!f)return null;vaEng.setFrame(f.vals,f.ok);
+  const f=await vaPkFrame(tag);if(!f)return null;vaEng.setFrame(f.vals,f.ok,f.tag);
   const C=new Uint8Array(g.N*3),cnt={};let C0=null;
   for(let q=0;q<g.N;q++){if(!(g.Z[q]>0))continue;let v=null;try{v=simVa(g.LAT[q],g.LNG[q],g.Z[q],g.S[q],g.A[q]);}catch(e){}
     const c=pkColOf(v);C[q*3]=c[0];C[q*3+1]=c[1];C[q*3+2]=c[2];const k=v&&v.k>0?(SIM_PW_K.includes(v.k)?'P':v.k):0;cnt[k]=(cnt[k]||0)+1;}
@@ -21858,7 +21904,7 @@ function mdlDayWx(day,pts){try{const fzHi=[],fzLo=[];let ws=0,wn=0,gust=0,ss=0,s
     return {fzMax:med(fzHi),fzMin:med(fzLo),wMean:wn?ws/wn:0,wMax:gust,wDir:(Math.atan2(ss,sc)*180/Math.PI+360)%360};}catch(e){return null;}}
 async function mdlDay(i){const dt=simDayTags(),x=dt[Math.min(i,dt.length-1)],tag=x&&x.tag||simVaReady();if(!tag)return null;
   const key=tag+'|'+_mdlReg;if(_mdlC.has(key))return _mdlC.get(key);
-  const f=await vaPkFrame(tag);if(!f)return null;vaEng.setFrame(f.vals,f.ok);
+  const f=await vaPkFrame(tag);if(!f)return null;vaEng.setFrame(f.vals,f.ok,f.tag);
   const pts=mdlPts(_mdlReg),NE=MDL_BZ.length,cells=[];
   for(let e=0;e<NE;e++){const row=[];for(let a=0;a<MDL_NA;a++)row.push({n:{},pw:[]});cells.push(row);}
   for(let pi=0;pi<pts.length;pi++){const P=pts[pi];
@@ -30868,7 +30914,7 @@ async function cdAppCompute(){if(_cd.appBusy)return;_cd.appBusy=true;
       if(cm==null&&!cd.quick&&!cd.zones&&!cd.snowPts&&!/pulver|powder|harsch|sulz|nass|hart|kruste|wind/i.test(snowT))continue;
       const t=rptTimeMs(r);let tag=null,bd=1e15;(vaMan.tags||[]).forEach(g=>{const d=Math.abs(tsOf(g)-t);if(d<bd){bd=d;tag=g;}});
       if(!tag||bd>3*3600e3){out.push({r,lat:r.lat,lon:r.lng,t,rep:cm,repPow:isPow,out:true});continue;}
-      const f=await vaPkFrame(tag);if(!f)continue;E.setFrame(f.vals,f.ok);
+      const f=await vaPkFrame(tag);if(!f)continue;E.setFrame(f.vals,f.ok,f.tag);
       let el=null,sl=0,as=0;try{el=fineElev(r.lat,r.lng);sl=fineSlope(r.lat,r.lng)||0;as=fineAspectDeg(r.lat,r.lng)||0;}catch(e){}
       if(el==null)continue;const en=E.wgs2lv03(r.lat,r.lng);let sb=E.gridBil(E.shade,en[0],en[1]);if(!(sb>=0))sb=0;
       if(!E.evalAt(en[0],en[1],el,sl,as,sb/254,E.candidates(en[0],en[1],60000),m))continue;E.adjPrecip(m,en[0],en[1]);

@@ -29,7 +29,9 @@ METS = ["powder_depth_cm", "crust_thick_cm", "powder_dd", "powder_lw",
         "dens_0_20", "dens_20_40", "dens_40_60",
         # surface correction (surface_rf.py): calibrated probability of each surface
         # class an observer would report (0 when the correction is off)
-        "rf_powder", "rf_crust", "rf_wet", "rf_hard", "rf_faceted", "rf_thin", "rf_none"]
+        "rf_powder", "rf_crust", "rf_wet", "rf_hard", "rf_faceted", "rf_thin", "rf_none",
+        # Stufenmodell (stufen.py): probability of the five observer surface classes (0 when off)
+        "sm_locker_neu", "sm_locker_kantig", "sm_feucht", "sm_tragfaehig", "sm_bruechig"]
 
 
 def _point_en(grid: NationalGrid, p):
