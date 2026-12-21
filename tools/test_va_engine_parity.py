@@ -56,6 +56,8 @@ def fake_results(runs, frames, seed=9):
                      weak_layer_depth_cm=rng.choice([0, 0, 20]),
                      drift_load=rng.choice([0, 0, 0.3, 0.7]), wind_scour=rng.choice([0, 0, 0.3, 0.7]),
                      sun_crust=rng.choice([0, 0, 0, 1]))
+            # Stufenmodell probabilities (stufen.py), peaked so classes differ
+            v.update(zip([f"sm_{c}" for c in classify.SM_CLASSES], rng.dirichlet([0.4] * 5)))
             m[f] = [v.get(k, 0.0) for k in METS]
         res[r["id"]] = (m, None, None, None)
     return res
@@ -71,9 +73,22 @@ def main():
     res = fake_results(runs, len(frames))
     rng = np.random.default_rng(3)
     shade = np.clip(rng.uniform(-0.3, 0.8, (g.nr, g.nc)), 0, 1).astype(np.float32)
+    # users' reports for the Stufenmodell nudging (stufen.MELDUNGEN): spread over the grid
+    from variant_a import stufen
+    stufen.FORCING = {"D": 5.0, "Z": 600.0, "T": 24.0, "s": 0.3, "a": 4.0, "max_km": 30.0, "max_h": 72.0}
+    t_h = stufen.stunde(frames[0])
+    stufen.MELDUNGEN = []
+    for k in range(40):
+        r_, c_ = int(rng.integers(0, g.nr)), int(rng.integers(0, g.nc))
+        cls = stufen.CLASSES[k % 5]
+        stufen.MELDUNGEN.append((g.xll + (c_ + 0.5) * g.cs, g.yll + (g.nr - 1 - r_ + 0.5) * g.cs,
+                                 float(g.elevation[r_, c_]), ("north", "south", "flat")[k % 3],
+                                 {cls: 1.0} if k % 4 else {"tragfaehig": 0.5, "bruechig": 0.5},
+                                 t_h - int(rng.integers(0, 60)), 0.5))
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
         pk = export.export_pack(td, runs, res, frames, wps, g, shade, METS)
+        assert pk.get("stufen") and len(pk["stufen"]["meldungen"]) == 40
         # what the app will actually see: the quantised pack and shade bytes
         img = np.asarray(Image.open(td / "pack" / f"f_{frames[0]:%Y-%m-%dT%H%M}.png"))
         per, n, nm = pk["px_per_run"], len(runs), len(pk["mets"])
@@ -89,6 +104,16 @@ def main():
         res_q = {r["id"]: (stack[i], None, None, None) for i, r in enumerate(runs) if ok[i]}
         W, ci = matrix.build_weights(g, wps, runs, shade=shade_q)
         _, fr = next(matrix.grid_frames(g, runs, res_q, frames[:1], W, ci))
+        # the nudging must actually change classes somewhere, else it is not tested
+        keep_m = stufen.MELDUNGEN
+        stufen.MELDUNGEN = []
+        _, fr0 = next(matrix.grid_frames(g, runs, res_q, frames[:1], W, ci))
+        stufen.MELDUNGEN = keep_m
+        n_nudged = int((fr0["ski6"] != fr["ski6"]).sum())
+        print(f"  Stufenmodell: {n_nudged} cells change class with the reports")
+        if not (classify.SM_MAP >= 0.5 and n_nudged > 0):
+            print("  [FAIL] Stufenmodell nudging not exercised")
+            sys.exit(1)
         pick = rng.choice(len(ci), size=min(1500, len(ci)), replace=False)
         samples = []
         for c in ci[pick]:
@@ -99,6 +124,7 @@ def main():
                             int(fr["ski18"][r_, c_]), int(fr["simple"][r_, c_]),
                             int(fr["ski6"][r_, c_]), int(fr["wind"][r_, c_])])
         fx = {"pack": pk, "vals": vals.round(4).ravel().tolist(), "ok": ok.tolist(),
+              "tag": f"{frames[0]:%Y-%m-%dT%H%M}",
               "shade": {"w": int(sb.shape[1]), "h": int(sb.shape[0]), "data": sb.ravel().tolist()},
               "samples": samples}
         fp = td / "fixture.json"

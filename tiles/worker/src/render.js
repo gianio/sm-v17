@@ -107,7 +107,7 @@ export function createRenderer({ getObject, fetchTerrain }) {
     const tz = Math.min(z, TERR_Z), f = 2 ** (z - tz), tx = Math.floor(x / f), ty = Math.floor(y / f);
     const tkey = `${tz}/${tx}/${ty}`;
     const [fr, tb] = await Promise.all([frame(run, pk, tag), terrain(tkey)]);
-    E.setFrame(fr.vals, fr.ok);
+    E.setFrame(fr.vals, fr.ok, tag);   // tag: frame hour for the Stufenmodell report nudging
     const px = E.render({ z, x, y, size: SIZE, layer: VIEW_LAYER[view] || view, tkey, tz, tx, ty, tbytes: tb });
     let painted = 0;
     for (let i = 3; i < px.length; i += 4) if (px[i]) painted++;

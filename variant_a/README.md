@@ -169,6 +169,33 @@ so the held-out stations are an independent test. Each live cycle writes
 verdict into the job summary, with a warning/error annotation on
 WATCH/DRIFT.
 
+## Stufenmodell (`stufen.py`, `stufen_live.py`)
+
+The map's surface class (Skiqualität, ski6) comes from a model learned on the SLF
+observers' surface reports (loose new snow, loose faceted, moist, supportive,
+breakable; 7 winters), trained in `gianio/snow-research-2`
+(`hindcast/stufen/live_pruefung.py`, report `berichte/stufen_live.md`). Only inputs
+this pipeline has live per virtual slope are used:
+
+* the slope's SNOWPACK metrics (`gridding.METS`, after wind and the station correction),
+* height, slope, aspect; side (N/S/flat), month, hour; the rule classes ski6 / ski18,
+* freeze-thaw cycles of the **measured IMIS surface temperature** (season archive
+  `imis_archive.py`, carried to a north / south slope with the calibrated
+  radiation transfer), while the measurement is at most 3 h old.
+
+Each cycle writes the probability of the five classes per slope and frame as
+`sm_*` metrics (packed 1 byte each). The app then nudges them **per pixel** with
+the users' reports of the last 72 h (`pack.stufen.meldungen`; log p + a · evidence,
+weights by distance, height, age and side, parameters chosen in the training; app
+reports count with weight 0.5), and the 250 m frames do the same per cell
+(`nachfuehren_grid`). With `SM_MAP: 1` (config/model_params.yaml) the class comes
+from it; the rules keep what it does not know (powder depth band, corn vs wet,
+settled vs hard, no / thin snow). `STUFEN=0` switches it off.
+
+`stufen_live.py` is the same file as `hindcast/stufen/live.py` in snow-research-2:
+the model (`data/stufen_live.json.gz`, decision trees as JSON, no scikit-learn)
+stores its checksum and is only loaded by an identical copy.
+
 ## Community reports (`community.py`)
 
 Every live cycle compares the public community reports of the last 72 h with

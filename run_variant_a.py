@@ -633,6 +633,31 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
             st_files = _carry_station_files(args.state_dir)
         _t["station_runs"] = _time.time() - _ts
 
+    # Stufenmodell: probability of the five observer surface classes per slope
+    # and frame (sm_*), from the slope's own SNOWPACK metrics, its terrain and
+    # the IMIS surface-temperature freeze-thaw cycles (season archive); the
+    # users' reports of the last 72 h nudge it on the map (stufen.py).
+    from variant_a import stufen as stufen_mod
+    if stufen_mod.ENABLED:
+        _ts = _time.time()
+        try:
+            from variant_a import imis_archive
+            arch = None
+            cand = [f for f in st_files if str(f).endswith(imis_archive.FILE)]
+            if cand:
+                import gzip as _gz
+                from pathlib import Path as _Pa
+                arch = _json.loads(_gz.decompress(_Pa(cand[0]).read_bytes()))
+            elif args.state_dir:
+                arch = imis_archive.load(args.state_dir, config.season_label(win[0]))
+            stufen_summ = stufen_mod.apply(runs, results, layer_ts, METS, arch)
+            from variant_a import community as _comm
+            stufen_summ["reports"] = len(stufen_mod.meldungen(_comm.LAST_FETCHED, grid))
+            print(f"STUFEN: {stufen_summ}")
+        except Exception as e:                          # noqa: BLE001
+            print(f"Stufenmodell unavailable: {type(e).__name__}: {e}")
+        _t["stufen"] = _time.time() - _ts
+
     # 1 km precipitation pattern (ICON-CH1 via OGD): new snow per cell
     # scaled by how much more/less fell there than at its weather points.
     from variant_a import precip as precip_mod

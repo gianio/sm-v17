@@ -207,3 +207,15 @@ snow_type:
     RF_W_FACETED: 1.29
     RF_W_THIN: 1.67
     RF_W_NONE: 1.0
+  sm_map:
+    # Kartenklasse aus dem Stufenmodell (variant_a/stufen.py, sm_*): 1 = an (vor
+    # dem RF), 0 = Regeln + RF wie bisher. Gelernt auf 7 Wintern Oberflaechen-
+    # Beobachtungen der SLF-Beobachter, nur mit Merkmalen, die die App pro Hang
+    # hat, plus Frost-Tau-Zyklen der IMIS-Oberflaechentemperatur und Nachfuehrung
+    # mit den Meldungen der Umgebung. Beleg: snow-research-2, berichte/stufen_live.md.
+    SM_MAP: 1.0
+    SM_W_LOCKER_NEU: 1.0
+    SM_W_LOCKER_KANTIG: 1.0
+    SM_W_FEUCHT: 1.0
+    SM_W_TRAGFAEHIG: 1.0
+    SM_W_BRUECHIG: 1.0
