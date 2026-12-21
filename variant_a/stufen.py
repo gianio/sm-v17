@@ -149,6 +149,7 @@ def apply(runs, results, layer_ts, mets, archive=None, log=print):
     th = [stunde(dt) for dt in layer_ts]
     kand = {}
     n_zy = n_rows = 0
+    cnt = np.zeros(len(CLASSES))
     todo = [r for r in runs if r["id"] in results]
     for c0 in range(0, len(todo), CHUNK_RUNS):
         chunk = todo[c0:c0 + CHUNK_RUNS]
@@ -176,12 +177,15 @@ def apply(runs, results, layer_ts, mets, archive=None, log=print):
                 where.append((r["id"], f))
         P = SL.wahrscheinlichkeiten_matrix(m, SL.matrix(m, F))
         order = [m["klassen"].index(c) for c in CLASSES]
+        np.add.at(cnt, P[:, order].argmax(1), 1)
         for (rid, f), p in zip(where, P):
             arr = results[rid][0]
             for j, k in enumerate(METS):
                 arr[f, ix[k]] = p[order[j]]
         n_rows += len(F)
     summ = {"used": True, "rows": n_rows, "with_cycles": n_zy,
+            # share of slope-frames per most likely class: a quick look in the run log
+            "shares": {c: round(float(v) / max(1, n_rows), 3) for c, v in zip(CLASSES, cnt)},
             "stations": 0 if stat is None else len(stat.st), "forcing": FORCING}
     log(f"STUFEN: {n_rows} Hang-Zeitschritte, mit Frost-Tau-Zyklen {n_zy}")
     return summ
