@@ -9035,56 +9035,47 @@ body.desk .fc-wrap:has(.fc-nav) .fc-nav{display:flex}
   box-shadow:0 1px 2px rgba(16,24,40,.08),0 4px 14px rgba(16,24,40,.14)!important}
 #miniLegend #mlName{height:48px!important;width:48px!important}
 #ovChips .ov-chip svg,#miniLegend #mlName svg{width:22px!important;height:22px!important}
-/* ── Home, redesign: a bold gradient hero with white contour lines, the page
-   with faint contours, glass cards (Material 3 shapes and type), pop colours
-   for the section icons, and scroll-driven reveal where supported ── */
-#simHome{--h-ink:#0F172A;--h-sub:#475569;--h-glass:rgba(255,255,255,.72);--h-line:rgba(255,255,255,.65);
-  background:#EEF1F8 var(--topo-p) 0 0/360px 260px repeat!important;isolation:isolate}
+/* ── Home: calm and clear -- light grey page with faint contours, white
+   cards with soft corners, bold dark titles, neutral icons; a muted
+   slate header with light contour lines (Material 3 shapes and type) ── */
+#simHome{--h-ink:#111827;--h-sub:#4B5563;
+  background:#EEF2F5 var(--topo-c) 0 0/360px 260px repeat!important;isolation:isolate}
 #simHome>*{position:relative;z-index:1}
-#simHome>.sh-hero2{position:absolute!important;z-index:0!important;left:0;right:0;top:0;height:clamp(340px,52vh,420px);pointer-events:none;overflow:hidden;
-  background:linear-gradient(155deg,#4338CA 0%,#2563EB 38%,#0EA5E9 68%,#2DD4BF 100%)}
-#simHome>.sh-hero2::before{content:'';position:absolute;inset:-40px;background:var(--topo-w) 0 0/420px 300px repeat;opacity:.9;transform:rotate(-4deg)}
-#simHome>.sh-hero2::after{content:'';position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(180deg,rgba(238,241,248,0),#EEF1F8)}
-#simHome>.sh-hero2 i{position:absolute;width:280px;height:280px;right:-80px;top:-90px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35),rgba(255,255,255,0) 65%);filter:blur(6px)}
+#simHome>.sh-hero2{position:absolute!important;z-index:0!important;left:0;right:0;top:0;height:clamp(250px,36vh,300px);pointer-events:none;overflow:hidden;
+  background:linear-gradient(180deg,#5E6E82 0%,#7D8DA0 60%,#93A2B3 100%)}
+#simHome>.sh-hero2::before{content:'';position:absolute;inset:-40px;background:var(--topo-w) 0 0/420px 300px repeat;opacity:.55}
+#simHome>.sh-hero2::after{content:'';position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(180deg,rgba(238,242,245,0),#EEF2F5)}
+#simHome>.sh-hero2 i{display:none}
 #simHome .sh-top{padding-top:4px}
-#simHome .sh-top h1{color:#fff!important;font-size:34px!important;font-weight:900!important;letter-spacing:-.035em!important;text-shadow:0 2px 14px rgba(30,27,120,.35)}
-#simHome .sh-top small{color:rgba(255,255,255,.86)!important;font-weight:750;letter-spacing:.08em;text-transform:uppercase;font-size:11.5px}
-#simHome .sh-logo{box-shadow:0 8px 24px rgba(30,27,120,.35),0 0 0 2px rgba(255,255,255,.75)!important;border-radius:16px!important}
-#simHome .sh-fb{background:rgba(255,255,255,.18)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:none!important}
-#simHome .sh-fb svg{color:#fff!important}
-#simHome .sh-fb{width:44px;height:44px;padding:0!important;justify-content:center;border-radius:50%!important}#simHome .sh-fb span{display:none}#simHome .sh-fb svg{width:21px;height:21px}
-#simHome .sh-top h1{font-size:clamp(28px,8.4vw,34px)!important}
-#simHome .sh-sec h2{font-size:clamp(17px,5vw,20px)!important;white-space:nowrap;min-width:0}
-#simHome .sh-sec button{white-space:nowrap}
-#simHome .sh-sec h2{margin-right:10px}
-#simHome .sh-test{background:rgba(255,255,255,.16)!important;color:#fff!important;border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:16px!important}
-#simHome .sh-test b{background:#FDE047!important;color:#3F2E00!important}
-/* glass cards: M3 extra-large shape, soft tonal elevation */
-#simHome .sh-card,#simHome .lg-card,#simHome .sh-tile{background:var(--h-glass)!important;-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
-  border:1px solid var(--h-line);border-radius:28px!important;box-shadow:0 1px 2px rgba(15,23,42,.05),0 16px 40px -12px rgba(49,46,129,.22)!important}
-#simHome .sh-tile{border-radius:22px!important}
+#simHome .sh-top h1{color:#fff!important;font-size:clamp(27px,8vw,32px)!important;font-weight:800!important;letter-spacing:-.02em!important;text-shadow:0 1px 6px rgba(15,23,42,.25)}
+#simHome .sh-top small{color:rgba(255,255,255,.88)!important;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11.5px}
+#simHome .sh-logo{box-shadow:0 2px 10px rgba(15,23,42,.25),0 0 0 2px rgba(255,255,255,.85)!important;border-radius:14px!important}
+#simHome .sh-fb{width:44px;height:44px;padding:0!important;justify-content:center;border-radius:50%!important;background:rgba(255,255,255,.92)!important;color:#111827!important;border:0!important;box-shadow:0 1px 4px rgba(15,23,42,.18)!important}
+#simHome .sh-fb span{display:none}#simHome .sh-fb svg{width:21px;height:21px;color:#111827!important}
+#simHome .sh-test{background:rgba(255,255,255,.94)!important;color:#374151!important;border:0;border-radius:16px!important;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+#simHome .sh-test b{background:#FCD34D!important;color:#422006!important}
+/* white cards, soft corners, quiet shadow */
+#simHome .sh-card,#simHome .lg-card,#simHome .sh-tile{background:#fff!important;border:0;border-radius:22px!important;box-shadow:0 1px 2px rgba(15,23,42,.05),0 2px 10px rgba(15,23,42,.05)!important}
+#simHome .sh-tile{border-radius:18px!important}
 #simHome .lg-card{color:var(--h-ink)!important}
-/* section titles: M3 title-large, icon in a pop-colour container */
-#simHome .sh-sec h2{font-size:21px!important;font-weight:850!important;letter-spacing:-.02em;color:var(--h-ink)}
-#simHome .sh-si{width:36px!important;height:36px!important;border-radius:12px!important;box-shadow:0 6px 16px -4px rgba(15,23,42,.35)!important}
-#simHome .sh-si svg{width:19px!important;height:19px!important}
-#simHome .sh-sec:nth-of-type(5n+1) .sh-si{background:linear-gradient(145deg,#14B8A6,#0E7490)!important}
-#simHome .sh-sec:nth-of-type(5n+2) .sh-si{background:linear-gradient(145deg,#8B5CF6,#4338CA)!important}
-#simHome .sh-sec:nth-of-type(5n+3) .sh-si{background:linear-gradient(145deg,#3B82F6,#1D4ED8)!important}
-#simHome .sh-sec:nth-of-type(5n+4) .sh-si{background:linear-gradient(145deg,#F97316,#DB2777)!important}
-#simHome .sh-sec:nth-of-type(5n+5) .sh-si{background:linear-gradient(145deg,#EC4899,#9333EA)!important}
-#simHome .sh-sec button:not(.sh-add){color:#4338CA}
-#simHome .sh-add{background:linear-gradient(145deg,#6366F1,#2563EB)!important;color:#fff!important;box-shadow:0 6px 14px -4px rgba(67,56,202,.5)!important}
-#simHome .sh-row{transition:background .15s}#simHome .sh-row:active{background:rgba(99,102,241,.08)!important}
+/* section titles: bold and dark, the icon neutral */
+#simHome .sh-sec h2{font-size:clamp(18px,5.4vw,21px)!important;font-weight:800!important;letter-spacing:-.015em;color:var(--h-ink);white-space:nowrap;min-width:0;margin-right:10px}
+#simHome .sh-si{width:32px!important;height:32px!important;border-radius:10px!important;background:#E5EAF0!important;color:#1F2937!important;box-shadow:none!important}
+#simHome .sh-si svg{width:18px!important;height:18px!important}
+#simHome .sh-sec button{white-space:nowrap}
+#simHome .sh-sec button:not(.sh-add){color:#1F2937}
+#simHome .sh-add{background:#1F2937!important;color:#fff!important;box-shadow:none!important}
+#simHome .sh-row{transition:background .15s}#simHome .sh-row:active{background:rgba(15,23,42,.05)!important}
 #simHome :is(h1,h2){text-wrap:balance}
-/* cards rise in as they scroll into view (progressive enhancement) */
 @supports (animation-timeline: view()){
   @media (prefers-reduced-motion:no-preference){
-    #simHome .sh-card,#simHome .sh-tiles{animation:shRise linear both;animation-timeline:view();animation-range:entry 0% entry 28%}
-    @keyframes shRise{from{opacity:.001;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}}}
-html.dark #simHome{--h-ink:#E8EEF8;--h-sub:#A9B6C8;--h-glass:rgba(22,30,44,.66);--h-line:rgba(255,255,255,.08);background:#0B1220 var(--topo-d) 0 0/360px 260px repeat!important}
-html.dark #simHome>.sh-hero2{background:linear-gradient(155deg,#1E1B4B 0%,#1E3A8A 45%,#0E7490 100%)}
-html.dark #simHome>.sh-hero2::after{background:linear-gradient(180deg,rgba(11,18,32,0),#0B1220)}
+    #simHome .sh-card,#simHome .sh-tiles{animation:shRise linear both;animation-timeline:view();animation-range:entry 0% entry 22%}
+    @keyframes shRise{from{opacity:.001;transform:translateY(14px)}to{opacity:1;transform:none}}}}
+html.dark #simHome{--h-ink:#E5E7EB;--h-sub:#9CA3AF;background:#0F141B var(--topo-d) 0 0/360px 260px repeat!important}
+html.dark #simHome>.sh-hero2{background:linear-gradient(180deg,#1F2937,#334155)}
+html.dark #simHome>.sh-hero2::after{background:linear-gradient(180deg,rgba(15,20,27,0),#0F141B)}
+html.dark #simHome .sh-card,html.dark #simHome .lg-card,html.dark #simHome .sh-tile{background:#18202B!important}
+html.dark #simHome .sh-si{background:#263241!important;color:#E5E7EB!important}
 </style>
 <script>
 /* Theme, before anything is painted: a flash of the wrong palette is worse
