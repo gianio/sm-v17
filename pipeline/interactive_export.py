@@ -3986,7 +3986,46 @@ try{if(window.visualViewport)visualViewport.addEventListener('resize',fit);}catc
  .prof-toggle.on span{left:23px}
  .prof-save{width:100%;margin-top:20px;padding:14px;border-radius:var(--r-md);border:none;background:var(--accent);color:var(--paper);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
  .prof-save:hover{background:var(--acc2)}
- .prof-avbar{display:flex;align-items:center;gap:8px;margin:-4px 0 12px;padding:8px 8px 8px 14px;border-radius:999px;background:var(--fill);font:700 13px Helvetica Neue,Helvetica,Arial,sans-serif;color:var(--fg)}
+ .prof-ring{position:relative;width:200px;height:200px;margin:-30px auto -26px;display:grid;place-items:center;flex:none}
+.prof-ring-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.prof-ring .prof-av{cursor:pointer;overflow:hidden}
+.prof-av-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.prof-ring-i{position:absolute;right:6px;top:10px;width:28px;height:28px;border-radius:50%;border:0;background:#E5EAF0;color:#111827;font:italic 800 14px/28px Georgia,serif;cursor:pointer;padding:0}
+.sd2{padding:16px!important;margin-bottom:12px}
+.sd2-sum b{display:block;font:850 44px/1 var(--font-d,inherit);letter-spacing:-.03em;color:#1D4ED8}.sd2-sum b small{font-size:20px;font-weight:750}
+.sd2-sum span{display:block;margin-top:4px;font:650 13px var(--font-d,inherit);color:#64748B}
+.sd2-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;margin-top:14px;height:118px}
+.sd2-b{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.sd2-b em{font:750 11px var(--font-d,inherit);font-style:normal;color:#334155;min-height:13px}
+.sd2-b u{width:100%;max-width:30px;border-radius:8px 8px 4px 4px;display:block}
+.sd2-b small{font:700 11px var(--font-d,inherit);color:#64748B}.sd2-b.now small{color:#1D4ED8}
+.sd2-list{padding:6px 14px!important}
+.sd2-hd,.sd2-r{display:grid;grid-template-columns:62px 30px minmax(70px,1fr) 56px 64px;align-items:center;column-gap:8px}
+.sd2-hd{padding:8px 0 6px;font:700 10px/1.2 var(--font-d,inherit);letter-spacing:.05em;text-transform:uppercase;color:#94A3B8}.sd2-hd span:nth-child(n+4){text-align:center}
+.sd2-r{padding:12px 0;border-top:1px solid #EEF2F6}
+.sd2-r.now{margin:0 -14px;padding:12px 14px;background:linear-gradient(90deg,rgba(29,78,216,.07),rgba(29,78,216,0));border-top-color:transparent;border-radius:14px}
+.sd2-d b{display:block;font:800 15px var(--font-d,inherit);color:#0F172A}.sd2-r.now .sd2-d b{color:#1D4ED8}.sd2-d small{font:600 12px var(--font-d,inherit);color:#94A3B8}
+.sd2-i svg{width:28px;height:28px;display:block}
+.sd2-s b{display:block;font:800 19px var(--font-d,inherit);color:#1D4ED8}.sd2-s b small{font-size:12px;font-weight:700}.sd2-s.nil b{color:#CBD5E1}
+.sd2-s>small{font:600 11.5px var(--font-d,inherit);color:#64748B}
+.sd2-t{display:flex;flex-direction:column;align-items:center;line-height:1.15}.sd2-t b{font:800 16px var(--font-d,inherit)}.sd2-t small{font:650 13px var(--font-d,inherit);color:#64748B}
+.sd2-w{display:flex;flex-direction:column;align-items:center;color:var(--wc);line-height:1.1}.sd2-w svg{width:18px;height:18px}.sd2-w b{font:800 14px var(--font-d,inherit)}.sd2-w small{font:600 10.5px var(--font-d,inherit);color:#94A3B8;white-space:nowrap}
+html.dark .sd2-d b,html.dark .sd2-r{color:#E5E7EB}html.dark .sd2-r{border-top-color:#243041}
+.fl-u .fl-av{flex:none;align-self:center;width:24px;height:24px;border-radius:50%;margin-right:-1px;display:inline-grid;place-items:center;background:#CBD5E1 center/cover;color:#fff;font:800 11px/1 var(--font-d,inherit);font-style:normal;box-shadow:0 0 0 1.5px #fff,0 1px 3px rgba(15,23,42,.2);vertical-align:-6px}
+.fl-u{display:flex;align-items:center}
+.sh-testrow{display:flex;gap:8px;align-items:stretch;margin:-6px 0 14px}.sh-testrow .sh-test{flex:1;margin:0!important;min-width:0}
+.sh-tour{flex:none;width:74px;border:0;border-radius:16px;background:#fff;color:#1F2937;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:750 11.5px/1.1 var(--font-d,inherit);cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+.sh-tour svg{width:24px;height:24px;color:#1259B8}
+html.dark .sh-tour{background:#18202B;color:#E5E7EB}
+#coach{z-index:9900!important}
+.pav-ask{position:fixed;inset:0;z-index:30000;background:rgba(15,23,42,.35);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .16s}
+.pav-ask.on{opacity:1}
+.pav-in{width:100%;max-width:420px;margin:0 10px calc(env(safe-area-inset-bottom,0px) + 12px);padding:18px;border-radius:24px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 18px 40px rgba(15,23,42,.3)}
+.pav-in img{width:96px;height:96px;border-radius:50%;object-fit:cover}
+.pav-in b{font:800 17px var(--font-d,inherit);color:#111827}
+.pav-in button{width:100%;height:48px;border:0;border-radius:14px;background:#EEF2F7;color:#111827;font:750 15px var(--font-d,inherit);cursor:pointer}
+.pav-in button.pri{background:#1259B8;color:#fff}
+.prof-avbar{display:flex;align-items:center;gap:8px;margin:-4px 0 12px;padding:8px 8px 8px 14px;border-radius:999px;background:var(--fill);font:700 13px Helvetica Neue,Helvetica,Arial,sans-serif;color:var(--fg)}
  .prof-avbar[hidden]{display:none}
  .prof-avbar span{flex:1}
  .prof-avbar button{height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--card);color:var(--fg);font:700 13px Helvetica Neue,Helvetica,Arial,sans-serif;cursor:pointer}
@@ -7496,14 +7535,16 @@ html body.ui-simple #rvFab svg{width:19px;height:19px}
 .pt-p2.hi{background:#E3F4E6;color:#1B6E2D}.pt-p2.mid{background:#FFF2D6;color:#8A5A00}.pt-p2.lo{background:#FDE8E7;color:#A12B22}
 .ld{position:fixed;inset:0;z-index:9300;opacity:0;transition:opacity .16s}.ld.on{opacity:1}
 .ld-bg{position:absolute;inset:0;background:rgba(236,241,247,.52);-webkit-backdrop-filter:blur(6px) saturate(.9);backdrop-filter:blur(6px) saturate(.9)}
-.ld-disc{position:absolute;border-radius:50%;pointer-events:none;background:rgba(246,249,252,.5);-webkit-backdrop-filter:blur(22px) saturate(1.1);backdrop-filter:blur(22px) saturate(1.1);box-shadow:0 10px 40px rgba(20,32,46,.16),inset 0 0 0 1px rgba(255,255,255,.7)}
+.ld-disc{position:absolute;border-radius:50%;pointer-events:none;background:rgba(248,250,252,.62);-webkit-backdrop-filter:blur(22px) saturate(1.1);backdrop-filter:blur(22px) saturate(1.1);box-shadow:0 10px 40px rgba(20,32,46,.16),inset 0 0 0 1px rgba(255,255,255,.7)}
 .ld-it{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;padding:0;border:0;background:none;cursor:grab;touch-action:none}
-.ld-it i{width:46px;height:46px;margin:3px;border-radius:50%;display:grid;place-items:center;background:var(--lc);color:#fff;box-shadow:0 2px 6px rgba(20,32,46,.22);transition:transform .15s}
+.ld-it i{width:46px;height:46px;margin:3px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--lc);box-shadow:0 1px 2px rgba(15,23,42,.08),0 4px 12px rgba(15,23,42,.12);transition:transform .18s,background .18s,color .18s}
 .ld-it i svg{width:26px;height:26px}
-.ld-it.on i{transform:scale(1.14)}
-.ld-sel{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;box-shadow:0 0 0 3px #15202E,0 0 0 6px rgba(255,255,255,.8);pointer-events:none}
+.ld-it.on i{transform:scale(1.18);background:var(--lc);color:#fff;box-shadow:0 6px 16px -2px color-mix(in srgb,var(--lc) 55%,transparent)}
+.ld-sel{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 3.5px rgba(15,23,42,.18);pointer-events:none}
+.ld-track{position:absolute;left:0;top:0;pointer-events:none}
 .ld{touch-action:none}
-.ld-name{position:absolute;transform:translateY(-100%);max-width:120px;text-align:right;font:800 15px/1.15 var(--font-d,inherit);color:#15202E;pointer-events:none}
+.ld-name{position:absolute;transform:translateY(-100%);max-width:170px;display:inline-flex;align-items:center;gap:7px;padding:7px 12px 7px 9px;border-radius:999px;background:#fff;box-shadow:0 2px 10px rgba(15,23,42,.14);font:800 14px/1.1 var(--font-d,inherit);color:#0F172A;pointer-events:none;white-space:nowrap}
+.ld-name:empty{display:none}.ld-name i{width:10px;height:10px;border-radius:50%;flex:none}
 .ld-hd{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 16px);text-align:center;font:800 11px/1 var(--font-d,inherit);letter-spacing:.08em;text-transform:uppercase;color:#4A5A6E}
 .ld-xg{position:absolute;left:14px;right:14px;top:calc(env(safe-area-inset-top,0px) + 36px);display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px;max-width:420px;margin:0 auto}
 .ld-xb{display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;border:0;background:none;cursor:pointer;color:#15202E}
@@ -7513,7 +7554,7 @@ html body.ui-simple #rvFab svg{width:19px;height:19px}
 .ld-xb b{font:700 11px/1 var(--font-d,inherit);white-space:nowrap}
 .ld-ok{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border:0;border-radius:50%;background:#1259B8;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 10.5px var(--font-d,inherit);box-shadow:0 6px 18px rgba(18,89,184,.35);cursor:pointer;z-index:2}
 .ld-ok svg{width:22px;height:22px}
-body.ld-open #tabBar,body.ld-open #mapAcc,body.ld-open #brandMark,body.ld-open #brandTop,body.ld-open #rvFab,body.ld-open #infoFab,body.ld-open #cmpFab,body.ld-open #appBar{visibility:hidden}
+body.ld-open #mapFabs,body.ld-open #simLegFab,body.ld-open #simInfo,body.ld-open #tabBar,body.ld-open #mapAcc,body.ld-open #brandMark,body.ld-open #brandTop,body.ld-open #rvFab,body.ld-open #infoFab,body.ld-open #cmpFab,body.ld-open #appBar{visibility:hidden}
 .tn-hd2 .ts-hd-b{flex-wrap:nowrap!important;flex-direction:row!important;gap:8px!important}.tn-hd2 .fav-lbl{display:none!important}.tn-hd2 .ts-star,.tn-hd2 .ts-x{flex:none!important;width:40px!important;min-width:40px!important;height:40px!important;padding:0!important;display:grid!important;place-items:center!important;border-radius:50%!important}
 .tn-hd2{margin:-2px -6px 10px;padding:12px 10px 12px!important;position:relative;overflow:hidden}
 .tn-hd2::before{content:'';position:absolute;inset:-20px -10px;background-image:var(--topo-hd);background-size:360px 260px;opacity:1;pointer-events:none}
@@ -9658,7 +9699,7 @@ html.dark #simHome .sh-si{background:#263241!important;color:#E5E7EB!important}
     <div class="prof-head"><span>Profil</span><span class="prof-head-b"><button type="button" class="prof-msg" id="profMsgBtn" data-dm hidden onclick="profClose();dmOpen()" aria-label="Nachrichten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2.5 10.6 13.4"/><path d="M21.5 2.5 15 21l-4.4-7.6L3 9z"/></svg>Nachrichten<b id="profMsgN" hidden></b></button><button class="prof-gear" onclick="profNav('set')" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button onclick="profClose()">✕</button></span></div>
     <div class="prof-body">
       <div class="prof-top">
-        <div class="prof-av" id="profAv" onclick="document.getElementById('profAvFile').click()"><span id="profAvInitial"></span><div class="prof-av-edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div></div>
+        <div class="prof-ring" id="profRing"><svg class="prof-ring-svg" id="profRingSvg" viewBox="0 0 200 200" aria-hidden="true"></svg><div class="prof-av" id="profAv" role="button" tabindex="0" aria-label="Profilbild" onclick="profAvAsk()"><img class="prof-av-img" id="profAvImg" alt="" hidden><span id="profAvInitial"></span><div class="prof-av-edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div></div><button type="button" class="prof-ring-i" onclick="trustInfo()" aria-label="Was bedeutet der Status?">i</button></div>
         <input type="file" id="profAvFile" accept="image/*" hidden onchange="profSetAvatar(this)"/>
         <div class="prof-meta"><div class="prof-name" id="profName">User</div><div class="prof-endo" id="profEndo">– Bestätigungen</div><div class="prof-coh" id="profCoh"></div></div>
       </div>
@@ -14445,6 +14486,7 @@ function vaPointHTML(lat,lon,elev,slope,aspect){vaPointHTML.hs=null;vaPointHTML.
   if(pix){k6=pix.k;if(k6){pwRaw=pix.pw;hsRaw=pix.hs;}else{pwRaw=0;}
     m[x.powder_depth_cm]=pwRaw;m[x.total_hs_cm]=hsRaw;}
   vaEng.color('ski6',m,c6);if(pix&&!k6)c6[3]=0;
+  let pqc=0,pqcol=null;try{const c7=[0,0,0,0];vaEng.cls=0;vaEng.color('pquality',m,c7);if(c7[3]){pqc=vaEng.cls||0;pqcol='rgb('+c7.slice(0,3).join(',')+')';}}catch(e){}
   // loose old (faceted) snow is not counted as powder
   // loose old snow and a thin / no cover are not "powder" either (the popup
   // used to say "Dünne Schneedecke – Steine" next to "Pulver 5 cm")
@@ -14464,7 +14506,7 @@ function vaPointHTML(lat,lon,elev,slope,aspect){vaPointHTML.hs=null;vaPointHTML.
   // density of the three depth bands (density map), surface density as fallback
   const dens=vaEng.DENS_K.map(k=>x[k]!=null?m[x[k]]:null),dsf=m[x.surface_density];
   if(dens[0]!=null&&dens[0]>0)bits.push('Dichte '+['0–20','20–40','40–60'].map((t,i)=>dens[i]>0?t+' cm '+Math.round(dens[i]):'').filter(Boolean).join(' · ')+' kg/m³');
-  vaPointHTML.st={k6,pw,opw:k6===11?Math.round(pwRaw||0):0,hs:hsRaw,thin:thinC,lbl,c:'rgb('+c6.slice(0,3).join(',')+')',why,p:prob,dens,dsf};
+  vaPointHTML.st={k6,pw,opw:k6===11?Math.round(pwRaw||0):0,hs:hsRaw,thin:thinC,lbl,c:'rgb('+c6.slice(0,3).join(',')+')',why,p:prob,dens,dsf,pqc,pqcol};
   if(tr){const AS=['N','NO','O','SO','S','SW','W','NW'];bits.splice(1,0,'Modellgelände '+Math.round(tr.el)+' m · '+Math.round(tr.sl)+'° '+AS[Math.round(tr.as/45)%8]);}
   const kpi='<div class="va-kpi"><div class="vk-cls"><i style="background:rgb('+c6.slice(0,3).join(',')+')"></i><span>Schnee hier</span><b>'+escapeHtml(lbl)+'</b></div>'
     +'<div><span>Pulver</span><b>'+(pw>=1?pw+'<small> cm</small>':'–')+'</b></div>'
@@ -15867,6 +15909,21 @@ async function wcDetails(ids){if(!ids.length)return [];
 function wcMedia(c,kind){const src=kind==='live'?(c.live||c.player):(kind===true||kind==='day')?c.player:null;
   return src?'<iframe src="'+escapeHtml(src)+'" loading="lazy" allow="autoplay" referrerpolicy="no-referrer-when-downgrade" title="'+escapeHtml(c.t)+'"></iframe>'
     :(c.img?'<img src="'+escapeHtml(c.img)+'" alt="" loading="lazy">':'<div class="wcv-noimg">kein Bild</div>');}
+function wcPinchAll(root){try{(root||document).querySelectorAll('.wcv-tv img,.wc-pop img,.wc-big img').forEach(wcPinch);}catch(e){}}
+function wcPinch(img){if(!img||img._pz)return;img._pz=1;const P=new Map();let d0=0,m0=null,box=null;
+  img.style.touchAction='none';img.style.transformOrigin='0 0';img.draggable=false;
+  const dist=()=>{const a=[...P.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);},mid=()=>{const a=[...P.values()];return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};};
+  const reset=()=>{img.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)';img.style.transform='';d0=0;m0=null;
+    if(WCV&&WCV.mode&&WCV.paused){WCV.paused=false;if(WCV.view<0&&WCV.tvList&&WCV.tvList.length)WCV.tvT=setTimeout(()=>wcvStep(1),WC_TV_MS/2);}};
+  img.addEventListener('pointerdown',e=>{P.set(e.pointerId,{x:e.clientX,y:e.clientY});try{img.setPointerCapture(e.pointerId);}catch(_){}
+    if(P.size===2){d0=dist();m0=mid();box=img.getBoundingClientRect();img.style.transition='none';try{clearTimeout(WCV.tvT);WCV.paused=true;}catch(_){}}});
+  img.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size<2||!d0)return;e.preventDefault();
+    const k=Math.max(1,Math.min(5,dist()/d0)),m=mid(),ox=m0.x-box.left,oy=m0.y-box.top;
+    img.style.transform='translate('+(m.x-box.left-ox*k).toFixed(1)+'px,'+(m.y-box.top-oy*k).toFixed(1)+'px) scale('+k.toFixed(3)+')';});
+  const up=e=>{P.delete(e.pointerId);if(P.size<2&&d0)reset();};
+  img.addEventListener('pointerup',up);img.addEventListener('pointercancel',up);
+  // iOS: keep the page itself from zooming
+  img.addEventListener('gesturestart',e=>e.preventDefault());}
 function wcCap(c){return '<div class="wcv-cap"><span>'+escapeHtml(c.t)+'</span>'+(c.alt!=null?'<em>'+c.alt+' m</em>':'')+'</div>';}
 // without favourites the screen starts with the cameras around you
 function wcvOpen(){document.getElementById('wcv').hidden=false;document.body.classList.add('wcv-open');wcvMode(WCV.mode||(wcFavs().length?'fav':'near'));}
@@ -15916,6 +15973,7 @@ async function wcvView(i){const cams=WCV.tvList,c=cams[i];if(!c)return;WCV.view=
     +'<div class="wcv-bar"><button onclick="wcvView('+((i-1+cams.length)%cams.length)+')">‹</button><span style="flex:1;text-align:center">'
     +(WCV.kind==='img'?'aktualisiert sich jede Minute':WCV.kind==='live'?'Live, wo die Kamera einen Stream hat':'die letzten 24 Stunden')
     +'</span><button onclick="wcvView('+((i+1)%cams.length)+')">›</button></div>';
+  wcPinchAll(el);
   // the latest picture refreshes itself while you look at it
   if(WCV.kind==='img')WCV.viewT=setTimeout(()=>{c.at=0;if(WCV.view===i)wcvView(i);},60e3);}
 // the camera pins on the map (Ebenen → Auf der Karte → Webcams), in one tap
@@ -15927,10 +15985,10 @@ function wcvBack(){clearTimeout(WCV.viewT);WCV.view=-1;const el=document.getElem
 function wcvTv(el,cams,ap,what){WCV.tvList=cams;if(WCV.tv>=cams.length)WCV.tv=0;
   if(!cams.length){el.innerHTML='<div class="wcv-empty">Keine Webcams gefunden.</div>';return;}
   const c=cams[WCV.tv];
-  el.innerHTML='<div class="wcv-tv">'+wcMedia(c,WCV.kind==='img'?'day':WCV.kind)+'<div class="wcv-prog" id="wcvProg"></div>'+wcCap(c)+'</div>'
+  el.innerHTML='<div class="wcv-tv">'+wcMedia(c,WCV.kind==='img'?null:WCV.kind)+'<div class="wcv-prog" id="wcvProg"></div>'+wcCap(c)+'</div>'
     +'<div class="wcv-bar"><button onclick="wcvStep(-1)">‹</button><span style="flex:1;text-align:center">'+(WCV.tv+1)+' / '+cams.length+' · '+what+'</span><button onclick="wcvStep(1)">›</button></div>'+ap;
   const pr=document.getElementById('wcvProg');if(pr){pr.style.width='0';pr.animate([{width:'0%'},{width:'100%'}],{duration:WC_TV_MS,fill:'forwards'});}
-  WCV.tvT=setTimeout(()=>wcvStep(1),WC_TV_MS);}
+  WCV.tvT=setTimeout(()=>wcvStep(1),WC_TV_MS);wcPinchAll(el);}
 function wcvStep(d){clearTimeout(WCV.tvT);const n=WCV.tvList.length||1;WCV.tv=(WCV.tv+d+n)%n;
   const el=document.getElementById('wcvBody');if(!el)return;
   if(WCV.mode==='near')wcvNearShow(el);else wcvTv(el,WCV.tvList,'',WCV.mode==='tv'?'Favoriten':'');}
@@ -20606,7 +20664,6 @@ function toggleStations(){showStn=!showStn;renderStations();try{ovChipsSync();}c
   try{localStorage.setItem('ssm_stn',showStn?'1':'0');}catch(e){}
   const btn=document.getElementById('railToggles');
   if(btn)btn.classList.toggle('active',showStn);
-  try{toast(showStn?'Stationen an':'Stationen aus');}catch(e){}
   try{haptic(6);}catch(e){}}
 try{const _rb=document.getElementById('railToggles');if(_rb)_rb.classList.toggle('active',showStn);}catch(e){}
 // --- Rail: account button + locate-me ---
@@ -21069,7 +21126,7 @@ const SIM_EXTRAS=[['webcams','Webcams'],['xstn','Messstationen'],['avalanche','L
   ['slope','Hangneigung'],['reports','Meldungen']];
 function simExtras(open){const el=document.getElementById('simX');if(!el)return;
   if(open==null)open=el.hidden;el.hidden=!open;document.body.classList.toggle('simx-open',!!open);if(!open)return;
-  const on=k=>k==='xstn'?!!(typeof showStations!=='undefined'&&showStations):!!ovOn[k];
+  const on=k=>k==='xstn'?!!(typeof showStn!=='undefined'&&showStn):!!ovOn[k];
   el.innerHTML='<div class="simx-h"><b>Auf der Karte</b><button type="button" onclick="simExtras(false)" aria-label="Schliessen">✕</button></div>'
     +SIM_EXTRAS.filter(x=>x[0]==='xstn'||OVERLAYS[x[0]]).map(x=>'<button type="button" class="simx-r" role="switch" aria-checked="'+on(x[0])+'" onclick="simExtraTog(\''+x[0]+'\')">'
       +'<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(OV_ICON[x[0]]||'<path d="M12 21V10"/><circle cx="12" cy="7" r="2.5"/><path d="M7 4.5a7 7 0 0 1 10 0"/>')+'</svg></i>'
@@ -21097,7 +21154,7 @@ function ldOpen(){ldClose(true);try{simExtras(false);}catch(e){}
   const el=document.createElement('div');el.id='ldial';el.className='ld';
   el.innerHTML='<div class="ld-bg" onclick="ldClose()"></div>'
     +'<div class="ld-hd">Extras</div><div class="ld-xg" id="ldX"></div>'
-    +'<div class="ld-disc" id="ldDisc"></div><div id="ldItems"></div><div class="ld-sel" id="ldSel"></div><div class="ld-name" id="ldName"></div>'
+    +'<div class="ld-disc" id="ldDisc"></div><svg class="ld-track" id="ldTrack" aria-hidden="true"></svg><div id="ldItems"></div><div class="ld-sel" id="ldSel"></div><div class="ld-name" id="ldName"></div>'
     +'<button type="button" class="ld-ok" id="ldOk" onclick="ldClose()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>OK</span></button>';
   document.body.appendChild(el);document.body.classList.add('ld-open');ld={el,rot:0};ldRender();requestAnimationFrame(()=>el.classList.add('on'));try{haptic(5);}catch(e){}
   el.addEventListener('pointerdown',ldDown);el.addEventListener('wheel',ldWheel,{passive:false});
@@ -21107,7 +21164,7 @@ const LD_COL={temp:'#0EA5E9',sunh:'#F59E0B',none:'#6B7A8F',snowpack:'#4F46E5',ne
 // or tap an icon) and the icon in the fixed marker is the chosen layer.
 let LD_SLOT=225,LD_STEP=16;
 function ldRender(){if(!ld)return;const it=ldItems(),cur=ldCur(),box=document.getElementById('ldItems'),xb=document.getElementById('ldX');if(!box)return;
-  const on=k=>k==='xstn'?!!(typeof showStations!=='undefined'&&showStations):!!ovOn[k];
+  const on=k=>k==='xstn'?!!(typeof showStn!=='undefined'&&showStn):!!ovOn[k];
   const ex=SIM_EXTRAS.filter(x=>x[0]==='xstn'||OVERLAYS[x[0]]);
   const SH={webcams:'Webcams',xstn:'Stationen',avalanche:'Bulletin',skitourVec:'Touren',wildlife:'Wild',slope:'Neigung',reports:'Meldungen'};
   if(xb)xb.innerHTML=ex.map(x=>'<button type="button" class="ld-xb'+(on(x[0])?' on':'')+'" data-k="'+x[0]+'" role="switch" aria-checked="'+on(x[0])+'" aria-label="'+escapeHtml(x[1])+'" onclick="ldExtra(this)">'
@@ -21122,6 +21179,10 @@ function ldRender(){if(!ld)return;const it=ldItems(),cur=ldCur(),box=document.ge
   const d1=document.getElementById('ldDisc');if(d1)d1.style.cssText='left:'+(cx-Q)+'px;top:'+(cy-Q)+'px;width:'+Q+'px;height:'+Q+'px;border-radius:'+Q+'px 0 0 0';
   const ok=document.getElementById('ldOk');if(ok){ok.style.left=(cx-46)+'px';ok.style.top=(cy-46)+'px';}
   const sl=document.getElementById('ldSel');if(sl){const a=LD_SLOT*Math.PI/180;sl.style.left=(cx+R*Math.cos(a))+'px';sl.style.top=(cy+R*Math.sin(a))+'px';}
+  const tk=document.getElementById('ldTrack');if(tk){tk.setAttribute('width',innerWidth);tk.setAttribute('height',innerHeight);
+    const p0=[cx-R,cy],p1=[cx,cy-R],q0=[cx-Q+10,cy],q1=[cx,cy-Q+10];
+    tk.innerHTML='<path d="M'+p0[0]+' '+p0[1]+'A'+R+' '+R+' 0 0 1 '+p1[0]+' '+p1[1]+'" fill="none" stroke="rgba(15,23,42,.10)" stroke-width="54" stroke-linecap="round"/>'
+      +'<path d="M'+q0[0]+' '+q0[1]+'A'+(Q-10)+' '+(Q-10)+' 0 0 1 '+q1[0]+' '+q1[1]+'" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="1.5"/>';}
   box.innerHTML=it.map((x,i)=>'<button type="button" class="ld-it" data-i="'+i+'" style="--lc:'+(LD_COL[x[0]]||'#1259B8')+'" onclick="if(event.detail===0)ldSpin('+i+')" aria-label="'+escapeHtml(x[1])+'" title="'+escapeHtml(x[1])+'">'
       +'<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(LD_IC[x[0]]||LD_IC.snowpack)+'</svg></i></button>').join('');
   const nm=document.getElementById('ldName');if(nm){nm.style.right='14px';nm.style.top=(cy-84)+'px';}
@@ -21130,7 +21191,7 @@ function ldPos(){if(!ld||!ld.g)return;const {cx,cy,R}=ld.g,n=ld.it.length,sel=Ma
   document.querySelectorAll('#ldItems .ld-it').forEach(b=>{const i=+b.dataset.i,deg=LD_SLOT+(i-ld.rot)*LD_STEP,a=deg*Math.PI/180,off=Math.abs(deg-LD_SLOT);
     const op=Math.max(0,Math.min(1,deg<LD_SLOT?(deg-178)/9:(267-deg)/8));b.style.left=(cx+R*Math.cos(a)).toFixed(1)+'px';b.style.top=(cy+R*Math.sin(a)).toFixed(1)+'px';
     b.style.opacity=op.toFixed(2);b.style.pointerEvents=op<.4?'none':'';b.classList.toggle('on',i===sel);b.setAttribute('aria-pressed',String(i===sel));});
-  const nm=document.getElementById('ldName');if(nm)nm.textContent=ld.it[sel]?ld.it[sel][1]:'';
+  const nm=document.getElementById('ldName');if(nm){const it_=ld.it[sel];nm.innerHTML=it_?'<i style="background:'+(LD_COL[it_[0]]||'#1259B8')+'"></i>'+escapeHtml(it_[1]):'';}
   if(ld.tick!==sel){if(ld.tick!=null&&ld.drag)try{haptic(2);}catch(e){}ld.tick=sel;}}
 function ldAng(e){const g=ld.g;return Math.atan2(e.clientY-g.cy,e.clientX-g.cx)*180/Math.PI;}
 function ldDown(e){if(!ld||!ld.g||e.target.closest('.ld-ok,.ld-xg,.ld-hd'))return;const g=ld.g,d=Math.hypot(e.clientX-g.cx,e.clientY-g.cy);if(d<g.R-60||d>g.R+48)return;
@@ -21149,7 +21210,7 @@ function ldSpin(i){if(!ld)return;i=Math.max(0,Math.min(ld.it.length-1,i));const 
   ld.anim=requestAnimationFrame(step);}
 function ldPick(k){if(k===ldCur())return;try{simLayer(k);}catch(e){}try{haptic(4);}catch(e){}}
 function ldExtra(b){const k=b.dataset.k;try{if(k==='xstn')toggleStations();else ovToggle(k);}catch(e){}
-  const v=k==='xstn'?!!(typeof showStations!=='undefined'&&showStations):!!ovOn[k];b.classList.toggle('on',v);b.setAttribute('aria-checked',String(v));try{haptic(3);}catch(e){}}
+  const v=k==='xstn'?!!(typeof showStn!=='undefined'&&showStn):!!ovOn[k];b.classList.toggle('on',v);b.setAttribute('aria-checked',String(v));try{haptic(3);}catch(e){}}
 function ldClose(quiet){const el=document.getElementById('ldial');removeEventListener('resize',ldRender);if(ld)cancelAnimationFrame(ld.anim);ld=null;document.body.classList.remove('ld-open');
   if(el){if(quiet)el.remove();else{el.classList.remove('on');setTimeout(()=>el.remove(),180);}}}
 function simExtraTog(k){try{if(k==='xstn')toggleStations();else ovToggle(k);}catch(e){}simExtras(true);}
@@ -21303,15 +21364,15 @@ let _simAreaList=[];
 // ── area rows: the week's total big, the bars below, and on the right the
 // snow types of the coming days, one day per second ──
 // snowfall per day around today: three days back, today, three ahead
-function simWeek7(lat,lon,elev){try{const r=fpHourly({lat,lon,elev}),days=fpDays().filter(d=>d.rel>=-3&&d.rel<=3);
+function simWeek7(lat,lon,elev){try{const r=fpHourly({lat,lon,elev}),days=fpDays().filter(d=>d.rel>=0&&d.rel<=6);
   return days.map(d=>{let v=0;for(let t=d.t0;t<d.t1;t++)v+=r.h[t]||0;return {d,v};});}catch(e){return [];}}
 function simWeek7HTML(wk){if(!wk.length)return '';const mx=Math.max(10,...wk.map(x=>x.v));
   return '<span class="sh-wk sh-wk7" aria-label="Neuschnee pro Tag">'+wk.map(x=>'<span class="'+(x.d.rel<0?'past':x.d.rel===0?'now':'')+'">'
     +(x.v>=1?'<i>'+Math.round(x.v)+'</i>':'<i></i>')+'<u style="height:'+(x.v<1?3:Math.max(5,Math.round(x.v/mx*40)))+'px;background:'+(x.v<1?'#D5DAE1':fpSnowCol(x.v))+'"></u><small>'
     +(x.d.rel===0?'H':WD()[x.d.wd].slice(0,2))+'</small></span>').join('')+'</span>';}
-function simAreaRow(A,i){const wk=simWeek7(A.lat,A.lon,A.elev),nx=wk.filter(x=>x.d.rel>0).reduce((s2,x)=>s2+x.v,0),ps=wk.filter(x=>x.d.rel<0).reduce((s2,x)=>s2+x.v,0);
+function simAreaRow(A,i){const wk=simWeek7(A.lat,A.lon,A.elev),nx=wk.reduce((s2,x)=>s2+x.v,0),n3=wk.filter(x=>x.d.rel<=2).reduce((s2,x)=>s2+x.v,0);
   return '<button type="button" class="sh-row sh-arow" data-i="'+i+'" onclick="simAreaOpen('+i+')"><span class="sh-n"><b>'+escapeHtml(A.nm)+'</b>'
-    +'<span class="sh-tot2"><span>gefallen <b>'+Math.round(ps)+' cm</b></span><span>erwartet <b>'+Math.round(nx)+' cm</b></span></span>'+simWeek7HTML(wk)+'</span>'
+    +'<span class="sh-tot2"><span>nächste '+wk.length+' Tage <b>'+Math.round(nx)+' cm</b></span><span>bis übermorgen <b>'+Math.round(n3)+' cm</b></span></span>'+simWeek7HTML(wk)+'</span>'
     +'<span class="sh-chev">›</span></button>';}
 // snow types for the next days: the SNOWPACK frame closest to each day's noon
 function simTagTs(g){return Date.parse(String(g).replace(/T(\d{2})(\d{2})$/,'T$1:$2')+':00Z');}
@@ -21374,20 +21435,19 @@ function simDayList(A){const days=fpDays().filter(d=>d.rel>=0).slice(0,7);if(!da
         if(PREC[t*NP+pc]/M.prec_mul>=SL_PREC){const z=melevv(pc)+(tv(t,pc)-SL_T)/SL_LAPSE;if(!(z>=sl))sl=z;}}
       if(wk>=0){const sp=SPD[t*P+wk]/M.spd_mul*3.6,dd=WDIR[t*P+wk]*M.dir_div*Math.PI/180;ws+=sp;if(sp>wm)wm=sp;ss+=Math.sin(dd)*sp;sc+=Math.cos(dd)*sp;n++;}}
     return {d,s2,blk,mn,mx,sun,sl,fz:(pc>=0&&tcx>-99)?melevv(pc)-tcx/TEMP_LAPSE:NaN,wmean:n?ws/n:0,gust:wm*1.5,dir:(Math.atan2(ss,sc)*180/Math.PI+360)%360};});
-  const tlo=Math.min(...X.map(x=>x.mn<1e8?x.mn:0)),thi=Math.max(...X.map(x=>x.mx>-1e8?x.mx:0)),trg=Math.max(4,thi-tlo),fmt=v=>(v>0?'+':'')+Math.round(v)+'°';
-  const tot=X.reduce((s,x)=>s+x.s2,0),bmx=Math.max(5,...X.map(x=>Math.max(...x.blk)));
+  const fmt=v=>(v>0?'+':'')+Math.round(v)+'°',tot=X.reduce((s,x)=>s+x.s2,0),smx=Math.max(5,...X.map(x=>x.s2));
+  // the week at a glance: the sum and one bar per day
+  const bars=X.map(x=>{const v=x.s2,h=v<.3?3:Math.max(6,Math.round(v/smx*74));
+    return '<span class="sd2-b'+(x.d.rel===0?' now':'')+'"><em>'+(v>=.3?(v<10?v.toFixed(1):Math.round(v)):'')+'</em><u style="height:'+h+'px;background:'+(v<.3?'#DDE3EA':fpSnowCol(v))+'"></u><small>'+escapeHtml(x.d.rel===0?'Heute':WD()[x.d.wd])+'</small></span>';}).join('');
   const rows=X.map(x=>{const d=x.d,kind=x.s2>=1?'snow':x.sun>=5?'sun':x.sun>=2?'part':'cloud';
-    const x0=(x.mn-tlo)/trg*100,x1=(x.mx-tlo)/trg*100;
-    return '<div class="sd-r'+(d.rel===0?' now':'')+'"><span class="sd-d"><b>'+escapeHtml(simDayLbl(d))+'</b><small>'+d.dn+'.</small></span><i class="sd-i">'+SIM_IC[kind]+'</i>'
-      +'<span class="sd-s'+(x.s2>=10?' big':x.s2<1?' nil':'')+'"><b>'+(x.s2<1?'–':(x.s2<10?x.s2.toFixed(1):Math.round(x.s2))+'<small> cm</small>')+'</b>'
-        +'<em>'+x.blk.map(v=>'<u style="height:'+(v<.2?2:Math.max(4,Math.round(v/bmx*18)))+'px;background:'+(v<.2?'#DCE2EA':fpSnowCol(v))+'"></u>').join('')+'</em>'
-+'</span>'
-      // temperature as two plain numbers: the max over the min (no bar)
-      +'<span class="sd-fz"><small>0 °C</small><b>'+(x.fz===x.fz?Math.max(0,Math.round(x.fz/100)*100)+' m':'–')+'</b></span>'
-      +'<span class="sd-t sd-t2">'+(x.mn<1e8?'<span><small>max</small><b style="color:'+(x.mx>=0?'#D9622B':'#2F6FD0')+'">'+fmt(x.mx)+'</b></span><span><small>min</small><em>'+fmt(x.mn)+'</em></span>':'–')+'</span>'
-      +(wk>=0?'<span class="sd-w">'+simWindRing(x.wmean,x.gust,x.dir)+'<small>Böen '+Math.round(x.gust)+'</small></span>':'')+'</div>';}).join('');
-  return '<div class="sh-card sd-card"><div class="sd-sum"><b>'+(tot>=1?'+'+Math.round(tot):'0')+'<small> cm</small></b><span>Neuschnee<br>in 7 Tagen</span></div>'
-    +'<div class="sd-r sd-hd" aria-hidden="true"><span>Tag</span><span></span><span>Neuschnee</span><span>0 °C</span><span>Temp.</span><span>Wind</span></div>'+rows+'</div>';}
+    const wc=x.gust>=60?'#B42318':x.gust>=40?'#E5484D':'#475569',to=(x.dir+180)%360;
+    return '<div class="sd2-r'+(d.rel===0?' now':'')+'"><span class="sd2-d"><b>'+escapeHtml(simDayLbl(d))+'</b><small>'+d.dn+'.</small></span><i class="sd2-i">'+SIM_IC[kind]+'</i>'
+      +'<span class="sd2-s'+(x.s2<1?' nil':'')+'"><b>'+(x.s2<1?'–':(x.s2<10?x.s2.toFixed(1):Math.round(x.s2))+'<small> cm</small>')+'</b><small>0° '+(x.fz===x.fz?Math.max(0,Math.round(x.fz/100)*100)+' m':'–')+'</small></span>'
+      +'<span class="sd2-t">'+(x.mn<1e8?'<b style="color:'+(x.mx>=0?'#C2410C':'#1D4ED8')+'">'+fmt(x.mx)+'</b><small>'+fmt(x.mn)+'</small>':'–')+'</span>'
+      +(wk>=0?'<span class="sd2-w" style="--wc:'+wc+'"><svg viewBox="0 0 24 24" style="transform:rotate('+to.toFixed(0)+'deg)"><path d="M12 3l5 8h-3.2v10h-3.6V11H7z" fill="currentColor"/></svg><b>'+Math.round(x.wmean)+'</b><small>Böen '+Math.round(x.gust)+'</small></span>':'')+'</div>';}).join('');
+  return '<div class="sh-card sd2"><div class="sd2-sum"><div><b>'+(tot>=1?'+'+Math.round(tot):'0')+'<small> cm</small></b><span>Neuschnee · nächste '+X.length+' Tage</span></div></div>'
+    +'<div class="sd2-bars">'+bars+'</div></div>'
+    +'<div class="sh-card sd2 sd2-list"><div class="sd2-hd" aria-hidden="true"><span>Tag</span><span></span><span>Neuschnee</span><span>Max / Min</span><span>Wind km/h</span></div>'+rows+'</div>';}
 // ── the mountain in 3D: the same bands and aspects as the rose on a cone,
 // turning by itself, draggable ──
 let _simMtn=null;
@@ -21471,7 +21531,14 @@ function mtnRender(cv,getD){if(!cv)return null;if(cv._mtn)cancelAnimationFrame(c
 function simRoseMode(m){const e=document.getElementById('simArea');if(!e)return;try{localStorage.setItem('ssm_rose',m);}catch(_){}
   e.querySelectorAll('.sa-seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
   const top=e.querySelector('.sa-rw'),cv=e.querySelector('.sa-mtn');if(!top||!cv)return;
-  top.hidden=m==='3d';cv.hidden=m!=='3d';if(m==='3d')simMtnStart(cv,e._D);else _simMtnStop();}
+  top.hidden=m==='3d';cv.hidden=m!=='3d';if(m==='3d')simAreaPyr(cv,e);else _simMtnStop();}
+// the area's own Modellgipfel: the same pyramid as on the home screen, from
+// the area and a ring of points ~3 km around it
+async function simAreaPyr(cv,e){const A=_simAreaList[e._i];if(!A)return;
+  const pts=[['c',A.lat,A.lon]];for(let k=0;k<8;k++){const a=k*Math.PI/4;pts.push(['r'+k,A.lat+.027*Math.cos(a),A.lon+.039*Math.sin(a)]);}
+  cv._getD=()=>cv._mdlD||null;requestAnimationFrame(()=>{if(cv.isConnected&&!cv.hidden&&!cv._pk)mdlRender(cv);});
+  try{const D=await mdlDayPts(0,pts,'area:'+A.lat.toFixed(3)+','+A.lon.toFixed(3));if(D)cv._mdlD=D;}catch(er){}
+  if(cv.isConnected&&!cv._pk)mdlRender(cv);}
 function simAreaRender(A){const e=document.getElementById('simArea');if(!e||e.hidden)return;
   let rose='',leg='',D=null;try{D=simRoseData(A.lat,A.lon);if(D){rose=simRoseSVG(D,230,true);leg=simRoseSummary(D);}}catch(er){}
   if(!rose&&!simVaReady())setTimeout(()=>{try{if(!e.hidden&&_simAreaList[e._i]===A)simAreaRender(A);}catch(_){}},2500);
@@ -21482,12 +21549,8 @@ function simAreaRender(A){const e=document.getElementById('simArea');if(!e||e.hi
     +'<div><h1>'+escapeHtml(A.nm)+'</h1><small>'+Math.round(A.elev)+' m · Prognose am Ort</small></div></div>'
     +(av?'<div class="sa-av">'+av+'</div>':'')
     +'<div class="sh-sec"><h2>Nächste 7 Tage</h2></div>'+simDayList(A)
-    +'<div class="sh-sec"><h2>Wo liegt Pulver?</h2>'+(rose?'<span class="sa-seg"><button type="button" data-m="2d" onclick="simRoseMode(\'2d\')">Von oben</button><button type="button" data-m="3d" onclick="simRoseMode(\'3d\')">3D-Berg</button></span>':'')+'</div>'
-    +'<div class="sh-card sa-rose">'+(rose?'<div class="sa-rw">'+rose+'</div><canvas class="sa-mtn" hidden aria-label="Der Berg in 3D, mit dem Finger drehen"></canvas>'
-      +'<p class="sa-cap">Mitte = Gipfel, aussen = Tal · Farbe = Schneetyp</p>'+leg
-      :'<p class="sh-empty">Schneetyp-Modell lädt…</p>')+'</div>'
     +'<button type="button" class="sa-map" onclick="simAreaClose();simAreaGo('+A.lat+','+A.lon+')">Auf der Karte zeigen</button>';
-  if(rose)requestAnimationFrame(()=>simRoseMode(m));}
+}
 function simCm(v){return v>=1?Math.round(v)+' cm':(v>=.3?'< 1 cm':'0 cm');}
 function simAreaGo(lat,lon){simGo('map');try{map.setView([lat,lon],13);}catch(e){}}
 // ── tours nearby that look good now ──
@@ -21848,10 +21911,11 @@ function mdlDayWx(day,pts){try{const fzHi=[],fzLo=[],nsL=[];let ws=0,wn=0,gust=0
       const wk=mainToWind[pc];if(wk>=0)for(let t=day.t0;t<day.t1;t++){const sp=crestWind(t,pc,wk),dd=WDIR[t*P+wk]*M.dir_div*Math.PI/180;ws+=sp;wn++;if(sp*CREST_GUST>gust)gust=sp*CREST_GUST;ss+=Math.sin(dd)*sp;sc+=Math.cos(dd)*sp;}}
     const med=a=>{a.sort((x,y)=>x-y);return a.length?a[a.length>>1]:NaN;};
     return {fzMax:med(fzHi),fzMin:med(fzLo),wMean:wn?ws/wn:0,wMax:gust,wDir:(Math.atan2(ss,sc)*180/Math.PI+360)%360,snow:nsL.length?med(nsL):0};}catch(e){return null;}}
-async function mdlDay(i){const dt=simDayTags(),x=dt[Math.min(i,dt.length-1)],tag=x&&x.tag||simVaReady();if(!tag)return null;
-  const key=tag+'|'+_mdlReg;if(_mdlC.has(key))return _mdlC.get(key);
+async function mdlDay(i){return mdlDayPts(i,mdlPts(_mdlReg),_mdlReg);}
+async function mdlDayPts(i,ptsIn,kk){const dt=simDayTags(),x=dt[Math.min(i,dt.length-1)],tag=x&&x.tag||simVaReady();if(!tag)return null;
+  const key=tag+'|'+kk;if(_mdlC.has(key))return _mdlC.get(key);
   const f=await vaPkFrame(tag);if(!f)return null;vaEng.setFrame(f.vals,f.ok);
-  const pts=mdlPts(_mdlReg),NE=MDL_BZ.length,cells=[];
+  const pts=ptsIn,NE=MDL_BZ.length,cells=[];
   for(let e=0;e<NE;e++){const row=[];for(let a=0;a<MDL_NA;a++)row.push({n:{},pw:[]});cells.push(row);}
   for(let pi=0;pi<pts.length;pi++){const P=pts[pi];
     for(let e=0;e<NE;e++)for(let a=0;a<MDL_NA;a++){let v=null;try{v=simVa(P[1],P[2],MDL_BZ[e],32,a*45);}catch(_){}
@@ -21920,7 +21984,7 @@ function mdlRender(cv){if(cv._pk)cancelAnimationFrame(cv._pk.raf);const st={yaw:
     for(const f of SF){f.y+=f.v*dt*(f.back?.7:1);f.ph+=dt*1.6;f.x+=(Math.sin(f.ph)*10+wxs)*dt;if(f.y>H0+6||f.x<-10||f.x>W0+10)Object.assign(f,sfNew(true),{x:wxs>0?rnd()*W0*.8:wxs<0?W0*.2+rnd()*W0*.8:rnd()*W0});}}
   function snowDraw(back){for(const f of SF){if(f.back!==back)continue;g.beginPath();g.arc(f.x,f.y,f.r*(back?.8:1),0,Math.PI*2);
       g.fillStyle=back?'rgba(150,180,220,.45)':'rgba(120,160,215,.85)';g.fill();g.lineWidth=1;g.strokeStyle=back?'rgba(255,255,255,.5)':'rgba(255,255,255,.95)';g.stroke();}}
-  function draw(){g.clearRect(0,0,W0,H0);BX=[];const D=_mdlCur,ff=getComputedStyle(document.body).fontFamily;
+  function draw(){g.clearRect(0,0,W0,H0);BX=[];const D=cv._getD?cv._getD():_mdlCur,ff=getComputedStyle(document.body).fontFamily;
     {const nt=performance.now();snowStep(Math.min(.08,(nt-(st.st||nt))/1000),D&&D.wx);st.st=nt;}snowDraw(true);
     if(!D){g.fillStyle='#7A8899';g.font='600 13px '+ff;g.textAlign='center';g.fillText('Modell lädt …',W0/2,H0/2);return;}
     const zr=(MDL_Z1-MDL_Z0)*EX,R=Rm*1.12,sc=Math.min((W0/2-70)/R,(H0-40)/(zr*cp+2*R*sp)),cx=W0/2,cy=26+sc*(zr*cp+R*sp);
@@ -22197,7 +22261,8 @@ async function simHomeRender(){const h=document.getElementById('simHome');if(!h|
         +(qt?'<b class="sh-qs">'+qsIc(qt.k,qt.c,'sm')+'</b>':'')+'<span>'+escapeHtml(qt?qt.l+(dep?' · '+dep:''):(r.sub||''))+'</span></button>';}).join('');}catch(e){}
   const nComm=simCommPow(_shDay).length,L=simLage();
   h.innerHTML='<div class="sh-hero2" aria-hidden="true"><i></i></div><div class="sh-top"><span class="sh-logo"><img src="icon-192.png?v=2" alt="" width="44" height="44"></span><div><small>'+escapeHtml(date)+'</small><h1>Snowmapper</h1></div><button type="button" class="sh-fb" onclick="rvOpen(\'Startseite\')" aria-label="Feedback senden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5a2 2 0 0 1-2 2H9l-4.5 3.5V6a2 2 0 0 1 2-2H18a2 2 0 0 1 2 2z"/><path d="M12.25 6.9l.95 1.95 2.15.3-1.55 1.5.37 2.13-1.92-1-1.92 1 .37-2.13-1.55-1.5 2.15-.3z" fill="currentColor" stroke="none"/></svg><span>Feedback</span></button></div>'
-    +'<div class="sh-test" role="note"><b>Testversion</b><span>Snowmapper wird noch entwickelt – Werte können falsch sein. Dein Feedback hilft.</span></div>'
+    +'<div class="sh-testrow"><div class="sh-test" role="note"><b>Testversion</b><span>Snowmapper wird noch entwickelt – Werte können falsch sein. Dein Feedback hilft.</span></div>'
+    +'<button type="button" class="sh-tour" onclick="appTour()" aria-label="App-Tour starten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>App-Tour</span></button></div>'
     +simLageHTML(L)
     +'<div class="sh-sec sh-fold'+(_shOpen.areas?' open':'')+'" data-f="areas"><h2 onclick="simFold(\'areas\')">'+simSecIc('areas')+(fv.length?'Meine Gebiete':'Gebiete')+simInfoBtn('areas')+'<i class="sh-fc">›</i></h2><button type="button" class="sh-add" onclick="simAreaAdd()" aria-label="Gebiet hinzufügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>'
     +'<div class="sh-card sh-rows" id="shRows"'+(_shOpen.areas?'':' hidden')+'>'+rows+'</div>'
@@ -22234,7 +22299,7 @@ function navCur(){const B=document.body.classList,f=document.getElementById('fee
   if(pm&&pm.style.display&&pm.style.display!=='none')return 'you';
   if(B.contains('ts-open')||B.contains('tour-open'))return 'tours';
   return 'map';}
-function navGo(t){try{haptic(4);}catch(e){}try{simHomeHide();simAreaClose();simExtras(false);}catch(e){}if(t!=='feed')_feedReturn=null;if(t!=='map'&&document.body.classList.contains('feed-map'))try{feedMapClear();}catch(e){}try{const c=document.getElementById('coach');if(c&&c.style.display&&c.style.display!=='none')endCoach();}catch(e){}
+function navGo(t){try{haptic(4);}catch(e){}try{simHomeHide();simAreaClose();simExtras(false);}catch(e){}if(t!=='feed')_feedReturn=null;if(t!=='map'&&document.body.classList.contains('feed-map'))try{feedMapClear();}catch(e){}try{const c=document.getElementById('coach');if(c&&c.style.display&&c.style.display!=='none'&&!_coachTour)endCoach();}catch(e){}
   try{const h=document.getElementById('hiResChip');if(h)h.remove();}catch(e){}if(t!=='map')try{actSumHide(false);}catch(e){}try{repSheetToggle(false);}catch(e){}
   // tapping the tab that is already open goes back to the map
   if(t!=='map'&&navCur()===t){if(t==='rec'){try{trkClose();}catch(e){}}t='map';}
@@ -22491,6 +22556,14 @@ function ptLayerValue(lat,lon){const p=ptCell(lat,lon);if(p<0)return null;
     // Skiqualität is drawn by SNOWPACK: read the same engine at the same spot
     // (it said «Eingeregnet» from the rule engine where the map and the point
     // page showed powder)
+    if(id==='vapq'){const st=vaSnowAt(lat,lon);
+      if(st==='loading')return {ic:ic(id),v:'Pulverqualität',s:'lädt …',c:'#C9D0DA',pd:1};
+      if(st){const PQ=['kein Pulver','schwer','mässig','gut','sehr gut','Yeti-Powder'],q=st.pqc||0;
+        return {ic:ic(id),v:PQ[q],s:['Pulverqualität',st.pw>=1?'Pulver '+st.pw+' cm':'',st.hs>=1?'Schneehöhe '+Math.round(st.hs)+' cm':''].filter(Boolean).join(' · '),c:st.pqcol||'#C9D0DA',pd:1};}}
+    if(id==='sunh'){let h=0,n=0;try{for(const [t] of sunDayHours(sunDay)){h+=sunv(t,p);n++;}}catch(e){}
+      if(n){const c=sunRamp(h);return {ic:ic(id),v:(h<10?h.toFixed(1):Math.round(h))+' h Sonne',s:'Sonnenstunden '+sunDayLbl(sunDay)+' · ohne Wolken',c:'rgb('+c.slice(0,3).join(',')+')'};}}
+    if(id==='temp'){const dz=fz==null?0:Math.max(-8,Math.min(8,TEMP_LAPSE*(fz-melevv(p))));const v=mean(t=>tvI(t,p))+dz,thr=thrVal&&thrVal.temp;
+      return {ic:ic(id),v:(v>0?'+':'')+v.toFixed(1)+' °C',s:'Temperatur Ø im Zeitraum'+(thr!=null&&thr<THR.temp.all?(v<thr?' · kälter als '+thr+' °C':' · wärmer als '+thr+' °C'):'')+' · '+Math.round(z)+' m',c:v>0?'#E5484D':'#3B82F6'};}
     if(id==='vadens'){const st=vaSnowAt(lat,lon);
       if(st==='loading')return {ic:ic(id),v:'Dichte',s:'lädt …',c:'#C9D0DA',pd:1};
       if(st){const d=st.dens&&st.dens[vaDensBand]!=null?st.dens[vaDensBand]:st.dsf,band=st.dens&&st.dens[0]!=null?VA_DENS_T[vaDensBand]:'Oberfläche';
@@ -23313,8 +23386,7 @@ function stnOpen(code){const s=(M.stations||[]).find(x=>x.code===code);if(!s)ret
     depth:has('hs')?'<div class="insp-sec"><h4>Schneehöhe <em>gemessen</em></h4><canvas id="scDepth"></canvas></div>':'',
     snow:has('hs')?'<div class="insp-sec"><h4>Neuschnee <em>Zuwachs pro Stunde</em></h4><canvas id="scNew"></canvas></div>':'',
     temp:(has('ta_s')||has('tss_s'))?'<div class="insp-sec"><h4>Temperatur <em>°C · gemessen</em></h4>'+(has('ta_s')&&has('tss_s')?'<div class="tc-leg"><span><i class="tc-air"></i>Luft (2 m über Boden)</span><span><i class="tc-srf"></i>Schneeoberfläche</span></div>':has('tss_s')?'<div class="tc-leg"><span><i class="tc-srf"></i>Schneeoberfläche</span></div>':'<div class="tc-leg"><span><i class="tc-air"></i>Luft (2 m über Boden)</span></div>')+'<canvas id="scTemp"></canvas></div>':'',
-    wind:has('vw_s')?'<div class="insp-sec"><h4>Wind <em>Mittel · Böe</em></h4><canvas id="scWind"></canvas></div>'
-      +(has('dw_s')?'<div class="insp-sec"><h4>Windrose <em>gemessen</em></h4><canvas id="scRose"></canvas></div>':''):''};
+    wind:has('vw_s')?'<div class="insp-sec"><h4>Wind <em>Mittel · Böe · Richtung</em></h4><canvas id="scWind"></canvas></div>':''};
   const first=INSP_FIRST[layer],base=['depth','snow','temp','wind'];
   const order=(first&&base.indexOf(first)>=0)?[first].concat(base.filter(k=>k!==first)):base;
   const charts=order.map(k=>sec[k]).join('');
@@ -23333,7 +23405,7 @@ function stnOpen(code){const s=(M.stations||[]).find(x=>x.code===code);if(!s)ret
     if(el('scDepth'))scLine(el('scDepth'),s.hs,t0,t1,{h:80,col:cvTok('--accent-meteo','#2A8FD8'),fill:'rgba(42,143,216,.13)',unit:' cm',dig:0,pill:'last',zero:true});
     if(el('scNew'))scNewSnow(el('scNew'),s.hs,t0,t1);
     if(el('scTemp'))scTemp(el('scTemp'),s.ta_s,s.tss_s,t0,t1);
-    if(el('scWind'))scWind(el('scWind'),s.vw_s,s.vwmax_s,t0,t1);
+    if(el('scWind'))scWind(el('scWind'),s.vw_s,s.vwmax_s,t0,t1,s.dw_s);
     if(el('scRose'))scRose(el('scRose'),s.dw_s,s.vw_s,t0,t1);});
 }
 // Series charts: same look as the map-click charts (icDepth/icTemp...), but
@@ -23366,8 +23438,8 @@ function scNewSnow(cv,hs,t0,t1){const{ctx,w,h}=icSetup(cv,86);const n=Math.max(1
   for(let i=0;i<n;i++){const v=vals[i];if(!v)continue;const bh=Math.max(1.5,v/mx*(baseY-26));icRR(ctx,LG+i*bw+.4,baseY-bh,Math.max(bw-1,1.2),bh,Math.min(2,bw/2.2));ctx.fill();}
   icPill(ctx,LG+mi*bw+bw/2,baseY-(baseY-26)-21,'Σ +'+tot.toFixed(0)+' cm',cvTok('--accent-meteo','#2A8FD8'),w);}
 function scTemp(cv,air,srf,t0,t1){tempChart(cv,air,srf,t0,t1);}
-function scWind(cv,vw,vmax,t0,t1){const k=a2=>a2?a2.map(v=>v==null?null:v*3.6):null;const sp=k(vw),gu=k(vmax);
-  const{ctx,w,h}=icSetup(cv,96);const n=Math.max(2,t1-t0),LG=4,baseY=h-16,topY=24,plotW=w-LG-4,xOf=t=>LG+(t-t0)/(n-1)*plotW;
+function scWind(cv,vw,vmax,t0,t1,dw){const k=a2=>a2?a2.map(v=>v==null?null:v*3.6):null;const sp=k(vw),gu=k(vmax),hasD=!!(dw&&dw.some(v=>v!=null));
+  const{ctx,w,h}=icSetup(cv,hasD?136:96);const n=Math.max(2,t1-t0),LG=4,baseY=h-16,topY=hasD?62:24,plotW=w-LG-4,xOf=t=>LG+(t-t0)/(n-1)*plotW;
   let mx=10,mxT=t0,mxV=0;for(const arr of [sp,gu]){if(!arr)continue;for(let t=t0;t<t1;t++){const v=arr[t];if(v!=null&&v>mx)mx=v;}}
   if(sp)for(let t=t0;t<t1;t++){const v=sp[t];if(v!=null&&v>mxV){mxV=v;mxT=t;}}
   const yOf=v=>baseY-v/mx*(baseY-topY);
@@ -23378,7 +23450,17 @@ function scWind(cv,vw,vmax,t0,t1){const k=a2=>a2?a2.map(v=>v==null?null:v*3.6):n
     icPill(ctx,xOf(mxT),yOf(mxV)-21,mxV.toFixed(0)+' km/h','#3E7C8C',w);}
   ctx.textAlign='right';ctx.font='700 11px Helvetica Neue,Helvetica,Arial,sans-serif';
   if(gu){ctx.fillStyle='#B4552A';ctx.fillText('┄ Böe',w-6,12);}
-  ctx.fillStyle='#3E7C8C';ctx.fillText('● Mittel',gu?w-56:w-6,12);ctx.textAlign='left';}
+  ctx.fillStyle='#3E7C8C';ctx.fillText('● Mittel',gu?w-56:w-6,12);ctx.textAlign='left';
+  // the direction: a row of arrows (where the wind blows to) with the
+  // compass point it comes from, each the speed-weighted mean of its slot
+  if(hasD){const slot=Math.max(1,Math.ceil(n/Math.max(4,Math.floor(plotW/30))));
+    ctx.font='700 9px Helvetica Neue,Helvetica,Arial,sans-serif';ctx.textAlign='center';
+    for(let t=t0;t<t1;t+=slot){let ss=0,sc=0,ws=0,c=0;for(let u=t;u<Math.min(t1,t+slot);u++){const d=dw[u];if(d==null)continue;const v=Math.max(.3,(sp&&sp[u])||1),a=d*Math.PI/180;ss+=Math.sin(a)*v;sc+=Math.cos(a)*v;ws+=v;c++;}
+      if(!c)continue;const dir=(Math.atan2(ss,sc)*180/Math.PI+360)%360,x=xOf(Math.min(t1-1,t+slot/2)),y=34,mean=ws/c,to=(dir+180)*Math.PI/180,L=7;
+      ctx.save();ctx.translate(x,y);ctx.rotate(to);ctx.strokeStyle=mean>=30?'#B4552A':'#3E7C8C';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=1.8;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(0,L);ctx.lineTo(0,-L+3);ctx.stroke();ctx.beginPath();ctx.moveTo(0,-L-1);ctx.lineTo(-3.6,-L+4);ctx.lineTo(3.6,-L+4);ctx.closePath();ctx.fill();ctx.restore();
+      ctx.fillStyle='#5B6B7D';ctx.fillText(asp8(dir),x,y+19);}
+    ctx.textAlign='left';ctx.fillStyle='#8A97A8';ctx.font='600 9.5px Helvetica Neue,Helvetica,Arial,sans-serif';ctx.fillText('Pfeil: wohin · Buchstaben: woher',LG,12);}}
 function scRose(cv,dw,vw,t0,t1){const sm=[];
   for(let t=t0;t<t1;t++){const d=dw[t];if(d==null)continue;sm.push([d,vw&&vw[t]!=null?vw[t]*3.6:0]);}
   roseDraw(cv,sm);}
@@ -23883,32 +23965,59 @@ async function a2hsInstall(){if(!bipEvt){a2hsLater();return;}
     if(r&&r.outcome==='accepted'){try{localStorage.setItem('ssm_a2hs','done');}catch(e){}}
     document.getElementById('a2hs').classList.remove('show');bipEvt=null;
   }catch(e){a2hsLater();}}
-function endCoach(){try{localStorage.setItem('ssm_onboarded','1');}catch(e){}const c=document.getElementById('coach');if(c)c.style.display='none';maybeA2HS();}
+// The coach runs the first-start hints (COACH_STEPS) or the app tour from
+// the home screen (APP_TOUR): a step can first switch the screen (go) and
+// scroll its target into view, then the spot and the card point at it.
+let _coachTour=null;
+const _cst=()=>_coachTour||COACH_STEPS;
+const APP_TOUR=[
+  {go:()=>simGo('home'),sel:'#simHome .lg-card',html:'<b>Lage heute</b><br>Der Modellgipfel zeigt je Höhe und Exposition, welcher Schnee liegt – dazu 0 °C-Grenze, Wind und Schneefall. Oben wählst du die Region.'},
+  {sel:'#simHome .sh-fold[data-f="areas"]',html:'<b>Meine Gebiete</b><br>Neuschnee der nächsten 7 Tage. Ein Tipp öffnet die Tagesprognose, mit + fügst du Gebiete hinzu.'},
+  {sel:'#simHome .sh-tiles',html:'<b>Schneekarten</b><br>Ein Tipp öffnet die Karte mit genau dieser Ebene.'},
+  {go:()=>simGo('map'),sel:'#simXFab',g:'tap',html:'<b>Ebenen</b><br>Dreh am Rad und wähle, was die Karte zeigt: Schneetyp, Neuschnee, Schneehöhe, Temperatur, Sonne … Oben schaltest du Webcams, Stationen und mehr dazu.'},
+  {sel:'#timeline',g:'drag',html:'<b>Zeitleiste</b><br>Zieh nach links für die letzten Tage, nach rechts für die Prognose – die Karte rechnet sofort neu.'},
+  {rect:()=>{const m=document.getElementById('map').getBoundingClientRect(),cx=m.left+m.width*.42,cy=m.top+m.height*.38;return {left:cx-34,top:cy-34,width:68,height:68,right:cx+34,bottom:cy+34};},g:'tap',
+   html:'<b>Tipp auf die Karte</b><br>Du siehst den Wert der Ebene an diesem Punkt. Mit + meldest du genau dort, mit i kommt alles zum Punkt.'},
+  {sel:'#tabBar .tb-mel',g:'tap',html:'<b>Melden</b><br>Am Kreis die Schneeart drehen, Tiefe und Uhrzeit einstellen, «Stimmt». Darüber: Standort, Gefahr melden oder einen Post mit Fotos.'},
+  {sel:'#tabBar [data-tab="tours"]',html:'<b>Touren</b><br>Die besten Touren für heute – nach Schnee, Höhenmetern und Region gefiltert.'},
+  {sel:'#tabBar [data-tab="feed"]',html:'<b>Community</b><br>Meldungen und Fotos der anderen. Bestätige, was stimmt – das macht die Karte für alle besser.'},
+  {go:()=>simGo('home'),sel:'#simHome .sh-tour',html:'<b>Das war’s!</b><br>Die Tour findest du jederzeit hier wieder. Viel Spass im Schnee ❄️'}];
+function appTour(){_coachTour=APP_TOUR;coachIdx=0;startCoach();try{haptic(4);}catch(e){}}
+function endCoach(){const tour=!!_coachTour;_coachTour=null;const c=document.getElementById('coach');if(c)c.style.display='none';
+  if(tour)return;try{localStorage.setItem('ssm_onboarded','1');}catch(e){}maybeA2HS();}
 function showCoachStep(){
-  const c=document.getElementById('coach');
+  const c=document.getElementById('coach'),S=_cst();
   // Skip steps whose target is missing or hidden (e.g. non-Ski topics in Simple mode)
   const vis=st=>{if(st.rect)return true;const e=document.querySelector(st.sel);return e&&e.getBoundingClientRect().width>0;};
-  while(coachIdx<COACH_STEPS.length&&!vis(COACH_STEPS[coachIdx]))coachIdx++;
-  if(coachIdx>=COACH_STEPS.length){endCoach();return;}
-  const step=COACH_STEPS[coachIdx],r=step.rect?step.rect():document.querySelector(step.sel).getBoundingClientRect();
+  // a step that changes the screen: do that first, measure a moment later
+  if(coachIdx<S.length&&S[coachIdx].go&&!S[coachIdx]._went){S[coachIdx]._went=1;try{S[coachIdx].go();}catch(e){}c.style.display='block';setTimeout(showCoachStep,520);return;}
+  while(coachIdx<S.length&&!vis(S[coachIdx]))coachIdx++;
+  if(coachIdx>=S.length){endCoach();return;}
+  const step=S[coachIdx];
+  // inside the home screen: scroll the target into view first
+  if(step.sel&&!step._sc){const e=document.querySelector(step.sel);if(e&&e.closest('#simHome')){step._sc=1;try{e.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){}setTimeout(showCoachStep,420);return;}}
+  step._sc=0;S.forEach((x,k)=>{if(k!==coachIdx)x._went=0;});
+  const r=step.rect?step.rect():document.querySelector(step.sel).getBoundingClientRect();
   const pad=8,spot=document.getElementById('coachSpot'),card=document.getElementById('coachCard');
   spot.style.left=(r.left-pad)+'px';spot.style.top=(r.top-pad)+'px';spot.style.width=(r.width+pad*2)+'px';spot.style.height=(r.height+pad*2)+'px';
   spot.className=step.g?'cg-'+step.g:'';spot.innerHTML=step.g?'<i class="coach-finger"></i>':'';
   document.getElementById('coachText').innerHTML=step.html;
-  document.getElementById('coachDots').innerHTML=COACH_STEPS.map((_,i)=>'<i class="'+(i===coachIdx?'on':'')+'"></i>').join('');
-  document.getElementById('coachNext').textContent=coachIdx===COACH_STEPS.length-1?'Los geht’s':'Weiter';
+  document.getElementById('coachDots').innerHTML=S.map((_,i)=>'<i class="'+(i===coachIdx?'on':'')+'"></i>').join('');
+  document.getElementById('coachNext').textContent=coachIdx===S.length-1?(_coachTour?'Fertig':'Los geht’s'):'Weiter';
+  document.getElementById('coachSkip').textContent=_coachTour?'Beenden':'Überspringen';
   // Position card: below the target if room, else above
-  const cw=Math.min(300,window.innerWidth-32),vh=window.innerHeight;
-  let top=r.bottom+14,below=true;if(top+150>vh){top=r.top-14-160;below=false;}
-  top=Math.max(12,Math.min(top,vh-180));
+  // the card's real height, then below the target if it fits, else above
+  c.style.display='block';const cw=Math.min(320,window.innerWidth-32),vh=window.innerHeight;card.style.boxSizing='border-box';card.style.width=cw+'px';
+  const ch=card.offsetHeight||170;let top=r.bottom+pad+10;if(top+ch>vh-10)top=r.top-pad-10-ch;
+  top=Math.max(12,Math.min(top,vh-ch-10));
   let left=r.left+r.width/2-cw/2;left=Math.max(12,Math.min(left,window.innerWidth-cw-12));
   card.style.left=left+'px';card.style.top=top+'px';
-  c.style.display='block';
 }
-function coachNext(){coachIdx++;if(coachIdx>=COACH_STEPS.length)endCoach();else showCoachStep();}
+function coachNext(){coachIdx++;if(coachIdx>=_cst().length)endCoach();else showCoachStep();}
+let _coachRs=false;
 function startCoach(){const nx=document.getElementById('coachNext'),sk=document.getElementById('coachSkip');
-  nx.onclick=coachNext;sk.onclick=endCoach;
-  window.addEventListener('resize',()=>{if(document.getElementById('coach').style.display==='block')showCoachStep();});
+  nx.onclick=coachNext;sk.onclick=endCoach;_cst().forEach(x=>{x._went=0;x._sc=0;});
+  if(!_coachRs){_coachRs=true;window.addEventListener('resize',()=>{if(document.getElementById('coach').style.display==='block')showCoachStep();});}
   showCoachStep();}
 // ESC closes the topmost overlay (desktop convenience)
 document.addEventListener('keydown',function(e){
@@ -25988,7 +26097,37 @@ function profBioInput(){const ta=document.getElementById('profBio');const words=
 // replaced once by a 256-px copy, so it loads quickly for everyone.
 const MYAV_K='ssm_my_av';
 function myAvCached(){try{const o=JSON.parse(localStorage.getItem(MYAV_K)||'null');return o&&sbUser&&o.id===sbUser.id&&o.data?o:null;}catch(e){return null;}}
-function myAvShow(src){if(!src)return;try{const av=document.getElementById('profAv');if(av){av.classList.add('has-img');av.style.backgroundImage=cssUrl(src);}}catch(e){}}
+function myAvShow(src){if(src)profAvSet([src]);}
+// the own picture in the profile: a real <img>, tried source by source (the
+// device copy, then the stored link); the initials stay until one loads
+function profAvSet(list){const av=document.getElementById('profAv'),im=document.getElementById('profAvImg');if(!av||!im)return;
+  const L=(list||[]).filter(Boolean);if(!L.length){if(!im.dataset.ok){av.classList.remove('has-img');im.hidden=true;}return;}
+  const tok=String(Date.now()+Math.random());im.dataset.tok=tok;let k=0;
+  const next=()=>{if(im.dataset.tok!==tok)return;if(k>=L.length){if(!im.dataset.ok){av.classList.remove('has-img');im.hidden=true;}return;}
+    const u=L[k++],t=new Image();t.onload=()=>{if(im.dataset.tok!==tok)return;im.src=u;im.hidden=false;im.dataset.ok='1';av.classList.add('has-img');av.style.backgroundImage='';};t.onerror=next;t.src=u;};
+  next();}
+// a tap on the picture asks first
+function profAvAsk(){let o=document.getElementById('profAvAsk');if(o)o.remove();
+  o=document.createElement('div');o.id='profAvAsk';o.className='pav-ask';o.onclick=e=>{if(e.target===o)o.remove();};
+  const im=document.getElementById('profAvImg'),has=im&&!im.hidden&&im.src;
+  o.innerHTML='<div class="pav-in" role="dialog" aria-label="Profilbild">'+(has?'<img src="'+escapeHtml(im.src)+'" alt="">':'')
+    +'<b>'+(has?'Neues Profilbild wählen?':'Profilbild hinzufügen?')+'</b>'
+    +'<button type="button" class="pri" onclick="document.getElementById(\'profAvAsk\').remove();document.getElementById(\'profAvFile\').click()">'+(has?'Neues Bild wählen':'Bild wählen')+'</button>'
+    +'<button type="button" onclick="document.getElementById(\'profAvAsk\').remove()">Abbrechen</button></div>';
+  document.body.appendChild(o);requestAnimationFrame(()=>o.classList.add('on'));try{haptic(3);}catch(e){}}
+// the status ring around the picture: one arc per level (open at the
+// bottom), each level's icon outside it, a pointer at where you are
+function profRingRender(n){const sv=document.getElementById('profRingSvg');if(!sv)return;const L=trustLevel(n||0),k=TRUST_LV.length,c=100,r=64,ri=86;
+  const th=f=>(135+f*270)*Math.PI/180,pt=(f,rr)=>[c+rr*Math.cos(th(f)),c+rr*Math.sin(th(f))];let h='';
+  for(let i=0;i<k;i++){const f0=i/k+.008,f1=(i+1)/k-.008,a=pt(f0,r),b=pt(f1,r);
+    h+='<path d="M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+'A'+r+' '+r+' 0 0 1 '+b[0].toFixed(1)+' '+b[1].toFixed(1)+'" fill="none" stroke="'+TRUST_COL[i]+'" stroke-width="7" stroke-linecap="round"'+(i>L.i?' opacity=".25"':'')+'/>';
+    const m=pt((i+.5)/k,ri),cur=i===L.i,sz=cur?20:15;
+    if(cur)h+='<circle cx="'+m[0].toFixed(1)+'" cy="'+m[1].toFixed(1)+'" r="14" fill="#fff" stroke="'+TRUST_COL[i]+'" stroke-width="2"/>';
+    h+='<g transform="translate('+(m[0]-sz/2).toFixed(1)+' '+(m[1]-sz/2).toFixed(1)+') scale('+(sz/24).toFixed(3)+')" fill="none" stroke="'+TRUST_COL[i]+'" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"'+(i>L.i?' opacity=".4"':'')+'>'+TRUST_IC[TRUST_LV[i][3]]+'</g>';}
+  // the pointer: on the ring at your level, pointing out to its icon
+  const f=Math.min(.995,(L.i+.5)/k),A=th(f),tip=pt(f,r+12),b1=[c+(r-1)*Math.cos(A)+5*Math.cos(A+Math.PI/2),c+(r-1)*Math.sin(A)+5*Math.sin(A+Math.PI/2)],b2=[c+(r-1)*Math.cos(A)-5*Math.cos(A+Math.PI/2),c+(r-1)*Math.sin(A)-5*Math.sin(A+Math.PI/2)];
+  h+='<path d="M'+b1[0].toFixed(1)+' '+b1[1].toFixed(1)+'L'+tip[0].toFixed(1)+' '+tip[1].toFixed(1)+'L'+b2[0].toFixed(1)+' '+b2[1].toFixed(1)+'Z" fill="#111827"/>';
+  sv.innerHTML=h;sv.setAttribute('aria-label','Status: '+L.name);}
 function myAvRefresh(url){if(!url||!sbUser)return;const c=myAvCached(),uid=sbUser.id;if(c&&c.url===url)return;
   const im=new Image();im.crossOrigin='anonymous';
   im.onload=async()=>{try{const w=im.naturalWidth,h=im.naturalHeight,s=Math.min(w,h);if(!s)return;
@@ -26027,7 +26166,8 @@ async function openProfile(){
   document.getElementById('profEndo').textContent='… Trust Score';
   ['profStatReports','profStatFollowers'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='–';});
   profAvatarFile=null;profLoadPosts();profRenderPrefs();
-  {const c=myAvCached();if(c){myAvShow(c.data);profAvatarUrl=c.url;}}
+  {const c=myAvCached();if(c){profAvSet([c.data,c.url]);profAvatarUrl=c.url;}}
+  try{profRingRender(sbUser?progTrustOf(sbUser.id):0);}catch(e){}
   try{const d=document.getElementById('profDisplay');if(d)d.value=name;}catch(e){}
   try{const md=sbUser.user_metadata||{};[['profFirst','first_name'],['profLast','last_name'],['profPhone','phone']].forEach(([id,k])=>{const el=document.getElementById(id);if(el)el.value=md[k]||'';});}catch(e){}
   try{
@@ -26036,15 +26176,15 @@ async function openProfile(){
     document.getElementById('profBio').value=data?.bio||'';profBioInput();
     document.getElementById('profBioView').textContent=data?.bio||'';
     const av=document.getElementById('profAv');
-    if(data?.avatar_url){const c=myAvCached();av.classList.add('has-img');av.style.backgroundImage=cssUrl(c&&c.url===data.avatar_url?c.data:data.avatar_url);profAvatarUrl=data.avatar_url;avatarPut(sbUser.id,data.avatar_url);myAvRefresh(data.avatar_url);}
-    else{av.classList.remove('has-img');av.style.backgroundImage='';}
+    if(data?.avatar_url){const c=myAvCached();profAvSet(c&&c.url===data.avatar_url?[c.data,data.avatar_url]:[data.avatar_url,c&&c.data]);profAvatarUrl=data.avatar_url;avatarPut(sbUser.id,data.avatar_url);myAvRefresh(data.avatar_url);}
+    else if(!myAvCached())profAvSet([]);
     document.getElementById('profPush').classList.toggle('on',!!data?.push_enabled);
   }catch(e){myProfile={};}
   // the trust total and the counts come with the profile view (pvLoad)
   profEndoSync();
 }
 function profEndoSync(n){n=n||0;const S=pvState&&pvState.profPV,el=document.getElementById('profEndo');if(!el)return;
-  if(S&&S.uid===(sbUser&&sbUser.id))el.innerHTML='<b>'+(S.trust||0)+'</b> Trust Score';else if(n<30)setTimeout(()=>profEndoSync(n+1),600);}
+  if(S&&S.uid===(sbUser&&sbUser.id)){el.innerHTML='<b>'+(S.trust||0)+'</b> Trust Score';try{profRingRender(S.trust||0);}catch(e){}}else if(n<30)setTimeout(()=>profEndoSync(n+1),600);}
 function profClose(){document.getElementById('profModal').style.display='none';}
 let _profDirty=false;
 function profDirty(){_profDirty=true;const b=document.getElementById('profSave');if(b)b.classList.add('on');}
@@ -26125,15 +26265,14 @@ function prefsApplyStartup(){
 try{map.on('moveend',()=>{try{const c=map.getCenter();
   localStorage.setItem('ssm_lastview',JSON.stringify({lat:c.lat,lng:c.lng,z:map.getZoom()}));}catch(e){}});}catch(e){}
 function profSetAvatar(inp){if(!inp.files||!inp.files[0])return;profAvatarFile=inp.files[0];
-  const url=URL.createObjectURL(profAvatarFile);const av=document.getElementById('profAv');av.classList.add('has-img');av.style.backgroundImage=cssUrl(url);
+  const url=URL.createObjectURL(profAvatarFile);profAvSet([url]);
   inp.value='';
   // a picked picture is saved right here -- it used to wait for the Save
   // button at the very bottom of the profile, which nobody scrolled to
   const bar=document.getElementById('profAvBar');if(bar)bar.hidden=false;profDirty();}
 function profAvCancel(){profAvatarFile=null;const bar=document.getElementById('profAvBar');if(bar)bar.hidden=true;
   const av=document.getElementById('profAv');
-  if(profAvatarUrl){av.classList.add('has-img');av.style.backgroundImage=cssUrl(profAvatarUrl);}
-  else{av.classList.remove('has-img');av.style.backgroundImage='';}}
+  {const c=myAvCached();if(profAvatarUrl||c)profAvSet([c&&c.data,profAvatarUrl]);else{const im=document.getElementById('profAvImg');if(im){im.dataset.ok='';}profAvSet([]);}}}
 async function profAvSave(){
   if(!profAvatarFile)return;if(!sb||!sbUser){authShow();return;}
   const bar=document.getElementById('profAvBar'),btn=bar&&bar.querySelector('.pri');if(btn){btn.disabled=true;btn.textContent='Speichert…';}
@@ -30447,7 +30586,8 @@ function feedRowHTML(r){const cd=r.condition_data||{},k=feedSnowOf(r),qt=k&&QS_T
   const what=qt?qt.l:(cd.title||r.sub||catLabel(r.cat)||'Beitrag'),reg=feedRegName(r)||rptPlace(r)||'';
   return '<button type="button" class="fl-r" onclick="feedOpenAt('+JSON.stringify(String(r.id)).replace(/"/g,'&quot;')+')">'
     +'<span class="fl-th"'+(th?' style="background-image:'+cssUrl(th)+'"':(qt?' style="background:'+qt.c+'"':''))+'>'+(qt?qsIc(qt.k,qt.c,'sm'):'')+'</span>'
-    +'<span class="fl-m"><span class="fl-u"><b>'+escapeHtml(r.user||'Anonym')+'</b>'+(reg?'<i>'+escapeHtml(reg)+'</i>':'')+'</span>'
+    +'<span class="fl-m"><span class="fl-u">'+(()=>{const nm=String(r.user||'?'),av=r.avatar&&typeof r.avatar==='string'&&/^(https:|data:image)/.test(r.avatar)?r.avatar:null;
+      return '<i class="fl-av"'+(av?' style="background-image:'+cssUrl(av)+'"':'')+'>'+(av?'':escapeHtml(nm.slice(0,1).toUpperCase()))+'</i>';})()+'<b>'+escapeHtml(r.user||'Anonym')+'</b>'+(reg?'<i>'+escapeHtml(reg)+'</i>':'')+'</span>'
     +'<span class="fl-s"'+(qt?' style="--qc:'+qt.c+'"':'')+'><em>'+escapeHtml(what)+'</em>'+(dep?'<strong>'+dep+'</strong>':'')+'<time>'+escapeHtml(feedAgo(rptTimeMs(r)))+'</time></span>'
     +(where?'<small class="fl-w">'+escapeHtml(where)+'</small>':'')+'</span>'
     +(r.likes?'<span class="fl-l">♥ '+r.likes+'</span>':'')+'<span class="fl-c">›</span></button>';}
