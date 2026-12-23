@@ -29,9 +29,9 @@ wenn dein Server ausfällt. Die PR-Prüfungen bleiben ebenfalls bei GitHub.
 
 ## Schritt 1: Cloudflare Pages
 
-1. Cloudflare › Workers & Pages › Create › Pages › **Direct Upload**, Name
-   z. B. `snowmapper`. Oder auf deinem Rechner:
-   `npx wrangler pages project create snowmapper --production-branch main`
+1. Das Projekt legt der Deploy beim ersten Mal selbst an, sobald 2. und 3.
+   erledigt sind. Im Dashboard ist nichts zu tun («Upload and deploy» dort
+   erzeugt einen Worker, kein Pages-Projekt).
 2. Das bestehende Token `CLOUDFLARE_API_TOKEN` (Secret im Repo) braucht
    zusätzlich die Berechtigung **Cloudflare Pages: Edit** – im Cloudflare-
    Dashboard › My Profile › API Tokens › das Token bearbeiten.
