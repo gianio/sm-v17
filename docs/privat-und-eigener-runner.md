@@ -40,8 +40,19 @@ wenn dein Server ausfällt. Die PR-Prüfungen bleiben ebenfalls bei GitHub.
    App auch unter `https://snowmapper.pages.dev/`. GitHub Pages läuft parallel
    weiter, bis du umstellst.
 
-Grenzen von Pages: 20 000 Dateien, 25 MiB pro Datei. Der Deploy prüft beides
-vorher und bricht mit einer klaren Meldung ab, statt halb hochzuladen.
+Grenzen von Pages: 20 000 Dateien, 25 MiB pro Datei. `tools/pages_dist.py` macht
+dafür eine schlanke Kopie der Seite (ohne die grossen Datenpakete für alte
+App-Versionen) und prüft beides; passt etwas nicht, bricht der Deploy mit einer
+klaren Meldung ab, statt halb hochzuladen.
+
+### Eigene Domain, bei einem anderen Anbieter gekauft
+
+1. Cloudflare › *Add a domain* › Free. Die gefundenen DNS-Einträge mit denen beim
+   Anbieter vergleichen: **alle Mail-Einträge (MX, SPF, DKIM, DMARC, autoconfig,
+   autodiscover) müssen da sein**, CNAMEs für Mail auf «DNS only» (graue Wolke).
+2. DNSSEC beim Anbieter ausschalten, dann dort die zwei Nameserver von Cloudflare
+   eintragen. Die Domain selbst bleibt beim Anbieter.
+3. Pages-Projekt › *Custom domains* › Domain hinzufügen.
 
 ## Schritt 2: eigener Server mit Runner
 

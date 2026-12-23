@@ -13,6 +13,7 @@ icon-192.png
 icon-512.png
 app.js
 /dist/
+/dist_pages/
 
 # Web app
 web/node_modules/

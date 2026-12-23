@@ -378,7 +378,8 @@ jobs:
       # Cloudflare Pages: free, also from a private repository. On when the
       # repository variable CF_PAGES_PROJECT names the Pages project; the
       # token and account are the ones the tiles workflow uses. Pages takes
-      # at most 20 000 files and 25 MiB per file -- checked first.
+      # at most 20 000 files and 25 MiB per file: tools/pages_dist.py makes a
+      # copy without the packages for old shells and checks both.
       - name: Deploy to Cloudflare Pages
         if: vars.CF_PAGES_PROJECT != ''
         continue-on-error: ${{ vars.GH_PAGES != 'off' }}
@@ -386,12 +387,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          N=$(find dist -type f | wc -l)
-          BIG=$(find dist -type f -size +25M)
-          echo "dist: $N files"
-          if [ "$N" -gt 20000 ]; then echo "::error::Cloudflare Pages takes at most 20000 files ($N)"; exit 1; fi
-          if [ -n "$BIG" ]; then echo "::error::Cloudflare Pages takes files up to 25 MiB:"; echo "$BIG"; exit 1; fi
-          npx --yes wrangler@3 pages deploy dist --project-name "${{ vars.CF_PAGES_PROJECT }}" --branch main --commit-dirty=true
+          python tools/pages_dist.py dist dist_pages
+          npx --yes wrangler@3 pages deploy dist_pages --project-name "${{ vars.CF_PAGES_PROJECT }}" --branch main --commit-dirty=true
 
       # GitHub Pages, unless the repository variable GH_PAGES is 'off' (a
       # private repository needs GitHub Pro for it)
