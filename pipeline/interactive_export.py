@@ -2011,6 +2011,7 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
   // and stale stamps are purged whenever a new one is stored.
   if(url.pathname.includes('/data/snowdata-')){
     e.respondWith(caches.match(r).then(m=>m||fetch(r).then(resp=>{
+      if(!resp.ok)return resp;
       const cp=resp.clone();
       caches.open(C).then(async c=>{const ks=await c.keys();
         ks.filter(k=>new URL(k.url).pathname.includes('/data/snowdata-')).forEach(k=>c.delete(k));
@@ -2023,10 +2024,12 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
   // the page itself unreachable or an error page (a deploy in progress):
   // the last good copy, else the maintenance screen -- never a bare 404
   const fallback=()=>(url.pathname.endsWith('/data/latest.json')?offMatch(r):Promise.resolve(null)).then(o=>o||caches.match(r))
-    .then(m=>m||(nav?caches.match('./index.html'):undefined))
+    .then(m=>m||(nav?caches.match('./'):undefined)).then(m=>m||(nav?caches.match('./index.html'):undefined))
     .then(m=>m||(nav?new Response(MAINT_PAGE,{status:503,headers:{'content-type':'text/html; charset=utf-8','retry-after':'30'}}):undefined));
   e.respondWith(
     fetch(r,fresh?{cache:'no-cache'}:undefined).then(resp=>{
+      // Cloudflare Pages sends agb.html on to /agb: the browser follows that itself
+      if(resp.type==='opaqueredirect')return resp;
       if(!resp.ok)return nav?fallback():resp;          // error pages are not cached
       const cp=resp.clone();caches.open(C).then(c=>c.put(r,cp)).catch(()=>{});return resp;})
       .catch(fallback)
