@@ -1,6 +1,6 @@
 """Variant A — representative-point SNOWPACK ski-quality pipeline for Switzerland.
 
-Runs offline inside snow-mapper-v17 and exports a ski-quality layer (18-category +
+Runs offline inside this repository and exports a ski-quality layer (18-category +
 simplified) plus interpolated snow-profile data for the app to display. Organised by
 the earlier-defined national subregions.
 

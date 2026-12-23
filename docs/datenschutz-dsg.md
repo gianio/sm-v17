@@ -1,4 +1,4 @@
-# Datenschutz nach DSG – Snowmapper
+# Datenschutz nach DSG – {App}
 
 Stand: 2. November 2026. Interne Unterlage für den Betreiber. Die öffentliche Erklärung steht in
 `legal/datenschutz.html` (in der App unter Profil › App & Rechtliches).

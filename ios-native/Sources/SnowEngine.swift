@@ -1,5 +1,5 @@
 //  SnowEngine.swift
-//  Snowmapper — native bridge to the shared scoring engine.
+//  SnowApp — native bridge to the shared scoring engine.
 //
 //  ⚠️  NOT YET COMPILED. Written on Linux, where Apple frameworks do not exist.
 //      Expect small fixes on the first `xcodebuild`. The ARCHITECTURE and the
@@ -86,7 +86,7 @@ public enum SnowEngineError: Error {
 /// once, so every call funnels through one serial queue. Scoring a full grid
 /// should therefore be done in one batch call, not thousands of hops.
 public final class SnowEngine {
-    private let queue = DispatchQueue(label: "ch.snowmapper.engine")
+    private let queue = DispatchQueue(label: "ch.snowapp.engine")
     private let context: JSContext
     private let engine: JSValue
 

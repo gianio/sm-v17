@@ -76,7 +76,7 @@ remaining step is a human one: run the pipeline locally, then commit the export
 ### 2. The compute cannot run in CI, and that is by design
 
 * `SNOWPACK_BIN` defaults to a hardcoded path on one Mac
-  (`/Users/gianimorf/…/snowpack/bin/snowpack`). SNOWPACK and MeteoIO are
+  (`/Users/…/…/snowpack/bin/snowpack`). SNOWPACK and MeteoIO are
   external C++ binaries, not pip packages.
 * `NATIONAL_DEM` (`variant_a/data/dem/ch_lv03_250m.dem`) is git-ignored.
 

@@ -18,7 +18,7 @@ searches the set that matches the observations best.
 
     python tools/calibrate_snow_type.py --hist slf_profiles_hist.json
     python tools/calibrate_snow_type.py --hist h1.json --rows check.json \\
-        --community https://gianio.github.io/snow-mapper-v17/data/variant_a_live/manifest.json --write
+        --community https://example.ch/data/variant_a_live/manifest.json --write
 """
 from __future__ import annotations
 

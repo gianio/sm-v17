@@ -1,4 +1,4 @@
-# Snowmapper – App-Übersicht
+# {App} – App-Übersicht
 
 Kurzfassung der ganzen App: was sie macht, wie sie rechnet, welche Daten,
 Modelle, Schnittstellen und Bibliotheken sie nutzt. Dazu: was rechtlich
@@ -299,7 +299,7 @@ Alle Quellen zusammen in einem «Impressum / Datenquellen»-Bildschirm aufführe
   Rate-Limit). Für Apple braucht es zusätzlich «Nutzer blockieren» (§8.2).
 
 ### 7.6 Marke und Wettbewerb
-- Namen «Snowmapper» / «Snow Model» auf Markenkonflikte prüfen
+- Namen «{App}» / «Snow Model» auf Markenkonflikte prüfen
   (swissreg.ch, EUIPO, App-Store-Suche).
 - Keine Logos von SLF, White Risk oder MeteoSwiss ohne Erlaubnis. Verweise
   als Text sind in Ordnung.

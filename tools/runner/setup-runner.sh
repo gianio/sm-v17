@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# Snowmapper: a self-hosted GitHub Actions runner on a fresh Ubuntu 24.04
+# A self-hosted GitHub Actions runner on a fresh Ubuntu 24.04
 # server (x86, 4 vCPU / 8 GB RAM / 80 GB disk or more, e.g. Hetzner CPX31).
 # The heavy jobs (SNOWPACK cycle, site build, tiles) run there once the
 # repository variable RUNNER is set to "self-hosted"; see
 # docs/privat-und-eigener-runner.md.
 #
 # As root on the server:
-#   RUNNER_TOKEN=<token from GitHub> bash setup-runner.sh
+#   REPO_URL=https://github.com/<owner>/<repo> RUNNER_TOKEN=<token from GitHub> bash setup-runner.sh
 # The token: GitHub › repository › Settings › Actions › Runners ›
 # New self-hosted runner (it is valid for one hour).
 set -euo pipefail
 
 : "${RUNNER_TOKEN:?set RUNNER_TOKEN (GitHub › Settings › Actions › Runners › New self-hosted runner)}"
-REPO_URL="${REPO_URL:-https://github.com/gianio/snow-mapper-v17}"
-RUNNER_NAME="${RUNNER_NAME:-snowmapper-$(hostname -s)}"
+: "${REPO_URL:?set REPO_URL (https://github.com/<owner>/<repo>)}"
+RUNNER_NAME="${RUNNER_NAME:-runner-$(hostname -s)}"
 RUNNER_USER=runner
 RUNNER_DIR=/home/$RUNNER_USER/actions-runner
 
@@ -64,7 +64,7 @@ fi
 ./bin/installdependencies.sh >/dev/null
 sudo -u "$RUNNER_USER" ./config.sh --unattended --replace \
   --url "$REPO_URL" --token "$RUNNER_TOKEN" --name "$RUNNER_NAME" \
-  --labels self-hosted,linux,x64,snowmapper --work _work
+  --labels self-hosted,linux,x64 --work _work
 ./svc.sh install "$RUNNER_USER"
 ./svc.sh start
 

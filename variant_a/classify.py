@@ -22,7 +22,7 @@ import numpy as np
 from datetime import datetime
 from pathlib import Path
 
-# ── Ported into snow-mapper-v17/variant_a from the SNOWPACK sandbox script
+# ── Ported into variant_a from the SNOWPACK sandbox script
 #    07_ski_quality.py. Pure classification logic only; paths / IDW gridding /
 #    point loading live in variant_a.gridding / variant_a.snowpack_runner. ──────
 

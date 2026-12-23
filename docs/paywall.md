@@ -1,4 +1,4 @@
-# Snowmapper Pro – Paywall
+# {App} Pro – Paywall
 
 Das Grundgerüst ist gebaut, aber **in der App zurzeit ganz ausgeblendet**:
 `PRO_UI = false` in `pipeline/interactive_export.py`. Niemand sieht ein
@@ -10,7 +10,7 @@ Stripe.
 Zum Einschalten später:
 
 1. `PRO_UI = true` setzen und deployen. Danach erscheint unter Einstellungen ›
-   Konto «Snowmapper Pro (bald)» und für dich als Admin der Schalter
+   Konto «{App} Pro (bald)» und für dich als Admin der Schalter
    «Paywall: aus – umschalten».
 2. Die Paywall selbst bleibt aus, bis du sie dort einschaltest.
 
@@ -44,7 +44,7 @@ Schenken: `select pro_gift('<user-uuid>', 365);` im SQL-Editor oder per RPC als 
 
 1. Konto auf [stripe.com](https://stripe.com) eröffnen. Als Land Schweiz wählen
    und das Bankkonto hinterlegen.
-2. **Produkte** › «Snowmapper Pro» mit zwei Preisen:
+2. **Produkte** › «{App} Pro» mit zwei Preisen:
    - Saisonpass: einmalig CHF 29 → Preis-ID `price_…`
    - Monatlich: wiederkehrend CHF 4/Monat → Preis-ID `price_…`
 3. Unter **Einstellungen › Zahlungsmethoden** Karten, Apple Pay, Google Pay und

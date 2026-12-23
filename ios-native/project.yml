@@ -13,9 +13,9 @@
 # Caveat: edits made in Xcode's project settings GUI are overwritten on the next
 # generate. Change things here instead.
 
-name: Snowmapper
+name: SnowApp
 options:
-  bundleIdPrefix: ch.snowmapper
+  bundleIdPrefix: ch.snowapp
   deploymentTarget:
     # Matches the web app's own floor (CSS color-mix needs iOS 16.2), so both
     # halves of the product support exactly the same devices.
@@ -24,7 +24,7 @@ options:
   generateEmptyDirectories: true
 
 attributes:
-  ORGANIZATIONNAME: Snowmapper
+  ORGANIZATIONNAME: SnowApp
 
 settings:
   base:
@@ -33,7 +33,7 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     # Required for the INFOPLIST_KEY_* settings below to do anything: they feed
     # Xcode's SYNTHESISED Info.plist, and without this no plist is produced at
-    # all — the build then fails right at the end, on "Validate Snowmapper.app",
+    # all — the build then fails right at the end, on "Validate SnowApp.app",
     # with a missing-input error for Info.plist. Keeping the plist generated
     # means there is no checked-in file to drift from project.yml.
     GENERATE_INFOPLIST_FILE: YES
@@ -43,7 +43,7 @@ settings:
     ENABLE_USER_SCRIPT_SANDBOXING: YES
 
 targets:
-  Snowmapper:
+  SnowApp:
     type: application
     platform: iOS
     sources:
@@ -61,12 +61,12 @@ targets:
         optional: true
     settings:
       base:
-        # NOT ch.snowmapper.app — that belongs to the shipping Capacitor build
+        # NOT ch.snowapp.app — that belongs to the shipping Capacitor build
         # in apple-app/, which is what goes to TestFlight and the App Store.
         # Same bundle id would mean installing one REPLACES the other on the
         # phone, and only one can exist in TestFlight. This harness is a
         # separate app so both can sit side by side while developing.
-        PRODUCT_BUNDLE_IDENTIFIER: ch.snowmapper.harness
+        PRODUCT_BUNDLE_IDENTIFIER: ch.snowapp.harness
         INFOPLIST_KEY_CFBundleDisplayName: SM Harness
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
@@ -74,7 +74,7 @@ targets:
         # these APIs without them. Declarative here, rather than pasted into a
         # generated Info.plist by hand.
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: >-
-          Snowmapper uses your location to show snow conditions and reports near you.
+          SnowApp uses your location to show snow conditions and reports near you.
         INFOPLIST_KEY_NSCameraUsageDescription: >-
           Take a photo to attach it to a snow report.
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: >-
@@ -82,7 +82,7 @@ targets:
         INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: >-
           Save a snow map or report image to your photo library.
 
-  SnowmapperTests:
+  SnowAppTests:
     type: bundle.unit-test
     platform: iOS
     sources:
@@ -93,19 +93,19 @@ targets:
         buildPhase: resources
         optional: true
     dependencies:
-      - target: Snowmapper
+      - target: SnowApp
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: ch.snowmapper.harness.tests
+        PRODUCT_BUNDLE_IDENTIFIER: ch.snowapp.harness.tests
 
 schemes:
-  Snowmapper:
+  SnowApp:
     build:
       targets:
-        Snowmapper: all
-        SnowmapperTests: [test]
+        SnowApp: all
+        SnowAppTests: [test]
     test:
-      targets: [SnowmapperTests]
+      targets: [SnowAppTests]
       gatherCoverageData: false
     run:
       config: Debug

@@ -1,4 +1,4 @@
--- Snowmapper Pro: who may use the paid features, and until when.
+-- Pro: who may use the paid features, and until when.
 -- (needs 20261030000000_invites.sql: app_settings, profiles.cohort / role)
 --
 -- * entitlements: one row per person with Pro -- from a purchase (Stripe on

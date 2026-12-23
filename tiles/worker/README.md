@@ -17,9 +17,9 @@ the app renders on the device as before.
 ## One-time setup
 
 1. **Cloudflare account** (free). Ideally a domain on Cloudflare, e.g.
-   `snowmapper.ch` → Worker on `tiles.snowmapper.ch`. Without a domain the
-   Worker runs on `snowmapper-tiles.<you>.workers.dev`.
-2. **R2 bucket** named `snowmapper-tiles` (Dashboard → R2 → Create bucket).
+   `{app}.ch` → Worker on `tiles.{app}.ch`. Without a domain the
+   Worker runs on `{app}-tiles.<you>.workers.dev`.
+2. **R2 bucket** named `{app}-tiles` (Dashboard → R2 → Create bucket).
 3. **R2 API token** (R2 → Manage API tokens → "Object Read & Write" on that
    bucket). Note *Access Key ID*, *Secret Access Key* and your *Account ID*.
 4. **Cloudflare API token** for deploying (My Profile → API Tokens → template
@@ -27,8 +27,8 @@ the app renders on the device as before.
 5. **GitHub → Settings → Secrets and variables → Actions**
    - Secrets: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`,
      `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
-   - Variables: `TILES_BASE_URL` (e.g. `https://tiles.snowmapper.ch` or the
-     `workers.dev` URL), optional `R2_BUCKET` (default `snowmapper-tiles`)
+   - Variables: `TILES_BASE_URL` (e.g. `https://tiles.{app}.ch` or the
+     `workers.dev` URL), optional `R2_BUCKET` (default `{app}-tiles`)
 6. **Everything Cloudflare is one workflow, started by hand:** Actions ->
    **Cloudflare tiles** -> Run workflow. Nothing else touches Cloudflare (no
    schedule, no push trigger), so it only runs -- and only costs -- when you

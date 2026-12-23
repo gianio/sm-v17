@@ -29,6 +29,8 @@ from rasterio.transform import array_bounds, from_origin
 from pyproj import Transformer
 from scipy.spatial import cKDTree
 
+import identity
+
 from config.settings import (
     OPEN_METEO_MODEL, OPEN_METEO_URL, OUTPUT_DIR, SWITZERLAND_BBOX_LV95,
     AOI, load_model_params,
@@ -161,7 +163,7 @@ def _om_fetch_cached(fetch, lats, lons, max_age_h: float = 48.0):
     """Open-Meteo with the last good answer as a fallback.
 
     The free API answers a busy build server with 429 / timeouts now and
-    then, and the whole deploy used to fail with it. With SNOWMAPPER_OM_CACHE
+    then, and the whole deploy used to fail with it. With SNOW_OM_CACHE
     set (deploy.yml keeps it in the Actions cache), every good answer is
     stored there; when the fetch fails, an answer up to `max_age_h` old for
     the same points is used instead -- the MeteoSwiss hours laid over it
@@ -171,7 +173,7 @@ def _om_fetch_cached(fetch, lats, lons, max_age_h: float = 48.0):
     import gzip
     import time as _time
     from data_connectors.open_meteo_client import PointForecast
-    path = os.environ.get("SNOWMAPPER_OM_CACHE")
+    path = os.environ.get("SNOW_OM_CACHE")
     try:
         fc = fetch()
     except Exception as e:                          # noqa: BLE001
@@ -586,7 +588,7 @@ def build_interactive_data(center_date, days_each_side, resolution_m, use_synthe
                 try:
                     from pipeline import ogd_site
                     d0 = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=days_each_side)
-                    fc = ogd_site.forecast(os.environ.get("SNOWMAPPER_OGD_SITE"), os.environ.get("SNOWMAPPER_WX_ARCHIVE"),
+                    fc = ogd_site.forecast(os.environ.get("SNOW_OGD_SITE"), os.environ.get("SNOW_WX_ARCHIVE"),
                                            lats, lons, _sample(dem, pts, shape), d0, d0 + timedelta(hours=horizon - 1))
                 except Exception as e2:             # noqa: BLE001
                     print(f"[INT] MeteoSchweiz-Rueckfall nicht moeglich: {type(e2).__name__}: {e2}")
@@ -604,10 +606,10 @@ def build_interactive_data(center_date, days_each_side, resolution_m, use_synthe
     rh_m = _humidity(fc, T)
     if rh_m is None:
         rh_m = np.full((len(fc), T), np.nan)
-    if not use_synthetic and (os.environ.get("SNOWMAPPER_OGD_SITE") or os.environ.get("SNOWMAPPER_WX_ARCHIVE")):
+    if not use_synthetic and (os.environ.get("SNOW_OGD_SITE") or os.environ.get("SNOW_WX_ARCHIVE")):
         try:
             from pipeline import ogd_site
-            wx_src = ogd_site.overlay(os.environ.get("SNOWMAPPER_OGD_SITE"), os.environ.get("SNOWMAPPER_WX_ARCHIVE"),
+            wx_src = ogd_site.overlay(os.environ.get("SNOW_OGD_SITE"), os.environ.get("SNOW_WX_ARCHIVE"),
                                       lats, lons, times, temp_m, prec_m, snow_m, wspd_m, wdir_m, sun_m, rh_m)
             print(f"[INT] Wetter: {wx_src or 'MeteoSchweiz nicht verfuegbar -- Open-Meteo'}.")
         except Exception as e:                      # noqa: BLE001
@@ -628,10 +630,10 @@ def build_interactive_data(center_date, days_each_side, resolution_m, use_synthe
     # MeteoSwiss ICON cloud fields (1 km CH1, 2 km CH2) where the live cycle
     # left them: those hours take the model's own grid instead of the spline
     ogd_fields = None
-    if os.environ.get("SNOWMAPPER_OGD_CLOUDS"):
+    if os.environ.get("SNOW_OGD_CLOUDS"):
         try:
             from pipeline import ogd_clouds
-            ogd_fields = ogd_clouds.load(os.environ["SNOWMAPPER_OGD_CLOUDS"]) or None
+            ogd_fields = ogd_clouds.load(os.environ["SNOW_OGD_CLOUDS"]) or None
             print(f"[INT] Wolken MeteoSchweiz: {', '.join(f['model'] for f in ogd_fields) if ogd_fields else 'keine Felder'}.")
         except Exception as e:
             print(f"[INT] Wolken MeteoSchweiz nicht lesbar: {type(e).__name__}: {e}")
@@ -1559,9 +1561,9 @@ def export_split_app(data, out_dir: Path, gz_only: bool = False) -> Path:
     # Crash reports (Sentry): the DSN comes from the build (secret SENTRY_DSN);
     # empty = off, as before.
     # The public address and the repository whose Actions run the deploys
-    # (vars APP_URL / RUN_REPO): empty = the old GitHub Pages defaults in app.js.
-    for k in ("APP_URL", "RUN_REPO"):
-        v = os.environ.get(k, "").strip()
+    # (vars APP_URL); the native apps load their data from that same address.
+    for k in ("APP_URL",):
+        v = (os.environ.get(k) or os.environ.get("SNOW_REMOTE_DATA_BASE") or "").strip()
         if v:
             shell = shell.replace("window." + k + "='';", "window." + k + "=" + json.dumps(v) + ";", 1)
     dsn = os.environ.get("SENTRY_DSN", "").strip()
@@ -1641,7 +1643,7 @@ _MAINT_SVG = (
     '</g></g></svg>')
 _MAINT_TXT = {
     "title": "Kurz in der Wartung",
-    "body": "Snowmapper bekommt gerade ein Update. Unsere Spürnase schnüffelt derweil nach frischem Pulver – in ein paar Minuten sind wir wieder für dich da.",
+    "body": "__APPNAME__ bekommt gerade ein Update. Unsere Spürnase schnüffelt derweil nach frischem Pulver – in ein paar Minuten sind wir wieder für dich da.",
     "offline": "Keine Verbindung. Sobald du wieder Netz hast, geht's weiter.",
     "retry": "Jetzt nochmals versuchen",
     "next": "Neuer Versuch in {s} s",
@@ -1897,6 +1899,7 @@ _BOOT_SPLIT = r"""<script>
   })();
 })();
 </script>"""
+_MAINT_TXT = {k: identity.fill(v) for k, v in _MAINT_TXT.items()}
 _BOOT_SPLIT = (_BOOT_SPLIT.replace("__MAINT_TXT__", json.dumps(_MAINT_TXT, ensure_ascii=False))
                .replace("__MAINT_CSS__", json.dumps(_MAINT_CSS))
                .replace("__MAINT_SVG__", json.dumps(_MAINT_SVG)))
@@ -1906,7 +1909,7 @@ _ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 
 
 def _brand_icon(size: int) -> Image.Image:
-    """The Snowmapper mark (twin peaks, snowflake, route pin), resampled from
+    """The __APPNAME__ mark (twin peaks, snowflake, route pin), resampled from
     the source artwork in assets/brand_icon.png. Left un-rounded on purpose:
     iOS and Android both apply their own corner mask to a square source icon,
     so a source that is already rounded gets rounded twice."""
@@ -1923,22 +1926,22 @@ def _write_pwa_assets(out_dir: Path) -> None:
         except Exception:  # icon is cosmetic; never fail the build over it
             pass
     manifest = {
-        "name": "Snowmapper",
-        "short_name": "Snowmapper",
+        "name": "__APPNAME__",
+        "short_name": "__APPNAME__",
         "start_url": "./",
         "scope": "./",
         "display": "standalone",
         "orientation": "portrait",
         "background_color": "#ffffff",
         "theme_color": "#ffffff",
-        "description": "Snowmapper — interaktive Neuschnee-, Pulver- und Skitauglichkeits-Karte für die Schweiz.",
+        "description": "__APPNAME__ — interaktive Neuschnee-, Pulver- und Skitauglichkeits-Karte für die Schweiz.",
         "icons": [
             {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
             {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
             {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
         ],
     }
-    (out_dir / "manifest.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out_dir / "manifest.webmanifest").write_text(identity.fill(json.dumps(manifest, ensure_ascii=False, indent=2)), encoding="utf-8")
     (out_dir / "sw.js").write_text(_SERVICE_WORKER, encoding="utf-8")
 
 
@@ -1947,7 +1950,7 @@ def _write_legal_pages(out_dir: Path) -> None:
     repo) next to index.html; the app shows them in a full-screen frame."""
     src = Path(__file__).resolve().parent.parent / "legal"
     for f in sorted(src.glob("*.html")) + sorted(src.glob("*.css")):
-        (out_dir / f.name).write_bytes(f.read_bytes())
+        (out_dir / f.name).write_text(identity.fill(f.read_text(encoding="utf-8")), encoding="utf-8")
     # source logos for «Datenquellen & Lizenzen»: logos/<id>.svg|png and an
     # index the app reads (an empty index keeps the coloured monograms)
     logos, found = src / "logos", {}
@@ -1959,7 +1962,7 @@ def _write_legal_pages(out_dir: Path) -> None:
     (out_dir / "logos" / "index.json").write_text(json.dumps(found), encoding="utf-8")
 
 
-_SERVICE_WORKER = r"""// Snowmapper — service worker (installable + offline last-data).
+_SERVICE_WORKER = r"""// __APPNAME__ — service worker (installable + offline last-data).
 // Network-first for all same-origin GETs (shell, app.js, data blob, icons) so
 // online users always get the latest, and offline falls back to the last cache.
 const C='ssm-v6';
@@ -2039,7 +2042,7 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
 // {title, body, url, tag}; a tap focuses an open app and hands it the link,
 // else opens the link.
 self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{};}catch(x){d={body:e.data?e.data.text():''};}
-  e.waitUntil(self.registration.showNotification(d.title||'Snowmapper',{body:d.body||'',tag:d.tag||undefined,renotify:!!d.tag,
+  e.waitUntil(self.registration.showNotification(d.title||'__APPNAME__',{body:d.body||'',tag:d.tag||undefined,renotify:!!d.tag,
     icon:'icon-192.png',badge:'icon-192.png',data:{url:d.url||'./'}}));});
 self.addEventListener('notificationclick',e=>{e.notification.close();
   const url=(e.notification.data&&e.notification.data.url)||'./';
@@ -2051,14 +2054,15 @@ const MAINT_PAGE=__MAINT_PAGE__;
 """
 _MAINT_PAGE = ('<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"/>'
                '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>'
-               '<title>Snowmapper · Wartung</title><style>' + _MAINT_CSS + '</style></head><body>'
+               '<title>__APPNAME__ · Wartung</title><style>' + _MAINT_CSS + '</style></head><body>'
                '<div id="maint" role="alert"><div class="mt-in">' + _MAINT_SVG
                + '<h1>' + _MAINT_TXT["title"] + '</h1><p>' + _MAINT_TXT["body"] + '</p><div class="mt-n"></div>'
                '<button type="button" onclick="location.reload()">' + _MAINT_TXT["retry"] + '</button></div></div>'
                '<script>var n=document.querySelector(".mt-n"),s=30;(function t(){if(s<=0){location.reload();return;}'
                'n.textContent=' + json.dumps(_MAINT_TXT["next"]) + '.replace("{s}",s);s--;setTimeout(t,1000);})();</script>'
                '</body></html>')
-_SERVICE_WORKER = _SERVICE_WORKER.replace("__MAINT_PAGE__", json.dumps(_MAINT_PAGE))
+_MAINT_PAGE = identity.fill(_MAINT_PAGE)
+_SERVICE_WORKER = identity.fill(_SERVICE_WORKER.replace("__MAINT_PAGE__", json.dumps(_MAINT_PAGE)))
 
 
 _HTML = r"""<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"/>
@@ -2100,14 +2104,14 @@ setTimeout(fit,400);setTimeout(fit,1500);addEventListener('pageshow',fit);
 try{if(window.visualViewport)visualViewport.addEventListener('resize',fit);}catch(e){}})();</script>
 <meta name="theme-color" content="#ffffff"/>
 <meta name="mobile-web-app-capable" content="yes"/>
-<title>Snowmapper</title>
+<title>__APPNAME__</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2"/>
 <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2"/>
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://gdtxwowcqtbdkcoksivb.supabase.co" crossorigin>
 <link rel="preconnect" href="https://wmts.geo.admin.ch" crossorigin>
-<link rel="preconnect" href="https://snowmapper-tiles.giani-morf.workers.dev" crossorigin>
+<link rel="preconnect" href="https://__appname__-tiles.__CFSUB__.workers.dev" crossorigin>
 <link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
 <link rel="dns-prefetch" href="https://a.tile.opentopomap.org">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
@@ -2134,7 +2138,7 @@ try{if(window.visualViewport)visualViewport.addEventListener('resize',fit);}catc
   setTimeout(function(){if(!window.__APP_OK)stuck('Der Start dauert ungewöhnlich lange — Verbindung prüfen.');},45000);
 })();
 </script>
-<script>window.APP_URL='';window.RUN_REPO='';window.SENTRY_DSN='';(function(){if(!window.SENTRY_DSN)return;var s=document.createElement('script');s.src='https://browser.sentry-cdn.com/7.120.0/bundle.tracing.min.js';s.crossOrigin='anonymous';s.onload=function(){try{window.Sentry.init({dsn:window.SENTRY_DSN,tracesSampleRate:0,release:'firn',environment:(window.Capacitor&&window.Capacitor.getPlatform?window.Capacitor.getPlatform():'web')});}catch(e){}};document.head.appendChild(s);window.addEventListener('error',function(e){try{if(window.Sentry&&e.error)window.Sentry.captureException(e.error);}catch(_){}});window.addEventListener('unhandledrejection',function(e){try{if(window.Sentry)window.Sentry.captureException(e.reason);}catch(_){}});})();</script>
+<script>window.APP_URL='';window.SENTRY_DSN='';(function(){if(!window.SENTRY_DSN)return;var s=document.createElement('script');s.src='https://browser.sentry-cdn.com/7.120.0/bundle.tracing.min.js';s.crossOrigin='anonymous';s.onload=function(){try{window.Sentry.init({dsn:window.SENTRY_DSN,tracesSampleRate:0,release:'firn',environment:(window.Capacitor&&window.Capacitor.getPlatform?window.Capacitor.getPlatform():'web')});}catch(e){}};document.head.appendChild(s);window.addEventListener('error',function(e){try{if(window.Sentry&&e.error)window.Sentry.captureException(e.error);}catch(_){}});window.addEventListener('unhandledrejection',function(e){try{if(window.Sentry)window.Sentry.captureException(e.reason);}catch(_){}});})();</script>
 <!-- The map tiles are the first thing a user waits for: do the DNS + TLS
      handshake with the tile host while the scripts are still parsing. -->
 <link rel="preconnect" href="https://wmts.geo.admin.ch" crossorigin>
@@ -2146,7 +2150,7 @@ try{if(window.visualViewport)visualViewport.addEventListener('resize',fit);}catc
     Nothing outside this block may declare a raw colour for chrome.
     =================================================================== */
  :root{
-   /* ===== Snowmapper =================================================
+   /* ===== __APPNAME__ =================================================
       Near-white paper, graphite ink, and one blue. Cards are white and sit
       a shade above the page; every division is a hairline, never a shadow.
       The two model accents are one blue at two depths -- daylight blue for
@@ -5155,19 +5159,6 @@ body.desk #tsRadBar{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
  .trb-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.trb-t b{font:700 14px var(--font,inherit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trb-t small{font:500 12px var(--font,inherit);color:var(--fg2)}
  .trb-n{font:700 16px var(--mono,inherit);color:var(--accent,#2563eb);flex:none}
  .pv-btns{display:flex;gap:6px;margin-bottom:14px}
- #depBanner{position:fixed;z-index:5400;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;align-items:center;gap:10px;
-   padding:10px 12px;border-radius:16px;background:#FFF4D6;color:#5C4300;border:1px solid #F0D58A;box-shadow:0 8px 24px rgba(0,0,0,.14);
-   font:600 13px/1.35 Helvetica Neue,Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto}
- #depBanner[hidden]{display:none}
- #depBanner b{font-weight:700}
- #depBanner .db-ic{flex:none;width:28px;height:28px;border-radius:50%;background:#F6C343;color:#5C4300;display:grid;place-items:center;font-weight:700}
- #depBanner .db-ic svg{width:16px;height:16px}
- #depBanner>span:nth-child(2){flex:1}
- #depBanner button{flex:none;border:0;border-radius:10px;padding:7px 11px;background:#5C4300;color:#fff;font:700 12.5px Helvetica Neue,Helvetica,Arial,sans-serif;cursor:pointer}
- #depBanner button.x{background:none;color:#5C4300;font-size:20px;padding:2px 6px}
- #depBanner.done{background:#E3F5EA;color:#14532D;border-color:#9FD8B5}
- #depBanner.done .db-ic{background:#2F9A4C;color:#fff}
- #depBanner.done button{background:#14532D}
  .prof-msg{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--hair);background:var(--card);
    color:var(--fg);font:700 13px Helvetica Neue,Helvetica,Arial,sans-serif;cursor:pointer;margin-right:6px}
  .prof-msg[hidden]{display:none}
@@ -9367,8 +9358,8 @@ html[data-theme="dark"] .ipl-s,html[data-theme="dark"] .ipl-s.big{color:#93C5FD}
 <div id="disc"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="discH"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><h2 id="discH">Bevor du startest</h2><p><b>Experimentelle Modelldaten.</b> Diese App zeigt modellierte Schnee-, Pulver- und Skitauglichkeits-Sch&auml;tzungen. Sie ist <b>kein Lawinenbulletin</b> und ersetzt nicht die offizielle Beurteilung des <a href="https://www.slf.ch/de/lawinenbulletin-und-schneesituation.html" target="_blank" rel="noopener">SLF</a> bzw. <a href="https://whiterisk.ch" target="_blank" rel="noopener">White Risk</a>. Entscheidungen im Gel&auml;nde triffst du auf <b>eigenes Risiko</b>.</p><p class="fine">Datenschutz: F&uuml;r Konto, Meldungen und Fotos werden E-Mail, Standort und Bilddaten bei Supabase (EU) gespeichert. Du kannst Konto und Beitr&auml;ge jederzeit l&ouml;schen. <a href="#" onclick="legalOpen('datenschutz');return false">Datenschutzerkl&auml;rung</a> &middot; <a href="#" onclick="legalOpen('agb');return false">Nutzungsbedingungen</a></p><label class="chk"><input type="checkbox" id="discChk" onchange="var b=document.getElementById('discBtn');if(b)b.disabled=!this.checked"><span>Ich habe verstanden, dass dies experimentelle Daten sind und kein Lawinenbulletin ersetzt.</span></label><button class="accept" id="discBtn" disabled onclick="acceptDisc()">Verstanden &ndash; loslegen</button></div></div>
 <div id="a2hs" onclick="if(event.target===this)a2hsLater()"><div class="sheet" role="dialog" aria-modal="true">
   <div class="a2hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="3" x2="12" y2="21"/><line x1="4.2" y1="7.5" x2="19.8" y2="16.5"/><line x1="4.2" y1="16.5" x2="19.8" y2="7.5"/></svg></div>
-  <h2>Snowmapper aufs Home-Screen</h2>
-  <p>Als App installiert läuft Snowmapper im Vollbild (randlos), startet offline mit den letzten Daten und ist einen Fingertipp entfernt.</p>
+  <h2>__APPNAME__ aufs Home-Screen</h2>
+  <p>Als App installiert läuft __APPNAME__ im Vollbild (randlos), startet offline mit den letzten Daten und ist einen Fingertipp entfernt.</p>
   <div id="a2hsIos" style="display:none">
     <div class="a2hs-step"><span class="n">1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg><span>Tippe unten auf das <b>Teilen</b>-Symbol</span></div>
     <div class="a2hs-step"><span class="n">2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg><span>Wähle <b>Zum Home-Bildschirm</b></span></div>
@@ -9384,7 +9375,7 @@ html[data-theme="dark"] .ipl-s,html[data-theme="dark"] .ipl-s.big{color:#93C5FD}
   <div class="si-ridge" aria-hidden="true"></div>
   <div class="si-head">
     <svg class="si-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 8,10 12,13 16,5 21,17"/></svg>
-    <h1>Snowmapper</h1>
+    <h1>__APPNAME__</h1>
     <p>Schnee, Pulver und Verhältnisse in der Schweiz.</p>
   </div>
   <nav class="si-grid">
@@ -9416,9 +9407,9 @@ html[data-theme="dark"] .ipl-s,html[data-theme="dark"] .ipl-s.big{color:#93C5FD}
      the app uses when it talks about itself (title, share sheet, PWA
      install) -- not in new chrome competing with the map. -->
 
-<button id="infoFab" type="button" onclick="onbIntro()" title="Einführung: was Snowmapper kann" aria-label="Einführung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.01"/></svg></button><button id="cmpFab" type="button" onclick="cdOpen()" title="Modellvergleich: Modell gegen die Messstationen" aria-label="Modellvergleich"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button><button id="rvFab" type="button" onclick="rvOpen()" title="Feedback zur App senden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5a2 2 0 0 1-2 2H9l-4.5 3.5V6a2 2 0 0 1 2-2H18a2 2 0 0 1 2 2z"/><path d="M12.25 6.9l.95 1.95 2.15.3-1.55 1.5.37 2.13-1.92-1-1.92 1 .37-2.13-1.55-1.5 2.15-.3z" fill="currentColor" stroke="none"/></svg><span>Feedback</span></button>
+<button id="infoFab" type="button" onclick="onbIntro()" title="Einführung: was __APPNAME__ kann" aria-label="Einführung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.01"/></svg></button><button id="cmpFab" type="button" onclick="cdOpen()" title="Modellvergleich: Modell gegen die Messstationen" aria-label="Modellvergleich"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button><button id="rvFab" type="button" onclick="rvOpen()" title="Feedback zur App senden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5a2 2 0 0 1-2 2H9l-4.5 3.5V6a2 2 0 0 1 2-2H18a2 2 0 0 1 2 2z"/><path d="M12.25 6.9l.95 1.95 2.15.3-1.55 1.5.37 2.13-1.92-1-1.92 1 .37-2.13-1.55-1.5 2.15-.3z" fill="currentColor" stroke="none"/></svg><span>Feedback</span></button>
 <header id="appBar">
-  <button class="ab-brand" onclick="navGo('map')" aria-label="Snowmapper"><span class="ab-logo"><img src="icon-192.png?v=2" alt="" width="26" height="26"></span><span class="ab-name">Snowmapper</span></button>
+  <button class="ab-brand" onclick="navGo('map')" aria-label="__APPNAME__"><span class="ab-logo"><img src="icon-192.png?v=2" alt="" width="26" height="26"></span><span class="ab-name">__APPNAME__</span></button>
   <nav class="ab-tabs" aria-label="Navigation">
     <button data-tab="map" onclick="navGo('map')">Karte</button>
     <button data-tab="tours" onclick="navGo('tours')">Touren</button>
@@ -9429,8 +9420,8 @@ html[data-theme="dark"] .ipl-s,html[data-theme="dark"] .ipl-s.big{color:#93C5FD}
     <button class="pt-acc" id="mapAcc" onclick="accountTap()" aria-label="Konto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg><span class="pt-ini"></span></button>
   </div>
 </header>
-<div id="brandTop" aria-hidden="true"><img src="icon-192.png?v=2" alt="" width="34" height="34"><span>Snowmapper</span></div>
-<button id="brandMark" class="pt-home lg float" onclick="scrGo('search')" aria-label="Snowmapper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3,17 8,10 12,13 16,5 21,17"/></svg><span>Snowmapper</span></button>
+<div id="brandTop" aria-hidden="true"><img src="icon-192.png?v=2" alt="" width="34" height="34"><span>__APPNAME__</span></div>
+<button id="brandMark" class="pt-home lg float" onclick="scrGo('search')" aria-label="__APPNAME__"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3,17 8,10 12,13 16,5 21,17"/></svg><span>__APPNAME__</span></button>
 <div id="searchWrap" class="hid"><span class="icn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="width:15px;height:15px;display:block"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.2" y2="16.2"/></svg></span><input id="searchIn" type="search" enterkeyhint="search" placeholder="Ort oder Skitour suchen…" autocomplete="off"/><div id="searchRes"></div></div>
 <div id="ctrlRail" hidden>
   <button class="rail-btn feed-accent" id="feedBtn" onclick="feedOpen()" title="Community-Feed" aria-label="Community-Feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="feed-dot"></span></button>
@@ -9720,7 +9711,7 @@ html[data-theme="dark"] .ipl-s,html[data-theme="dark"] .ipl-s.big{color:#93C5FD}
 <input type="file" id="obsFile" accept="image/*" multiple onchange="obsAddMedia(this)" hidden/>
 <div class="feed-page wide" id="feedPage">
 <div class="feed-nav">
-<button class="pt-home" onclick="feedClose()" aria-label="Zur Karte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3,17 8,10 12,13 16,5 21,17"/></svg><span>Snowmapper</span></button>
+<button class="pt-home" onclick="feedClose()" aria-label="Zur Karte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3,17 8,10 12,13 16,5 21,17"/></svg><span>__APPNAME__</span></button>
 <button class="fn-btn" id="feedExpand" title="Breiter" aria-label="Breiter" onclick="feedToggleWide()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="9,5 4,5 4,10"/><polyline points="15,19 20,19 20,14"/><line x1="4" y1="5" x2="10" y2="11"/><line x1="20" y1="19" x2="14" y2="13"/></svg></button>
 <button class="fn-btn" title="Leute finden" aria-label="Leute finden" onclick="usOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.2" y2="16.2"/></svg></button>
 <button class="fn-btn" title="Schliessen" aria-label="Schliessen" onclick="feedClose()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
@@ -9871,7 +9862,7 @@ html[data-theme="dark"] .ipl-s,html[data-theme="dark"] .ipl-s.big{color:#93C5FD}
         <div class="prof-seg prof-guide" id="profGuide">
           <button data-v="" onclick="profGuideSet('')">Keine</button><button data-v="bergfuehrer" onclick="profGuideSet('bergfuehrer')">Bergführer:in</button><button data-v="sac1" onclick="profGuideSet('sac1')">Tourenleiter:in SAC 1</button><button data-v="sac2" onclick="profGuideSet('sac2')">Tourenleiter:in SAC 2</button>
         </div>
-        <div class="prof-hint">Erscheint als Label neben deinem Namen im Feed und auf deinem Profil – eine eigene Angabe, nicht von Snowmapper geprüft.</div>
+        <div class="prof-hint">Erscheint als Label neben deinem Namen im Feed und auf deinem Profil – eine eigene Angabe, nicht von __APPNAME__ geprüft.</div>
 
         <div class="prof-sec-title">Persönliche Angaben (privat)</div>
         <label class="prof-lbl">Vorname</label>
@@ -9880,7 +9871,7 @@ html[data-theme="dark"] .ipl-s,html[data-theme="dark"] .ipl-s.big{color:#93C5FD}
         <input class="prof-input" id="profLast" maxlength="60" autocomplete="family-name" oninput="profDirty()"/>
         <label class="prof-lbl">Telefonnummer</label>
         <input class="prof-input" id="profPhone" type="tel" inputmode="tel" maxlength="24" autocomplete="tel" oninput="profDirty()"/>
-        <div class="prof-hint">Nur für das Snowmapper-Team, nicht öffentlich sichtbar.</div>
+        <div class="prof-hint">Nur für das __APPNAME__-Team, nicht öffentlich sichtbar.</div>
 
         <div class="prof-sec-title">Start &amp; Karte</div>
         <label class="prof-lbl">Startansicht</label>
@@ -10050,7 +10041,7 @@ const I18N_DICT={
 "Alle Oberflächentypen aus dem Modell im Detail.":["All surface types from the model in detail.","Tous les types de surface du modèle en détail.","Tutti i tipi di superficie del modello in dettaglio."],
 "Alle Schneearten":["All snow types","Tous les types de neige","Tutti i tipi di neve"],
 "Alle meine Beiträge löschen":["Delete all my posts","Supprimer toutes mes publications","Elimina tutti i miei post"],
-"Als App installiert läuft Snowmapper im Vollbild (randlos), startet offline mit den letzten Daten und ist einen Fingertipp entfernt.":["Installed as an app, Snowmapper runs full screen, starts offline with the latest data and is one tap away.","Installé comme app, Snowmapper s'ouvre en plein écran, démarre hors ligne avec les dernières données et est à portée de doigt.","Installata come app, Snowmapper funziona a schermo intero, si avvia offline con gli ultimi dati ed è a portata di tocco."],
+"Als App installiert läuft __APPNAME__ im Vollbild (randlos), startet offline mit den letzten Daten und ist einen Fingertipp entfernt.":["Installed as an app, __APPNAME__ runs full screen, starts offline with the latest data and is one tap away.","Installé comme app, __APPNAME__ s'ouvre en plein écran, démarre hors ligne avec les dernières données et est à portée de doigt.","Installata come app, __APPNAME__ funziona a schermo intero, si avvia offline con gli ultimi dati ed è a portata di tocco."],
 "Am hilfreichsten: Übersichtsfotos der ganzen Lawine + Detailaufnahmen der Anrisskante / des Anrissgebiets. Fotos liefern automatisch Standort & Zeit.":["Most helpful: overview photos of the whole avalanche + close-ups of the crown / release area. Photos provide location & time automatically.","Le plus utile : photos d'ensemble de l'avalanche + détails de la cassure / zone de départ. Les photos fournissent lieu et heure automatiquement.","Più utili: foto d'insieme della valanga + dettagli del distacco / zona di distacco. Le foto forniscono automaticamente luogo e ora."],
 "Andere":["Other","Autre","Altro"],
 "Andere Beobachtung":["Other observation","Autre observation","Altra osservazione"],
@@ -10074,7 +10065,7 @@ const I18N_DICT={
 "ein Schritt ·":["one step ·", "un pas ·", "un passo ·"],
 "abspielen":["play", "lecture", "riproduci"],
 "Beitrag teilen":["Share post", "Partager la publication", "Condividi post"],
-"An Leute in Snowmapper":["To people on Snowmapper", "À des personnes sur Snowmapper", "A persone su Snowmapper"],
+"An Leute in __APPNAME__":["To people on __APPNAME__", "À des personnes sur __APPNAME__", "A persone su __APPNAME__"],
 "Name suchen…":["Search name…", "Chercher un nom…", "Cerca nome…"],
 "Link teilen":["Share link", "Partager le lien", "Condividi link"],
 "Teilen …":["Share …", "Partager …", "Condividi …"],
@@ -10518,9 +10509,9 @@ const I18N_DICT={
 "Die Passwörter stimmen nicht überein.":["The passwords do not match.", "Les mots de passe ne correspondent pas.", "Le password non coincidono."],
 "Erneut senden (# s)":["Send again (# s)", "Renvoyer (# s)", "Invia di nuovo (# s)"],
 "Neuer Code gesendet.":["New code sent.", "Nouveau code envoyé.", "Nuovo codice inviato."],
-"Willkommen bei Snowmapper!":["Welcome to Snowmapper!", "Bienvenue sur Snowmapper !", "Benvenuto su Snowmapper!"],
+"Willkommen bei __APPNAME__!":["Welcome to __APPNAME__!", "Bienvenue sur __APPNAME__ !", "Benvenuto su __APPNAME__!"],
 "Mit Face ID anmelden?":["Sign in with Face ID?", "Se connecter avec Face ID ?", "Accedere con Face ID?"],
-"Du bleibst angemeldet und öffnest Snowmapper mit einem Blick — ohne Passwort. Jederzeit in den Einstellungen änderbar.":["You stay signed in and open Snowmapper with a glance — no password. Change it any time in settings.", "Tu restes connecté et ouvres Snowmapper d'un regard — sans mot de passe. Modifiable à tout moment dans les réglages.", "Resti connesso e apri Snowmapper con uno sguardo — senza password. Modificabile in qualsiasi momento nelle impostazioni."],
+"Du bleibst angemeldet und öffnest __APPNAME__ mit einem Blick — ohne Passwort. Jederzeit in den Einstellungen änderbar.":["You stay signed in and open __APPNAME__ with a glance — no password. Change it any time in settings.", "Tu restes connecté et ouvres __APPNAME__ d'un regard — sans mot de passe. Modifiable à tout moment dans les réglages.", "Resti connesso e apri __APPNAME__ con uno sguardo — senza password. Modificabile in qualsiasi momento nelle impostazioni."],
 "Face ID verwenden":["Use Face ID", "Utiliser Face ID", "Usa Face ID"],
 "Falls ein Konto existiert, haben wir einen 6-stelligen Code an":["If an account exists, we sent a 6-digit code to", "Si un compte existe, nous avons envoyé un code à 6 chiffres à", "Se esiste un account, abbiamo inviato un codice a 6 cifre a"],
 "Neuschnee":["New snow","Neige fraîche","Neve fresca"],
@@ -10628,7 +10619,7 @@ const I18N_DICT={
 "Skitouren":["Ski tours","Randonnées à ski","Gite scialpinistiche"],
 "Skitouren (Karte)":["Ski tours (map)","Randonnées à ski (carte)","Gite scialpinistiche (mappa)"],
 "Skitouren · Powder-Score":["Ski tours · powder score","Randonnées · score poudreuse","Gite · punteggio polvere"],
-"Snowmapper aufs Home-Screen":["Snowmapper on your home screen","Snowmapper sur l'écran d'accueil","Snowmapper nella schermata Home"],
+"__APPNAME__ aufs Home-Screen":["__APPNAME__ on your home screen","__APPNAME__ sur l'écran d'accueil","__APPNAME__ nella schermata Home"],
 "Sonnen-":["Sun","Soleil","Sole"],
 "Sonnendeckel":["Sun crust","Croûte de soleil","Crosta da sole"],
 "Speichern":["Save","Enregistrer","Salva"],
@@ -10710,17 +10701,17 @@ const I18N_DICT={
 "Was fehlt, was stört? Wir lesen alles.":["What's missing, what bothers you? We read everything.", "Qu'est-ce qui manque, qu'est-ce qui gêne ? Nous lisons tout.", "Cosa manca, cosa disturba? Leggiamo tutto."],
 "Info zur Ebene":["Layer info", "Info sur le calque", "Info sul livello"],
 "3D-Ansicht":["3D view", "Vue 3D", "Vista 3D"],
-"Willkommen bei Snowmapper":["Welcome to Snowmapper", "Bienvenue sur Snowmapper", "Benvenuto su Snowmapper"],
+"Willkommen bei __APPNAME__":["Welcome to __APPNAME__", "Bienvenue sur __APPNAME__", "Benvenuto su __APPNAME__"],
 "Pulver, Schnee und Verhältnisse in der Schweiz – aus unserem Schneemodell und von der Community.":["Powder, snow and conditions in Switzerland – from our snow model and the community.", "Poudreuse, neige et conditions en Suisse – de notre modèle de neige et de la communauté.", "Polvere, neve e condizioni in Svizzera – dal nostro modello della neve e dalla community."],
 "Los geht's":["Let's go", "C'est parti", "Andiamo"],
-"Schnee auf der Karte":["Snow on the map", "La neige sur la carte", "Neve sulla mappa"],"Warum Snowmapper?":["Why Snowmapper?","Pourquoi Snowmapper ?","Perché Snowmapper?"],"Wetter":["Weather","Météo","Meteo"],"Gelände":["Terrain","Terrain","Terreno"],"Schneedecke":["Snowpack","Manteau neigeux","Manto nevoso"],"Meldungen":["Reports","Signalements","Segnalazioni"],
+"Schnee auf der Karte":["Snow on the map", "La neige sur la carte", "Neve sulla mappa"],"Warum __APPNAME__?":["Why __APPNAME__?","Pourquoi __APPNAME__ ?","Perché __APPNAME__?"],"Wetter":["Weather","Météo","Meteo"],"Gelände":["Terrain","Terrain","Terreno"],"Schneedecke":["Snowpack","Manteau neigeux","Manto nevoso"],"Meldungen":["Reports","Signalements","Segnalazioni"],
 "Skiqualität, Pulver, Neuschnee, Wind und mehr – über das Ebenen-Symbol rechts. Die Legende zeigt, was die Farben bedeuten.":["Ski quality, powder, new snow, wind and more – via the layers icon on the right. The legend explains the colours.", "Qualité de ski, poudreuse, neige fraîche, vent et plus – via l'icône des calques à droite. La légende explique les couleurs.", "Qualità sciistica, polvere, neve fresca, vento e altro – tramite l'icona dei livelli a destra. La legenda spiega i colori."],
 "Zeit wählen":["Pick a time", "Choisir l'heure", "Scegli l'ora"],
 "Unten die Zeitleiste: vergangene Tage und Prognose. Die Karte rechnet sofort neu.":["The timeline at the bottom: past days and forecast. The map updates instantly.", "La frise en bas : jours passés et prévision. La carte se met à jour aussitôt.", "La timeline in basso: giorni passati e previsione. La mappa si aggiorna subito."],
 "Im Tab Touren: Umkreis, Höhenmeter und Steilheit wählen – sortiert nach Pulver- oder Sulz-Anteil aus dem Modell.":["In the Tours tab: choose radius, elevation gain and steepness – sorted by the model's powder or corn share.", "Dans l'onglet Itinéraires : rayon, dénivelé et raideur – triés selon la part de poudreuse ou de neige de printemps du modèle.", "Nella scheda Gite: raggio, dislivello e pendenza – ordinati per quota di polvere o firn del modello."],
 "Melden & zeichnen":["Report & draw", "Signaler & dessiner", "Segnala & disegna"],
 "Mit Plus malst du eine Schnee-Karte oder meldest eine Beobachtung.":["With plus you paint a snow map or report an observation.","Avec plus, tu peins une carte de neige ou signales une observation.","Con più dipingi una mappa della neve o segnali un'osservazione."],
-"Zeichne deine Tour auf und melde den Schnee direkt entlang der Route im Höhenprofil. Der Bewegungssensor misst dabei, wie ruppig die Abfahrt war.":["Record your tour and report the snow right along the route in the elevation profile. The motion sensor measures how rough the descent was.","Enregistre ta sortie et signale la neige le long de l'itinéraire dans le profil d'altitude. Le capteur de mouvement mesure à quel point la descente était cahoteuse.","Registra la tua gita e segnala la neve lungo il percorso nel profilo altimetrico. Il sensore di movimento misura quanto è stata irregolare la discesa."],"Snowmapper rechnet für jeden Hang die Schneedecke – aus MeteoSchweiz-Wetter, Gelände, Messstationen und euren Meldungen. So siehst du, wie viel Schnee liegt und wie er ist.":["Snowmapper models the snowpack on every slope – from MeteoSwiss weather, terrain, weather stations and your reports. So you see how much snow there is and what it is like.", "Snowmapper calcule le manteau neigeux de chaque pente – à partir de la météo de MétéoSuisse, du terrain, des stations et de vos observations. Tu vois combien de neige il y a et comment elle est.", "Snowmapper calcola il manto nevoso di ogni pendio – dal meteo di MeteoSvizzera, dal terreno, dalle stazioni e dalle vostre segnalazioni. Così vedi quanta neve c'è e com'è."],"Zeichne deine Tour auf und melde den Schnee direkt entlang der Route im Höhenprofil.":["Record your tour and report the snow right along the route in the elevation profile.", "Enregistre ta sortie et signale la neige le long de l'itinéraire dans le profil d'altitude.", "Registra la tua gita e segnala la neve lungo il percorso nel profilo altimetrico."],
+"Zeichne deine Tour auf und melde den Schnee direkt entlang der Route im Höhenprofil. Der Bewegungssensor misst dabei, wie ruppig die Abfahrt war.":["Record your tour and report the snow right along the route in the elevation profile. The motion sensor measures how rough the descent was.","Enregistre ta sortie et signale la neige le long de l'itinéraire dans le profil d'altitude. Le capteur de mouvement mesure à quel point la descente était cahoteuse.","Registra la tua gita e segnala la neve lungo il percorso nel profilo altimetrico. Il sensore di movimento misura quanto è stata irregolare la discesa."],"__APPNAME__ rechnet für jeden Hang die Schneedecke – aus MeteoSchweiz-Wetter, Gelände, Messstationen und euren Meldungen. So siehst du, wie viel Schnee liegt und wie er ist.":["__APPNAME__ models the snowpack on every slope – from MeteoSwiss weather, terrain, weather stations and your reports. So you see how much snow there is and what it is like.", "__APPNAME__ calcule le manteau neigeux de chaque pente – à partir de la météo de MétéoSuisse, du terrain, des stations et de vos observations. Tu vois combien de neige il y a et comment elle est.", "__APPNAME__ calcola il manto nevoso di ogni pendio – dal meteo di MeteoSvizzera, dal terreno, dalle stazioni e dalle vostre segnalazioni. Così vedi quanta neve c'è e com'è."],"Zeichne deine Tour auf und melde den Schnee direkt entlang der Route im Höhenprofil.":["Record your tour and report the snow right along the route in the elevation profile.", "Enregistre ta sortie et signale la neige le long de l'itinéraire dans le profil d'altitude.", "Registra la tua gita e segnala la neve lungo il percorso nel profilo altimetrico."],
 "Folge Leuten aus deinem Gebiet, bestätige gute Meldungen und baue Vertrauen auf. Deine Meldungen verbessern das Modell.":["Follow people from your area, confirm good reports and build trust. Your reports improve the model.", "Suis des gens de ta région, confirme les bons signalements et gagne en confiance. Tes signalements améliorent le modèle.", "Segui persone della tua zona, conferma le buone segnalazioni e costruisci fiducia. Le tue segnalazioni migliorano il modello."],
 "Tour überspringen":["Skip tour", "Passer la visite", "Salta il tour"],
 "Haftungsausschluss":["Disclaimer", "Clause de non-responsabilité", "Esclusione di responsabilità"],
@@ -10731,7 +10722,7 @@ const I18N_DICT={
 "Standort":["Location", "Position", "Posizione"],
 "Mit deinem Standort zeigt die Karte, wo du bist, und die Tourensuche beginnt in deiner Nähe. Er wird nur für Meldungen gespeichert, die du selbst postest.":["With your location the map shows where you are and the tour finder starts near you. It is only stored with reports you post yourself.", "Avec ta position, la carte montre où tu es et la recherche d'itinéraires commence près de toi. Elle n'est enregistrée qu'avec les signalements que tu publies.", "Con la tua posizione la mappa mostra dove sei e la ricerca gite parte vicino a te. Viene salvata solo con le segnalazioni che pubblichi tu."],
 "Standort erlauben":["Allow location", "Autoriser la position", "Consenti posizione"],
-"Snowmapper ist gesperrt":["Snowmapper is locked", "Snowmapper est verrouillé", "Snowmapper è bloccato"],
+"__APPNAME__ ist gesperrt":["__APPNAME__ is locked", "__APPNAME__ est verrouillé", "__APPNAME__ è bloccato"],
 "Mit Face ID entsperren":["Unlock with Face ID", "Déverrouiller avec Face ID", "Sblocca con Face ID"],
 "Entsperren":["Unlock", "Déverrouiller", "Sblocca"],
 "Sperre aufheben und abmelden":["Remove lock and sign out", "Retirer le verrou et se déconnecter", "Rimuovi il blocco ed esci"],
@@ -10902,7 +10893,7 @@ const I18N_DICT={
 "☀︎ Sulz":["☀︎ Corn","☀︎ Printemps","☀︎ Firn"],
 "✕ Filter":["✕ Filter","✕ Filtre","✕ Filtro"],
 "❄︎ Pulver":["❄︎ Powder","❄︎ Poudreuse","❄︎ Polvere"],
-"Snowmapper":["Snowmapper","Snowmapper","Snowmapper"],
+"__APPNAME__":["__APPNAME__","__APPNAME__","__APPNAME__"],
 "Sprache":["Language","Langue","Lingua"],
 "Schnee":["Snow","Neige","Neve"],
 "Weitere":["More","Autres","Altri"],
@@ -11091,7 +11082,7 @@ const I18N_DICT={
 "Gipfel der Tour – Punkt auf die Stelle ziehen":["Summit of the tour – drag the point to the spot", "Sommet de la course – glissez le point à l'endroit", "Cima del giro – trascina il punto sul posto"],
 "Exposition":["Aspect", "Exposition", "Esposizione"],
 "Geschlossene Testphase":["Closed test phase", "Phase de test fermée", "Fase di test chiusa"],
-"Snowmapper ist im Moment nur mit Einladung offen. Gib deinen Code ein – er steht in der Nachricht, mit der du eingeladen wurdest.":["Snowmapper is invite-only for now. Enter your code – it is in the message you were invited with.", "Snowmapper est pour l'instant sur invitation. Saisissez votre code – il figure dans le message d'invitation.", "Snowmapper per ora è solo su invito. Inserisci il tuo codice – è nel messaggio d'invito."],
+"__APPNAME__ ist im Moment nur mit Einladung offen. Gib deinen Code ein – er steht in der Nachricht, mit der du eingeladen wurdest.":["__APPNAME__ is invite-only for now. Enter your code – it is in the message you were invited with.", "__APPNAME__ est pour l'instant sur invitation. Saisissez votre code – il figure dans le message d'invitation.", "__APPNAME__ per ora è solo su invito. Inserisci il tuo codice – è nel messaggio d'invito."],
 "Code einlösen":["Redeem code", "Utiliser le code", "Usa il codice"],
 "Ich habe schon ein Konto – anmelden":["I already have an account – sign in", "J'ai déjà un compte – se connecter", "Ho già un account – accedi"],
 "Mit einem anderen Konto anmelden":["Sign in with another account", "Se connecter avec un autre compte", "Accedi con un altro account"],
@@ -11101,7 +11092,7 @@ const I18N_DICT={
 "Zu viele Versuche – bitte in einer Stunde nochmals.":["Too many tries – please try again in an hour.", "Trop d'essais – réessayez dans une heure.", "Troppi tentativi – riprova tra un'ora."],
 "Family & Friends":["Family & Friends", "Family & Friends", "Family & Friends"],
 "Tester:in der ersten Stunde":["Early tester", "Testeur·se de la première heure", "Tester della prima ora"],
-"Snowmapper-Team":["Snowmapper team", "Équipe Snowmapper", "Team Snowmapper"],
+"__APPNAME__-Team":["__APPNAME__ team", "Équipe __APPNAME__", "Team __APPNAME__"],
 "Einladungen & Zugang":["Invitations & access", "Invitations & accès", "Inviti & accesso"],
 "Einladungen":["Invitations", "Invitations", "Inviti"],
 "Zugang":["Access", "Accès", "Accesso"],
@@ -12515,7 +12506,7 @@ const OVERLAYS={
   // toggles: they are one product and only one can be on top at a time.
   // Offered in demo and live alike; vaDataNote() carries the model date.
   variantA:{label:'Skiqualität',vector:true,
-            attr:'Skiqualität: Snowmapper-Modell'}
+            attr:'Skiqualität: __APPNAME__-Modell'}
 };
 const ovOn={};
 const ovLayer={};
@@ -14166,7 +14157,7 @@ let vaTilesDead=false;
 //   ssm_srvtest: '' off, 'srv' pictures from the server, 'dev' device
 let vaSrvTest='';try{vaSrvTest=localStorage.getItem('ssm_srvtest')||'';
   if(/[?&]servertest=1/.test(location.search)&&!vaSrvTest)vaSrvTest='srv';}catch(e){}
-const VA_TILE_BASE='https://snowmapper-tiles.giani-morf.workers.dev';
+const VA_TILE_BASE='https://__appname__-tiles.__CFSUB__.workers.dev';
 let vaSrvLatest=null,vaSrvLatestP=null,vaSrvWait=false;
 const vaTilesOk=t=>!!(t&&t.base&&t.run&&(t.zmin||10)<=5&&((t.sharp||{}).ski6||[]).length);
 function vaTiles(){
@@ -15807,7 +15798,7 @@ function tourGpx(){
   const esc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
   const pts=t.coords.map(c=>{const e=fineElev(c[1],c[0]);
     return '<trkpt lat="'+c[1].toFixed(6)+'" lon="'+c[0].toFixed(6)+'">'+(e!=null?'<ele>'+Math.round(e)+'</ele>':'')+'</trkpt>';}).join('');
-  const gpx='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Snowmapper" xmlns="http://www.topografix.com/GPX/1/1">'
+  const gpx='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="__APPNAME__" xmlns="http://www.topografix.com/GPX/1/1">'
     +'<metadata><name>'+esc(t.name||'Skitour')+'</name><desc>Route: swisstopo Skitourenkarte (kartografisch, keine GPS-Spur)</desc></metadata>'
     +'<trk><name>'+esc(t.name||'Skitour')+'</name><trkseg>'+pts+'</trkseg></trk></gpx>';
   const fn=(t.name||'skitour').replace(/[^\wäöüÄÖÜéèà -]+/g,'').trim().replace(/\s+/g,'-')+'.gpx';
@@ -15853,7 +15844,7 @@ function tpKey(){if(sbUser)return sbUser.id;
 function tpJoin(){
   if(tpCh||typeof sb==='undefined'||!sb||!sb.channel)return;
   try{
-    tpCh=sb.channel('snowmapper-tours',{config:{presence:{key:tpKey()}}});
+    tpCh=sb.channel('__appname__-tours',{config:{presence:{key:tpKey()}}});
     tpCh.on('presence',{event:'sync'},()=>{tpState=tpCh.presenceState()||{};
       clearTimeout(tpTimer);tpTimer=setTimeout(tpRender,120);});
     tpCh.subscribe(st=>{if(st==='SUBSCRIBED'){tpReady=true;tpTrack();}});
@@ -16499,7 +16490,7 @@ let _trkGood=null,_gpsCoarseN=0;
 // a kilometre or more off. Said once, with where to switch it on.
 function gpsCoarseCheck(acc){if(!(acc>0))return;
   if(acc<300){_gpsCoarseN=0;return;}
-  if(++_gpsCoarseN===4)toastOnce('gpscoarse','Position nur auf ±'+Math.round(acc)+' m: «Genauer Standort» ist aus – Einstellungen › Datenschutz › Ortungsdienste › Safari-Websites (bzw. Snowmapper) › Genauer Standort');}
+  if(++_gpsCoarseN===4)toastOnce('gpscoarse','Position nur auf ±'+Math.round(acc)+' m: «Genauer Standort» ist aus – Einstellungen › Datenschutz › Ortungsdienste › Safari-Websites (bzw. __APPNAME__) › Genauer Standort');}
 function trkOnPos(p){
   const c=p.coords,sp=c.speed!=null&&isFinite(c.speed)&&c.speed>=0?Math.round(c.speed*10)/10:null,
     pt=[p.timestamp||Date.now(),+c.latitude.toFixed(6),+c.longitude.toFixed(6),
@@ -16534,7 +16525,7 @@ try{map.on('dragstart',trkUnfollow);map.getContainer().addEventListener('touchst
 function trkGpsStart(hi){
   trkGpsStop();
   const BG=typeof _capPlugin==='function'?_capPlugin('BackgroundGeolocation'):null;
-  if(BG&&trkRec){try{BG.addWatcher({backgroundMessage:'Aktivität wird aufgezeichnet',backgroundTitle:'Snowmapper',requestPermissions:true,stale:false,distanceFilter:(TRK_ACC[trkRec.acc]||{}).minD||3},
+  if(BG&&trkRec){try{BG.addWatcher({backgroundMessage:'Aktivität wird aufgezeichnet',backgroundTitle:'__APPNAME__',requestPermissions:true,stale:false,distanceFilter:(TRK_ACC[trkRec.acc]||{}).minD||3},
       (loc,err)=>{if(loc)trkOnPos({timestamp:loc.time||Date.now(),coords:{latitude:loc.latitude,longitude:loc.longitude,altitude:loc.altitude,accuracy:loc.accuracy,speed:loc.speed}});})
       .then(id=>{trkNative=id;});return;}catch(e){}}
   if(!navigator.geolocation){toast('GPS nicht verfügbar','err');return;}
@@ -16837,7 +16828,7 @@ async function trkDelete(id){
 }
 function trkGpx(a){
   const esc=s=>String(s||'').replace(/[<&>"]/g,c=>({'<':'&lt;','&':'&amp;','>':'&gt;','"':'&quot;'}[c]));
-  let x='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Snowmapper" xmlns="http://www.topografix.com/GPX/1/1">\n'
+  let x='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="__APPNAME__" xmlns="http://www.topografix.com/GPX/1/1">\n'
     +'<metadata><name>'+esc(a.name)+'</name><time>'+new Date(a.start).toISOString()+'</time></metadata>\n<trk><name>'+esc(a.name)+'</name>'
     +(a.desc?'<desc>'+esc(a.desc)+'</desc>':'')+'<type>'+esc(a.type)+'</type>\n';
   a.segs.forEach(s=>{x+='<trkseg>\n';s.forEach(p=>{x+='<trkpt lat="'+p[1]+'" lon="'+p[2]+'">'+(p[3]!=null?'<ele>'+p[3]+'</ele>':'')+'<time>'+new Date(p[0]).toISOString()+'</time></trkpt>\n';});x+='</trkseg>\n';});
@@ -16911,9 +16902,9 @@ async function trkMapImage(ll,rep,w,h,withTrack){
     if(rep!=null&&Q[rep]){const q=Q[rep];c.beginPath();c.arc(q[0],q[1],17,0,2*Math.PI);c.fillStyle='#fff';c.fill();c.lineWidth=3.5;c.strokeStyle=col;c.stroke();
       c.save();c.translate(q[0],q[1]);c.strokeStyle=col;c.lineWidth=2.6;c.beginPath();
       [[0,-10,0,10],[-8.7,-5,8.7,5],[8.7,-5,-8.7,5]].forEach(l=>{c.moveTo(l[0],l[1]);c.lineTo(l[2],l[3]);});c.stroke();c.restore();}
-    c.font='700 15px Helvetica Neue,Helvetica,Arial,sans-serif,sans-serif';const tw=c.measureText('snowmapper').width;
+    c.font='700 15px Helvetica Neue,Helvetica,Arial,sans-serif,sans-serif';const tw=c.measureText('__appname__').width;
     c.fillStyle='rgba(255,255,255,.85)';c.beginPath();if(c.roundRect)c.roundRect(w-tw-30,h-36,tw+20,26,13);else c.rect(w-tw-30,h-36,tw+20,26);c.fill();
-    c.fillStyle=col;c.fillText('snowmapper',w-tw-20,h-18);}
+    c.fillStyle=col;c.fillText('__appname__',w-tw-20,h-18);}
   return await new Promise(r=>cv.toBlob(r,'image/jpeg',.86));
 }
 function trkRepDefault(ll){let bi=ll.length-1,be=-1e9;ll.forEach((p,i)=>{if(p[2]!=null&&p[2]>be){be=p[2];bi=i;}});return bi;}
@@ -17507,7 +17498,7 @@ function pvTab(boxId,t){if(pvState[boxId]){pvState[boxId].tab=t;pvRender(boxId);
 async function pvFollow(boxId){const S=pvState[boxId];if(!S)return;if(!sb||!sbUser){authShow();return;}
   try{await toggleFollow(S.uid);}catch(e){}S.fol+=myFollowing.has(S.uid)?1:-1;pvRender(boxId);}
 function pvShare(uid){const u=location.origin+location.pathname+'?u='+encodeURIComponent(uid);
-  if(navigator.share)navigator.share({title:'Snowmapper',url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u);toast('Link kopiert!','ok');}catch(e){}}}
+  if(navigator.share)navigator.share({title:'__APPNAME__',url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u);toast('Link kopiert!','ok');}catch(e){}}}
 function pvClose(){try{profClose();}catch(e){}try{userViewClose();}catch(e){}}
 function pvName(S){if(sbUser&&S.uid===sbUser.id)return (sbUser.user_metadata&&sbUser.user_metadata.username)||(sbUser.email||'').split('@')[0]||'Du';
   const n=document.getElementById('uvName');return n?n.textContent:'';}
@@ -22573,8 +22564,8 @@ async function simHomeRender(){const h=document.getElementById('simHome');if(!h|
       return '<button type="button" class="sh-pic'+(okImg(r)?'':' qr')+'" style="'+bg+'" onclick="simHomeHide();feedOpenAt('+JSON.stringify(String(r.id)).replace(/"/g,'&quot;')+')">'
         +(qt?'<b class="sh-qs">'+qsIc(qt.k,qt.c,'sm')+'</b>':'')+'<span>'+escapeHtml(qt?qt.l+(dep?' · '+dep:''):(r.sub||''))+'</span></button>';}).join('');}catch(e){}
   const nComm=simCommPow(_shDay).length,L=simLage();
-  h.innerHTML='<div class="sh-hero2" aria-hidden="true"><i></i></div><div class="sh-top"><span class="sh-logo"><img src="icon-192.png?v=2" alt="" width="44" height="44"></span><div><small>'+escapeHtml(date)+'</small><h1>Snowmapper</h1></div><button type="button" class="sh-fb" onclick="rvOpen(\'Startseite\')" aria-label="Feedback senden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5a2 2 0 0 1-2 2H9l-4.5 3.5V6a2 2 0 0 1 2-2H18a2 2 0 0 1 2 2z"/><path d="M12.25 6.9l.95 1.95 2.15.3-1.55 1.5.37 2.13-1.92-1-1.92 1 .37-2.13-1.55-1.5 2.15-.3z" fill="currentColor" stroke="none"/></svg><span>Feedback</span></button></div>'
-    +'<div class="sh-testrow"><div class="sh-test" role="note"><b>Testversion</b><span>Snowmapper wird noch entwickelt – Werte können falsch sein. Dein Feedback hilft.</span></div>'
+  h.innerHTML='<div class="sh-hero2" aria-hidden="true"><i></i></div><div class="sh-top"><span class="sh-logo"><img src="icon-192.png?v=2" alt="" width="44" height="44"></span><div><small>'+escapeHtml(date)+'</small><h1>__APPNAME__</h1></div><button type="button" class="sh-fb" onclick="rvOpen(\'Startseite\')" aria-label="Feedback senden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5a2 2 0 0 1-2 2H9l-4.5 3.5V6a2 2 0 0 1 2-2H18a2 2 0 0 1 2 2z"/><path d="M12.25 6.9l.95 1.95 2.15.3-1.55 1.5.37 2.13-1.92-1-1.92 1 .37-2.13-1.55-1.5 2.15-.3z" fill="currentColor" stroke="none"/></svg><span>Feedback</span></button></div>'
+    +'<div class="sh-testrow"><div class="sh-test" role="note"><b>Testversion</b><span>__APPNAME__ wird noch entwickelt – Werte können falsch sein. Dein Feedback hilft.</span></div>'
     +'<button type="button" class="sh-tour" onclick="appTour()" aria-label="App-Tour starten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>App-Tour</span></button></div>'
     +simLageHTML(L)
     +'<div class="sh-sec sh-fold'+(_shOpen.areas?' open':'')+'" data-f="areas"><h2 onclick="simFold(\'areas\')">'+simSecIc('areas')+(fv.length?'Meine Gebiete':'Gebiete')+simInfoBtn('areas')+'<i class="sh-fc">›</i></h2><button type="button" class="sh-add" onclick="simAreaAdd()" aria-label="Gebiet hinzufügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>'
@@ -24428,40 +24419,8 @@ setTimeout(dismissIntro,0);
 requestAnimationFrame(()=>{try{prefsApplyStartup();}catch(e){}
   try{document.body.classList.add('scr-home');}catch(e){}
   try{lyRender();}catch(e){}});
-// ── Maintenance banner while a merge is being deployed ───────────────────
-// The site stays up during a deploy (the old version serves until the new
-// one is switched in), so nothing told people an update was on its way. The
-// app asks GitHub whether a deploy started by a push to main is running (a
-// public repository: no key, 60 requests an hour per address -- one every
-// three minutes, only while the app is in front). Scheduled data refreshes
-// do not count; only merges show the banner. When it is done: reload.
-// the public web address and the repository whose Actions deploy (set by the build)
-const APP_URL=(window.APP_URL||'https://gianio.github.io/snow-mapper-v17/').replace(/\/?$/,'/');
-const DEPLOY_API='https://api.github.com/repos/'+(window.RUN_REPO||'gianio/snow-mapper-v17')+'/actions/workflows/deploy.yml/runs?per_page=1&status=in_progress&event='+(window.RUN_REPO?'repository_dispatch':'push');
-let _depRun=null,_depT=0,_depBack=0;
-async function deployWatch(){clearTimeout(_depT);
-  if(document.visibilityState!=='visible'||!navigator.onLine){_depT=setTimeout(deployWatch,60e3);return;}
-  if(Date.now()<_depBack){_depT=setTimeout(deployWatch,_depBack-Date.now());return;}
-  try{const r=await fetch(DEPLOY_API,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
-    if(r.status===403||r.status===429){_depBack=Date.now()+30*60e3;}
-    // a private repository answers 404 to anyone without a key: ask again tomorrow
-    else if(r.status===404){_depBack=Date.now()+24*3600e3;}
-    else if(r.ok){const j=await r.json(),run=(j.workflow_runs||[])[0];
-      if(run&&run.status!=='completed'){_depRun=run;deployBanner(run);}
-      else if(_depRun){deployBanner(null,true);_depRun=null;}}}catch(e){}
-  _depT=setTimeout(deployWatch,_depRun?120e3:180e3);}
-function deployBanner(run,done){let el=document.getElementById('depBanner');
-  if(!el){el=document.createElement('div');el.id='depBanner';el.setAttribute('role','status');document.body.appendChild(el);}
-  let x=null;try{x=sessionStorage.getItem('ssm_dep_x');}catch(e){}
-  if(run&&x===String(run.id)){el.hidden=true;return;}
-  if(done){el.innerHTML='<span class="db-ic">✓</span><span><b>Update fertig</b> – lade neu für die neue Version.</span><button type="button" onclick="location.reload()">Neu laden</button>';el.className='done';el.hidden=false;return;}
-  const t0=Date.parse(run.run_started_at||run.created_at)||Date.now(),left=Math.max(2,Math.round(40-(Date.now()-t0)/60e3));
-  el.className='';el.hidden=false;
-  el.innerHTML='<span class="db-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>'
-    +'<span><b>Wartungsarbeiten</b> – ein Update wird eingespielt, noch etwa '+left+' Min. Die App läuft weiter.</span>'
-    +'<button type="button" class="x" aria-label="Ausblenden" onclick="try{sessionStorage.setItem(\'ssm_dep_x\',\''+run.id+'\')}catch(e){};this.parentNode.hidden=true">×</button>';}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')deployWatch();});
-setTimeout(deployWatch,6000);
+// the public web address (set by the build); a page without one is its own
+const APP_URL=(window.APP_URL||location.origin+location.pathname).replace(/\/?$/,'/');
 try{const _q=new URLSearchParams(location.search),_pid=_q.get('post');
   if(_pid)setTimeout(()=>{try{feedOpenAt(_pid);}catch(e){}},1400);
   else if(_q.get('dm')||_q.get('user')||_q.get('fav'))setTimeout(()=>pushRoute(location.href),2200);}catch(e){}
@@ -24741,7 +24700,7 @@ function toast(msg,kind){msg=trMsg(msg);const w=document.getElementById('toastWr
 // Language, a short tour of the five places, the disclaimer (must be
 // accepted), Face ID as an app lock, location. Re-runnable from settings.
 const ONB_SLIDES=[
- ['','Warum Snowmapper?','Snowmapper rechnet für jeden Hang die Schneedecke – aus MeteoSchweiz-Wetter, Gelände, Messstationen und euren Meldungen. So siehst du, wie viel Schnee liegt und wie er ist.<br><b class="onb-test">Das ist eine Testversion:</b> Daten und Funktionen können noch falsch sein oder sich ändern. Sag uns über «Feedback», was nicht stimmt.','<svg class="onb-ill" viewBox="0 0 300 172" aria-hidden="true"><path d="M62 36 C110 36 120 84 150 84" class="onb-flow" style="animation-delay:0s"/><path d="M62 132 C110 132 120 84 150 84" class="onb-flow" style="animation-delay:0.4s"/><path d="M238 36 C190 36 180 84 150 84" class="onb-flow" style="animation-delay:0.8s"/><path d="M238 132 C190 132 180 84 150 84" class="onb-flow" style="animation-delay:1.2s"/><circle cx="150" cy="84" r="30" class="onb-ring"/><circle cx="150" cy="84" r="30" class="onb-core"/><g transform="translate(150 84)"><path d="M-14 9-4-9 3 2 7-4 15 9Z" fill="#fff"/><circle cx="8" cy="-10" r="3.2" fill="#9fd0ff"/></g><g class="onb-node" transform="translate(40 36)"><circle r="22"/><path d="M-9 5h15a5 5 0 0 0 0-10 7 7 0 0 0-13-2 5 5 0 0 0-2 12z" class="w"/></g><g class="onb-node" transform="translate(40 132)"><circle r="22"/><path d="M-12 8-3-7 2 1 5-3 12 8Z" class="w"/></g><g class="onb-node" transform="translate(260 36)"><circle r="22"/><rect x="-11" y="-9" width="22" height="5" rx="2" class="l1"/><rect x="-11" y="-2" width="22" height="5" rx="2" class="l2"/><rect x="-11" y="5" width="22" height="5" rx="2" class="l3"/></g><g class="onb-node" transform="translate(260 132)"><circle r="22"/><circle cx="-5" cy="-4" r="4" class="w"/><circle cx="6" cy="-4" r="4" class="w"/><path d="M-12 9a7 7 0 0 1 14 0M-1 9a7 7 0 0 1 14 0" class="w"/></g><text x="40" y="71" class="onb-lb">Wetter</text><text x="40" y="168" class="onb-lb">Gelände</text><text x="260" y="71" class="onb-lb">Schneedecke</text><text x="260" y="168" class="onb-lb">Meldungen</text></svg>'],
+ ['','Warum __APPNAME__?','__APPNAME__ rechnet für jeden Hang die Schneedecke – aus MeteoSchweiz-Wetter, Gelände, Messstationen und euren Meldungen. So siehst du, wie viel Schnee liegt und wie er ist.<br><b class="onb-test">Das ist eine Testversion:</b> Daten und Funktionen können noch falsch sein oder sich ändern. Sag uns über «Feedback», was nicht stimmt.','<svg class="onb-ill" viewBox="0 0 300 172" aria-hidden="true"><path d="M62 36 C110 36 120 84 150 84" class="onb-flow" style="animation-delay:0s"/><path d="M62 132 C110 132 120 84 150 84" class="onb-flow" style="animation-delay:0.4s"/><path d="M238 36 C190 36 180 84 150 84" class="onb-flow" style="animation-delay:0.8s"/><path d="M238 132 C190 132 180 84 150 84" class="onb-flow" style="animation-delay:1.2s"/><circle cx="150" cy="84" r="30" class="onb-ring"/><circle cx="150" cy="84" r="30" class="onb-core"/><g transform="translate(150 84)"><path d="M-14 9-4-9 3 2 7-4 15 9Z" fill="#fff"/><circle cx="8" cy="-10" r="3.2" fill="#9fd0ff"/></g><g class="onb-node" transform="translate(40 36)"><circle r="22"/><path d="M-9 5h15a5 5 0 0 0 0-10 7 7 0 0 0-13-2 5 5 0 0 0-2 12z" class="w"/></g><g class="onb-node" transform="translate(40 132)"><circle r="22"/><path d="M-12 8-3-7 2 1 5-3 12 8Z" class="w"/></g><g class="onb-node" transform="translate(260 36)"><circle r="22"/><rect x="-11" y="-9" width="22" height="5" rx="2" class="l1"/><rect x="-11" y="-2" width="22" height="5" rx="2" class="l2"/><rect x="-11" y="5" width="22" height="5" rx="2" class="l3"/></g><g class="onb-node" transform="translate(260 132)"><circle r="22"/><circle cx="-5" cy="-4" r="4" class="w"/><circle cx="6" cy="-4" r="4" class="w"/><path d="M-12 9a7 7 0 0 1 14 0M-1 9a7 7 0 0 1 14 0" class="w"/></g><text x="40" y="71" class="onb-lb">Wetter</text><text x="40" y="168" class="onb-lb">Gelände</text><text x="260" y="71" class="onb-lb">Schneedecke</text><text x="260" y="168" class="onb-lb">Meldungen</text></svg>'],
  ['','Schnee auf der Karte','Skiqualität, Neuschnee, Wind und mehr – über das Ebenen-Symbol rechts. Tippe in der Legende auf eine Farbe, um sie ein- oder auszublenden.','<svg class="onb-ill" viewBox="0 0 300 150" aria-hidden="true"><rect x="10" y="8" width="230" height="134" rx="16" class="onb-mapbg"/><path d="M20 110c40-20 60-60 100-55s60 40 110 20M20 80c50-25 70-50 110-45s60 30 100 10M20 130c40-10 80-30 120-25s60 15 90 5" class="onb-cont"/><ellipse cx="70" cy="70" rx="34" ry="18" fill="#93c5f0" class="onb-blob" style="animation-delay:0s"/><ellipse cx="140" cy="52" rx="26" ry="14" fill="#3b7dd6" class="onb-blob" style="animation-delay:0.4s"/><ellipse cx="170" cy="100" rx="32" ry="16" fill="#2454b2" class="onb-blob" style="animation-delay:0.8s"/><ellipse cx="95" cy="108" rx="22" ry="12" fill="#3b7dd6" class="onb-blob" style="animation-delay:1.2s"/><ellipse cx="200" cy="62" rx="18" ry="10" fill="#182e78" class="onb-blob" style="animation-delay:1.6s"/><g transform="translate(252 22)"><rect y="0" width="38" height="20" rx="6" fill="#182e78" class="onb-chip"/><rect y="26" width="38" height="20" rx="6" fill="#2454b2" class="onb-chip"/><rect y="52" width="38" height="20" rx="6" fill="#3b7dd6" class="onb-chip t"/><rect y="78" width="38" height="20" rx="6" fill="#93c5f0" class="onb-chip"/></g></svg>'],
  ['','Zeit wählen','Unten die Zeitleiste: vergangene Tage und Prognose. Die Karte rechnet sofort neu.',
   // a small timeline that shows the main gesture (the handle being dragged),
@@ -24766,7 +24725,7 @@ function onbSteps(){const st=['lang','tour','disc'];if(onb.lockOk)st.push('lock'
 async function onbOpen(again){onb={step:0,slide:0,again:!!again,lockOk:null};
   document.getElementById('onb').hidden=false;document.body.classList.add('onb-open');onbRender();
   try{onb.lockOk=await lockAvailable();}catch(e){onb.lockOk=false;}onbRender();}
-// straight to the tour (the "Warum Snowmapper?" slide), skipping language
+// straight to the tour (the "Warum __APPNAME__?" slide), skipping language
 function onbIntro(){onbOpen(true);onb.step=1;onb.slide=0;onbRender();}
 // the (i) sits right of the feedback button, whatever its width
 (function(){const f=()=>{const r=document.getElementById('rvFab');if(r&&r.offsetWidth)document.documentElement.style.setProperty('--rvw',r.offsetWidth+'px');};
@@ -24792,7 +24751,7 @@ function onbRender(){const el=document.getElementById('onbCard');if(!el)return;c
   let h='';
   if(k==='lang'){
     h='<div class="onb-logo"><img src="icon-192.png?v=2" alt=""></div>'
-      +'<h1>Willkommen bei Snowmapper</h1><p>Pulver, Schnee und Verhältnisse in der Schweiz – aus unserem Schneemodell und von der Community.</p>'
+      +'<h1>Willkommen bei __APPNAME__</h1><p>Pulver, Schnee und Verhältnisse in der Schweiz – aus unserem Schneemodell und von der Community.</p>'
       +'<div class="onb-lbl">Sprache</div><div class="onb-langs" data-noi18n>'+Object.keys(LANGS).map(v=>'<button class="'+(LANG===v?'on':'')+'" onclick="langSet(\''+v+'\');onbRender()">'+LANGS[v]+'</button>').join('')+'</div>'
       +'<button class="onb-pri" onclick="onbNext()">Los geht\'s</button>';}
   else if(k==='tour'){const sl=ONB_SLIDES.filter(x=>!(x[1]==='Aufzeichnen'&&(document.body.classList.contains('desk')||!trkEnabled()))),S=sl[onb.slide];
@@ -24802,7 +24761,7 @@ function onbRender(){const el=document.getElementById('onbCard');if(!el)return;c
       +'<button class="onb-link" onclick="onb.step++;onb.slide=0;onbRender()">Tour überspringen</button>';}
   else if(k==='disc'){const ok=!!onb.disc;
     h='<div class="onb-hero warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>'
-      +'<h1>Haftungsausschluss</h1><p class="onb-test"><b>Testversion.</b> Diese App ist in der Testphase und nicht fertig.</p><p><b>Experimentelle Modelldaten.</b> Snowmapper zeigt modellierte Schnee-, Pulver- und Skiqualitäts-Schätzungen sowie Meldungen anderer Nutzer. Die App ist <b>kein Lawinenbulletin</b> und ersetzt nicht die Beurteilung des SLF. Entscheidungen im Gelände triffst du auf <b>eigenes Risiko</b>.</p>'
+      +'<h1>Haftungsausschluss</h1><p class="onb-test"><b>Testversion.</b> Diese App ist in der Testphase und nicht fertig.</p><p><b>Experimentelle Modelldaten.</b> __APPNAME__ zeigt modellierte Schnee-, Pulver- und Skiqualitäts-Schätzungen sowie Meldungen anderer Nutzer. Die App ist <b>kein Lawinenbulletin</b> und ersetzt nicht die Beurteilung des SLF. Entscheidungen im Gelände triffst du auf <b>eigenes Risiko</b>.</p>'
       +'<p class="onb-fine">Datenschutz: Für Konto, Meldungen und Fotos werden E-Mail, Standort und Bilddaten bei Supabase (EU) gespeichert. Meldungen dürfen ohne Namen zur Verbesserung und zum Training der Schneemodelle verwendet werden. Du kannst Konto und Beiträge jederzeit löschen.</p>'
       +'<label class="onb-chk"><input type="checkbox" '+(ok?'checked':'')+' onchange="onb.disc=this.checked;onbRender()"><span>Ich habe verstanden, dass dies experimentelle Daten sind und kein Lawinenbulletin ersetzt.</span></label>'
       +'<button class="onb-pri" '+(ok?'':'disabled')+' onclick="try{localStorage.setItem(\'ssm_disclaimer_v\'+DISC_VER,\'1\')}catch(e){};onbNext()">Akzeptieren</button>';}
@@ -24848,10 +24807,10 @@ async function lockEnable(){const N=_bioNative();
       if(c&&!c.isAvailable&&!c.deviceIsSecure){toast(c.code==='passcodeNotSet'?'Lege zuerst einen iPhone-Code fest (Einstellungen → Face ID & Code)':'Face ID ist nicht eingerichtet: '+(c.reason||c.code||'unbekannt'),'err');return false;}}catch(e){}}
   else if(_isNative){toast('Face ID ist in dieser App-Version nicht verfügbar','err');return false;}
   try{
-    if(N){await _bioAuth(N,{reason:'Snowmapper mit Face ID schützen',cancelTitle:'Abbrechen',iosFallbackTitle:'Code eingeben',allowDeviceCredential:true});
+    if(N){await _bioAuth(N,{reason:'__APPNAME__ mit Face ID schützen',cancelTitle:'Abbrechen',iosFallbackTitle:'Code eingeben',allowDeviceCredential:true});
       localStorage.setItem(LOCK_KEY,JSON.stringify({on:true,native:true}));}
-    else{const c=await navigator.credentials.create({publicKey:{challenge:_rnd(32),rp:{name:'Snowmapper'},
-        user:{id:_rnd(16),name:'Snowmapper',displayName:'Snowmapper'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+    else{const c=await navigator.credentials.create({publicKey:{challenge:_rnd(32),rp:{name:'__APPNAME__'},
+        user:{id:_rnd(16),name:'__APPNAME__',displayName:'__APPNAME__'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
         authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
       localStorage.setItem(LOCK_KEY,JSON.stringify({on:true,id:_b64(c.rawId)}));}
     toast('Face ID ist eingerichtet','ok');lockRender();return true;
@@ -24859,7 +24818,7 @@ async function lockEnable(){const N=_bioNative();
 function lockShow(){const el=document.getElementById('appLock');if(!el)return;el.hidden=false;document.body.classList.add('locked');}
 async function lockVerify(){const L=lockGet();if(!L||!L.on)return true;const N=_bioNative();
   try{
-    if(L.native&&N)await _bioAuth(N,{reason:'Bei Snowmapper anmelden',cancelTitle:'Abbrechen',iosFallbackTitle:'Code eingeben',allowDeviceCredential:true});
+    if(L.native&&N)await _bioAuth(N,{reason:'Bei __APPNAME__ anmelden',cancelTitle:'Abbrechen',iosFallbackTitle:'Code eingeben',allowDeviceCredential:true});
     else await navigator.credentials.get({publicKey:{challenge:_rnd(32),allowCredentials:L.id?[{type:'public-key',id:_unb64(L.id),transports:['internal']}]:[],userVerification:'required',timeout:60000}});
     try{haptic(10);}catch(e){}return true;
   }catch(e){return false;}}
@@ -25999,7 +25958,7 @@ async function authSubmit(e){
       if(!first||!last){errEl.textContent='Bitte Vor- und Nachname eingeben.';return;}
       if(!phone){errEl.textContent='Bitte eine gültige Telefonnummer eingeben (z. B. 079 123 45 67 oder +41 79 123 45 67).';return;}
       const invite=document.getElementById('authInvite').value.replace(/\s+/g,'').toUpperCase();
-      if(invAccess==='invite'&&!invite){errEl.textContent='Snowmapper ist im Moment nur mit Einladung offen: bitte deinen Einladungscode eingeben.';return;}
+      if(invAccess==='invite'&&!invite){errEl.textContent='__APPNAME__ ist im Moment nur mit Einladung offen: bitte deinen Einladungscode eingeben.';return;}
       _authBusy=true;btn.disabled=true;btn.textContent='Registriere…';
       // the database checks and uses up the code as the account is created
       // (handle_new_user); kept locally too, so the badge follows after login
@@ -26081,14 +26040,14 @@ async function authAfterLogin(isNew){
   authHide();
   // A brand-new account is the moment to offer Face ID: from then on the
   // session stays on the device and opens with a glance.
-  if(isNew){toast('Willkommen bei Snowmapper!','ok');
+  if(isNew){toast('Willkommen bei __APPNAME__!','ok');
     try{const L=lockGet();if(!(L&&L.on)&&await lockAvailable())setTimeout(authOfferFaceId,600);}catch(e){}}
 }
 function authOfferFaceId(){
   if(document.getElementById('faceIdOffer'))return;
   const d=document.createElement('div');d.id='faceIdOffer';d.className='auth-overlay';d.style.display='flex';d.style.zIndex='7001';
   d.innerHTML='<div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="faceIdT"><h2 id="faceIdT">Mit Face ID anmelden?</h2>'
-    +'<p class="auth-sub">Du bleibst angemeldet und öffnest Snowmapper mit einem Blick — ohne Passwort. Jederzeit in den Einstellungen änderbar.</p>'
+    +'<p class="auth-sub">Du bleibst angemeldet und öffnest __APPNAME__ mit einem Blick — ohne Passwort. Jederzeit in den Einstellungen änderbar.</p>'
     +'<button class="auth-btn primary" onclick="lockEnable().then(()=>document.getElementById(\'faceIdOffer\').remove())">Face ID verwenden</button>'
     +'<div class="auth-switch"><button onclick="document.getElementById(\'faceIdOffer\').remove()">Später</button></div></div>';
   document.body.appendChild(d);}
@@ -26196,10 +26155,10 @@ function avatarHtml(id,name,cls){
 // (app_settings.access = 'invite') the app asks for a code first; the
 // database itself holds back posts from anyone without one. The owner hands
 // out codes under Einstellungen › Einladungen & Zugang.
-const COHORTS={ff:{l:'Family & Friends',s:'F&F',c:'#E0577A'},beta:{l:'Tester:in der ersten Stunde',s:'Tester',c:'#2F8FDB'},team:{l:'Snowmapper-Team',s:'Team',c:'#0F766E'}};
+const COHORTS={ff:{l:'Family & Friends',s:'F&F',c:'#E0577A'},beta:{l:'Tester:in der ersten Stunde',s:'Tester',c:'#2F8FDB'},team:{l:'__APPNAME__-Team',s:'Team',c:'#0F766E'}};
 const COHORT_OF=Object.create(null);
 // a qualification the person states on their profile (Personalisieren); shown
-// by their name, not checked by Snowmapper
+// by their name, not checked by __APPNAME__
 const GUIDES={bergfuehrer:{l:'Bergführer:in (IVBV)',s:'Bergführer',c:'#B3261E'},sac2:{l:'Tourenleiter:in SAC 2',s:'TL SAC 2',c:'#C2410C'},sac1:{l:'Tourenleiter:in SAC 1',s:'TL SAC 1',c:'#D97706'}};
 const GUIDE_OF=Object.create(null);
 function guideBadge(uid){const g=GUIDES[uid&&GUIDE_OF[uid]];
@@ -26215,7 +26174,7 @@ function invCohortShow(id,co,gd){const el=document.getElementById(id);if(!el)ret
 (function(){try{const u=new URL(location.href),c=u.searchParams.get('code');
   if(c){localStorage.setItem('ssm_invite',c.trim().toUpperCase());u.searchParams.delete('code');history.replaceState(null,'',u.toString());}}catch(e){}})();
 function invPending(){try{return localStorage.getItem('ssm_invite')||'';}catch(e){return '';}}
-// ── Snowmapper Pro ──────────────────────────────────────────────────────
+// ── __APPNAME__ Pro ──────────────────────────────────────────────────────
 // pro_state() (supabase/migrations/20261101000000_entitlements.sql) says
 // whether this person has Pro (a purchase, a gift, an invite code while the
 // test phase runs, the owner) and whether the paywall is on at all. With the
@@ -26246,7 +26205,7 @@ function proSheet(feature){if(!PRO_UI||document.getElementById('proAsk'))return;
     ?'<p class="auth-note" style="text-align:center">Pro ist in der App bald erhältlich.</p>'
     :'<button class="auth-btn primary" onclick="proBuy(\'season\')">Saisonpass</button>'
       +'<button class="auth-btn" style="margin-top:8px" onclick="proBuy(\'month\')">Monatlich</button>';
-  d.innerHTML='<div class="auth-modal pro-modal" role="dialog" aria-modal="true" aria-labelledby="proT"><button class="auth-close" aria-label="Schliessen" onclick="document.getElementById(\'proAsk\').remove()">&times;</button><h2 id="proT">Snowmapper Pro</h2>'
+  d.innerHTML='<div class="auth-modal pro-modal" role="dialog" aria-modal="true" aria-labelledby="proT"><button class="auth-close" aria-label="Schliessen" onclick="document.getElementById(\'proAsk\').remove()">&times;</button><h2 id="proT">__APPNAME__ Pro</h2>'
     +'<p class="auth-sub">'+(feature&&PRO_FEATURES[feature]?escapeHtml(PRO_FEATURES[feature])+' gehört zu Pro.':'Mehr Schnee-Wissen für deine Touren.')+'</p>'
     +'<ul class="pro-list">'+feats+'</ul>'+buy
     +'<div class="auth-err" id="proErr" role="alert" aria-live="polite"></div>'
@@ -26270,7 +26229,7 @@ function proRowRender(){const el=document.getElementById('setPro');if(!el)return
   const src={tester:'Testphase (Einladungscode)',admin:'Team',stripe:proS.product==='month'?'Monatsabo':'Saisonpass',apple:'App Store',gift:'Geschenkt'}[proS.source]||'';
   el.innerHTML=(proS.pro
       ?'<div class="pro-row on"><b>Pro aktiv</b><span>'+escapeHtml(src)+(until?' · bis '+until:'')+'</span></div>'
-      :'<button onclick="proSheet()">'+(proS.paywall==='on'?'Snowmapper Pro holen':'Snowmapper Pro (bald)')+'</button>')
+      :'<button onclick="proSheet()">'+(proS.paywall==='on'?'__APPNAME__ Pro holen':'__APPNAME__ Pro (bald)')+'</button>')
     +(myRole==='admin'?'<button onclick="proPaywallToggle()">Paywall: <b>'+(proS.paywall==='on'?'an':'aus')+'</b> – umschalten</button>':'');}
 async function proPaywallToggle(){if(!PRO_UI)return;const m=proS.paywall==='on'?'off':'on';
   if(m==='on'&&!confirm('Paywall einschalten? Wer kein Pro hat (und keinen Einladungscode), sieht dann bei Skiqualität, Neuschnee-Push und Offline das Pro-Angebot.'))return;
@@ -26303,7 +26262,7 @@ function invGateSync(){const need=_invReady&&invAccess==='invite'&&!myCohort;let
   if(!need){if(g)g.hidden=true;return;}
   if(!g){g=document.createElement('div');g.id='invGate';g.className='inv-gate';g.setAttribute('role','dialog');g.setAttribute('aria-label','Einladung');document.body.appendChild(g);}
   g.innerHTML='<div class="inv-card"><div class="inv-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="M9.6 4.4L12 6.6l2.4-2.2M9.6 19.6L12 17.4l2.4 2.2"/></svg></div><h2>Geschlossene Testphase</h2>'
-    +'<p>Snowmapper ist im Moment nur mit Einladung offen. Gib deinen Code ein – er steht in der Nachricht, mit der du eingeladen wurdest.</p>'
+    +'<p>__APPNAME__ ist im Moment nur mit Einladung offen. Gib deinen Code ein – er steht in der Nachricht, mit der du eingeladen wurdest.</p>'
     +'<input id="invCode" class="inv-in" placeholder="FF-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false" value="'+escapeHtml(invPending())+'" onkeydown="if(event.key===\'Enter\')invSubmit()">'
     +'<div class="inv-err" id="invErr"></div>'
     +'<button type="button" class="inv-pri" onclick="invSubmit()">Code einlösen</button>'
@@ -26316,8 +26275,8 @@ function invSubmit(){const v=(document.getElementById('invCode')||{}).value||'';
 function invWelcome(co){const c=COHORTS[co];if(!c)return;
   const k='ssm_welcomed_'+co+'_'+(sbUser&&sbUser.id||'');try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1');}catch(e){}
   const nm=escapeHtml((sbUser&&sbUser.user_metadata&&sbUser.user_metadata.username)||'');
-  const T={ff:['Willkommen bei Family &amp; Friends'+(nm?', '+nm:'')+'!','Schön, dass du dabei bist. Du gehörst zu den Allerersten, die Snowmapper ausprobieren – dein Name trägt jetzt das F&amp;F-Abzeichen.'],
-    beta:['Willkommen im Testteam'+(nm?', '+nm:'')+'!','Du testest Snowmapper als eine der ersten Personen – dein Name trägt jetzt das Tester-Abzeichen.'],
+  const T={ff:['Willkommen bei Family &amp; Friends'+(nm?', '+nm:'')+'!','Schön, dass du dabei bist. Du gehörst zu den Allerersten, die __APPNAME__ ausprobieren – dein Name trägt jetzt das F&amp;F-Abzeichen.'],
+    beta:['Willkommen im Testteam'+(nm?', '+nm:'')+'!','Du testest __APPNAME__ als eine der ersten Personen – dein Name trägt jetzt das Tester-Abzeichen.'],
     team:['Willkommen im Team'+(nm?', '+nm:'')+'!','Du hast Zugang zu allem, auch zu den Einladungen.']}[co];
   let w=document.getElementById('invWelcome');
   if(!w){w=document.createElement('div');w.id='invWelcome';w.className='inv-gate';w.setAttribute('role','dialog');document.body.appendChild(w);}
@@ -26329,7 +26288,7 @@ function invWelcome(co){const c=COHORTS[co];if(!c)return;
 // the owner: open or closed, and codes to hand out
 function invLink(code){return postUrl('x').replace(/\?post=.*$/,'')+'?code='+encodeURIComponent(code);}
 function invShareText(code,co){const c=COHORTS[co]||COHORTS.beta;
-  return 'Du bist eingeladen, Snowmapper zu testen ('+c.l+'). Dein Code: '+code+'\n'+invLink(code);}
+  return 'Du bist eingeladen, __APPNAME__ zu testen ('+c.l+'). Dein Code: '+code+'\n'+invLink(code);}
 async function invAdminOpen(){if(myRole!=='admin')return;
   let el=document.getElementById('invAdmin');
   if(!el){el=document.createElement('div');el.id='invAdmin';el.className='prof-modal';el.onclick=e=>{if(e.target===el)el.style.display='none';};document.body.appendChild(el);}
@@ -26370,7 +26329,7 @@ async function invListLoad(){const box=document.getElementById('invAll');if(!box
   catch(e){box.innerHTML='<div class="us-empty">Konnte nicht geladen werden.</div>';}}
 function invShare(code,co){const t=invShareText(code,co);
   if(typeof nativeShare==='function'&&nativeShare(t,invLink(code)))return;
-  if(navigator.share){navigator.share({title:'Snowmapper',text:t}).catch(()=>{});return;}
+  if(navigator.share){navigator.share({title:'__APPNAME__',text:t}).catch(()=>{});return;}
   try{navigator.clipboard.writeText(t).then(()=>toast('Einladung kopiert','ok'),()=>toast(t,'ok'));}catch(e){toast(t,'ok');}}
 async function invRevoke(code){if(!confirm('Code '+code+' sperren? Wer ihn schon eingelöst hat, bleibt dabei.'))return;
   try{const{error}=await sb.rpc('invite_revoke',{c:code});if(error)throw error;invListLoad();}catch(e){toast('Ging nicht','err');}}
@@ -26680,7 +26639,7 @@ async function profPushTest(btn){
 // so it stays without push for now.
 function _pushNative(){try{return _isNative&&_CAP.getPlatform&&_CAP.getPlatform()==='ios'&&!!_capPlugin('PushNotifications');}catch(e){return false;}}
 // Notifications switched off: say so and, in the app, open the phone's own
-// settings page for Snowmapper (iOS: app-settings:, the app's page with
+// settings page for __APPNAME__ (iOS: app-settings:, the app's page with
 // «Mitteilungen»; Android: the app's details page).
 function pushSettingsOpen(){try{const pf=window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform();
     if(pf==='ios'){location.href='app-settings:';return true;}
@@ -26727,7 +26686,7 @@ async function pushSubscribe(){
   if(_pushNative()){const tok=await _apnsToken();if(!tok)return false;
     const ep='https://api.push.apple.com/3/device/'+tok,mark=sbUser.id+'|'+ep;
     let last='';try{last=localStorage.getItem('ssm_push_sub')||'';}catch(e){}
-    if(last!==mark){const{error}=await sb.rpc('push_subscribe',{p_endpoint:ep,p_p256dh:'apns',p_auth:'production',p_ua:'Snowmapper iOS app'});
+    if(last!==mark){const{error}=await sb.rpc('push_subscribe',{p_endpoint:ep,p_p256dh:'apns',p_auth:'production',p_ua:'__APPNAME__ iOS app'});
       if(error)throw error;try{localStorage.setItem('ssm_push_sub',mark);}catch(e){}}
     return true;}
   const reg=await _swReady();
@@ -26779,11 +26738,11 @@ async function pushTurnOn(){
   try{if(sb&&sbUser)await sb.from('profiles').update({push_enabled:true}).eq('id',sbUser.id);}catch(e){}
   _favPush=true;const t=document.getElementById('profPush');if(t)t.classList.add('on');
   try{haptic(10);}catch(e){}toast('Mitteilungen sind eingeschaltet','ok');}
-// snowmapper://… in the native app: quick actions on the app icon
+// __appname__://… in the native app: quick actions on the app icon
 // (action/report, action/record, action/tours) and links to a post, a person
 // or a favourite (post/<id>, user/<id>, fav/<id>; or any link with ?post= …).
 function deepLink(url){try{const u=String(url||'');if(!u)return;
-    const m=u.match(/^snowmapper:\/\/([^/?#]+)\/?([^?#]*)/i);
+    const m=u.match(/^__appname__:\/\/([^/?#]+)\/?([^?#]*)/i);
     if(!m){if(/[?&](post|dm|user|fav)=/.test(u))pushRoute(u);return;}
     const k=m[1].toLowerCase(),v=decodeURIComponent(m[2]||'');
     const go=()=>{try{
@@ -26795,7 +26754,7 @@ function deepLink(url){try{const u=String(url||'');if(!u)return;
       else if(k==='post'&&v)feedOpenAt(v);
       else if(k==='user'&&v)viewUser(v,'');
       else if(k==='fav'&&v)favOpen(v);
-      else if(/[?&](post|dm|user|fav)=/.test(u))pushRoute(u.replace(/^snowmapper:/i,'https:'));}catch(e){}};
+      else if(/[?&](post|dm|user|fav)=/.test(u))pushRoute(u.replace(/^__appname__:/i,'https:'));}catch(e){}};
     // on a cold start the app is still booting: wait until the map is up
     if(document.getElementById('boot')&&getComputedStyle(document.getElementById('boot')).display!=='none')setTimeout(go,1800);else go();
   }catch(e){}}
@@ -27191,7 +27150,7 @@ function planLoad(id){const p=planAll().find(x=>x.id===id);if(!p)return;plan=JSO
   try{map.fitBounds(L.latLngBounds(plan.pts),{padding:[70,70],maxZoom:15});}catch(_){}planDraw();}
 function planDel(id){if(!confirm('Plan löschen?'))return;planSaveAll(planAll().filter(p=>p.id!==id));planCard();}
 function planGpx(){if(!plan)return;const g=plan._g||planGeo(plan.pts),esc=s=>String(s||'').replace(/[<&>"]/g,c=>({'<':'&lt;','&':'&amp;','>':'&gt;','"':'&quot;'}[c]));
-  let x='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Snowmapper" xmlns="http://www.topografix.com/GPX/1/1">\n<rte><name>'+esc(plan.name)+'</name>\n';
+  let x='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="__APPNAME__" xmlns="http://www.topografix.com/GPX/1/1">\n<rte><name>'+esc(plan.name)+'</name>\n';
   plan.pts.forEach(p=>{x+='<rtept lat="'+p[0]+'" lon="'+p[1]+'"/>\n';});x+='</rte>\n<trk><name>'+esc(plan.name)+'</name><trkseg>\n';
   g.S.forEach(s=>{x+='<trkpt lat="'+s.lat.toFixed(6)+'" lon="'+s.lon.toFixed(6)+'">'+(s.el!=null?'<ele>'+Math.round(s.el)+'</ele>':'')+'</trkpt>\n';});
   x+='</trkseg></trk>\n</gpx>\n';
@@ -28149,7 +28108,7 @@ async function profExportData(btn){if(!sb||!sbUser)return;
   const orig=btn?btn.textContent:'';if(btn){btn.disabled=true;}
   const save=out=>{const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
     const a2=document.createElement('a');a2.href=URL.createObjectURL(blob);
-    a2.download='snowmapper-meine-daten-'+new Date().toISOString().slice(0,10)+'.json';
+    a2.download='__appname__-meine-daten-'+new Date().toISOString().slice(0,10)+'.json';
     document.body.appendChild(a2);a2.click();a2.remove();setTimeout(()=>{try{URL.revokeObjectURL(a2.href);}catch(e){}},4000);};
   try{const{data,error}=await sb.rpc('my_data_export');
     if(!error&&data){save(data);toast('Deine Daten sind heruntergeladen.','ok');if(btn){btn.disabled=false;btn.textContent=orig;}return;}}catch(e){}
@@ -28211,7 +28170,7 @@ function srcRender(){const el=document.getElementById('legalBody');if(!el||el.da
   const row=([id,mono,col,n,u,l,h])=>'<div class="src-it"><span class="src-lg" data-id="'+id+'" style="--lc:'+col+'" aria-hidden="true">'+mono+'</span><div class="src-tx">'
     +'<div class="src-h"><b>'+n+'</b>'+(h?'<a href="'+h+'" target="_blank" rel="noopener">'+(/^vendor\//.test(h)?'Lizenztext':'Lizenz')+' ↗</a>':'')+'</div>'
     +'<div class="src-d">'+u+'</div><div class="src-l">'+l+'</div></div></div>';
-  el.innerHTML='<div class="prof-hint" style="margin-top:4px">Snowmapper baut auf offenen Daten von Bund, Forschung und Community auf. Danke an alle, die sie bereitstellen.</div>'
+  el.innerHTML='<div class="prof-hint" style="margin-top:4px">__APPNAME__ baut auf offenen Daten von Bund, Forschung und Community auf. Danke an alle, die sie bereitstellen.</div>'
     +SRC_GROUPS.map(([t,items])=>'<div class="prof-sec-title">'+t+'</div><div class="src-list">'+items.map(row).join('')+'</div>').join('')
     +'<div class="prof-hint">Fehlt eine Quelle oder ist eine Angabe falsch? Schreib uns über «Feedback senden».</div>';
   el.dataset.done='1';
@@ -30209,10 +30168,10 @@ function sharePost(id,ev){if(ev&&ev.stopPropagation)ev.stopPropagation();
     +'<div class="prof-head"><span>Beitrag teilen</span><button onclick="shareClose()" aria-label="Schliessen">✕</button></div>'
     +'<div class="prof-body sh-body">'
     +(r?'<div class="sh-post">'+(r.img?'<i style="background-image:url(&quot;'+escapeHtml(r.img)+'&quot;)"></i>':'')+'<span><b>'+escapeHtml(r.user||'')+'</b><em>'+escapeHtml(r.caption||r.sub||'Schnee-Report')+'</em></span></div>':'')
-    +'<div class="sh-sec" data-dm hidden><span class="lbl-micro">An Leute in Snowmapper</span><input class="sh-q" type="search" placeholder="Name suchen…" oninput="shareFilter(this.value)"><div class="sh-people" id="shPeople"><div class="us-empty">Lade…</div></div></div>'
+    +'<div class="sh-sec" data-dm hidden><span class="lbl-micro">An Leute in __APPNAME__</span><input class="sh-q" type="search" placeholder="Name suchen…" oninput="shareFilter(this.value)"><div class="sh-people" id="shPeople"><div class="us-empty">Lade…</div></div></div>'
     +'<span class="lbl-micro">Link teilen</span><div class="sh-acts">'
     +'<a class="sh-act" href="https://wa.me/?text='+enc(txt+'\n'+url)+'" target="_blank" rel="noopener" onclick="setTimeout(shareClose,300)"><span style="--c:#25D366">'+ic('<path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.5-2-1-1 .8a5 5 0 0 1-2.8-2.8l.8-1-1-2z"/>')+'</span>WhatsApp</a>'
-    +'<a class="sh-act" href="mailto:?subject='+enc('Snowmapper: '+(r&&r.sub||'Schnee-Report'))+'&body='+enc(txt+'\n\n'+url)+'" onclick="setTimeout(shareClose,300)"><span style="--c:#2563eb">'+ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>')+'</span>E-Mail</a>'
+    +'<a class="sh-act" href="mailto:?subject='+enc('__APPNAME__: '+(r&&r.sub||'Schnee-Report'))+'&body='+enc(txt+'\n\n'+url)+'" onclick="setTimeout(shareClose,300)"><span style="--c:#2563eb">'+ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>')+'</span>E-Mail</a>'
     +'<button class="sh-act" onclick="shareNative()"><span style="--c:#475569">'+ic('<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>')+'</span>Teilen …</button>'
     +'<button class="sh-act" onclick="shareImage()"><span style="--c:#7c3aed">'+ic('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>')+'</span>Als Bild</button>'
     +'<button class="sh-act" onclick="shareCopy()"><span style="--c:#0f766e">'+ic('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>')+'</span>Link kopieren</button>'
@@ -30223,10 +30182,10 @@ function sharePost(id,ev){if(ev&&ev.stopPropagation)ev.stopPropagation();
 function shareClose(){const el=document.getElementById('shareModal');if(el)el.style.display='none';}
 function shareNative(){const r=allReports.find(x=>String(x.id)===_shId),url=postUrl(_shId),txt=postShareText(r);
   if(typeof nativeShare==='function'&&nativeShare(txt,url)){shareClose();return;}
-  if(navigator.share){navigator.share({title:'Snowmapper',text:txt,url}).then(shareClose,()=>{});return;}
+  if(navigator.share){navigator.share({title:'__APPNAME__',text:txt,url}).then(shareClose,()=>{});return;}
   shareCopy();}
 // A post as a picture (1080 x 1350, Instagram/WhatsApp-sized): the photo,
-// the snow, who and where, and the Snowmapper mark. Native: written to the
+// the snow, who and where, and the __APPNAME__ mark. Native: written to the
 // app cache and handed to the share sheet; browser: Web Share with a file,
 // else downloaded.
 function _shImg(src){return new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.crossOrigin='anonymous';
@@ -30248,7 +30207,7 @@ async function shareCard(r){const W=1080,H=1350,c=document.createElement('canvas
   const meta=[r&&r.user?'@'+String(r.user).replace(/^@/,''):'',(r&&typeof rptPlace==='function'?(()=>{try{return rptPlace(r);}catch(e){return '';}})():''),r&&r.time||''].filter(Boolean).join(' · ');
   g.font='500 34px'+fam;g.fillStyle='rgba(255,255,255,.7)';if(meta)wrap(meta,64,Math.min(y+12,H-150),W-128,44,2);
   g.fillStyle='rgba(255,255,255,.12)';g.fillRect(0,H-110,W,110);
-  g.fillStyle='#fff';g.font='700 40px'+fam;g.fillText('❄ Snowmapper',64,H-42);
+  g.fillStyle='#fff';g.font='700 40px'+fam;g.fillText('❄ __APPNAME__',64,H-42);
   g.font='500 30px'+fam;g.fillStyle='rgba(255,255,255,.75)';g.textAlign='right';g.fillText('Schnee in der Schweiz, live',W-64,H-46);g.textAlign='left';
   return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.88));}
 async function shareImage(){const r=allReports.find(x=>String(x.id)===_shId),url=postUrl(_shId),txt=postShareText(r);
@@ -30256,11 +30215,11 @@ async function shareImage(){const r=allReports.find(x=>String(x.id)===_shId),url
   if(!blob){toast('Bild konnte nicht erstellt werden','err');return;}
   const FS=_isNative&&_capPlugin('Filesystem'),S=_capPlugin('Share');
   if(FS&&S){try{const b64=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.readAsDataURL(blob);});
-      const w=await FS.writeFile({path:'snowmapper-'+_shId+'.jpg',data:b64,directory:'CACHE'});
-      await S.share({title:'Snowmapper',text:txt+'\n'+url,files:[w.uri]});shareClose();return;}catch(e){if(!/cancel/i.test(String(e&&e.message)))toast('Teilen fehlgeschlagen','err');return;}}
-  const f=new File([blob],'snowmapper.jpg',{type:'image/jpeg'});
+      const w=await FS.writeFile({path:'__appname__-'+_shId+'.jpg',data:b64,directory:'CACHE'});
+      await S.share({title:'__APPNAME__',text:txt+'\n'+url,files:[w.uri]});shareClose();return;}catch(e){if(!/cancel/i.test(String(e&&e.message)))toast('Teilen fehlgeschlagen','err');return;}}
+  const f=new File([blob],'__appname__.jpg',{type:'image/jpeg'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:txt+'\n'+url}).then(shareClose,()=>{});return;}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='snowmapper.jpg';document.body.appendChild(a);a.click();a.remove();
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='__appname__.jpg';document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Bild gespeichert','ok');}
 function shareCopy(){const url=postUrl(_shId);
   try{navigator.clipboard.writeText(url).then(()=>{toast('Link kopiert!','ok');shareClose();},()=>toast(url,'ok'));}catch(e){toast(url,'ok');}}
@@ -31196,7 +31155,7 @@ function accSrcHTML(v){const S=(v&&v.sources)||[{name:'WSL-Institut für Schnee-
   return '<div class="acc-sec"><h4>Datenquellen</h4>'+S.map(x=>'<a class="acc-src" href="'+escapeHtml(x.url)+'" target="_blank" rel="noopener"><span class="acc-mark">'+escapeHtml(mark[x.name]||x.name)+'</span>'
       +'<span><b>'+escapeHtml(x.name)+'</b><small>'+escapeHtml(x.what)+' · Lizenz '+escapeHtml(x.licence)+'</small></span></a>').join('')
     +'<div class="acc-src"><span class="acc-mark">IMIS</span><span><b>SLF – IMIS-Stationen</b><small>Schneehöhe · Lizenz CC BY 4.0</small></span></div>'
-    +'<p class="acc-note">Messdaten: WSL-Institut für Schnee- und Lawinenforschung SLF (<a href="https://www.slf.ch" target="_blank" rel="noopener">www.slf.ch</a>) und MeteoSchweiz, je unter CC BY 4.0. Die Messwerte sind teils Rohdaten. Vergleich und Auswertung: Snowmapper.</p></div>';}
+    +'<p class="acc-note">Messdaten: WSL-Institut für Schnee- und Lawinenforschung SLF (<a href="https://www.slf.ch" target="_blank" rel="noopener">www.slf.ch</a>) und MeteoSchweiz, je unter CC BY 4.0. Die Messwerte sind teils Rohdaten. Vergleich und Auswertung: __APPNAME__.</p></div>';}
 // 2 m temperature, daily min / max, against SwissMetNet (the model moved to
 // each station's height)
 function accTempHTML(v){const T=v&&v.temp;if(!T||!T.last7)return '';const t7=T.last7,ts=T.season||{};
@@ -31444,7 +31403,7 @@ function cdRender(){const el=document.getElementById('cmpDash');if(!el)return;co
     +(L.u==='cm'?['< −10','−5','−2','±2','+5','+10','> +10']:['< −4','−2','−1','±1','+2','+4','> +4']).map((t,i)=>'<i style="background:'+['#2166AC','#4393C3','#92C5DE','#E0E0E0','#F4A582','#D6604D','#B2182B'][i]+'"></i><small>'+t+'</small>').join('')+'</div>'
     +'<p>'+(L.k==='ns'?'Punkte: SLF-Messfelder und MeteoSchweiz-Beobachter, von Hand gemessen um 06 UTC (Neuschnee der 24 h davor).':'Punkte: SwissMetNet-Stationen (automatisch), Tagesminimum/-maximum; das Modell auf die Stationshöhe umgerechnet.')+'</p></div>'
     +accHsHTML(_accDrift)
-    +'<div class="acc-sec"><h4>Schneetyp <small>keine Messstationen – die Community prüft mit Schnellmeldungen</small></h4>'+(_hit.n>=1?'<p class="acc-note">Diese Woche '+Math.round(_hit.ok/_hit.n*100)+' % von '+_hit.n+' Schnellmeldung'+(_hit.n>1?'en':'')+' bestätigt'+(_hit.n<5?' (noch wenige – mit Vorsicht lesen)':'')+'. Jede einzelne unter «Meldungen in Snowmapper».</p>':'<p class="acc-note">Diese Woche noch keine Schnellmeldungen.</p>')+'</div>'
+    +'<div class="acc-sec"><h4>Schneetyp <small>keine Messstationen – die Community prüft mit Schnellmeldungen</small></h4>'+(_hit.n>=1?'<p class="acc-note">Diese Woche '+Math.round(_hit.ok/_hit.n*100)+' % von '+_hit.n+' Schnellmeldung'+(_hit.n>1?'en':'')+' bestätigt'+(_hit.n<5?' (noch wenige – mit Vorsicht lesen)':'')+'. Jede einzelne unter «Meldungen in __APPNAME__».</p>':'<p class="acc-note">Diese Woche noch keine Schnellmeldungen.</p>')+'</div>'
     +accChgHTML(v)+accSrcHTML(v);
   const dd=document.getElementById('cdDays');if(dd)dd.scrollLeft=dd.scrollWidth;
   if(_cd.map)cdMapDraw();}
@@ -31705,4 +31664,4 @@ try:
     _SLF_REG = (Path(__file__).resolve().parent.parent / "data_connectors" / "slf_regions.json").read_text()
 except Exception:                                  # noqa: BLE001
     _SLF_REG = '{"regions":[]}'
-_HTML = _HTML.replace("__SLF_REGIONS__", _SLF_REG)
+_HTML = identity.fill(_HTML.replace("__SLF_REGIONS__", _SLF_REG))

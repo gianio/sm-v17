@@ -28,7 +28,7 @@
 <!-- Face ID app lock (@aparajita/capacitor-biometric-auth). Without this
      string iOS terminates the app the first time Face ID is requested. -->
 <key>NSFaceIDUsageDescription</key>
-<string>Entsperrt Snowmapper mit Face ID, damit deine Nachrichten, Aufzeichnungen und dein Konto nur für dich sichtbar sind.</string>
+<string>Entsperrt __APPNAME__ mit Face ID, damit deine Nachrichten, Aufzeichnungen und dein Konto nur für dich sichtbar sind.</string>
 
 <key>NSCameraUsageDescription</key>
 <string>Erlaubt dir, ein Foto der Schneeverhältnisse für deine Meldung aufzunehmen.</string>
@@ -47,7 +47,7 @@
 
 <!-- App display name (optional; overrides appName for the home screen). -->
 <key>CFBundleDisplayName</key>
-<string>Snowmapper</string>
+<string>__APPNAME__</string>
 
 <!-- Portrait only, matching the web app layout. -->
 <key>UISupportedInterfaceOrientations</key>
@@ -55,31 +55,31 @@
   <string>UIInterfaceOrientationPortrait</string>
 </array>
 
-<!-- Links snowmapper://… open the app (quick actions, shared links later). -->
+<!-- Links __appname__://… open the app (quick actions, shared links later). -->
 <key>CFBundleURLTypes</key>
 <array>
   <dict>
-    <key>CFBundleURLName</key><string>ch.snowmapper.app</string>
-    <key>CFBundleURLSchemes</key><array><string>snowmapper</string></array>
+    <key>CFBundleURLName</key><string>__APPID__</string>
+    <key>CFBundleURLSchemes</key><array><string>__appname__</string></array>
   </dict>
 </array>
 
 <!-- Quick actions: press and hold the app icon. Handled in AppDelegate.swift
-     (added by apply-ios-config.py), which turns them into snowmapper://action/… -->
+     (added by apply-ios-config.py), which turns them into __appname__://action/… -->
 <key>UIApplicationShortcutItems</key>
 <array>
   <dict>
-    <key>UIApplicationShortcutItemType</key><string>ch.snowmapper.app.report</string>
+    <key>UIApplicationShortcutItemType</key><string>__APPID__.report</string>
     <key>UIApplicationShortcutItemTitle</key><string>Schnellmeldung</string>
     <key>UIApplicationShortcutItemIconSymbolName</key><string>snowflake</string>
   </dict>
   <dict>
-    <key>UIApplicationShortcutItemType</key><string>ch.snowmapper.app.record</string>
+    <key>UIApplicationShortcutItemType</key><string>__APPID__.record</string>
     <key>UIApplicationShortcutItemTitle</key><string>Aufzeichnen</string>
     <key>UIApplicationShortcutItemIconSymbolName</key><string>record.circle</string>
   </dict>
   <dict>
-    <key>UIApplicationShortcutItemType</key><string>ch.snowmapper.app.tours</string>
+    <key>UIApplicationShortcutItemType</key><string>__APPID__.tours</string>
     <key>UIApplicationShortcutItemTitle</key><string>Touren finden</string>
     <key>UIApplicationShortcutItemIconSymbolName</key><string>mountain.2</string>
   </dict>

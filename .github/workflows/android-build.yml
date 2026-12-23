@@ -30,7 +30,7 @@ on:
       remote_data_base:
         description: "Origin the shipped app fetches fresh forecast data from"
         type: string
-        default: "https://gianio.github.io/snow-mapper-v17"
+        default: ""
       version:
         description: "versionName shown in Google Play (keep equal to the iOS version)"
         type: string
@@ -57,7 +57,7 @@ jobs:
     env:
       # A PR build has no inputs: offline data, live-data origin as default.
       SNOW_OFFLINE: ${{ (github.event_name == 'pull_request' || inputs.offline) && '1' || '0' }}
-      SNOW_REMOTE_DATA_BASE: ${{ inputs.remote_data_base || vars.APP_URL || 'https://gianio.github.io/snow-mapper-v17' }}
+      SNOW_REMOTE_DATA_BASE: ${{ inputs.remote_data_base || vars.APP_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
       SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
     steps:
       - uses: actions/checkout@v5
@@ -130,7 +130,7 @@ jobs:
       - name: Keep the debug APK (install on any Android phone)
         uses: actions/upload-artifact@v4
         with:
-          name: snowmapper-debug-apk
+          name: app-debug-apk
           path: apple-app/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
 
@@ -144,6 +144,7 @@ jobs:
             exit 1
           fi
           echo "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          echo "APP_ID=$(python3 identity.py id)" >> "$GITHUB_ENV"
           echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
 
       - name: Build signed release bundle (.aab)
@@ -161,7 +162,7 @@ jobs:
         if: ${{ inputs.upload }}
         uses: actions/upload-artifact@v4
         with:
-          name: snowmapper-release-aab
+          name: app-release-aab
           path: apple-app/android/app/build/outputs/bundle/release/app-release.aab
           retention-days: 14
 
@@ -180,7 +181,7 @@ jobs:
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: ch.snowmapper.app
+          packageName: ${{ env.APP_ID }}
           releaseFiles: apple-app/android/app/build/outputs/bundle/release/app-release.aab
           track: internal
           status: completed
@@ -203,7 +204,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: snowmapper-debug-apk
+          name: app-debug-apk
           path: apk
 
       - name: Enable KVM (hardware-accelerated emulator)

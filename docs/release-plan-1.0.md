@@ -62,8 +62,8 @@ Priorität: **P0** = Blocker · **P1** = muss vor Einreichung · **P2** = wenn Z
 - [ ] Alte Coach-Marks (`#coach`, z-index 8000) liegen über allen Dialogen → mit Kap. 10 entfernen
 
 ### 0.1 Branch & Arbeitsweise
-- [x] Branch `release/1.0` von `main` erstellt (Stand nach Merge von gianio/snow-mapper-v17#117) und gepusht; Arbeitsstand sauber
-- [x] Release-Arbeit läuft ab jetzt **nur** auf `release/1.0`; Plan per gianio/snow-mapper-v17#118 nach `main` gemergt, Umsetzung in Folge-PRs
+- [x] Branch `release/1.0` von `main` erstellt (Stand nach Merge von #117) und gepusht; Arbeitsstand sauber
+- [x] Release-Arbeit läuft ab jetzt **nur** auf `release/1.0`; Plan per #118 nach `main` gemergt, Umsetzung in Folge-PRs
 - [x] CI: `validate.yml` läuft auf jedem PR nach `main`; `deploy.yml` (GitHub Pages) erst nach dem Merge in `main` — der Branch selbst wird nicht ausgeliefert
 - [ ] Jedes Kapitel = eigener, kleiner Commit-Block; nach jedem Block `validate.yml` grün
 - [ ] Code-Freeze für neue Features ab **27. Oktober** — danach nur noch Fixes
@@ -290,7 +290,7 @@ Ziel-Budgets (auf iPhone SE, 4G, Kaltstart):
 - [ ] Feed-Meldung → «Auf Karte zeigen» → Karte zentriert, Layer + Zeitpunkt passend
 - [ ] Tour-Detail → «Powder melden» → Melden-Flow mit Tour vorausgefüllt → nach Absenden zurück zur Tour (nicht zur Startseite)
 - [ ] Push-Notification → Gebiet auf Karte → Tour in der Nähe
-- [ ] Deep Links (`snowmapper://tour/123`, `…/report/456`) für Teilen + Push
+- [ ] Deep Links (`{app}://tour/123`, `…/report/456`) für Teilen + Push
 
 ### 6.3 Prüfen
 - [ ] Navigationsdiagramm aller Screens zeichnen; jeder Knoten braucht Eingang **und** Ausgang
@@ -335,7 +335,7 @@ Ziel: **einfach, aber viel Detail**. Wenige Layer, dafür scharf.
 - [ ] **P1** Supabase **Security- und Performance-Advisors** ohne Warnungen
 
 ### 8.3 Native App & TestFlight
-- [ ] **P0** Apple Developer Program aktiv, App-Record `ch.snowmapper.app` in App Store Connect
+- [ ] **P0** Apple Developer Program aktiv, App-Record `ch.{app}.app` in App Store Connect
 - [ ] **P0** Build-Kette: `npm install` → `npm run build:web` (mit `SNOW_REMOTE_DATA_BASE`) → `npx cap sync ios` → `apply-ios-config.py` → Signatur → Upload (`ios-testflight.yml`)
 - [ ] **P0** Signatur-Secrets: `APPLE_CERTIFICATE_P12`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_PROVISIONING_PROFILE`, `APPSTORE_API_KEY_JSON`
 - [ ] **P0** Info.plist-Zweckangaben nur für Funktionen, die **noch drin** sind (Standort, Kamera/Fotos, Face ID, Push) — gestrichene (z. B. Hintergrund-GPS) entfernen, sonst Review-Rückfrage

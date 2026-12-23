@@ -1,5 +1,5 @@
 //  SnowEngineTests.swift
-//  Snowmapper — proves the Swift bridge and the JS engine agree.
+//  SnowApp — proves the Swift bridge and the JS engine agree.
 //
 //  This is the test that makes the "one engine, two platforms" claim real
 //  rather than aspirational. tools/test_engine.js asserts these exact numbers
@@ -13,7 +13,7 @@ import XCTest
 // imported. @testable rather than a plain import so internal members stay
 // reachable as the app grows (it needs ENABLE_TESTABILITY, which Debug sets by
 // default — and the test scheme runs Debug).
-@testable import Snowmapper
+@testable import SnowApp
 
 final class SnowEngineTests: XCTestCase {
 

@@ -25,7 +25,7 @@ begin
   if uid is null then raise exception 'not signed in'; end if;
   select jsonb_build_object(
     'exportiert_am', now(),
-    'hinweis', 'Alle Daten, die Snowmapper zu deinem Konto speichert (Auskunft und Datenherausgabe nach Art. 25 und 28 DSG). Fotos: die Adressen in image_url bzw. condition_data.',
+    'hinweis', 'Alle Daten, die die App zu deinem Konto speichert (Auskunft und Datenherausgabe nach Art. 25 und 28 DSG). Fotos: die Adressen in image_url bzw. condition_data.',
     'konto', (select jsonb_build_object('id', u.id, 'email', u.email, 'email_bestaetigt', u.email_confirmed_at,
                        'telefon_bestaetigt', nullif(u.phone, ''), 'erstellt', u.created_at,
                        'letzte_anmeldung', u.last_sign_in_at, 'angaben_bei_registrierung', u.raw_user_meta_data)

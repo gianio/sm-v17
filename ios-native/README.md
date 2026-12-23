@@ -1,4 +1,4 @@
-# Snowmapper — native iOS seed
+# {App} — native iOS seed
 
 This is **not** the Capacitor wrapper (that is `apple-app/`, and it is the thing
 that ships first). This folder is the seed of the *real* native app — Phase 3 in
@@ -58,7 +58,7 @@ cd ios-native && ./bootstrap.sh
 ```
 
 That checks your toolchain (and tells you exactly what to install if something
-is missing), generates `Resources/engine.js`, generates `Snowmapper.xcodeproj`
+is missing), generates `Resources/engine.js`, generates `{App}.xcodeproj`
 from `project.yml`, and opens Xcode. **No Apple Developer account needed** —
 simulator builds require no signing; only shipping to a device or TestFlight
 does.
@@ -70,7 +70,7 @@ to do this), and **python3** (macOS ships one).
 Or run the tests straight from the command line:
 
 ```bash
-xcodebuild test -project ios-native/Snowmapper.xcodeproj -scheme Snowmapper \
+xcodebuild test -project ios-native/{App}.xcodeproj -scheme {App} \
   -destination 'platform=iOS Simulator,name=iPhone 16'
 ```
 

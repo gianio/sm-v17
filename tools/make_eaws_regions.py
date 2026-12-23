@@ -25,7 +25,7 @@ FILES = ["FR", "IT-21", "IT-23", "IT-25", "IT-32-BZ", "IT-32-TN", "IT-34", "IT-3
          "AT-02", "AT-03", "AT-04", "AT-05", "AT-06", "AT-07", "AT-08", "DE-BY", "SI"]
 # the Alps around Switzerland (lat, lon): what the app's map can reach
 BOX = (43.6, 5.0, 48.2, 16.9)
-UA = {"User-Agent": "snowmapper-regions/1.0"}
+UA = {"User-Agent": "snow-regions/1.0"}
 
 
 def main(dst, eps=0.007):

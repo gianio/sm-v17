@@ -14,7 +14,7 @@ hier nichts von Hand ändern.
 | Name | Wert |
 |---|---|
 | `CODE_REPO` | `owner/name` des privaten Code-Repos |
-| `RUN_REPO` | `owner/name` dieses Repos (für den Wartungs-Hinweis in der App) |
+| `RUN_REPO` | `owner/name` dieses Repos |
 | `APP_URL` | öffentliche Adresse der App, z. B. `https://app.example.ch/` |
 | `CF_PAGES_PROJECT` | Name des Cloudflare-Pages-Projekts |
 | `GH_PAGES` | `off` |

@@ -3,19 +3,19 @@
 **Warum:** Der Datensatz «Skitourenrouten» (`ch.swisstopo-karto.skitouren`,
 opendata.swiss) ist für die **kommerzielle Nutzung nur mit Bewilligung des
 Datenlieferanten** freigegeben. Die Routen stammen vom SAC und werden von
-swisstopo publiziert. Solange Snowmapper gratis ist, ist das unkritisch. Vor
+swisstopo publiziert. Solange {App} gratis ist, ist das unkritisch. Vor
 einem Abo oder einer Werbefinanzierung braucht es aber eine schriftliche
 Zusage.
 
 **An:** SAC Zentralverband, Bern ([Kontakt prüfen, z. B. Tourenportal / Kommunikation])
 **CC:** swisstopo Geodatenvertrieb, mapsales@swisstopo.ch
-**Betreff:** Anfrage: Nutzung der Skitourenrouten in der App «Snowmapper»
+**Betreff:** Anfrage: Nutzung der Skitourenrouten in der App «{App}»
 
 ---
 
 Guten Tag
 
-Ich entwickle «Snowmapper», eine App für Skitourengängerinnen und Skitourengänger
+Ich entwickle «{App}», eine App für Skitourengängerinnen und Skitourengänger
 in der Schweiz (Web-App und iOS-App, zurzeit in einer geschlossenen Testphase).
 Sie zeigt modellierte Schnee- und Pulverbedingungen auf der Karte, berechnet mit
 dem Schneedeckenmodell SNOWPACK des SLF und mit Wetterdaten von MeteoSchweiz.
@@ -28,11 +28,11 @@ berechnen für jede Route aus dem Schneemodell einen «Powder-Score». Die Quell
 nennen wir in der App.
 
 Gemäss Nutzungsbedingungen braucht die kommerzielle Nutzung dieses Datensatzes
-eine Bewilligung des Datenlieferanten. Snowmapper ist heute kostenlos. Später
+eine Bewilligung des Datenlieferanten. {App} ist heute kostenlos. Später
 möchten wir ein günstiges Abo für Zusatzfunktionen anbieten. Deshalb möchten wir
 frühzeitig klären:
 
-1. Dürfen wir die Skitourenrouten in Snowmapper anzeigen und für den
+1. Dürfen wir die Skitourenrouten in {App} anzeigen und für den
    Powder-Score verwenden, auch wenn die App künftig kostenpflichtige Funktionen
    hat?
 2. Zu welchen Bedingungen (Lizenz, allfällige Gebühr, Quellenangabe)?
@@ -41,7 +41,7 @@ frühzeitig klären:
    bleiben. Oder wir könnten dem SAC anonymisierte Schneebeobachtungen aus der
    Community zur Verfügung stellen.
 
-Uns ist wichtig: Snowmapper ersetzt weder das Lawinenbulletin noch die
+Uns ist wichtig: {App} ersetzt weder das Lawinenbulletin noch die
 Tourenbeschreibungen des SAC. Wir möchten Tourengängerinnen und Tourengänger zu
 guten, sicheren Touren und zu den Angeboten des SAC führen.
 
@@ -52,7 +52,7 @@ Freundliche Grüsse
 
 [Vorname Name]
 [Telefon]
-Snowmapper · [Website]
+{App} · [Website]
 
 ---
 

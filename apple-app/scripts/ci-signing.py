@@ -17,7 +17,7 @@ and must keep signing off), and only the build configurations that carry the
 app's bundle identifier.
 
 Usage (from apple-app/):
-    python3 scripts/ci-signing.py --team ABCDE12345 --profile "Snowmapper AppStore" \
+    python3 scripts/ci-signing.py --team ABCDE12345 --profile "App AppStore" \
         --version 1.0.0 --build 42
 """
 import argparse
@@ -26,10 +26,13 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import identity  # noqa: E402
+
 APP = Path(__file__).resolve().parent.parent
 PBXPROJ = APP / "ios" / "App" / "App.xcodeproj" / "project.pbxproj"
 INFO_PLIST = APP / "ios" / "App" / "App" / "Info.plist"
-BUNDLE_ID = "ch.snowmapper.app"
+BUNDLE_ID = identity.APP_ID
 
 
 def q(v: str) -> str:

@@ -36,7 +36,7 @@ reports — an operational tool, run by hand, never automatically.
 ```bash
 brew install supabase/tap/supabase     # or: npm i -g supabase
 supabase login
-cd ~/snow-mapper-v17
+cd ~/{repo}
 supabase link --project-ref gdtxwowcqtbdkcoksivb
 ```
 

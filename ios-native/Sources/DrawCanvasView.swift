@@ -1,5 +1,5 @@
 //  DrawCanvasView.swift
-//  Snowmapper — PencilKit snow-map drawing over the map.
+//  SnowApp — PencilKit snow-map drawing over the map.
 //
 //  ⚠️  NOT YET COMPILED (written on Linux). Architecture is considered; the
 //      Swift spelling needs a first pass on a Mac.

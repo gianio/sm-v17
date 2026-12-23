@@ -41,7 +41,7 @@ on:
       remote_data_base:
         description: "Origin the shipped app fetches fresh forecast data from"
         type: string
-        default: "https://gianio.github.io/snow-mapper-v17"
+        default: ""
       version:
         description: "App version shown in the App Store (CFBundleShortVersionString)"
         type: string
@@ -100,7 +100,7 @@ jobs:
         working-directory: apple-app
         env:
           SNOW_OFFLINE: ${{ (github.event_name == 'pull_request' || (github.event_name != 'push' && inputs.offline)) && '1' || '0' }}
-          SNOW_REMOTE_DATA_BASE: ${{ inputs.remote_data_base || vars.APP_URL || 'https://gianio.github.io/snow-mapper-v17' }}
+          SNOW_REMOTE_DATA_BASE: ${{ inputs.remote_data_base || vars.APP_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
         run: |
           npm install
@@ -142,22 +142,22 @@ jobs:
         run: |
           # The Pods point at the plugins in ../../node_modules (Podfile
           # ':path =>'), so those folders ship next to ios/, all inside one
-          # 'snowmapper' folder; ditto keeps the Pods' symlinks intact.
-          STAGE="$RUNNER_TEMP/snowmapper"; mkdir -p "$STAGE"
+          # 'app' folder; ditto keeps the Pods' symlinks intact.
+          STAGE="$RUNNER_TEMP/app"; mkdir -p "$STAGE"
           ditto ios "$STAGE/ios"
           for d in $(grep -oE "node_modules/[^'\"]+" ios/App/Podfile | sort -u); do
             # only folders (pods_helpers is a file inside @capacitor/ios, copied with it)
             [ -d "$d" ] || continue
             echo "  + $d"; ditto "$d" "$STAGE/$d"
           done
-          tar -C "$RUNNER_TEMP" -czf "$RUNNER_TEMP/snowmapper-xcode.tar.gz" snowmapper
-          ls -lh "$RUNNER_TEMP/snowmapper-xcode.tar.gz"
+          tar -C "$RUNNER_TEMP" -czf "$RUNNER_TEMP/app-xcode.tar.gz" app
+          ls -lh "$RUNNER_TEMP/app-xcode.tar.gz"
       - name: Keep the Xcode project
         if: env.UPLOAD != 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: snowmapper-xcode-projekt
-          path: ${{ runner.temp }}/snowmapper-xcode.tar.gz
+          name: app-xcode-projekt
+          path: ${{ runner.temp }}/app-xcode.tar.gz
           retention-days: 14
       - name: Build unsigned (smoke test)
         if: env.UPLOAD != 'true'
@@ -199,9 +199,11 @@ jobs:
           NAME="$(/usr/libexec/PlistBuddy -c 'Print Name' "$RUNNER_TEMP/profile.plist")"
           TEAM="$(/usr/libexec/PlistBuddy -c 'Print TeamIdentifier:0' "$RUNNER_TEMP/profile.plist")"
           APPID="$(/usr/libexec/PlistBuddy -c 'Print Entitlements:application-identifier' "$RUNNER_TEMP/profile.plist")"
+          APP_ID="$(python3 "$GITHUB_WORKSPACE/identity.py" id)"
+          echo "APP_ID=$APP_ID" >> "$GITHUB_ENV"
           case "$APPID" in
-            *ch.snowmapper.app) ;;
-            *) echo "::error::The provisioning profile is for '$APPID', not ch.snowmapper.app."; exit 1;;
+            *"$APP_ID") ;;
+            *) echo "::error::The provisioning profile is for '$APPID', not $APP_ID."; exit 1;;
           esac
           for d in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
             mkdir -p "$d"; cp "$RUNNER_TEMP/app.mobileprovision" "$d/$UUID.mobileprovision"
@@ -217,7 +219,7 @@ jobs:
             echo "APS_ENV=$APS" >> "$GITHUB_ENV"
             echo "Push: the profile allows aps-environment=$APS"
           else
-            echo "::notice::Push off: the provisioning profile has no aps-environment. Enable Push Notifications on the App ID ch.snowmapper.app, regenerate the profile and update APPLE_PROVISIONING_PROFILE."
+            echo "::notice::Push off: the provisioning profile has no aps-environment. Enable Push Notifications on the App ID $APP_ID, regenerate the profile and update APPLE_PROVISIONING_PROFILE."
           fi
           echo "Signing with profile '$NAME' ($UUID), team $TEAM"
 
@@ -256,7 +258,7 @@ jobs:
             <key>signingStyle</key><string>manual</string>
             <key>teamID</key><string>${TEAM_ID}</string>
             <key>provisioningProfiles</key><dict>
-              <key>ch.snowmapper.app</key><string>${PROFILE_NAME}</string>
+              <key>${APP_ID}</key><string>${PROFILE_NAME}</string>
             </dict>
             <key>uploadSymbols</key><true/>
           </dict></plist>
@@ -273,7 +275,7 @@ jobs:
         if: env.UPLOAD == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: snowmapper-ipa
+          name: app-ipa
           path: ipa/*.ipa
           retention-days: 14
 

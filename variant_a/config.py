@@ -30,12 +30,11 @@ DEM_EPSG = 21781                         # LV03; app uses LV95 (2056) — see su
 # External SNOWPACK binary (offline compute). Override with SNOWPACK_BIN env.
 SNOWPACK_BIN = os.environ.get(
     "SNOWPACK_BIN",
-    "/Users/gianimorf/slf-zivi-work copy/snowpack/bin/snowpack",
+    str(Path.home() / "snowpack/bin/snowpack"),
 )
 SNOWPACK_LIBS = os.environ.get(
     "SNOWPACK_LIBS",
-    "/Users/gianimorf/slf-zivi-work copy/snowpack/lib:"
-    "/Users/gianimorf/slf-zivi-work copy/meteoio/lib",
+    f"{Path.home()}/snowpack/lib:{Path.home()}/meteoio/lib",
 )
 
 # ── Representative-point target grid (per subregion) ─────────────────────────

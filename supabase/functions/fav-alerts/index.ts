@@ -1,4 +1,4 @@
-// Snowmapper — new-snow alerts for favourite areas and tours
+// new-snow alerts for favourite areas and tours
 //
 // Run every two hours by pg_cron (job 'fav-alerts', pg_net) with the vault
 // secret in x-push-secret, the same one push-notify checks. Reads the new
@@ -12,7 +12,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 import { isApns, sendApns } from '../_shared/apns.ts';
 
-const APP = Deno.env.get('APP_URL') ?? 'https://gianio.github.io/snow-mapper-v17/';
+const APP = Deno.env.get('APP_URL') ?? '';
 // one live cycle a day: the forecast is up to ~30 h old before the next one
 const AGAIN_H = 36, STALE_H = 30;
 // the alarm: 20 cm or more of new snow within 24 h

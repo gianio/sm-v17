@@ -20,6 +20,9 @@ import shutil
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import identity  # noqa: E402
+
 APP = Path(__file__).resolve().parent.parent
 SRC_ADDITIONS = APP / "ios-config" / "Info.plist.additions.xml"
 SRC_PRIVACY = APP / "ios-config" / "PrivacyInfo.xcprivacy"
@@ -43,14 +46,14 @@ PUSH_HOOKS = """
 """
 
 # Quick actions on the app icon (UIApplicationShortcutItems in Info.plist) and
-# the app-icon badge. A quick action becomes snowmapper://action/<name>, which
+# the app-icon badge. A quick action becomes __appname__://action/<name>, which
 # the App plugin hands to the web app (appUrlOpen, or getLaunchUrl on a cold
 # start). The badge (unread messages, set by push) clears when the app opens.
 SHORTCUT_HOOKS = """
     // Quick actions and badge. Added by scripts/apply-ios-config.py.
     func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
         let name = shortcutItem.type.components(separatedBy: ".").last ?? ""
-        guard let url = URL(string: "snowmapper://action/" + name) else { completionHandler(false); return }
+        guard let url = URL(string: "__appname__://action/" + name) else { completionHandler(false); return }
         completionHandler(ApplicationDelegateProxy.shared.application(application, open: url, options: [:]))
     }
 
@@ -71,7 +74,7 @@ def parse_additions(text: str) -> dict:
     The file is a bare fragment (no <plist> root) so it can be pasted straight
     into Info.plist by hand; wrap it to make it parseable.
     """
-    body = re.sub(r"<\?xml[^>]*\?>", "", text)
+    body = re.sub(r"<\?xml[^>]*\?>", "", identity.fill(text))
     body = re.sub(r"<!DOCTYPE[^>]*>", "", body)
     body = re.sub(r"<!--.*?-->", "", body, flags=re.S)
     wrapped = ('<?xml version="1.0" encoding="UTF-8"?>'
@@ -250,7 +253,7 @@ def add_shortcut_hooks() -> None:
                  "\n", src, count=1)
     if "import UserNotifications" not in src:
         src = src.replace("import UIKit", "import UIKit\nimport UserNotifications", 1)
-    hooks = SHORTCUT_HOOKS
+    hooks = identity.fill(SHORTCUT_HOOKS)
     if "func applicationDidBecomeActive" in src:
         # a template we could not clean: keep its method, skip the badge reset
         # rather than define it twice (that would not compile)

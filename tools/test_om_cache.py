@@ -42,7 +42,7 @@ def raises(fn):
 lats, lons = [46.8, 46.9], [9.8, 9.9]
 with tempfile.TemporaryDirectory() as d:
     path = Path(d) / "om" / "openmeteo.json.gz"
-    os.environ["SNOWMAPPER_OM_CACHE"] = str(path)
+    os.environ["SNOW_OM_CACHE"] = str(path)
     ok = ie._om_fetch_cached(lambda: [pf(46.8, 9.8, -3.0), pf(46.9, 9.9)], lats, lons)
     check("good answer passed through", len(ok) == 2 and ok[0].temperature_2m == [-3.0])
     check("good answer stored", path.exists())
@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory() as d:
     check("older than 48 h -> error stands", raises(lambda: ie._om_fetch_cached(boom, lats, lons)))
     path.write_bytes(b"not gzip")
     check("broken store -> the fetch's own error", raises(lambda: ie._om_fetch_cached(boom, lats, lons)))
-    del os.environ["SNOWMAPPER_OM_CACHE"]
+    del os.environ["SNOW_OM_CACHE"]
     check("no store configured -> error stands", raises(lambda: ie._om_fetch_cached(boom, lats, lons)))
 
 print("\nFAILED: " + ", ".join(fails) if fails else "\nOM CACHE OK")

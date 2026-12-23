@@ -1,4 +1,4 @@
-# Snowmapper — iOS + Android app (one Capacitor project)
+# {App} — iOS + Android app (one Capacitor project)
 
 This folder turns the existing **Snow Model web app** into native apps for
 **iOS (TestFlight → App Store)** and **Android (Google Play)**, without
@@ -28,7 +28,7 @@ There is nothing to sync by hand, because there is only one of everything:
 | Shared — edit once, both apps get it | Per platform — generated, never edited by hand |
 |---|---|
 | The web app (`pipeline/interactive_export.py` → `www/`) | `ios/` and `android/` (not in git; recreated by `cap add` on every CI build) |
-| `capacitor.config.ts` — app id `ch.snowmapper.app`, name, plugin settings | `scripts/apply-ios-config.py` / `scripts/apply-android-config.py` — permissions, purpose strings, orientation |
+| `capacitor.config.ts` — app id `ch.{app}.app`, name, plugin settings | `scripts/apply-ios-config.py` / `scripts/apply-android-config.py` — permissions, purpose strings, orientation |
 | `package.json` — **one** Capacitor version and **one** set of plugins | `scripts/ci-signing.py` (iOS) / signing env vars (Android) |
 | `resources/` — icon + splash for both stores | `ios-config/` (Info.plist strings, privacy manifest) |
 | **Version** — use the same `version` input (e.g. `1.0.0`) in both workflows | Build number: iOS build number / Android versionCode (each workflow's run number) |
@@ -52,7 +52,7 @@ Rules that keep it that way:
 
 ## App identity (change once)
 
-Defaults: **app name `Snowmapper`**, **app id `ch.snowmapper.app`** (iOS bundle ID and Android applicationId).
+Defaults: **app name `{App}`**, **app id `ch.{app}.app`** (iOS bundle ID and Android applicationId).
 To rebrand, edit the two constants at the top of `capacitor.config.ts`. The
 bundle ID must be a reverse-domain string **you** control and must match the
 Bundle Identifier you register in App Store Connect.
@@ -214,7 +214,7 @@ Point them at this `apple-app/` folder.
 
 Every pull request that touches the app runs `.github/workflows/android-build.yml`:
 it builds the web app, generates `android/`, builds a **debug APK** and
-smoke-tests it on an Android 16 emulator. Download **`snowmapper-debug-apk`**
+smoke-tests it on an Android 16 emulator. Download **`{app}-debug-apk`**
 from the run's *Artifacts*, copy it to any Android phone and open it (allow
 "install unknown apps" once). That is the fastest way to try the app.
 
@@ -256,10 +256,10 @@ hand-edited.
 | # | Step | Time |
 |---|---|---|
 | 1 | **Play Console developer account** (25 USD once) + identity verification | days – 2 weeks |
-| 2 | Create the app **`ch.snowmapper.app`** in Play Console. The package name can never change | minutes |
+| 2 | Create the app **`ch.{app}.app`** in Play Console. The package name can never change | minutes |
 | 3 | **Upload key**: `keytool -genkey -v -keystore upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`. **Back it up**; it never goes in git (`*.jks` is ignored) | minutes |
 | 4 | Repo secrets: `ANDROID_KEYSTORE_BASE64` (`base64 -w0 upload.jks`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | minutes |
-| 5 | First release by hand: run the workflow with `upload: true` (without `PLAY_SERVICE_ACCOUNT_JSON` the upload step is skipped), download **`snowmapper-release-aab`**, upload it in Play Console → *Testing → Internal testing*. Opt in to **Play App Signing** | an hour |
+| 5 | First release by hand: run the workflow with `upload: true` (without `PLAY_SERVICE_ACCOUNT_JSON` the upload step is skipped), download **`{app}-release-aab`**, upload it in Play Console → *Testing → Internal testing*. Opt in to **Play App Signing** | an hour |
 | 6 | Service account for automatic uploads: Google Cloud → service account → JSON key; invite it in Play Console → *Users and permissions* with release rights; secret `PLAY_SERVICE_ACCOUNT_JSON` | an hour |
 | 7 | Store listing, **Data safety** form (email, precise location, photos, user content; mirrors the iOS privacy labels), content rating, privacy policy URL, **account-deletion web link** | an afternoon |
 | 8 | **Foreground-service declaration** for `FOREGROUND_SERVICE_LOCATION` (tour recording): short video of starting a recording | review: days |

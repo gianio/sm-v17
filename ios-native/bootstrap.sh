@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 #
-# Snowmapper native iOS — one-command setup for a Mac.
+# SnowApp native iOS — one-command setup for a Mac.
 #
 #   cd ios-native && ./bootstrap.sh
 #
 # Does everything needed to get from a fresh clone to an open Xcode project:
 #   1. checks the tools it needs and says exactly how to install any that are missing
 #   2. generates Resources/engine.js  (stdlib python only — no numpy/GDAL needed)
-#   3. generates Snowmapper.xcodeproj from project.yml via XcodeGen
+#   3. generates SnowApp.xcodeproj from project.yml via XcodeGen
 #   4. opens it (unless --no-open)
 #
 # Deliberately NOT required: an Apple Developer account. Building and running on
@@ -74,7 +74,7 @@ else
 fi
 
 # ----------------------------------------------------------------- xcode project
-info "Generating Snowmapper.xcodeproj from project.yml"
+info "Generating SnowApp.xcodeproj from project.yml"
 xcodegen generate --spec project.yml
 
 cat <<'NEXT'
@@ -85,8 +85,8 @@ Ready.
 Run the tests from the command line (no signing needed):
 
   xcodebuild test \
-    -project ios-native/Snowmapper.xcodeproj \
-    -scheme Snowmapper \
+    -project ios-native/SnowApp.xcodeproj \
+    -scheme SnowApp \
     -destination 'platform=iOS Simulator,name=iPhone 16'
 
 Or press ▶ in Xcode. The first screen is a dev harness, on purpose:
@@ -102,4 +102,4 @@ To ship to a device or TestFlight you then need an Apple Developer account
 and a signing team, set in Xcode under Signing & Capabilities.
 ──────────────────────────────────────────────────────────────────────
 NEXT
-[[ $OPEN_XCODE -eq 1 ]] && { info "Opening Xcode"; open Snowmapper.xcodeproj; }
+[[ $OPEN_XCODE -eq 1 ]] && { info "Opening Xcode"; open SnowApp.xcodeproj; }

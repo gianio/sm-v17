@@ -5,6 +5,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import identity  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("ci_signing", ROOT / "apple-app" / "scripts" / "ci-signing.py")
 cs = importlib.util.module_from_spec(spec)
@@ -16,7 +19,7 @@ def check(name, ok, detail=""):
     if not ok:
         fails.append(name)
 
-PBX = """// !$*UTF8*$!
+PBX = identity.fill("""// !$*UTF8*$!
 {
 /* Begin XCBuildConfiguration section */
 		504EC3141FED79650016851F /* Debug */ = {
@@ -35,7 +38,7 @@ PBX = """// !$*UTF8*$!
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Info.plist;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = ch.snowmapper.app;
+				PRODUCT_BUNDLE_IDENTIFIER = __APPID__;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -45,38 +48,38 @@ PBX = """// !$*UTF8*$!
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = App/Info.plist;
-				PRODUCT_BUNDLE_IDENTIFIER = ch.snowmapper.app;
+				PRODUCT_BUNDLE_IDENTIFIER = __APPID__;
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 }
-"""
-out, n = cs.patch_pbxproj(PBX, "ABCDE12345", "Snowmapper AppStore", "1.0.0", "42")
+""")
+out, n = cs.patch_pbxproj(PBX, "ABCDE12345", "App AppStore", "1.0.0", "42")
 check("both app configurations patched, project-level one left alone", n == 2, str(n))
 check("manual signing", out.count("CODE_SIGN_STYLE = Manual;") == 2 and "Automatic" not in out)
 check("team and quoted profile name", out.count("DEVELOPMENT_TEAM = ABCDE12345;") == 2
-      and out.count('PROVISIONING_PROFILE_SPECIFIER = "Snowmapper AppStore";') == 2)
+      and out.count('PROVISIONING_PROFILE_SPECIFIER = "App AppStore";') == 2)
 check("distribution identity", out.count('"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";') == 2)
 check("build number and version", out.count("CURRENT_PROJECT_VERSION = 42;") == 2 and out.count("MARKETING_VERSION = 1.0.0;") == 2)
 check("iPhone only", out.count("TARGETED_DEVICE_FAMILY = 1;") == 2 and '"1,2"' not in out)
 first = out.split("504EC3171FED79650016851F")[0]
 check("project-level config untouched", "DEVELOPMENT_TEAM" not in first)
-out2, _ = cs.patch_pbxproj(out, "ABCDE12345", "Snowmapper AppStore", "1.0.0", "43")
+out2, _ = cs.patch_pbxproj(out, "ABCDE12345", "App AppStore", "1.0.0", "43")
 check("idempotent (no duplicate keys on a second run)", out2.count("DEVELOPMENT_TEAM") == 2 and "= 43;" in out2)
 check("no entitlements unless asked (push off keeps the old build)", "CODE_SIGN_ENTITLEMENTS" not in out2)
-out3, _ = cs.patch_pbxproj(out2, "ABCDE12345", "Snowmapper AppStore", "1.0.0", "44", "App/App.entitlements")
+out3, _ = cs.patch_pbxproj(out2, "ABCDE12345", "App AppStore", "1.0.0", "44", "App/App.entitlements")
 check("push on: the entitlements file in both app configurations",
       out3.count("CODE_SIGN_ENTITLEMENTS = App/App.entitlements;") == 2)
 
 with tempfile.TemporaryDirectory() as d:
     ip = Path(d) / "Info.plist"
-    ip.write_bytes(plistlib.dumps({"CFBundleVersion": "$(CURRENT_PROJECT_VERSION)", "CFBundleDisplayName": "Snowmapper"}))
+    ip.write_bytes(plistlib.dumps({"CFBundleVersion": "$(CURRENT_PROJECT_VERSION)", "CFBundleDisplayName": "App"}))
     cs.patch_info_plist(ip, "1.0.0", "42")
     info = plistlib.loads(ip.read_bytes())
     check("Info.plist version/build/encryption", info["CFBundleShortVersionString"] == "1.0.0"
           and info["CFBundleVersion"] == "42" and info["ITSAppUsesNonExemptEncryption"] is False
-          and info["CFBundleDisplayName"] == "Snowmapper")
+          and info["CFBundleDisplayName"] == "App")
 
 print("\nCI SIGNING OK" if not fails else f"\n{len(fails)} FAILED")
 sys.exit(1 if fails else 0)

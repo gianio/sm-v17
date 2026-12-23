@@ -13,7 +13,7 @@
    rendering on the device -- nothing breaks.
 
 Env: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (or S3_ENDPOINT
-for another provider), R2_BUCKET (default snowmapper-tiles), TILES_BASE_URL
+for another provider), R2_BUCKET (default identity.TILES), TILES_BASE_URL
 (the Worker's public URL). Missing settings -> exit 0 with a note.
 """
 from __future__ import annotations
@@ -21,6 +21,8 @@ import json, os, re, subprocess, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import identity  # noqa: E402
 
 
 _AWS_CFG = None
@@ -85,13 +87,13 @@ def settings():
     # the S3 endpoint) has no such paths and the app would get no tile.
     if base and (".r2.dev" in base or "r2.cloudflarestorage.com" in base):
         print("tiles: TILES_BASE_URL is the R2 bucket's address. It must be the Worker's address "
-              "(https://snowmapper-tiles.<your-subdomain>.workers.dev, shown at the end of the "
+              "(https://<worker>.<your-subdomain>.workers.dev, shown at the end of the "
               "'Cloudflare tiles' run with deploy_worker, or your own domain on the Worker).")
         base = ""
     missing = [n for n, v in (("R2_ACCOUNT_ID or S3_ENDPOINT", ep), ("R2_ACCESS_KEY_ID", key),
                               ("R2_SECRET_ACCESS_KEY", sec), ("TILES_BASE_URL", base)) if not v]
     # an unset GitHub variable arrives as "" -- that means "the default" too
-    return {"S3_ENDPOINT": ep, "BASE": base, "BUCKET": _clean(os.environ.get("R2_BUCKET", "")) or "snowmapper-tiles",
+    return {"S3_ENDPOINT": ep, "BASE": base, "BUCKET": _clean(os.environ.get("R2_BUCKET", "")) or identity.TILES,
             "KEEP": int(os.environ.get("TILES_KEEP_RUNS", "3") or 3),
             "AWS": {"AWS_ACCESS_KEY_ID": key, "AWS_SECRET_ACCESS_KEY": sec, "AWS_DEFAULT_REGION": "auto"}}, missing
 

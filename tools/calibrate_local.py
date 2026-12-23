@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Snowmapper: the new-snow model against past winters, on your own computer.
+"""The new-snow model against past winters, on your own computer.
 
 What it does
 ------------
@@ -52,7 +52,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-UA = {"User-Agent": "snowmapper-calibration/1.0"}
+UA = {"User-Agent": "snow-calibration/1.0"}
 MSW = "https://data.geo.admin.ch/ch.meteoschweiz.ogd-nime"
 SLF_API = "https://measurement-api.slf.ch/public/api/study-plot"
 SLF_ARCH = "https://measurement-data.slf.ch/study-plot"
