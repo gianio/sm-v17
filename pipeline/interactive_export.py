@@ -9252,6 +9252,12 @@ html[data-theme="dark"] .pt-chip.pm .pt-tx b{color:var(--sm-ink)}html[data-theme
 html[data-theme="dark"] .pt-chip.pm .pm-acts{border-color:var(--sm-line)}
 html[data-theme="dark"] .pt-chip.pm .pt-more{background:var(--sm-chip)!important;color:#93C5FD!important}
 html[data-theme="dark"] .pt-chip.pm .pt-x{background:var(--sm-chip)!important;color:var(--sm-ink)!important}
+#srvChip{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);z-index:900;display:flex;flex-direction:column;align-items:center;gap:4px}
+#srvChip[hidden],body.sim-home #srvChip,body.insp-open #srvChip{display:none}
+#srvChip>div{display:flex;padding:3px;border-radius:999px;background:var(--sm-card);box-shadow:0 4px 14px rgba(15,23,42,.18),0 0 0 1px var(--sm-line)}
+#srvChip button{min-height:38px;padding:0 13px;border:0;border-radius:999px;background:none;color:var(--sm-sub);font:700 13px/1 var(--font);cursor:pointer;display:flex;align-items:center;gap:6px}
+#srvChip button.on{background:var(--sm-ink);color:var(--sm-card)}#srvChip small{font:600 12px/1 var(--font);opacity:.75;font-variant-numeric:tabular-nums}
+#srvChip>span{padding:5px 10px;border-radius:999px;background:var(--sm-card);color:var(--sm-ink);font:600 12px/1.2 var(--font);box-shadow:0 2px 8px rgba(15,23,42,.15)}
 html[data-theme="dark"] .ipl-s,html[data-theme="dark"] .ipl-s.big{color:#93C5FD}html[data-theme="dark"] .ipl-s.nil{color:transparent}
 </style>
 <script>
@@ -9502,6 +9508,7 @@ html[data-theme="dark"] .ipl-s,html[data-theme="dark"] .ipl-s.big{color:#93C5FD}
       <button id="setSimple" role="switch" aria-checked="false" onclick="setClose();simSet(!simIs())"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 9v11"/></svg>Komplexe Ansicht (alle Funktionen)<span class="st"></span></button>
       <button id="setDemo" onclick="demoToggle()" title="Standardmässig zeigt die App aktuelle Live-Wetterdaten. Ausschalten zeigt die Demo-Daten vom 1. April 2026."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>Live-Wetterdaten verwenden<span class="st"></span></button>
       <button id="setAnon" role="switch" aria-checked="true" onclick="anToggle()" title="Welche Bildschirme und Knöpfe genutzt werden und wie lange – ohne Konto, Ort oder Text. Hilft, die App zu verbessern und Gerätefehler zu finden."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Anonyme Nutzungsstatistik</button>
+      <button id="setSrv" role="switch" aria-checked="false" onclick="vaSrvSet(vaSrvTest?'':'srv')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.8 4.8 0 0 1-.5 9.5z"/></svg>Test: fertige Kartenbilder vom Server<span class="st"></span></button>
       <button id="setFeedback" onclick="setClose();rvOpen('Allgemein')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 6.6l1.1 2.3 2.5.3-1.8 1.7.5 2.5-2.3-1.2-2.3 1.2.5-2.5-1.8-1.7 2.5-.3z"/></svg>Feedback senden</button>
     </div>
     <span class="lbl-micro">Sprache</span>
@@ -10917,6 +10924,8 @@ const I18N_DICT={
 "Schneeprofil":["Snow profile", "Profil de neige", "Profilo della neve"],
 "Details":["Details","Détails","Dettagli"],
 "Dichte oben":["Density on top","Densité en surface","Densità in alto"],
+"Test: fertige Kartenbilder vom Server":["Test: ready-made map images from the server","Test : images de carte prêtes du serveur","Test: immagini pronte dal server"],
+"Server antwortet nicht":["Server not responding","Le serveur ne répond pas","Il server non risponde"],"Keine Server-Bilder gefunden":["No server images found","Aucune image du serveur","Nessuna immagine dal server"],
 "Dichte Ø":["Density Ø","Densité Ø","Densità Ø"],
 "ganze Decke":["whole pack","tout le manteau","tutto il manto"],
 "Symbole und Herkunft":["Symbols and source","Symboles et origine","Simboli e origine"],
@@ -12875,7 +12884,7 @@ async function vaLoad(){
     if(!r.ok)return;
     const m=await r.json();
     if(!m||!m.layers||!m.bounds||!(m.tags||[]).length)return;
-    vaPalApply(m);
+    vaPalApply(m);try{vaSrvFind();}catch(e){}setTimeout(()=>{try{vaSrvChip();}catch(e){}},0);
     // The layer list changes shape now (Powder gives way to Skiqualität and
     // Triebschnee): keep the chosen layer by its id, not its position.
     const _pid=(function(){try{const it=groupItems(curTopic)[curItem];return it&&it.id;}catch(e){return null;}})();
@@ -13903,12 +13912,16 @@ const PERF=(function(){const M_={},C_={};let first=0,mv=0,jank=0,jmax=0,lastF=0,
     keys.forEach(k=>{const a=M_[k];if(a.length)m[k]={n:a.length,p50:q(a,.5),p90:q(a,.9),max:Math.max(...a)};});
     if(Object.keys(C_).length)m.cnt=Object.assign({},C_);m.jank=jank;m.jmax=Math.round(jmax);
     try{m.dpr=window.devicePixelRatio||1;m.cores=navigator.hardwareConcurrency||null;m.mem=navigator.deviceMemory||null;m.ws=typeof vaHiAlive==='function'?vaHiAlive().length:null;
-      m.z=+map.getZoom().toFixed(1);m.layer=typeof layer!=='undefined'?layer:null;m.va=typeof vaKey!=='undefined'?vaKey:null;}catch(e){}
+      m.z=+map.getZoom().toFixed(1);m.layer=typeof layer!=='undefined'?layer:null;m.va=typeof vaKey!=='undefined'?vaKey:null;if(vaTilesActive())m.srv=1;}catch(e){}
     let js=JSON.stringify(m);if(js.length>1800){delete m.cnt;}
     try{if(typeof AN!=='undefined')AN.push('perf','map',{meta:m});}catch(e){}
     for(const k in M_)delete M_[k];for(const k in C_)delete C_[k];jank=0;jmax=0;}
   setInterval(send,60000);document.addEventListener('visibilitychange',()=>{if(document.hidden)send();});
-  return {add,cnt,send,peek:()=>({M:M_,C:C_,jank}),moveStart(){mv=performance.now();},moveEnd(){setTimeout(()=>{if(!(typeof vaHiPend!=='undefined'&&vaHiPend))mv=0;},400);},idle(){if(!first){first=1;add('firstMap',performance.now());}if(mv){add('settle',performance.now()-mv);mv=0;}}};})();
+  return {add,cnt,send,peek:()=>({M:M_,C:C_,jank}),moveStart(){mv=performance.now();},moveEnd(){setTimeout(()=>{if(!(typeof vaHiPend!=='undefined'&&vaHiPend)&&!PERF.srvBusy())mv=0;},400);},
+    // the server's pictures still loading?
+    srvBusy(){try{return [vaSrv.cur,vaSrv.next].some(l=>l&&l.isLoading());}catch(e){return false;}},
+    start(){mv=performance.now();},
+    idle(){if(!first){first=1;add('firstMap',performance.now());}if(mv){const d=performance.now()-mv;add('settle',d);mv=0;try{vaSrvTimed(d);}catch(e){}}}};})();
 function vaHiQueue(job){job.tq=performance.now();
   return new Promise(res=>{job.res=res;vaHiQ.push(job);vaHiQSort();vaHiPump();
     clearTimeout(vaHiQueue._pf);vaHiQueue._pf=setTimeout(vaTerrPrefetch,0);});
@@ -14098,7 +14111,8 @@ function vaHiStale(){return !!(vaMan&&vaHiTag!==vaMan.tags[vaTagIndex()]);}
 // Bring the device renderer to the frame the timeline wants.
 async function vaHiSync(){
   if(!ovOn.variantA||!vaAvailable())return;
-  if(vaTilesActive())return;   // the tile service draws it (or, at night, nothing)
+  // the tile service draws it (or, at night, nothing) -- or is about to
+  if(vaTilesActive()||vaSrvWait)return;
   // Zoomed out the coarse frames are the whole layer: no pack decoding.
   vaHiZSync();if(!map||map.getZoom()<vaHiZ()){vaSyncOpacity();vaPrefetchSoon();return;}
   if(!(await vaPkLoad()))return;
@@ -14114,7 +14128,7 @@ async function vaHiSync(){
   try{f=await vaPkFrame(tag);}catch(e){}
   vaHiBusy=false;
   if(vaHiWant!==tag){vaHiSync();if(!f)return;}
-  if(!f)return;
+  if(!f||vaTilesActive()||vaSrvWait)return;   // switched to the server meanwhile
   try{
     vaHiTag=tag;
     // First time: adding the layer builds its tiles. Never redraw(): in
@@ -14142,10 +14156,64 @@ let vaTilesDead=false;
 // (other times showed the nearest one, up to 30 h away, from an older run),
 // so scrubbing switched between two renderings and between runs. The device
 // renderer draws every frame the same way.
-const VA_USE_TILE_SERVICE=false;
-function vaTiles(){const t=vaMan&&vaMan.tiles;
-  return (VA_USE_TILE_SERVICE&&t&&t.base&&t.run&&!vaTilesDead&&vaKey==='ski6'&&(t.zmin||10)<=5
-    &&((t.sharp||{}).ski6||[]).length)?t:null;}
+//
+// Test (Einstellungen, or ?servertest=1 in the address): the finished
+// pictures from the server against the device renderer, switched right on the
+// map, with the time each needed until the map was complete. Off by default.
+//   ssm_srvtest: '' off, 'srv' pictures from the server, 'dev' device
+let vaSrvTest='';try{vaSrvTest=localStorage.getItem('ssm_srvtest')||'';
+  if(/[?&]servertest=1/.test(location.search)&&!vaSrvTest)vaSrvTest='srv';}catch(e){}
+const VA_TILE_BASE='https://snowmapper-tiles.giani-morf.workers.dev';
+let vaSrvLatest=null,vaSrvLatestP=null,vaSrvWait=false;
+const vaTilesOk=t=>!!(t&&t.base&&t.run&&(t.zmin||10)<=5&&((t.sharp||{}).ski6||[]).length);
+function vaTiles(){
+  if(vaSrvTest!=='srv'||vaTilesDead||vaKey!=='ski6'||!vaMan)return null;
+  if(typeof demoActive==='function'&&demoActive())return null;
+  // the newest cycle often has no pictures yet (made once a day): then the
+  // newest run on the server that has them
+  if(vaTilesOk(vaMan.tiles))return vaMan.tiles;
+  return vaTilesOk(vaSrvLatest)?vaSrvLatest:null;}
+function vaSrvFind(){
+  if(vaSrvTest!=='srv'||vaSrvLatestP||vaTilesOk(vaMan&&vaMan.tiles))return;
+  vaSrvWait=true;
+  const go=()=>{vaSrvWait=false;try{vaRefresh();}catch(e){}vaSrvChip();},ac=typeof AbortController==='function'?new AbortController():null;
+  if(ac)setTimeout(()=>ac.abort(),6000);
+  vaSrvLatestP=fetch(VA_TILE_BASE+'/v1/latest.json',ac?{signal:ac.signal}:{}).then(r=>r.ok?r.json():null).then(j=>{
+    if(j)vaSrvLatest=Object.assign({base:VA_TILE_BASE},j);
+    if(vaTilesOk(vaSrvLatest))vaHiDrop();else vaSrvLatestP=null;
+    go();
+  }).catch(()=>{vaSrvLatestP=null;go();});
+}
+// the device tiles off the map (they would go on rendering under the pictures)
+function vaHiDrop(){if(vaHi&&vaGrp&&vaGrp.hasLayer(vaHi))vaGrp.removeLayer(vaHi);vaHiTag=null;vaHiReady=false;}
+function vaSrvSet(m){
+  vaSrvTest=m;try{if(m)localStorage.setItem('ssm_srvtest',m);else localStorage.removeItem('ssm_srvtest');}catch(e){}
+  vaTilesDead=false;vaSrvErr=vaSrvOk=0;PERF.start();
+  if(m==='srv'){vaSrvFind();if(vaTiles())vaHiDrop();}
+  try{vaOvWant=null;vaRefresh();ovRender();miniLegendRender();}catch(e){}
+  vaSrvChip();try{setRender();}catch(e){}
+}
+// time until the map was complete, per way (median of the last ten)
+function vaSrvTimed(ms){
+  if(!vaSrvTest||layer!=='snowpack'||vaKey!=='ski6')return;
+  const k=vaTiles()?'srv':'dev';
+  try{const o=JSON.parse(localStorage.getItem('ssm_srvms')||'{}');(o[k]=o[k]||[]).push(Math.round(ms));o[k]=o[k].slice(-10);
+    localStorage.setItem('ssm_srvms',JSON.stringify(o));}catch(e){}
+  vaSrvChip();
+}
+function vaSrvChip(){
+  let el=document.getElementById('srvChip');
+  const on=!!vaSrvTest&&typeof layer!=='undefined'&&layer==='snowpack'&&vaKey==='ski6'&&vaAvailable();
+  if(!on){if(el)el.hidden=true;return;}
+  if(!el){el=document.createElement('div');el.id='srvChip';document.body.appendChild(el);
+    el.addEventListener('click',e=>{const b_=e.target.closest('button');if(b_&&b_.dataset.v!==vaSrvTest)vaSrvSet(b_.dataset.v);});}
+  let o={};try{o=JSON.parse(localStorage.getItem('ssm_srvms')||'{}');}catch(e){}
+  const md=a=>{if(!a||!a.length)return '–';const q=a.slice().sort((x,y)=>x-y);return (q[q.length>>1]/1000).toFixed(1)+' s';};
+  const t=vaTiles(),no=vaSrvTest==='srv'&&!t&&!vaSrvWait;
+  el.hidden=false;
+  el.innerHTML='<div>'+[['srv','Server'],['dev','Gerät']].map(([k,n])=>'<button data-v="'+k+'" class="'+(vaSrvTest===k?'on':'')+'" aria-pressed="'+(vaSrvTest===k)+'">'+tr(n)+'<small>'+md(o[k])+'</small></button>').join('')+'</div>'
+    +(no?'<span>'+(vaTilesDead?tr('Server antwortet nicht'):tr('Keine Server-Bilder gefunden'))+'</span>':'');
+}
 // Classes switched off on the legend are greyed in the tiles themselves.
 // the service's name for the view on screen: the density bands are views
 // of their own (dens20 / dens40); an older service without them: the device
@@ -14233,9 +14301,11 @@ let vaSrvLut=null;
 // the density map's steps (same table as vaHiEngine's DENS_C, classes 1-9)
 const VA_DENS_C=[[0,0,0,0],[198,226,255],[134,190,240],[70,140,215],[150,205,120],[205,220,90],[235,195,70],[235,140,55],[215,80,45],[160,30,40]];
 function vaSrvColours(){const out=[],leg=(vaMan.layers.ski6||{}).legend||{},dk=(c,f)=>[c[0]*f|0,c[1]*f|0,c[2]*f|0];
-  const add=(c,k)=>{out.push([c,k]);out.push([dk(c,.74),k]);};
+  // (.74 at a class edge, .72 on a hatch line, both where they cross)
+  const add=(c,k)=>{out.push([c,k]);out.push([dk(c,.74),k]);out.push([dk(c,.535),k]);};
   if(vaKey==='density'){for(let k=1;k<VA_DENS_C.length;k++)add(VA_DENS_C[k],k);return out;}
   for(const c in leg){const v=leg[c]&&leg[c][1];if(v)add(v,+c);}
+  add([226,220,206],10);   // thin cover's own tone, also for a run whose legend is older
   const pk=vaEng&&vaEng.pk||{},B=pk.powder_bounds||[1,5,10,15,20,30,40,50,75,100],
     PT=(pk.rgba&&pk.rgba.powder&&pk.rgba.powder.length>10)?pk.rgba.powder
       :[[0,0,0,0],[215,253,209,250],[215,253,209,250],[173,238,183,235],[173,238,183,235],[112,186,160,235],[80,148,177,235],[48,110,171,235],[32,77,135,235],[88,15,49,235],[70,10,17,235]];
@@ -14268,14 +14338,15 @@ function vaSrvPixClass(lat,lon){
   const gx=(lon+180)/360*n,gy=(0.5-Math.log((1+sn)/(1-sn))/(4*Math.PI))*n,x=Math.floor(gx),y=Math.floor(gy);
   const tl=l._tiles[x+':'+y+':'+z];if(!tl||!tl.loaded||!tl.el)return null;
   try{const d=tl.el.getContext('2d').getImageData(Math.min(255,Math.floor((gx-x)*256)),Math.min(255,Math.floor((gy-y)*256)),1,1).data;
-    return d[3]<8?0:vaSrvClassOf(d[0],d[1],d[2]);}catch(e){return null;}
+    return d[3]<8?0:(vaSrvClassOf(d[0],d[1],d[2])||null);}catch(e){return null;}   // unknown tone: the model's own class
 }
 function vaSrvRemask(){[vaSrv.cur,vaSrv.next].forEach(l=>{if(l&&l._tiles)for(const k in l._tiles){const e=l._tiles[k].el;if(e)vaSrvPaint(e);}});}
 const VaSrvLayer=L.GridLayer.extend({
   createTile(co,done){
     const cv=document.createElement('canvas');cv.width=cv.height=256;
     const im=new Image();im.crossOrigin='anonymous';cv._vaImg=im;
-    im.onload=()=>{vaSrvOk++;vaSrvPaint(cv);done(null,cv);};
+    const t0=performance.now();
+    im.onload=()=>{vaSrvOk++;PERF.add('srvTile',performance.now()-t0);vaSrvPaint(cv);done(null,cv);};
     // A service that is down, or a run that is gone: render on the device.
     im.onerror=()=>{vaSrvErr++;if(vaSrvErr>=4&&vaSrvOk===0)vaTilesFallback();done(new Error('tile'),cv);};
     im.src=this.options.url.replace('{z}',co.z).replace('{x}',co.x).replace('{y}',co.y);
@@ -14288,7 +14359,7 @@ const vaSrv=vaSwap(key=>{
   return new VaSrvLayer({url:t.base+'/v1/'+encodeURIComponent(t.run)+'/'+view+'/'+tag+'/{z}/{x}/{y}.png',
     minZoom:t.zmin||5,minNativeZoom:t.zmin||5,maxNativeZoom:t.zmax||12,maxZoom:19,tileSize:256,
     pane:'overlayPane',updateWhenZooming:false,keepBuffer:KB_,className:'va-srv'});
-},()=>{vaSyncOpacity();vaSrvPrefetch();try{miniLegendRender();}catch(e){}});
+},()=>{vaSyncOpacity();vaSrvPrefetch();try{PERF.idle();}catch(e){}try{miniLegendRender();}catch(e){}});
 // zoom 5-9: PMTiles overview (library loaded on first use)
 let vaPmt=null,vaPmtP=null;
 function vaPmtLoad(){
@@ -14353,7 +14424,7 @@ function vaNightNote(on){
 }
 function vaTilesFallback(){
   if(vaTilesDead)return;
-  vaTilesDead=true;vaSrv.clear();vaOvT.clear();
+  vaTilesDead=true;vaSrv.clear();vaOvT.clear();vaSrvChip();
   try{console.warn('tile service unavailable -- rendering on the device');}catch(e){}
   vaOvWant=null;try{vaRefresh();}catch(e){}
 }
@@ -14491,12 +14562,15 @@ function vaRefresh(){
     // the frame PNG as a stand-in until the overview tiles are up, and for
     // the device renderer (fallback tiles, legend) on non-service frames
     // the frame PNG still loads (hidden): legend shares, point fallback
-    const u=vaFrameUrl(vaKey,vaTagIndex());
+    // (not with pictures for this frame: they are the whole layer)
+    const u=vaSrvActive()?null:vaFrameUrl(vaKey,vaTagIndex());
     if(u&&u!==vaOvWant){vaOvWant=u;if(u!==vaOvCur())vaOvLoad(u,false);}
     vaSyncOpacity();
-    // the powder cm labels zoomed in come from the engine: its frame
-    if(vaSrvActive()&&map.getZoom()>=VA_HI_Z){const tag=vaSrvTag();
-      vaPkLoad().then(ok=>ok&&vaPkFrame(tag)).then(()=>{try{_nsBandK='';nsBandRefresh();}catch(e){}},()=>{});}
+    // the powder cm labels zoomed in come from the engine: only once the
+    // pack is there anyway (a tap, the depth balance) -- never loaded for them
+    clearTimeout(vaRefresh._lb);
+    if(vaSrvActive()&&map.getZoom()>=VA_HI_Z)vaRefresh._lb=setTimeout(()=>{const tag=vaSrvTag();if(!tag||!vaPk)return;
+      vaPkLoad().then(ok=>ok&&vaPkFrame(tag)).then(()=>{try{_nsBandK='';nsBandRefresh();}catch(e){}},()=>{});},2500);
     return;
   }
   const u=vaFrameUrl(vaKey,vaTagIndex());
@@ -14544,7 +14618,7 @@ function vaLayerSync(){
   if(typeof vaAvailable!=='function')return;
   const want=layer==='snowpack'&&vaAvailable();
   if(want&&vaMan.layers[stat]&&stat!==vaKey){if(vaOv)vaPickLayer(stat);else vaKey=stat;}
-  try{vaDensUi();}catch(e){}
+  try{vaDensUi();}catch(e){}try{vaSrvChip();}catch(e){}
   if(!!ovOn.variantA!==want){
     // entering the layer: put the time on a frame right away
     if(want){const t=vaSnapT(b-1);b=Math.max(1,Math.min(T,t+1));a=Math.max(0,b-windowSize);}
@@ -21142,6 +21216,8 @@ function setRender(){
   if(st){st.classList.toggle('on',!!showStn);
     const q=st.querySelector('.st');if(q)q.textContent=showStn?'an':'aus';}
   try{setSimSync();}catch(e){}
+  const sv=document.getElementById('setSrv');
+  if(sv){const on=!!vaSrvTest;sv.classList.toggle('on',on);sv.setAttribute('aria-checked',String(on));const q=sv.querySelector('.st');if(q)q.textContent=on?'an':'aus';}
   const dm=document.getElementById('setDemo');
   if(dm){const liveOn=!demoActive();dm.classList.toggle('on',liveOn);
     const q=dm.querySelector('.st');if(q)q.textContent=liveOn?'an':'aus';}

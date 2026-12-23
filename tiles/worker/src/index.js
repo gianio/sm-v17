@@ -2,6 +2,7 @@
 //
 //   GET /v1/<run>/<view>/<tag>/<z>/<x>/<y>.png   tile, zoom 5-12 (5-11 built from 12 in CI)
 //   GET /v1/<run>/overview/<view>/<tag>.pmtiles  overview archive (ranges)
+//   GET /v1/latest.json                          newest live run with finished ski6 tiles
 //   GET /health
 //
 // A sharp tile is rendered once, on its first request, with the app's own
@@ -59,6 +60,34 @@ async function sharpFrames(env, run) {
   return list;
 }
 
+// The newest live run whose tiles are complete. sharp.json is uploaded among
+// the first files and the ~42 000 tiles take about an hour, so a run counts
+// only once that file is old enough; until then the one before it.
+const UPLOAD_MS = 100 * 60e3;
+let latest = null;
+async function latestRun(env) {
+  if (latest && Date.now() - latest.at < 300e3) return latest.v;
+  const runs = [];
+  let cursor;
+  do {
+    const l = await env.BUCKET.list({ prefix: 'runs/live-', delimiter: '/', cursor });
+    for (const p of l.delimitedPrefixes || []) runs.push(p.slice(5, -1));
+    cursor = l.truncated ? l.cursor : undefined;
+  } while (cursor);
+  runs.sort((a, b) => (b.length - a.length) || (a < b ? 1 : a > b ? -1 : 0));
+  let v = null;
+  for (const run of runs.slice(0, 4)) {
+    const o = await env.BUCKET.get(`runs/${run}/cache/sharp.json`);
+    if (!o || Date.now() - new Date(o.uploaded).getTime() < UPLOAD_MS) continue;
+    const sharp = JSON.parse(await o.text());
+    if (!(sharp.ski6 || []).length) continue;
+    v = { run, views: Object.keys(sharp), zmin: ZMIN, zmax: ZMAX, on_demand: false, sharp };
+    break;
+  }
+  latest = { v, at: Date.now() };
+  return v;
+}
+
 function resp(body, status, headers) {
   return new Response(body, { status, headers: { ...CORS, ...headers } });
 }
@@ -89,6 +118,11 @@ export async function handle(request, env, ctx) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return resp('method', 405, {});
   const url = new URL(request.url);
   if (url.pathname === '/health') return resp('ok', 200, { 'Content-Type': 'text/plain' });
+
+  if (url.pathname === '/v1/latest.json') {
+    const v = await latestRun(env);
+    return resp(JSON.stringify(v), v ? 200 : 404, { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' });
+  }
 
   let m = /^\/v1\/([\w.-]+)\/overview\/(\w+)\/([\w-]+)\.pmtiles$/.exec(url.pathname);
   if (m) return pmtiles(env, `runs/${m[1]}/overview/${m[2]}/${m[3]}.pmtiles`, request);

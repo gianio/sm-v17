@@ -122,6 +122,18 @@ check('unknown view -> 400', (await get(`/v1/r1/nope/${tag}/${z}/${x}/${y}.png`)
 check('unknown run -> 404', (await get(`/v1/zz/ski18/${tag}/${z}/${x}/${y}.png`)).status === 404);
 check('errors are not cached', /no-store/.test((await get(`/v1/zz/ski18/${tag}/${z}/${x}/${y}.png`)).headers.get('Cache-Control')));
 
+console.log('newest finished run');
+{
+  const files = { 'live-9': 200, 'live-100': 200, 'live-101': 5 };   // minutes since the upload began
+  const e2 = { BUCKET: {
+    list: async () => ({ delimitedPrefixes: Object.keys(files).map(r => `runs/${r}/`), truncated: false }),
+    get: async (k) => { const r = k.split('/')[1];
+      return { uploaded: new Date(Date.now() - files[r] * 60e3), text: async () => JSON.stringify({ ski6: ['2026-12-22T0600'] }) }; },
+  } };
+  const r = await handle(new Request('https://tiles.test/v1/latest.json'), e2, null), j = await r.json();
+  check('newest run by number, not one still uploading', r.status === 200 && j.run === 'live-100' && j.zmin === 5 && j.sharp.ski6.length === 1, j.run);
+}
+
 console.log('pmtiles ranges');
 {
   await env.BUCKET.put('runs/r1/overview/ski18/' + tag + '.pmtiles', new TextEncoder().encode('0123456789abcdef'));
