@@ -86,7 +86,9 @@ with tempfile.TemporaryDirectory() as tmp:
     full = ogd_site._sun_seconds(900.0, 46.8, 9.8, t)
     dim = ogd_site._sun_seconds(60.0, 46.8, 9.8, t)
     check("clear midday: ~3600 s", full == 3600.0, f"{full}")
-    check("overcast midday: little", 0 < dim < 1200, f"{dim:.0f}")
+    check("overcast midday: none", dim == 0.0, f"{dim:.0f}")
+    thin = ogd_site._sun_seconds(200.0, 46.8, 9.8, t)
+    check("thin cloud midday: part of the hour", 600 < thin < 3000, f"{thin:.0f}")
     check("night: 0", ogd_site._sun_seconds(500.0, 46.8, 9.8, dt.datetime(2026, 1, 10, 22, 0)) == 0.0)
 
     # 4. archive for the past hours, forecast on top where both have an hour
