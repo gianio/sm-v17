@@ -388,6 +388,9 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           python tools/pages_dist.py dist dist_pages
+          # the first time: make the project (fails harmlessly once it exists;
+          # any real problem, such as a missing permission, stops the deploy below)
+          npx --yes wrangler@3 pages project create "${{ vars.CF_PAGES_PROJECT }}" --production-branch main || true
           npx --yes wrangler@3 pages deploy dist_pages --project-name "${{ vars.CF_PAGES_PROJECT }}" --branch main --commit-dirty=true
 
       # GitHub Pages, unless the repository variable GH_PAGES is 'off' (a
