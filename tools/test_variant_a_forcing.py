@@ -1405,8 +1405,9 @@ def test_ski6_and_wind_classes():
     gg = X._generalize(gl, 1)
     check("generalisation: a lone class in a powder slope goes, empty stays empty",
           gg[4, 4] == 4 and (gg[0] == 0).all())
-    check("thin cover: 7 cm in the 5-10 cm powder colour",
-          tuple(rgba[1, 0]) == tuple(C.POWDER_RGBA[2]), str(tuple(rgba[1, 0])))
+    check("thin cover: its own sand tone, not a powder colour",
+          tuple(rgba[0, 0]) == tuple(C.SKI6_RGBA[10]) and tuple(rgba[0, 0])[:3] not in {tuple(c)[:3] for c in C.POWDER_RGBA.values()},
+          str(tuple(rgba[0, 0])))
     ts = {"n": 3, "heights": np.array([60., 75., 90.]),
           "density": np.array([300., 180., 160.]), "lw": np.zeros(3), "dd": np.zeros(3), "sp": np.zeros(3),
           "rg": np.array([0.5, 1.2, 1.0]), "grain": np.array([300, 400, 500]),

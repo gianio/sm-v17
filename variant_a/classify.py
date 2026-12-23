@@ -1026,8 +1026,7 @@ SKI6_RGBA = {0: (0, 0, 0, 0),
              1: (72, 82, 100, 190), 2: (219, 39, 119, 220),
              3: (215, 253, 209, 245), 4: (173, 238, 183, 240), 5: (112, 186, 160, 240),
              6: (245, 166, 35, 225), 7: (146, 84, 44, 230),
-             # thin cover: the frames colour it by depth with a dot grid
-             # (export._thin_hatch); this is the plain fallback
+             # thin cover: a sand tone, with a dot grid (export._thin_hatch)
              8: (80, 148, 177, 240), 9: (48, 110, 171, 240), 10: (226, 220, 206, 235),
              11: (164, 148, 214, 225),
              # settled / compact: no powder, no crust, not hard yet -- a light
