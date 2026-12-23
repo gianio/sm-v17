@@ -21506,16 +21506,21 @@ function simWindRing(mean,gust,dir){const c=gust>=60?'#B42318':gust>=40?'#E5484D
     +'<path d="M'+b1+' Q'+m1+' '+tip+' Q'+m2+' '+b2+'Z" fill="'+c+'" fill-opacity=".9"/>'
     +'<circle cx="22" cy="22" r="9.5" fill="#fff" stroke="'+c+'" stroke-width="1.6"/>'
     +'<text x="22" y="25.6" text-anchor="middle" fill="'+c+'">'+Math.round(mean)+'</text></svg>';}
+// The day's 0 °C line and maximum are those of the daytime (08–17 local), as
+// weather services quote them: a warm midnight before a cold front otherwise
+// raised a whole day's freezing level by hundreds of metres.
+function dayHour(t){const h=zLocal(tMs(t)).getUTCHours();return h>=8&&h<=17;}
+function dayMaxT(d,pc){let m=-99,any=-99;for(let t=d.t0;t<d.t1;t++){const v=tv(t,pc);if(v!==v)continue;if(v>any)any=v;if(v>m&&dayHour(t))m=v;}return m>-99?m:any;}
 // one list per day: weather icon, new snow, snowfall line, temperature bar, wind ring
 function simDayList(A){const days=fpDays().filter(d=>d.rel>=0).slice(0,7);if(!days.length)return '';
   const r=fpHourly({lat:A.lat,lon:A.lon,elev:A.elev}),pc=ptCell(A.lat,A.lon),wk=pc>=0?mainToWind[pc]:-1;
   const dzT=pc<0?0:Math.max(-8,Math.min(8,TEMP_LAPSE*(A.elev-melevv(pc))));
-  const X=days.map(d=>{let s2=0,mn=1e9,mx=-1e9,sun=0,ws=0,wm=0,n=0,sl=NaN,ss=0,sc=0,tcx=-99;const blk=[0,0,0];
+  const X=days.map(d=>{let s2=0,mn=1e9,mx=-1e9,mxA=-1e9,sun=0,ws=0,wm=0,n=0,sl=NaN,ss=0,sc=0;const blk=[0,0,0],tcx=pc>=0?dayMaxT(d,pc):-99;
     for(let t=d.t0;t<d.t1;t++){const v0=r.h[t]||0;s2+=v0;blk[Math.min(2,Math.floor((t-d.t0)/8))]+=v0;
-      if(pc>=0){const v=tvI(t,pc)+dzT;if(v===v){if(v<mn)mn=v;if(v>mx)mx=v;}sun+=sunv(t,pc);
-        {const tc=tv(t,pc);if(tc===tc&&!(tc<=tcx))tcx=tc;}
+      if(pc>=0){const v=tvI(t,pc)+dzT;if(v===v){if(v<mn)mn=v;if(v>mxA)mxA=v;if(v>mx&&dayHour(t))mx=v;}sun+=sunv(t,pc);
         if(PREC[t*NP+pc]/M.prec_mul>=SL_PREC){const z=melevv(pc)+(tv(t,pc)-SL_T)/SL_LAPSE;if(!(z>=sl))sl=z;}}
       if(wk>=0){const sp=SPD[t*P+wk]/M.spd_mul*3.6,dd=WDIR[t*P+wk]*M.dir_div*Math.PI/180;ws+=sp;if(sp>wm)wm=sp;ss+=Math.sin(dd)*sp;sc+=Math.cos(dd)*sp;n++;}}
+    if(mx<-1e8)mx=mxA;
     return {d,s2,blk,mn,mx,sun,sl,fz:(pc>=0&&tcx>-99)?melevv(pc)-tcx/TEMP_LAPSE:NaN,wmean:n?ws/n:0,gust:wm*1.5,dir:(Math.atan2(ss,sc)*180/Math.PI+360)%360};});
   const fmt=v=>(v>0?'+':'')+Math.round(v)+'°',tot=X.reduce((s,x)=>s+x.s2,0),smx=Math.max(5,...X.map(x=>x.s2));
   // the week at a glance: the sum and one bar per day
@@ -21747,7 +21752,7 @@ function simLageData(){const n=Math.max(0,Math.min(T-1,nowIdx)),AR=SIM_AREAS.map
     const pc=ptCell(A.lat,A.lon);if(pc<0)continue;const dz=TEMP_LAPSE*(A.elev-melevv(pc));
     for(let t=Math.max(0,n-72);t<=n;t++){const v=tv(t,pc)+dz;if(v===v){tsum+=v;tn++;}}
     // freezing level from the cell's temperature at its mean height
-    for(let t=Math.max(0,n-48);t<=n;t+=6){const v=tv(t,pc);if(v===v)o.fz.push(melevv(pc)-v/TEMP_LAPSE);}
+    for(let t=Math.max(0,n-48);t<=n;t++){if(!dayHour(t))continue;const v=tv(t,pc);if(v===v)o.fz.push(melevv(pc)-v/TEMP_LAPSE);}
     for(let t=Math.max(0,n-48);t<=n;t++){o.sun+=sunv(t,pc);}o.sunN++;
     const wk=mainToWind[pc];if(wk>=0){let ss=0,sc=0,ws=0,c=0,pk=0;for(let t=Math.max(0,n-48);t<=n;t++){const sp=crestWind(t,pc,wk),dd=WDIR[t*P+wk]*M.dir_div*Math.PI/180;ws+=sp;c++;if(sp>pk)pk=sp;ss+=Math.sin(dd)*sp;sc+=Math.cos(dd)*sp;}
       const m=c?ws/c:0;if(m>o.wMax){o.wMax=m;o.wDir=(Math.atan2(ss,sc)*180/Math.PI+360)%360;}if(pk*CREST_GUST>o.gust)o.gust=pk*CREST_GUST;}}
@@ -21764,8 +21769,8 @@ function simLageData(){const n=Math.max(0,Math.min(T-1,nowIdx)),AR=SIM_AREAS.map
 function simLageHist(){const n=Math.max(0,Math.min(T-1,nowIdx)),AR=SIM_AREAS.map(x=>({nm:x[0],lat:x[1],lon:x[2],elev:x[3]})),days=fpDays().filter(d=>d.rel<=6);
   return days.filter(d=>d.rel>=-4&&d.rel<=3).map(d=>{const o={d,snow:0,snowAt:'',w:0,wd:0,gust:0,fz:[],sun:0,sn:0};
     for(const A of AR){const h=fpHourly(A).h;let v=0;const te=d.rel===0?Math.min(d.t1,n+1):d.t1;for(let t=d.t0;t<te;t++)v+=h[t]||0;if(v>o.snow){o.snow=v;o.snowAt=A.nm;}
-      const pc=ptCell(A.lat,A.lon);if(pc<0)continue;let tmx=-99,su=0;
-      for(let t=d.t0;t<d.t1;t++){const tt=tv(t,pc);if(tt===tt&&tt>tmx)tmx=tt;su+=sunv(t,pc)||0;}
+      const pc=ptCell(A.lat,A.lon);if(pc<0)continue;const tmx=dayMaxT(d,pc);let su=0;
+      for(let t=d.t0;t<d.t1;t++)su+=sunv(t,pc)||0;
       if(tmx>-99)o.fz.push(melevv(pc)-tmx/TEMP_LAPSE);o.sun+=su;o.sn++;
       const wk=mainToWind[pc];if(wk>=0){let ws=0,c=0,ss=0,sc=0,pk=0;for(let t=d.t0;t<d.t1;t++){const sp=crestWind(t,pc,wk),dd=WDIR[t*P+wk]*M.dir_div*Math.PI/180;ws+=sp;c++;if(sp>pk)pk=sp;ss+=Math.sin(dd)*sp;sc+=Math.cos(dd)*sp;}
         const m=c?ws/c:0;if(m>o.w){o.w=m;o.wd=(Math.atan2(ss,sc)*180/Math.PI+360)%360;}if(pk*CREST_GUST>o.gust)o.gust=pk*CREST_GUST;}}
@@ -21987,7 +21992,7 @@ let _mdlCur=null;const _mdlC=new Map();
 // median over the points) and the crest wind (mean, strongest gust, direction)
 function mdlDayWx(day,pts){try{const fzHi=[],fzLo=[],nsL=[];let ws=0,wn=0,gust=0,ss=0,sc=0;
     for(const Q of pts){const pc=ptCell(Q[1],Q[2]);if(pc<0)continue;let tmx=-99,tmn=99;
-      for(let t=day.t0;t<day.t1;t++){const tt=tv(t,pc);if(tt===tt){if(tt>tmx)tmx=tt;if(tt<tmn)tmn=tt;}}
+      for(let t=day.t0;t<day.t1;t++){const tt=tv(t,pc);if(tt===tt){if(tt<tmn)tmn=tt;}}tmx=dayMaxT(day,pc);
       const ze=melevv(pc);if(tmx>-99){fzHi.push(ze-tmx/TEMP_LAPSE);fzLo.push(ze-tmn/TEMP_LAPSE);}
       try{const n_=nsAt(pc,day.t0,day.t1);if(n_===n_)nsL.push(n_);}catch(_){}
       const wk=mainToWind[pc];if(wk>=0)for(let t=day.t0;t<day.t1;t++){const sp=crestWind(t,pc,wk),dd=WDIR[t*P+wk]*M.dir_div*Math.PI/180;ws+=sp;wn++;if(sp*CREST_GUST>gust)gust=sp*CREST_GUST;ss+=Math.sin(dd)*sp;sc+=Math.cos(dd)*sp;}}
@@ -22101,8 +22106,8 @@ function mdlRender(cv){if(cv._pk)cancelAnimationFrame(cv._pk.raf);const st={yaw:
         for(const F of front){const A=pr(...onEdge((F.k+7)%8,z)),B=pr(...onEdge(F.k,z));g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();
           for(const q of [A,B])if(!lb||(side>0?q[0]>lb[0]:q[0]<lb[0]))lb=q;}
         g.setLineDash([]);if(lb)pill(lab,lb[0]+(side>0?6:-6),lb[1],col,'#fff',side>0?'left':'right','800 10px '+ff);};
-      ring(wx.fzMax,'#E5484D',[6,4],'0 °C max '+(wx.fzMax>MDL_Z1?'> ':'')+Math.round(wx.fzMax/100)*100+' m',1);
-      ring(wx.fzMin,'#1E6FD9',[2,3],'0 °C min '+(wx.fzMin<MDL_Z0?'< ':'')+Math.round(wx.fzMin/100)*100+' m',-1);
+      ring(wx.fzMax,'#E5484D',[6,4],'0 °C tagsüber '+(wx.fzMax>MDL_Z1?'> ':'')+Math.round(wx.fzMax/100)*100+' m',1);
+      ring(wx.fzMin,'#1E6FD9',[2,3],'0 °C nachts '+(wx.fzMin<MDL_Z0?'< ':'')+Math.round(wx.fzMin/100)*100+' m',-1);
       // the crest wind: two arrows passing BESIDE the mountain in the direction
       // it blows, each with its number (mean / strongest gust)
       if(wx.wMean>=3){const to=(wx.wDir+180)*Math.PI/180,dx=Math.sin(to),dy=Math.cos(to);
