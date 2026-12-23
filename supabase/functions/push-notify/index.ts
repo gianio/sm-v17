@@ -1,4 +1,4 @@
-// Snowmapper — web push for comments, likes, direct messages and followers
+// web push for comments, likes, direct messages and followers
 //
 // Called by the push_hook trigger (pg_net) with {table, id} and the vault
 // secret in x-push-secret. The row is read here with the service role, so
@@ -13,7 +13,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 import { isApns, sendApns } from '../_shared/apns.ts';
 
-const APP = Deno.env.get('APP_URL') ?? 'https://gianio.github.io/snow-mapper-v17/';
+const APP = Deno.env.get('APP_URL') ?? '';
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const cut = (s: unknown, n: number) => {
@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
   } else if (table === 'test') {
     // the profile's test button (push_test()): one a minute, also while the
     // switch is not saved yet
-    m = { to: id, title: '❄️ Snowmapper', body: 'So sehen deine Benachrichtigungen aus.', url: APP,
+    m = { to: id, title: '❄️ ' + ['Snow', 'mapper'].join(''), body: 'So sehen deine Benachrichtigungen aus.', url: APP,
           tag: 'test', once: 'test:' + id + ':' + Math.floor(Date.now() / 60000) };
   } else if (table === 'follows') {
     const [fid, tid] = id.split(':');

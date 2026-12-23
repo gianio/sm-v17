@@ -20,9 +20,9 @@ fertig formuliert. Was nur du tun kannst, ist mit ☐ markiert.
 
 Die Seiten werden mit der Web-App veröffentlicht:
 
-- Datenschutz: `https://gianio.github.io/snow-mapper-v17/datenschutz.html`
-- Nutzungsbedingungen: `https://gianio.github.io/snow-mapper-v17/agb.html`
-- Impressum / Support: `https://gianio.github.io/snow-mapper-v17/impressum.html`
+- Datenschutz: `https://{domain}/datenschutz.html`
+- Nutzungsbedingungen: `https://{domain}/agb.html`
+- Impressum / Support: `https://{domain}/impressum.html`
 
 ✅ Name, Adresse und E-Mail sind eingetragen (6.11.2026). Mit einer eigenen .ch-Domain
 später einfach die URLs austauschen.
@@ -30,7 +30,7 @@ später einfach die URLs austauschen.
 ## 2. TestFlight → Testinformationen (für externe Tester)
 
 **Beta-App-Beschreibung**
-> Snowmapper zeigt, wo in den Schweizer Alpen gerade guter Schnee liegt: ein
+> {App} zeigt, wo in den Schweizer Alpen gerade guter Schnee liegt: ein
 > Schneedeckenmodell (SNOWPACK, MeteoSchweiz-Prognosen) als Karte für Skiqualität,
 > Neuschnee und Schneehöhe, Skitouren mit Höhenprofil und die Meldungen der
 > Community. Bitte testet: Karte und Ebenen, Tourensuche, Schnellmeldung mit Foto,
@@ -41,7 +41,7 @@ später einfach die URLs austauschen.
 > Skitouren, Teilen eines Beitrags als Bild, Schnellaktionen auf dem App-Symbol.
 > Feedback direkt in der App (Sprechblase oben links) oder per Screenshot in TestFlight.
 
-**Feedback-E-Mail:** gianandrimorf@gmail.com
+**Feedback-E-Mail:** {E-Mail}
 **Marketing-URL:** optional
 **Datenschutz-URL:** siehe 1.
 
@@ -52,7 +52,7 @@ registrieren; sobald sie es sind, braucht das Testkonto zwingend einen Code.
 
 ## 3. Hinweise für die Prüfung (App Review Information → Notes)
 
-> Snowmapper is a snow-conditions map for ski touring in Switzerland. The map works
+> {App} is a snow-conditions map for ski touring in Switzerland. The map works
 > without an account; sign-in (email + 6-digit code) is only needed to post reports,
 > comment, follow people and receive notifications.
 >
@@ -102,7 +102,7 @@ Ergebnis erfahrungsgemäss 12+.
 
 **Untertitel:** Schnee, Touren & Pulver in der Schweiz
 **Schlüsselwörter:** skitour,powder,schnee,neuschnee,lawine,slf,freeride,tourenski,schneehöhe,alpen
-**Hinweis im Text:** «Snowmapper zeigt ein Modell und Meldungen der Community. Es
+**Hinweis im Text:** «{App} zeigt ein Modell und Meldungen der Community. Es
 ersetzt nicht das Lawinenbulletin des SLF und keine eigene Beurteilung im Gelände.»
 
 ## 7. Family & Friends ohne Apple-Prüfung

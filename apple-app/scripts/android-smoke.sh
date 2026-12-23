@@ -7,7 +7,7 @@
 set -u
 APK="${1:?usage: android-smoke.sh path/to/app-debug.apk [out-dir]}"
 OUT="${2:-smoke}"
-PKG="ch.snowmapper.app"
+PKG="$(python3 "$(dirname "$0")/../../identity.py" id)"
 mkdir -p "$OUT"
 
 # CI emulators sometimes drop off adb for a few seconds ("device offline").

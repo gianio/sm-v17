@@ -87,7 +87,7 @@ create or replace function public.access_guard() returns trigger
 as $$
 begin
   if public.is_api_role() and not public.access_ok() then
-    raise exception 'Snowmapper ist in der geschlossenen Testphase – zum Posten braucht es einen Einladungscode.';
+    raise exception 'Die App ist in der geschlossenen Testphase – zum Posten braucht es einen Einladungscode.';
   end if;
   return new;
 end $$;
@@ -201,4 +201,4 @@ grant execute on function public.invite_redeem(text), public.invite_create(text,
 
 -- who was here before: the first testers; the owner runs it
 update public.profiles set cohort = 'beta', invited_at = coalesce(invited_at, now()) where cohort is null;
-update public.profiles set role = 'admin', cohort = 'team' where username = 'gianio';
+update public.profiles set role = 'admin', cohort = 'team' where username = '<admin>';

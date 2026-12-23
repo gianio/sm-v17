@@ -81,10 +81,10 @@ jobs:
                 --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_repository_id == .workflow_run.repository_id)] | sort_by(.created_at) | last | .workflow_run.id // empty')
           if [ -n "$RID" ]; then
             gh run download "$RID" -n ogd-clouds -D ogd_clouds && ls -la ogd_clouds
-            echo "SNOWMAPPER_OGD_CLOUDS=$PWD/ogd_clouds" >> "$GITHUB_ENV"
+            echo "SNOW_OGD_CLOUDS=$PWD/ogd_clouds" >> "$GITHUB_ENV"
             # the web app's weather points from the same cycle (pipeline/ogd_site.py)
             if gh run download "$RID" -n ogd-site -D ogd_site 2>/dev/null; then
-              echo "SNOWMAPPER_OGD_SITE=$PWD/ogd_site" >> "$GITHUB_ENV"; ls ogd_site | wc -l
+              echo "SNOW_OGD_SITE=$PWD/ogd_site" >> "$GITHUB_ENV"; ls ogd_site | wc -l
             else
               echo "no site points in that cycle -- weather from Open-Meteo"
             fi
@@ -111,7 +111,7 @@ jobs:
           R2_ARCHIVE_BUCKET: ${{ vars.R2_ARCHIVE_BUCKET }}
         run: |
           python tools/wx_archive.py pull wx_archive --days 12
-          [ -d wx_archive/ogd ] && echo "SNOWMAPPER_WX_ARCHIVE=$PWD/wx_archive" >> "$GITHUB_ENV" || echo "no archive yet"
+          [ -d wx_archive/ogd ] && echo "SNOW_WX_ARCHIVE=$PWD/wx_archive" >> "$GITHUB_ENV" || echo "no archive yet"
 
       # Leaflet, supabase-js, MapLibre and PMTiles are served from the site
       # (pipeline/vendor.py): the pinned npm tarballs are kept between runs.
@@ -141,9 +141,8 @@ jobs:
           # optional: Windy Webcams API key for the webcam layer (public client key)
           WINDY_WEBCAMS_KEY: ${{ secrets.WINDY_WEBCAMS_KEY }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
-          APP_URL: ${{ vars.APP_URL }}
-          RUN_REPO: ${{ vars.RUN_REPO }}
-          SNOWMAPPER_OM_CACHE: ${{ github.workspace }}/om_cache/openmeteo.json.gz
+          APP_URL: ${{ vars.APP_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
+          SNOW_OM_CACHE: ${{ github.workspace }}/om_cache/openmeteo.json.gz
         run: |
           mkdir -p dist
           python run_interactive.py --split --res 1000 --gz-only --out-dir dist --model-daily outputs/model_daily.npz
@@ -314,6 +313,7 @@ jobs:
           if [ -f variant_a_export/manifest.json ]; then
             mkdir -p dist/data/variant_a
             cp -r variant_a_export/. dist/data/variant_a/
+            python identity.py fill dist/data/variant_a/manifest.json
             echo "Variant A: $(du -sh dist/data/variant_a | cut -f1) published."
           else
             echo "Variant A: no variant_a_export/manifest.json — layer stays hidden."

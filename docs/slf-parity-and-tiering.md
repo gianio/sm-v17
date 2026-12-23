@@ -25,7 +25,7 @@ finer than SLF publishes for the country.
 
 ### The gap, honestly
 
-| | SLF OSHD | Snowmapper today |
+| | SLF OSHD | {App} today |
 |---|---|---|
 | Weather input | ICON-CH1, 1 km | Open-Meteo, 0.03° ≈ 3 km sample grid |
 | Model grid | 250 m | 3 km |

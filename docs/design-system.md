@@ -1,6 +1,6 @@
-# Snowmapper — design system
+# {App} — design system
 
-The visual and interaction language for **Snowmapper**.
+The visual and interaction language for **{App}**.
 
 The look is **an instrument for winter**: near-white paper, graphite ink, and
 one blue. Cards are white and sit a shade above the page; every division on
@@ -139,7 +139,7 @@ Two consequences that are easy to get wrong:
 ```
 ┌───────────────────────────────────────────┐
 │  search…                          ▏rail▕  │
-│  ⛰ Snowmapper                             │
+│  ⛰ {App}                             │
 │                                           │
 │                 M A P                     │   the map is never boxed in
 │                                      (+)  │   primary actions, thumb-reachable
@@ -526,7 +526,7 @@ raster, where there is room for it to be a pattern.
 Two lines, always in this order:
 
 ```
-[ridge mark]  Snowmapper          [account badge]     <- brand row
+[ridge mark]  {App}          [account badge]     <- brand row
 Feed                                                  <- .scr-title, 22/800
 ```
 
@@ -555,7 +555,7 @@ every entry point if it is not. A button that always fails is worse than no
 button.
 
 ### Brand mark (`#brandMark`)
-The twin-peak glyph + "Snowmapper", in the same stroke-icon language as everything
+The twin-peak glyph + "{App}", in the same stroke-icon language as everything
 else — it is not a logo lockup with its own rules. `pointer-events:none`: it is
 not a button and does not open anything. It sits in the strip above the search
 bar, chained below the search field and the demo pill via `positionSearch()` so

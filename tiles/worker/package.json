@@ -1,5 +1,5 @@
 {
-  "name": "snowmapper-tiles",
+  "name": "tiles-worker",
   "private": true,
   "type": "module",
   "description": "Cloudflare Worker: SNOWPACK map tiles rendered on demand with the app's own engine.",

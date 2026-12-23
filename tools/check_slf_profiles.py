@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from variant_a import slf_profiles as S  # noqa: E402
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--base", default="https://gianio.github.io/snow-mapper-v17/data/variant_a_live")
+ap.add_argument("--base", required=True, help="https://<site>/data/variant_a_live")
 ap.add_argument("--limit", type=int, default=S.MAX_PROFILES)
 ap.add_argument("--cache", default="data/variant_a_cache/slf_profiles")
 ap.add_argument("--json", default=None, help="write summary + rows here")

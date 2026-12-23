@@ -1,5 +1,5 @@
-//  SnowmapperApp.swift
-//  Snowmapper — native app entry point.
+//  SnowAppApp.swift
+//  SnowApp — native app entry point.
 //
 //  WHAT THIS SCREEN IS
 //  Not the product — a deliberate DEV HARNESS, and the right thing to build
@@ -19,7 +19,7 @@
 import SwiftUI
 
 @main
-struct SnowmapperApp: App {
+struct SnowAppApp: App {
     var body: some Scene {
         WindowGroup {
             HarnessView()
@@ -59,7 +59,7 @@ struct HarnessView: View {
                 hapticsSection
                 drawSection
             }
-            .navigationTitle("Snowmapper — harness")
+            .navigationTitle("SnowApp — harness")
             .sheet(isPresented: $showDraw) { drawSheet }
         }
         .onAppear(perform: loadEngine)

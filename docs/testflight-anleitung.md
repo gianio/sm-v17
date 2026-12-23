@@ -11,7 +11,7 @@ Zeitbedarf: etwa 60–90 Minuten, davon viel Warten.
 
 ## 0. Vorher (5 Min.)
 
-- [ ] PR gianio/snow-mapper-v17#120 mergen (GitHub → Pull requests → #120 → «Merge»).
+- [ ] PR #120 mergen (GitHub → Pull requests → #120 → «Merge»).
       Danach läuft `deploy` automatisch. Die App lädt ihre Prognosen später von dort.
 - [ ] Prüfen, dass das Apple Developer Program aktiv ist:
       <https://developer.apple.com/account> zeigt «Membership: Active».
@@ -21,8 +21,8 @@ Zeitbedarf: etwa 60–90 Minuten, davon viel Warten.
 developer.apple.com → **Certificates, IDs & Profiles** → **Identifiers** → **+**
 
 - Typ: **App IDs** → **App**
-- Description: `Snowmapper`
-- Bundle ID: **Explicit** → `ch.snowmapper.app`
+- Description: `{App}`
+- Bundle ID: **Explicit** → `ch.{app}.app`
 - Capabilities: nichts zusätzlich anhaken (Push kommt später)
 - **Continue → Register**
 
@@ -42,7 +42,7 @@ Du brauchst am Ende eine **.p12-Datei** und ihr Passwort.
 **Ohne Mac (Terminal unter Linux oder Windows mit Git Bash):**
 ```bash
 openssl genrsa -out dist.key 2048
-openssl req -new -key dist.key -out dist.csr -subj "/emailAddress=DEINE@MAIL/CN=Snowmapper/C=CH"
+openssl req -new -key dist.key -out dist.csr -subj "/emailAddress=DEINE@MAIL/CN={App}/C=CH"
 # dist.csr bei developer.apple.com → Certificates → + → Apple Distribution hochladen,
 # distribution.cer herunterladen, dann:
 openssl x509 -inform DER -in distribution.cer -out dist.pem
@@ -54,20 +54,20 @@ openssl pkcs12 -export -legacy -inkey dist.key -in dist.pem -out distribution.p1
 developer.apple.com → **Profiles** → **+**
 
 - **Distribution → App Store Connect** → Continue
-- App ID: `ch.snowmapper.app` → Continue
+- App ID: `ch.{app}.app` → Continue
 - Zertifikat: das eben erstellte **Apple Distribution** → Continue
-- Name: `Snowmapper AppStore` → **Generate** → herunterladen
-  (`Snowmapper_AppStore.mobileprovision`)
+- Name: `{App} AppStore` → **Generate** → herunterladen
+  (`{App}_AppStore.mobileprovision`)
 
 ## 4. App in App Store Connect anlegen (5 Min.)
 
 <https://appstoreconnect.apple.com> → **Apps** → **+** → **Neue App**
 
 - Plattform: **iOS**
-- Name: `Snowmapper` (falls vergeben: `Snowmapper CH` oder `Snowmapper – Pulver`)
+- Name: `{App}` (falls vergeben: `{App} CH` oder `{App} – Pulver`)
 - Primäre Sprache: **Deutsch**
-- Bundle-ID: `ch.snowmapper.app` auswählen
-- SKU: `snowmapper-ios`
+- Bundle-ID: `ch.{app}.app` auswählen
+- SKU: `{app}-ios`
 - Zugriff: Voller Zugriff → **Erstellen**
 
 ## 5. API-Schlüssel für den Upload (5 Min.)
@@ -87,8 +87,8 @@ Die Base64-Texte erzeugst du so (Mac/Linux: Terminal, Windows: Git Bash):
 ```bash
 base64 -i distribution.p12 | tr -d '\n' > p12.txt                       # Mac
 base64 -w0 distribution.p12 > p12.txt                                    # Linux / Git Bash
-base64 -i Snowmapper_AppStore.mobileprovision | tr -d '\n' > profile.txt # Mac
-base64 -w0 Snowmapper_AppStore.mobileprovision > profile.txt             # Linux / Git Bash
+base64 -i {App}_AppStore.mobileprovision | tr -d '\n' > profile.txt # Mac
+base64 -w0 {App}_AppStore.mobileprovision > profile.txt             # Linux / Git Bash
 ```
 
 | Name | Inhalt |
@@ -120,7 +120,7 @@ GitHub → **Actions** → links **«iOS build (TestFlight)»** → **Run workfl
 2. **Dann der echte Lauf:** Branch `main`, `upload` **an**, `version` `1.0.0`,
    `build_number` leer lassen → Run.
    - Grün = hochgeladen. In der Zusammenfassung steht «Uploaded to App Store Connect».
-   - Die signierte `.ipa` liegt zusätzlich unter *Artifacts* → `snowmapper-ipa`. Falls
+   - Die signierte `.ipa` liegt zusätzlich unter *Artifacts* → `{app}-ipa`. Falls
      der Upload-Schritt scheitert, kannst du sie auf einem Mac mit Apples App
      **Transporter** hochladen.
 
@@ -132,7 +132,7 @@ GitHub → **Actions** → links **«iOS build (TestFlight)»** → **Run workfl
 2. **Interne Tests** → Gruppe anlegen → dich selbst (und bis zu 100 Teammitglieder)
    hinzufügen. Interne Tests brauchen **keine** Apple-Prüfung.
 3. Auf dem iPhone die App **TestFlight** aus dem App Store laden → Einladung annehmen
-   → **Snowmapper** installieren.
+   → **{App}** installieren.
 
 Für **externe** Tester (Freunde ohne App-Store-Connect-Zugang) braucht es eine
 kurze Beta-Prüfung von Apple. Vorher in App Store Connect ausfüllen:
@@ -145,7 +145,7 @@ Testinformationen, Feedback-E-Mail, Datenschutz-URL und ein Demo-Konto.
 | Fehlermeldung im Log | Ursache | Lösung |
 |---|---|---|
 | `a signing secret is missing` | Secret fehlt oder ist falsch benannt | Namen in Schritt 6 prüfen |
-| `profile is for '…', not ch.snowmapper.app` | falsches Profil hochgeladen | Profil aus Schritt 3 nehmen |
+| `profile is for '…', not ch.{app}.app` | falsches Profil hochgeladen | Profil aus Schritt 3 nehmen |
 | `No signing certificate "iOS Distribution" found` / `doesn't include signing certificate` | Profil gehört zu einem anderen Zertifikat | Profil mit dem Zertifikat aus Schritt 2 neu erzeugen, Secret ersetzen |
 | `MAC verification failed` / `.p12` lässt sich nicht importieren | falsches Passwort oder p12 ohne `-legacy` erzeugt | Passwort prüfen oder p12 mit `-legacy` neu exportieren |
 | `The bundle version must be higher` | Build-Nummer schon benutzt | im Feld `build_number` eine höhere Zahl angeben |
@@ -170,13 +170,13 @@ Dinge, die nur du in deinen Konten machen kannst. Bis dahin baut der Workflow di
 genau wie bisher (ohne Push) – nichts geht kaputt.
 
 1. **Push für die App-ID einschalten:** developer.apple.com → Identifiers →
-   `ch.snowmapper.app` → Haken bei **Push Notifications** → Save.
+   `ch.{app}.app` → Haken bei **Push Notifications** → Save.
 2. **Profil neu erzeugen** (das alte kennt Push noch nicht): Profiles → das App-Store-Profil
    → Edit → Save → Download. Dann das GitHub-Secret `APPLE_PROVISIONING_PROFILE` mit dem
    neuen Base64-Text ersetzen (wie in Schritt 6). Im nächsten Lauf steht im Log
    «Push: the profile allows aps-environment=production».
 3. **APNs-Schlüssel** für den Versand: developer.apple.com → **Keys** → **+** → Name
-   `Snowmapper Push`, Haken bei **Apple Push Notifications service (APNs)** → Continue →
+   `{App} Push`, Haken bei **Apple Push Notifications service (APNs)** → Continue →
    Register → **Download** (`AuthKey_XXXXXXXXXX.p8`, nur einmal möglich).
    Dann in Supabase → Edge Functions → **Secrets**:
 
@@ -194,6 +194,6 @@ genau wie bisher (ohne Push) – nichts geht kaputt.
 
 | Problem | Ursache |
 |---|---|
-| Kein Fragefenster | iOS fragt nur einmal; sonst Einstellungen → Mitteilungen → Snowmapper |
+| Kein Fragefenster | iOS fragt nur einmal; sonst Einstellungen → Mitteilungen → {App} |
 | «keine Antwort von Apple (Push)» | Profil ohne Push (Schritt 1–2), Log zeigt «Push off» |
 | Test kommt nicht an | APNs-Secrets fehlen oder Funktionen nicht neu deployt (Schritt 3–4) |

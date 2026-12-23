@@ -172,13 +172,13 @@ export async function handle(request, env, ctx) {
 // down. Needs the secret GH_DISPATCH_TOKEN (a fine-grained token for this
 // repository with Actions: read and write); without it nothing happens.
 async function scheduled(event, env) {
-  if (!env.GH_DISPATCH_TOKEN) return;
-  const repo = env.GH_REPO || 'gianio/snow-mapper-v17';
+  const repo = env.GH_REPO;     // owner/name, set by the deploy
+  if (!env.GH_DISPATCH_TOKEN || !repo) return;
   const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/variant-a-live.yml/dispatches`, {
     method: 'POST',
     headers: {
       Authorization: 'Bearer ' + env.GH_DISPATCH_TOKEN, Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'snowmapper-tiles-cron',
+      'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'tiles-cron',
     },
     body: JSON.stringify({ ref: env.GH_REF || 'main', inputs: { cron: 'true' } }),
   });

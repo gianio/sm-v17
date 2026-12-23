@@ -26,11 +26,11 @@ Bleibt im Code-Repo: `validate.yml` (PR-Prüfung, ~2 min) und `relay.yml` (Sekun
 
 ## Schritt 1 – vorbereiten (du)
 
-1. **Öffentliches Runner-Repo** anlegen, neutraler Name, leer (z. B. `gianio/<name>`).
+1. **Öffentliches Runner-Repo** anlegen, neutraler Name, leer (z. B. `{owner}/<name>`).
 2. **Domain**: bei Cloudflare registrieren oder dorthin übertragen
    (Cloudflare › Domain Registration), z. B. `example.ch`.
 3. **Cloudflare Pages**: Workers & Pages › Create › Pages › *Direct Upload*, Name
-   z. B. `snowmapper` → *Custom domains* › `app.example.ch` (oder die Hauptdomain).
+   z. B. `{app}` → *Custom domains* › `app.example.ch` (oder die Hauptdomain).
    Das Token `CLOUDFLARE_API_TOKEN` braucht zusätzlich *Cloudflare Pages: Edit*.
 4. **Zwei Tokens** (GitHub › Settings › Developer settings › Fine-grained tokens):
    - `CODE_TOKEN` – nur das **Code-Repo**: *Contents: Read*, *Commit statuses: Read and write*
@@ -48,10 +48,10 @@ Workflows und das README; ich pushe sie.
 
 | Variable | Wert |
 |---|---|
-| `CODE_REPO` | `gianio/snow-mapper-v17` |
-| `RUN_REPO` | `gianio/<runner>` |
+| `CODE_REPO` | `{owner}/{repo}` |
+| `RUN_REPO` | `{owner}/<runner>` |
 | `APP_URL` | `https://app.example.ch/` |
-| `CF_PAGES_PROJECT` | `snowmapper` |
+| `CF_PAGES_PROJECT` | `{app}` |
 | `GH_PAGES` | `off` |
 | `RUNNER` | nur falls ein eigener Runner genutzt wird |
 
@@ -64,7 +64,7 @@ zeigt Secret-Werte nie an – aus deinen Unterlagen): `CLOUDFLARE_API_TOKEN`,
 Settings › Actions › General: *Fork pull request workflows from outside collaborators*
 → **Require approval for all outside collaborators**.
 
-**Code-Repo**: Variable `RUN_REPO = gianio/<runner>`, `APP_URL = https://app.example.ch/`,
+**Code-Repo**: Variable `RUN_REPO = {owner}/<runner>`, `APP_URL = https://app.example.ch/`,
 Secret `RUNNER_TOKEN`.
 
 ## Schritt 4 – Adresse umstellen
@@ -73,7 +73,7 @@ Secret `RUNNER_TOKEN`.
   (fav-alerts, push-notify, stripe-checkout lesen sie), Funktionen neu deployen.
 - **Supabase** › Authentication › URL Configuration: *Site URL* und *Redirect URLs*
   um die neue Adresse ergänzen.
-- **Cloudflare-Worker** (Kacheln): Variable `GH_REPO = gianio/<runner>`.
+- **Cloudflare-Worker** (Kacheln): Variable `GH_REPO = {owner}/<runner>`.
 - **Windy**: die neue Domain im Webcam-Key erlauben.
 - **Apps**: der nächste Android-/iOS-Build holt Daten von `APP_URL`; Datenschutz-
   und Support-Links in Play Console / App Store Connect auf die neue Domain.
@@ -87,7 +87,7 @@ Secret `RUNNER_TOKEN`.
    (der Generator liest sie dort weiter).
 3. Einen PR testen: `validate` läuft im Code-Repo, `runner/…`-Status kommt vom Runner.
 4. Alte Adresse: GitHub Pages im Code-Repo abschalten; für eine Übergangszeit kann
-   `gianio.github.io/snow-mapper-v17` auf die neue Domain weiterleiten (eine kleine
+   `{owner}.github.io/{repo}` auf die neue Domain weiterleiten (eine kleine
    `index.html` mit Redirect – erst dann Repo privat stellen, weil Pages danach endet).
 5. **Erst wenn die neuen App-Versionen live sind:** Die Apps im Store holen ihre Daten
    fest von der alten Adresse (`remote_data_base` zur Build-Zeit). Endet GitHub Pages,

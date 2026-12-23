@@ -102,7 +102,7 @@ def build(out_dir: Path, past_days: int = 5, forecast_days: int = 5,
     meta = {"v": 1, "bounds": [lat_min - GRID_DEG / 2, lon_min - GRID_DEG / 2,
                                lat_max + GRID_DEG / 2, lon_max + GRID_DEG / 2],
             "nx": nx, "ny": ny, "t0": str(times[0])[:16], "step_h": STEP_H, "n": n,
-            "scale": SCALE, "src": "Open-Meteo + Snowmapper-Neuschneemodell",
+            "scale": SCALE, "src": "Open-Meteo + eigenes Neuschneemodell",
             "gz": base64.b64encode(gzip.compress(out.tobytes(), 9)).decode()}
     path = Path(out_dir) / "data" / "alps_ns.json"
     path.parent.mkdir(parents=True, exist_ok=True)

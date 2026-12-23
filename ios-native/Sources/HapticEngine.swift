@@ -1,5 +1,5 @@
 //  HapticEngine.swift
-//  Snowmapper — CoreHaptics feedback.
+//  SnowApp — CoreHaptics feedback.
 //
 //  WHY NATIVE HAPTICS BEAT THE WRAPPER
 //  Capacitor's Haptics plugin gives three impact strengths, three notification

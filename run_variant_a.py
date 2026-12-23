@@ -1,6 +1,6 @@
 """Variant A — national representative-point ski-quality runner.
 
-Offline pipeline inside snow-mapper-v17: select representative terrain points per
+Offline pipeline inside this repository: select representative terrain points per
 subregion -> per-point Open-Meteo forcing -> SNOWPACK -> 18-cat + simplified ski
 classification (subregion-local KNN) + snow profiles -> export layer + profile data
 for the app.

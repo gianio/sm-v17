@@ -9,7 +9,7 @@
 
 R2 (or any S3-compatible store) through the aws CLI, like tools/publish_tiles.py:
 env R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (or S3_ENDPOINT),
-R2_ARCHIVE_BUCKET (default: R2_BUCKET, else snowmapper-tiles), objects under
+R2_ARCHIVE_BUCKET (default: R2_BUCKET, else identity.TILES), objects under
 wx-archive/. Without the settings pull/push say so and exit 0: the workflow
 then keeps the archive in the Actions cache only.
 
@@ -26,6 +26,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import identity  # noqa: E402
 from pipeline import wx_archive as wa  # noqa: E402
 
 PREFIX = "wx-archive/ogd"
@@ -37,7 +38,7 @@ def _s3():
     ep = os.environ.get("S3_ENDPOINT") or (f"https://{acc}.r2.cloudflarestorage.com" if acc else "")
     if not (ep and key and sec):
         return None
-    bucket = os.environ.get("R2_ARCHIVE_BUCKET") or os.environ.get("R2_BUCKET") or "snowmapper-tiles"
+    bucket = os.environ.get("R2_ARCHIVE_BUCKET") or os.environ.get("R2_BUCKET") or identity.TILES
     env = dict(os.environ, AWS_ACCESS_KEY_ID=key, AWS_SECRET_ACCESS_KEY=sec,
                AWS_DEFAULT_REGION=os.environ.get("AWS_DEFAULT_REGION", "auto"))
     return ep, bucket, env

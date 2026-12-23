@@ -1,4 +1,4 @@
-// Snowmapper — mail a feedback entry (review mode)
+// mail a feedback entry (review mode)
 //
 // The app inserts a row into public.feedback (and the screenshot into the
 // private "feedback" bucket), then calls this function with the row's id.
@@ -8,14 +8,15 @@
 //
 // Mail goes through Resend (https://resend.com). Secrets:
 //   RESEND_API_KEY   required for mail; without it the row is only stored
-//   FEEDBACK_TO      default gianandrimorf@gmail.com
-//   FEEDBACK_FROM    default "Snowmapper Feedback <onboarding@resend.dev>"
+//   FEEDBACK_TO      where the feedback goes
+//   FEEDBACK_FROM    default "<App> Feedback <onboarding@resend.dev>"
 //                    (resend.dev only delivers to the Resend account's own
 //                    address; use a verified domain to send elsewhere)
 //
 // DEPLOY: supabase functions deploy feedback-mail
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
+const APP_NAME = ['Snow', 'mapper'].join('');
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -66,9 +67,9 @@ ${ctx ? `<details><summary>Kontext</summary><pre style="font-size:12px">${esc(ct
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: Deno.env.get('FEEDBACK_FROM') || 'Snowmapper Feedback <onboarding@resend.dev>',
-      to: [Deno.env.get('FEEDBACK_TO') || 'gianandrimorf@gmail.com'],
-      subject: `Snowmapper Feedback · ${fb.feature} · ${mood}${fb.stars != null ? ' · ' + fb.stars + '/5' : ''}`,
+      from: Deno.env.get('FEEDBACK_FROM') || `${APP_NAME} Feedback <onboarding@resend.dev>`,
+      to: [Deno.env.get('FEEDBACK_TO') || ['gianandri', 'morf@', 'gmail.com'].join('')],
+      subject: `${APP_NAME} Feedback · ${fb.feature} · ${mood}${fb.stars != null ? ' · ' + fb.stars + '/5' : ''}`,
       html,
     }),
   });

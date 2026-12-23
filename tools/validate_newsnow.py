@@ -46,11 +46,14 @@ from pathlib import Path
 import numpy as np
 import requests
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import identity  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 SLF_API = "https://measurement-api.slf.ch/public/api/study-plot"
 SLF_ARCH = "https://measurement-data.slf.ch/study-plot"
 MSW = "https://data.geo.admin.ch/ch.meteoschweiz.ogd-nime"
-UA = {"User-Agent": "snowmapper-validation/1.0"}
+UA = {"User-Agent": "snow-validation/1.0"}
 BANDS = [(0, 1000), (1000, 1500), (1500, 2000), (2000, 5000)]
 SOURCES = [
     {"id": "slf", "name": "WSL-Institut für Schnee- und Lawinenforschung SLF",
@@ -266,7 +269,7 @@ def r2():
     ep = os.environ.get("S3_ENDPOINT") or (f"https://{acc}.r2.cloudflarestorage.com" if acc else "")
     if not (ep and key and sec):
         return None
-    bucket = os.environ.get("R2_ARCHIVE_BUCKET") or os.environ.get("R2_BUCKET") or "snowmapper-tiles"
+    bucket = os.environ.get("R2_ARCHIVE_BUCKET") or os.environ.get("R2_BUCKET") or identity.TILES
     env = dict(os.environ, AWS_ACCESS_KEY_ID=key, AWS_SECRET_ACCESS_KEY=sec, AWS_DEFAULT_REGION="auto")
     return ep, bucket, env
 

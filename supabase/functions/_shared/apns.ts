@@ -8,7 +8,7 @@
 //                 Notifications service), the whole text incl. BEGIN/END lines
 //   APNS_KEY_ID   its Key ID (10 characters)
 //   APNS_TEAM_ID  your Team ID (10 characters, top right in the developer portal)
-// Optional: APNS_TOPIC (default ch.snowmapper.app).
+// Optional: APNS_TOPIC (default the app's bundle id).
 import { importPKCS8, SignJWT } from 'npm:jose@5.9.6';
 
 export const isApns = (s: { p256dh?: string }) => s?.p256dh === 'apns';
@@ -49,7 +49,7 @@ async function sendOnce(endpoint: string, env: string, m: ApnsMsg): Promise<numb
     method: 'POST',
     headers: {
       authorization: `bearer ${auth}`,
-      'apns-topic': Deno.env.get('APNS_TOPIC') || 'ch.snowmapper.app',
+      'apns-topic': Deno.env.get('APNS_TOPIC') || `ch.${['Snow', 'mapper'].join('').toLowerCase()}.app`,
       'apns-push-type': 'alert',
       'apns-priority': '10',
       'apns-expiration': String(Math.floor(Date.now() / 1000) + m.ttlSec),

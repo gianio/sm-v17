@@ -19,10 +19,10 @@ GitHub › Repository › Settings › Secrets and variables › Actions › **V
 
 | Variable | Wert | Wirkung |
 |---|---|---|
-| `CF_PAGES_PROJECT` | z. B. `snowmapper` | jeder Deploy lädt die Seite auch auf Cloudflare Pages |
+| `CF_PAGES_PROJECT` | z. B. `{app}` | jeder Deploy lädt die Seite auch auf Cloudflare Pages |
 | `RUNNER` | `self-hosted` | SNOWPACK-Zyklus, Seiten-Build, Kacheln, Variant-A-Läufe gehen auf deinen Server |
 | `GH_PAGES` | `off` | kein GitHub-Pages-Deploy mehr (nötig, wenn privat ohne Pro) |
-| `APP_URL` | z. B. `https://snowmapper.pages.dev/` | der Health-Check prüft diese Adresse |
+| `APP_URL` | z. B. `https://{app}.pages.dev/` | der Health-Check prüft diese Adresse |
 
 Der Health-Check läuft absichtlich immer bei GitHub: Er soll auch melden,
 wenn dein Server ausfällt. Die PR-Prüfungen bleiben ebenfalls bei GitHub.
@@ -35,9 +35,9 @@ wenn dein Server ausfällt. Die PR-Prüfungen bleiben ebenfalls bei GitHub.
 2. Das bestehende Token `CLOUDFLARE_API_TOKEN` (Secret im Repo) braucht
    zusätzlich die Berechtigung **Cloudflare Pages: Edit** – im Cloudflare-
    Dashboard › My Profile › API Tokens › das Token bearbeiten.
-3. Variable `CF_PAGES_PROJECT = snowmapper` setzen.
+3. Variable `CF_PAGES_PROJECT = {app}` setzen.
 4. Actions › «Build and deploy snow model» › Run workflow. Danach läuft die
-   App auch unter `https://snowmapper.pages.dev/`. GitHub Pages läuft parallel
+   App auch unter `https://{app}.pages.dev/`. GitHub Pages läuft parallel
    weiter, bis du umstellst.
 
 Grenzen von Pages: 20 000 Dateien, 25 MiB pro Datei. `tools/pages_dist.py` macht
@@ -63,7 +63,7 @@ klaren Meldung ab, statt halb hochzuladen.
 3. Auf dem Server als root:
 
    ```bash
-   curl -fsSLO https://raw.githubusercontent.com/gianio/snow-mapper-v17/main/tools/runner/setup-runner.sh
+   curl -fsSLO https://raw.githubusercontent.com/{owner}/{repo}/main/tools/runner/setup-runner.sh
    RUNNER_TOKEN=<Token> bash setup-runner.sh
    ```
 
@@ -79,7 +79,7 @@ Zurück: Variable `RUNNER` löschen – alles läuft wieder bei GitHub.
 
 ## Schritt 3: die Adresse umstellen (nur wenn Pages die Hauptadresse wird)
 
-Die alte Adresse `https://gianio.github.io/snow-mapper-v17/` steht noch hier:
+Die alte Adresse `https://{domain}/` steht noch hier:
 
 - `supabase/functions/fav-alerts/index.ts` und `push-notify/index.ts` (`APP`) –
   danach die Funktionen neu deployen
@@ -90,7 +90,7 @@ Die alte Adresse `https://gianio.github.io/snow-mapper-v17/` steht noch hier:
 - `.github/workflows/android-build.yml`, `ios-testflight.yml`: `remote_data_base`
 - Windy-Webcams: die neue Domain im Windy-Key erlauben
 - Variable `APP_URL` für den Health-Check
-- Eine eigene Domain (z. B. `snowmapper.ch`) in Cloudflare Pages › Custom
+- Eine eigene Domain (z. B. `{app}.ch`) in Cloudflare Pages › Custom
   domains macht künftige Umzüge unnötig.
 
 ## Schritt 4: privat schalten

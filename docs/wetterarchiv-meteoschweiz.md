@@ -75,7 +75,7 @@ alles bei Open-Meteo.
 Die R2-Secrets der Kacheln reichen schon: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`
 und `R2_SECRET_ACCESS_KEY`. Das Archiv liegt dann im Kachel-Bucket unter
 `wx-archive/`. Für einen eigenen Bucket legst du ihn in Cloudflare an
-(z. B. `snowmapper-archive`) und setzt die Repo-Variable
+(z. B. `{app}-archive`) und setzt die Repo-Variable
 `R2_ARCHIVE_BUCKET`. Ohne Secrets läuft das Archiv nur im Actions-Cache. Der
 Cache hält nur rund 45 Tage und verfällt, wenn eine Woche lang kein Lauf kommt.
 

@@ -91,7 +91,7 @@ jobs:
       - name: Assert engine.js is bundled into both targets
         working-directory: ios-native
         run: |
-          refs=$(grep -c 'engine.js' Snowmapper.xcodeproj/project.pbxproj || true)
+          refs=$(grep -c 'engine.js' SnowApp.xcodeproj/project.pbxproj || true)
           echo "engine.js references in project.pbxproj: $refs"
           if [ "$refs" -lt 2 ]; then
             echo "::error::engine.js is not bundled (expected references for both \
@@ -114,8 +114,8 @@ jobs:
           fi
           echo "Testing on: $DEVICE"
           xcodebuild test \
-            -project ios-native/Snowmapper.xcodeproj \
-            -scheme Snowmapper \
+            -project ios-native/SnowApp.xcodeproj \
+            -scheme SnowApp \
             -destination "platform=iOS Simulator,name=$DEVICE" \
             CODE_SIGNING_ALLOWED=NO \
             | xcbeautify --renderer github-actions

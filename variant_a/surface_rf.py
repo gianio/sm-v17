@@ -1,6 +1,6 @@
 """Oberflächenklasse mit Wahrscheinlichkeiten: Random-Forest-Korrektur (reines Python).
 
-Trainiert in gianio/snow-research-2 (hindcast/surface_rf_train.py) auf 3713 SLF-Beobachterprofilen
+Trainiert in einem eigenen Repository (hindcast/surface_rf_train.py) auf 3713 SLF-Beobachterprofilen
 der Winter 2022/23-2025/26, gerechnet mit genau dieser Kette (SNOWPACK auf virtuellen Hängen,
 classify.assess_ski_quality) und dem Antrieb dieser App (ILWR aus Bewölkung k=0.8 mit Gelände-
 Gegenstrahlung, Niederschlag x1.2). Jeder Winter einmal als Test: App-Label 47 % / balanciert 0.31,

@@ -1,4 +1,4 @@
-// Snowmapper — account deletion (App Store Guideline 5.1.1(v))
+// account deletion (App Store Guideline 5.1.1(v))
 //
 // WHY THIS EXISTS
 // The client can delete a user's CONTENT (it owns those rows under RLS), but it

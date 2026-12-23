@@ -1,4 +1,4 @@
-# Snowmapper iOS — roadmap
+# {App} iOS — roadmap
 
 `README.md` in this folder is the **how** (commands, signing, App Store steps).
 This file is the **what and when**: what is already done, what can be run today,
@@ -30,7 +30,7 @@ All of this is in the repo and runs on Linux/CI today.
 | Item | Where |
 |---|---|
 | Capacitor 6 config, plugins, npm scripts | `capacitor.config.ts`, `package.json` |
-| App identity = **Snowmapper** / `ch.snowmapper.app` | `capacitor.config.ts`, `ios-config/Info.plist.additions.xml` |
+| App identity = **{App}** / `ch.{app}.app` | `capacitor.config.ts`, `ios-config/Info.plist.additions.xml` |
 | Web assets built from the same Python pipeline as the website | `scripts/build-web.mjs` |
 | Icon + splash generated from the **real brand artwork** | `scripts/make-resources.py` → `resources/` |
 | Info.plist purpose strings + privacy manifest applied automatically | `scripts/apply-ios-config.py` |
@@ -53,7 +53,7 @@ first launch works with no signal at all):
 
 ```bash
 cd apple-app
-SNOW_REMOTE_DATA_BASE=https://gianio.github.io/snow-mapper-v17 npm run build:web
+SNOW_REMOTE_DATA_BASE=https://{domain} npm run build:web
 ```
 
 Unset, `build:web` warns and the app ships bundled-only — fine for a smoke
@@ -93,7 +93,7 @@ personal accounts need before production. Start that clock early.
 This is the only hard gate: generating the native project, signing, uploading.
 
 1. **Apple Developer Program** — 99 $/yr, and an App Store Connect app record
-   with bundle ID `ch.snowmapper.app`.
+   with bundle ID `ch.{app}.app`.
 2. **Generate + build**: either locally (`npm run ios`, see README) or run
    `.github/workflows/ios-testflight.yml` with `upload: false` — that proves the
    whole chain on a hosted Mac with **no secrets required**.
@@ -157,7 +157,7 @@ two languages, with the iOS half requiring a Mac.
 
 ## Database — unchanged, with three iOS-specific notes
 
-Supabase stays exactly as it is (project `Snowmapper v17`, eu-central-1). The
+Supabase stays exactly as it is (project `{App} v17`, eu-central-1). The
 iOS app talks to the same API. No second backend, no local DB, no data move.
 
 1. **RLS becomes the only security boundary.** The anon key now ships inside an
@@ -198,14 +198,14 @@ cheapest and most blocking come first.
 |---|---|---|---|
 | 1 | **Run `ios-testflight.yml` with `upload: false`** | Needs a click in the Actions tab | Nothing — free, no account, no secrets. Proves the whole chain on a hosted Mac. **Do this first.** |
 | 2 | **Deploy the delete-account function**: `supabase functions deploy delete-account` | Needs your Supabase login/CLI | App Store release (Guideline 5.1.1(v)) |
-| 3 | **Confirm the bundle ID** — `ch.snowmapper.app`, or tell me otherwise | Must be a domain you control | Everything downstream; changing it later means a new App Store record |
+| 3 | **Confirm the bundle ID** — `ch.{app}.app`, or tell me otherwise | Must be a domain you control | Everything downstream; changing it later means a new App Store record |
 | 4 | **Apple Developer Program**, 99 $/yr | Card + identity verification, 24–48 h | TestFlight and everything after |
 | 5 | **App Store Connect app record** with that bundle ID | Needs the enrolled account | Upload |
 | 6 | **Signing assets** → four repo secrets: `APPLE_CERTIFICATE_P12`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_PROVISIONING_PROFILE`, `APPSTORE_API_KEY_JSON` | Generated in your Apple account; must never be in the repo | `upload: true` |
 | 7 | **Host a Privacy Policy + Support URL** | Your legal text, your domain | App Store review |
 | 8 | **App Privacy labels** in App Store Connect (mirror `ios-config/PrivacyInfo.xcprivacy`) | Only the account holder can | App Store review |
 | 9 | **A demo account** for App Review to log in with | Your call what data it shows | App Store review |
-| 10 | **Set `SNOW_REMOTE_DATA_BASE`** to the real data origin (default assumes `https://gianio.github.io/snow-mapper-v17`) | Depends on where you host data | Fresh forecasts in the shipped app |
+| 10 | **Set `SNOW_REMOTE_DATA_BASE`** to the real data origin (default assumes `https://{domain}`) | Depends on where you host data | Fresh forecasts in the shipped app |
 | 11 | **MapKit vs Mapbox** decision | Cost/dependency call | Phase 3 native map |
 | 12 | *(optional)* Run `supabase/migrations/20260902000000_messaging.sql` | Your database | Unhides the messaging screen |
 

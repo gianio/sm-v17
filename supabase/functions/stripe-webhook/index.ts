@@ -1,4 +1,4 @@
-// Snowmapper — Stripe webhook: a payment unlocks Pro, a cancelled
+// Stripe webhook: a payment unlocks Pro, a cancelled
 // subscription locks it again (entitlements table, service role).
 //
 // Events (Stripe Dashboard › Developers › Webhooks › endpoint

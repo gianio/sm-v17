@@ -17,7 +17,7 @@
  *                    launch, falling back to the copy bundled here when offline.
  *                    MUST be set for a release build, or the app ships with the
  *                    forecast frozen at build time (see README "Data delivery").
- *                    e.g. https://gianio.github.io/snow-mapper-v17
+ *                    e.g. https://example.ch
  */
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';

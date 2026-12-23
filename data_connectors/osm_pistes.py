@@ -137,7 +137,7 @@ def fetch(cache_path: Optional[Path] = None, timeout: float = 300.0) -> Optional
     for url in OVERPASS:
         try:
             r = requests.post(url, data={"data": QUERY}, timeout=timeout,
-                              headers={"User-Agent": "Snowmapper piste layer (weekly)"})
+                              headers={"User-Agent": "ski map piste layer (weekly)"})
             r.raise_for_status()
             data = pack(r.json())
             if not data["p"] and not data["l"]:

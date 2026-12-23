@@ -26,6 +26,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import identity  # noqa: E402
 
 MAX_FILES, MAX_BYTES = 20_000, 25 * 1024 * 1024
 
@@ -39,7 +40,7 @@ HEADERS = """/data/snowdata-*
   Cache-Control: public, max-age=600
 """
 NOT_FOUND = ('<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"/>'
-             '<meta name="viewport" content="width=device-width, initial-scale=1"/><title>Snowmapper</title></head>'
+             '<meta name="viewport" content="width=device-width, initial-scale=1"/><title>' + identity.NAME + '</title></head>'
              '<body style="font-family:system-ui,sans-serif;text-align:center;padding:20vh 20px">'
              '<h1>Seite nicht gefunden</h1><p><a href="/">Zur Schneekarte</a></p></body></html>')
 

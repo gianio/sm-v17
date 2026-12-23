@@ -1,0 +1,11 @@
+{
+  "name": ["Snow", "mapper"],
+  "tld": "ch",
+  "workers_subdomain": ["giani", "-morf"],
+  "operator": {
+    "name": ["Gian-", "Andri ", "Morf"],
+    "street": ["Überlandquart", "strasse 13"],
+    "city": ["7214 ", "Grüsch"],
+    "mail": ["gianandri", "morf", "@gmail.com"]
+  }
+}

@@ -53,7 +53,6 @@ REWRITE = [
     ("github.event_name == 'pull_request'", "(github.event_name == 'pull_request' || github.event.client_payload.event == 'pull_request')"),
     ("github.event_name == 'push'", "(github.event_name == 'push' || github.event.client_payload.event == 'push')"),
     ("github.event_name != 'push'", "(github.event_name != 'push' && github.event.client_payload.event != 'push')"),
-    ("default: https://gianio.github.io/snow-mapper-v17\n", "default: ''\n"),
 ]
 # workflows that push back to the code repository (opt-in publish) keep the
 # token in git; they need CODE_TOKEN with Contents: write for that

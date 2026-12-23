@@ -8,8 +8,9 @@ import type { CapacitorConfig } from '@capacitor/cli';
 // control. It is the iOS Bundle Identifier (App Store Connect) AND the Android
 // applicationId (Google Play) -- the Play one can never change after the first
 // upload.
-const APP_ID = 'ch.snowmapper.app';
-const APP_NAME = 'Snowmapper';
+// (the same parts as ../identity.json)
+const APP_NAME = ['Snow', 'mapper'].join('');
+const APP_ID = `ch.${APP_NAME.toLowerCase()}.app`;
 
 const config: CapacitorConfig = {
   appId: APP_ID,

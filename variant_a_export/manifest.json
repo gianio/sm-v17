@@ -960,7 +960,7 @@
     "run_success": 0.9998
   },
   "tiles": {
-    "base": "https://snowmapper-tiles.giani-morf.workers.dev",
+    "base": "https://__appname__-tiles.__CFSUB__.workers.dev",
     "run": "demo-37061757056",
     "views": [
       "density",

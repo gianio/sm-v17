@@ -87,7 +87,7 @@ def build_engine_js(app_js: str) -> str:
         raise RuntimeError("engine.js: expected functions missing from the model "
                            "block: %s" % ", ".join(missing))
     return (
-        "// Snowmapper scoring engine — GENERATED from the app script, do not edit.\n"
+        "// Scoring engine — GENERATED from the app script, do not edit.\n"
         "// Loads in node, in a worker, and in JavaScriptCore (no DOM, no Leaflet).\n"
         "// Feed it reports with setReports(), then score a point with progCell().\n"
         "(function(root,factory){\n"

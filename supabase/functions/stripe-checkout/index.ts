@@ -1,4 +1,4 @@
-// Snowmapper — Stripe Checkout for Pro (web only; the iOS app uses Apple's
+// Stripe Checkout for Pro (web only; the iOS app uses Apple's
 // in-app purchase, see docs/paywall.md)
 //
 // POST { product: 'season' | 'month' } with the user's own JWT
@@ -7,7 +7,7 @@
 // (stripe-webhook) knows whom to unlock -- never from the request body.
 //
 // SECRETS (supabase secrets set …): STRIPE_SECRET_KEY, STRIPE_PRICE_SEASON,
-// STRIPE_PRICE_MONTH, APP_URL (optional, default the GitHub Pages URL).
+// STRIPE_PRICE_MONTH, APP_URL (the public address of the app).
 // DEPLOY: supabase functions deploy stripe-checkout
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
     season: Deno.env.get('STRIPE_PRICE_SEASON'),
     month: Deno.env.get('STRIPE_PRICE_MONTH'),
   };
-  const app = Deno.env.get('APP_URL') ?? 'https://gianio.github.io/snow-mapper-v17/';
+  const app = Deno.env.get('APP_URL') ?? '';
   const url = Deno.env.get('SUPABASE_URL'), service = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!key || !url || !service) return json({ error: 'stripe not configured' }, 503);
 

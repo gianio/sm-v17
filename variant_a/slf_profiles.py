@@ -581,7 +581,7 @@ def fetch_profiles(start: datetime, end: datetime, cache_dir: Path | None = None
     """Parsed profiles observed between start and end (UTC, naive)."""
     import requests
     sess = requests.Session()
-    sess.headers["User-Agent"] = "snowmapper-validation (model check; few requests per day)"
+    sess.headers["User-Agent"] = "snow-model-validation (model check; few requests per day)"
     days = max(1, (end.date() - start.date()).days + 1)
     meta = fetch_meta(end, days, sess)
     items = []
