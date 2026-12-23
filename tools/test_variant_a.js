@@ -92,6 +92,7 @@ const fn = new Function(...Object.keys(sandbox),
   grab('vaProfileAt') + '\n' + grab('vaProfileHTML') + '\n'
   + grab('vaDataNote') + '\n' + grab('vaNoteHTML') + '\n'
   + grabConst('VA_GRAIN_ICON') + '\n' + grabConst('VA_GRAIN_DE') + '\n' + grab('vaGrainIcon') + '\n'
+  + grabConst('VP_COL') + '\n' + grab('vpCol') + '\n'
   + grabConst('VA_MIX') + '\n' + grab('vaMixHTML') + '\n'
   + grab('vaProfIndex') + '\n' + grab('vaWpNearest') + '\n'
   + grab('vaWpLoad') + '\n' + grab('vaMatrixAt') + '\n'
@@ -242,8 +243,8 @@ check('draws a density path', html.includes('<path d="M'));
 const nRect = (html.match(/<rect /g)||[]).length;
 check('draws grain layers', nRect >= 2 && nRect <= NB + 1, String(nRect));
 check('grain legend uses the payload labels', html.includes('RG'));
-check('both axes are labelled', html.includes('Dichte [kg/m³]') && html.includes('Tiefe unter Oberfläche [cm]'));
-check('density ticks are numbered', />100</.test(html) && />400</.test(html));
+check('axes: density and depth are labelled, surface on top', html.includes('Dichte kg/m³') && html.includes('>cm<') && html.includes('Oberfläche'));
+check('density ticks are numbered', />200</.test(html) && />400</.test(html));
 check('null profile renders nothing', vaProfileHTML(null) === '');
 
 console.log('\nmatrix mode (weather point x virtual slopes)');
@@ -298,9 +299,9 @@ console.log('\nmatrix mode (weather point x virtual slopes)');
   const html = vaProfileHTML(n38);
   check('the profile names the model slope it came from', /Modellhang/.test(html) && /2400 m/.test(html));
   check('...and the depth it covers', /oberste \d+ cm/.test(html), (html.match(/oberste \d+ cm/)||[''])[0]);
-  const shown = html.replace(/title="[^"]*"/g, '').replace(/<[^>]+>/g, ' ');
-  check('...in the heading tooltip only: no text block above the profile',
-        !/Modellhang|oberste|Zustand:/.test(shown) && /Modell · HS \d+ cm/.test(shown), shown.slice(0, 120));
+  const shown = html.replace(/<details[\s\S]*?<\/details>/g, '').replace(/title="[^"]*"/g, '').replace(/<[^>]+>/g, ' ');
+  check('...folded away or in the tooltip: no text block above the profile',
+        !/Modellhang|Zustand:/.test(shown) && /Modell · HS \d+ cm/.test(shown), shown.slice(0, 120));
   sandbox.vaWp.w002 = 'missing';
   check('a missing weather-point file yields no profile', vaProfileAt(47.30, 7.60, 1200, 0, 30) === null);
   const saveHs = sandbox.vaWp.w001.hs;

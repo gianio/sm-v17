@@ -61,14 +61,12 @@ THIN_DOT = (72, 80, 96, 210)
 
 
 def _thin_hatch(rgba, lab, thin_cm):
-    """Thin cover (ski6 class 10) in the powder colour of its depth with a
-    sparse dot grid; crust (2) with fine diagonals in a darker crust tone."""
+    """Thin cover (ski6 class 10) in its own sand tone with a sparse dot grid
+    (in the powder colour of its depth it read as powder); crust (2) with fine
+    diagonals in a darker crust tone."""
     r, c = np.indices(lab.shape)
     t = lab == 10
-    if thin_cm is not None and t.any():
-        band = np.clip(np.searchsorted(classify.POWDER_BOUNDS, thin_cm, side="right"), 1, 6)
-        for k in range(1, 7):
-            rgba[t & (band == k)] = classify.POWDER_RGBA[k]
+    rgba[t] = classify.SKI6_RGBA[10]
     rgba[t & (r % 3 == 1) & (c % 3 == 1)] = THIN_DOT
     k = lab == 2
     if k.any():
