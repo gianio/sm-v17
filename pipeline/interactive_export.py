@@ -4010,13 +4010,13 @@ try{if(window.visualViewport)visualViewport.addEventListener('resize',fit);}catc
 .sd2-s>small{font:600 11.5px var(--font-d,inherit);color:#64748B}
 .sd2-t{display:flex;flex-direction:column;align-items:center;line-height:1.15}.sd2-t b{font:800 16px var(--font-d,inherit)}.sd2-t small{font:650 13px var(--font-d,inherit);color:#64748B}
 .sd2-w{display:flex;flex-direction:column;align-items:center;color:var(--wc);line-height:1.1}.sd2-w svg{width:18px;height:18px}.sd2-w b{font:800 14px var(--font-d,inherit)}.sd2-w small{font:600 10.5px var(--font-d,inherit);color:#94A3B8;white-space:nowrap}
-html.dark .sd2-d b,html.dark .sd2-r{color:#E5E7EB}html.dark .sd2-r{border-top-color:#243041}
+html[data-theme="dark"] .sd2-d b,html[data-theme="dark"] .sd2-r{color:#E5E7EB}html[data-theme="dark"] .sd2-r{border-top-color:#243041}
 .fl-u .fl-av{flex:none;align-self:center;width:24px;height:24px;border-radius:50%;margin-right:-1px;display:inline-grid;place-items:center;background:#CBD5E1 center/cover;color:#fff;font:800 11px/1 var(--font-d,inherit);font-style:normal;box-shadow:0 0 0 1.5px #fff,0 1px 3px rgba(15,23,42,.2);vertical-align:-6px}
 .fl-u{display:flex;align-items:center}
 .sh-testrow{display:flex;gap:8px;align-items:stretch;margin:-6px 0 14px}.sh-testrow .sh-test{flex:1;margin:0!important;min-width:0}
 .sh-tour{flex:none;width:74px;border:1px solid #EEF1F4;border-radius:16px;background:#F8FAFC;color:#1F2937;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:750 11.5px/1.1 var(--font-d,inherit);cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.08)}
 .sh-tour svg{width:24px;height:24px;color:#1259B8}
-html.dark .sh-tour{background:#18202B;color:#E5E7EB}
+html[data-theme="dark"] .sh-tour{background:#18202B;color:#E5E7EB}
 #coach{z-index:9900!important}
 .pav-ask{position:fixed;inset:0;z-index:30000;background:rgba(15,23,42,.35);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .16s}
 .pav-ask.on{opacity:1}
@@ -5800,7 +5800,7 @@ body.desk #tsRadBar{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
  .simx-r[aria-checked=true] i{background:#DCE7F5;color:#1259B8}
  #simArea{position:fixed;z-index:5250;left:0;right:0;top:0;bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#F3F5F8;color:#15202E;
    padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(var(--nav-h) + 28px);box-sizing:border-box;font-family:var(--font-d)}
- html.dark #simArea{background:var(--bg);color:var(--fg)}
+ html[data-theme="dark"] #simArea{background:var(--bg);color:var(--fg)}
  #simArea[hidden]{display:none}
  .sa-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
  .sa-top h1{margin:0;font-size:24px;font-weight:800}.sa-top small{font-size:13px;color:var(--fg2)}
@@ -5868,7 +5868,7 @@ body.desk #tsRadBar{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
  #simChips button[aria-selected=true]{background:#15202E;color:#fff}
  #simHome{position:fixed;z-index:5200;left:0;right:0;top:0;bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#F3F5F8;color:#15202E;
    padding:calc(env(safe-area-inset-top,0px) + 18px) 16px calc(var(--nav-h) + 28px);box-sizing:border-box;font-family:var(--font-d)}
- html.dark #simHome{background:var(--bg);color:var(--fg)}
+ html[data-theme="dark"] #simHome{background:var(--bg);color:var(--fg)}
  #simHome[hidden]{display:none}
  .sh-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:16px}
  .sh-top h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.01em}
@@ -6008,7 +6008,7 @@ body.desk #tsRadBar{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
  .sh-si{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(150deg,#2D5F9E,#10223D);box-shadow:0 3px 8px rgba(16,34,61,.2);
    background-image:var(--topo-d),linear-gradient(150deg,#2D5F9E,#10223D);background-size:120px 87px,auto}
  .sh-si svg{width:16px;height:16px}
- html.dark .sh-logo{box-shadow:0 0 0 2px #1d2733}
+ html[data-theme="dark"] .sh-logo{box-shadow:0 0 0 2px #1d2733}
 
  .sh-pic.qr .sh-qs{left:50%;top:40%;transform:translate(-50%,-50%) scale(1.6)}
  /* ── feed, new look (simple view): time segments, view switch, list ── */
@@ -9086,12 +9086,12 @@ body.desk .fc-wrap:has(.fc-nav) .fc-nav{display:flex}
 #simHome>*{position:relative;z-index:1}
 #simHome>.sh-hero2{display:none!important}
 #simHome .sh-top{padding-top:4px}
-#simHome .sh-top h1{color:#111827!important;font-size:clamp(27px,8vw,32px)!important;font-weight:800!important;letter-spacing:-.02em!important;text-shadow:none}
-#simHome .sh-top small{color:#6B7280!important;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11.5px}
+#simHome .sh-top h1{color:var(--sm-ink)!important;font-size:clamp(27px,8vw,32px)!important;font-weight:800!important;letter-spacing:-.02em!important;text-shadow:none}
+#simHome .sh-top small{color:var(--sm-sub)!important;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11.5px}
 #simHome .sh-logo{box-shadow:0 1px 6px rgba(15,23,42,.12),0 0 0 1px #E5E7EB!important;border-radius:14px!important}
-#simHome .sh-fb{width:44px;height:44px;padding:0!important;justify-content:center;border-radius:50%!important;background:#F3F4F6!important;color:#111827!important;border:0!important;box-shadow:none!important}
-#simHome .sh-fb span{display:none}#simHome .sh-fb svg{width:21px;height:21px;color:#111827!important}
-#simHome .sh-test{background:#F8FAFC!important;color:#374151!important;border:1px solid #EEF1F4;border-radius:16px!important;box-shadow:none}
+#simHome .sh-fb{width:44px;height:44px;padding:0!important;justify-content:center;border-radius:50%!important;background:var(--sm-chip)!important;color:var(--sm-ink)!important;border:0!important;box-shadow:none!important}
+#simHome .sh-fb span{display:none}#simHome .sh-fb svg{width:21px;height:21px;color:var(--sm-ink)!important}
+#simHome .sh-test{background:var(--sm-soft)!important;color:var(--sm-ink)!important;border:1px solid var(--sm-line);border-radius:16px!important;box-shadow:none}
 #simHome .sh-test b{background:#FCD34D!important;color:#422006!important}
 /* white cards, soft corners, quiet shadow */
 #simHome .sh-card,#simHome .lg-card,#simHome .sh-tile{background:#fff!important;border:1px solid #EEF1F4;border-radius:22px!important;box-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.05)!important}
@@ -9110,11 +9110,77 @@ body.desk .fc-wrap:has(.fc-nav) .fc-nav{display:flex}
   @media (prefers-reduced-motion:no-preference){
     #simHome .sh-card,#simHome .sh-tiles{animation:shRise linear both;animation-timeline:view();animation-range:entry 0% entry 22%}
     @keyframes shRise{from{opacity:.001;transform:translateY(14px)}to{opacity:1;transform:none}}}}
-html.dark #simHome{--h-ink:#E5E7EB;--h-sub:#9CA3AF;background:#0F141B var(--topo-d) 0 0/360px 260px repeat!important}
-html.dark #simHome>.sh-hero2{background:linear-gradient(180deg,#1F2937,#334155)}
-html.dark #simHome>.sh-hero2::after{background:linear-gradient(180deg,rgba(15,20,27,0),#0F141B)}
-html.dark #simHome .sh-card,html.dark #simHome .lg-card,html.dark #simHome .sh-tile{background:#18202B!important}
-html.dark #simHome .sh-si{background:#263241!important;color:#E5E7EB!important}
+html[data-theme="dark"] #simHome{--h-ink:#E5E7EB;--h-sub:#9CA3AF;background:#0F141B var(--topo-d) 0 0/360px 260px repeat!important}
+html[data-theme="dark"] #simHome>.sh-hero2{background:linear-gradient(180deg,#1F2937,#334155)}
+html[data-theme="dark"] #simHome>.sh-hero2::after{background:linear-gradient(180deg,rgba(15,20,27,0),#0F141B)}
+html[data-theme="dark"] #simHome .sh-card,html[data-theme="dark"] #simHome .lg-card,html[data-theme="dark"] #simHome .sh-tile{background:#18202B!important}
+html[data-theme="dark"] #simHome .sh-si{background:#263241!important;color:#E5E7EB!important}
+/* ═══ One look for every screen ═══════════════════════════════════════════
+   Page: white with very faint grey contour lines. Cards: white, hairline
+   border, soft shadow. Buttons in heads: round, light grey. Choices: grey
+   track, the chosen one dark. One blue (--sm-blue). Dark mode switches the
+   variables only. */
+:root{--sm-bg:#FFFFFF;--sm-card:#FFFFFF;--sm-soft:#F8FAFC;--sm-chip:#F3F4F6;--sm-line:#EEF1F4;--sm-ink:#111827;--sm-sub:#6B7280;
+  --sm-sel:#111827;--sm-selink:#FFFFFF;--sm-blue:#1259B8;--sm-r:20px;--sm-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.05);--sm-topo:var(--topo-g)}
+html[data-theme="dark"]:root{--sm-bg:#0F141B;--sm-card:#18202B;--sm-soft:#151C26;--sm-chip:#222C3A;--sm-line:#243041;--sm-ink:#E5E7EB;--sm-sub:#9CA3AF;
+  --sm-sel:#E5E7EB;--sm-selink:#111827;--sm-shadow:none;--sm-topo:var(--topo-d)}
+/* pages */
+html body #inspPanel#inspPanel,html body #inspPanel#inspPanel .insp-body{background-color:var(--sm-bg)!important;background-image:var(--sm-topo)!important;background-size:360px 260px!important}
+html body #inspPanel .insp-head,html body #inspPanel .ip-hero{background:transparent!important}
+html body #inspPanel .insp-fav{background:var(--sm-chip)!important;border:0!important;color:var(--sm-ink)!important}
+#simHome,#simArea,#feedPage .feed-scroll,#profModal .prof-sheet,#inspPanel,#wcv,.np{
+  background-color:var(--sm-bg)!important;background-image:var(--sm-topo)!important;background-size:360px 260px!important;background-repeat:repeat!important;color:var(--sm-ink)!important}
+#profModal.prof-modal{background:var(--sm-bg)!important}
+#profModal .prof-head,#feedTop.feed-top,.np .np-hd,#inspPanel .ip-hero,#inspPanel .insp-head{background:transparent!important;border-color:var(--sm-line)!important;box-shadow:none!important}
+#feedTop.feed-top{background:var(--sm-bg)!important;border-bottom:1px solid var(--sm-line)!important}
+/* titles */
+#profModal .prof-head>span:first-child,#inspPanel .insp-t b,#simArea h1,.wcv-top b,.np-hd b,.tn-hd2 h2,.tn-hd2 b{color:var(--sm-ink)!important;font-weight:800!important;letter-spacing:-.02em!important}
+/* cards */
+#simArea .sh-card,#simHome .sh-card,#simHome .lg-card,#simHome .sh-tile,#profModal .prof-feedback,#profModal .prof-item,#profModal .pv-stats,#profModal .pv-trust,#profModal .pv-week,#profModal .prof-item.nav,
+#inspPanel .insp-sec,.np .np-snow,.np .np-cap textarea,#feedPage .feed-card,#feedPage .fl-r,#tourSearch .tn-row,#tourSearch .ts-filters,.tn-row{
+  background:var(--sm-card)!important;border:1px solid var(--sm-line)!important;border-radius:var(--sm-r)!important;box-shadow:var(--sm-shadow)!important;color:var(--sm-ink)}
+#inspPanel .insp-sec{margin:0 12px 12px!important;padding:16px!important}
+#inspPanel .ip-hero{margin-bottom:4px}
+/* round head buttons: close, back, settings, search, locate */
+#simArea .sa-back,.tn-x,#tourSearch .ts-x,#tourSearch .ts-star,#wcv .wcv-x,.np .np-x,#inspPanel .insp-head>button,#inspPanel .insp-x,
+#profModal .prof-head-b button,#feedPage .ft-ic,#simHome .sh-fb,.trs-x{
+  background:var(--sm-chip)!important;color:var(--sm-ink)!important;border:0!important;box-shadow:none!important;border-radius:50%!important}
+#wcv .wcv-x svg,#simArea .sa-back svg{color:var(--sm-ink)}
+/* choices: grey track, the chosen one dark */
+#wcv .wcv-seg,#wcv .wcv-kind,#feedPage .ft-seg,#feedPage .ft-view{background:var(--sm-chip)!important}
+#wcv .wcv-seg button,#wcv .wcv-kind button{color:var(--sm-sub)!important;background:transparent!important}
+#wcv .wcv-seg button.on,#wcv .wcv-kind button.on,#feedPage .ft-seg button.on,#feedPage .ft-seg button.active,#feedPage .ft-view button.on,#feedPage .ft-view button.active{
+  background:var(--sm-sel)!important;color:var(--sm-selink)!important}
+#feedPage .ft-cat{background:var(--sm-card)!important;border:1px solid var(--sm-line)!important;box-shadow:none!important}
+#feedPage .ft-cat.on,#feedPage .ft-cat.active,#feedPage .ft-cat[aria-pressed=true]{background:var(--sm-sel)!important;color:var(--sm-selink)!important}
+#tsStar.ts-star,.ts-me2{background:var(--sm-chip)!important}
+/* webcams: light like the rest (the pictures stay dark-framed) */
+#wcv .wcv-bar,#wcv .wcv-empty{color:var(--sm-sub)!important}
+#wcv .wcv-bar button:not(.on),#wcv .wcv-btn{background:var(--sm-chip)!important;color:var(--sm-ink)!important}
+#wcv .wcv-bar button.on{background:var(--sm-sel)!important;color:var(--sm-selink)!important}
+#wcv .wcv-bar input[type=range]{accent-color:var(--sm-blue)}
+#wcv .wcv-tile,#wcv .wcv-tv{box-shadow:var(--sm-shadow)}
+/* text that carried a fixed dark colour follows the theme */
+#simHome .lg-h,#simHome .lg-card .lg-h{color:var(--sm-ink)!important}
+html[data-theme="dark"] .sd2-b em,html[data-theme="dark"] .sd2-w,html[data-theme="dark"] .np-sn,html[data-theme="dark"] .np-sn em{color:var(--sm-ink)!important}
+html[data-theme="dark"] #inspPanel .insp-head button,html[data-theme="dark"] .np .np-x{color:var(--sm-ink)!important}
+html[data-theme="dark"] #inspPanel#inspPanel .insp-head button{background:var(--sm-chip)!important;color:var(--sm-ink)!important}
+html[data-theme="dark"] body #tabBar button[aria-current=page]{background:rgba(255,255,255,.14)!important;color:#fff!important}
+/* the welcome flow and the lock screen: white like the loading screen */
+#onb .onb-bg,#appLock .onb-bg{background:var(--sm-bg) var(--sm-topo) 0 0/360px 260px repeat!important}
+#onb .onb-bg i,#appLock .onb-bg i{display:none!important}
+#onb .onb-card{background:var(--sm-card)!important;border:1px solid var(--sm-line)!important;box-shadow:var(--sm-shadow)!important;color:var(--sm-ink)!important}
+/* headers with contour lines: the same faint grey everywhere */
+.tn-hd2::before{background-image:var(--sm-topo)!important;background-size:360px 260px!important}
+/* one blue */
+#simArea .sd2-sum b,#simArea .sd2-r.now .sd2-d b,#simArea .sd2-s b,#simArea .sd2-b.now small{color:var(--sm-blue)!important}
+#simArea .sd2-s.nil b{color:#CBD5E1!important}
+#simArea .sa-map,.np .np-go,.qd-cf-ok,.pav-in button.pri,#profModal .prof-avbar button.pri{background:var(--sm-blue)!important;color:#fff!important;border:0!important;border-radius:16px!important}
+#simArea .av-chip,#inspPanel .av-chip,#inspPanel .insp-fav{background:var(--sm-soft)!important;border:1px solid var(--sm-line)!important}
+#simHome .sh-test{background:var(--sm-soft)!important;border-color:var(--sm-line)!important}
+.sh-tour{background:var(--sm-soft)!important;border-color:var(--sm-line)!important}
+.qd-bg{background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 33%,rgba(255,255,255,.8) 44%,rgba(255,255,255,.97) 56%)!important}
+html[data-theme="dark"] .qd-bg{background:linear-gradient(180deg,rgba(15,20,27,0) 0%,rgba(15,20,27,0) 33%,rgba(15,20,27,.8) 44%,rgba(15,20,27,.97) 56%)!important}
 </style>
 <script>
 /* Theme, before anything is painted: a flash of the wrong palette is worse
