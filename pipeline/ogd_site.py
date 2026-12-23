@@ -56,9 +56,18 @@ def _load_points(site_dir: Optional[Path]) -> Dict[str, dict]:
     return out
 
 
+SUN_KT_NONE, SUN_KT_FULL = 0.45, 0.85
+
+
 def _sun_seconds(sw: float, lat: float, lon: float, t: dt.datetime) -> float:
-    """Sunshine seconds in the hour from incoming shortwave (W/m²): its share
-    of a clear-sky estimate. 0 at night."""
+    """Sunshine seconds in the hour from incoming shortwave (W/m²), 0 at night.
+
+    Sunshine means direct sun (WMO: direct irradiance above 120 W/m²), not
+    daylight. Under a closed cloud deck the diffuse light still reaches up to
+    about 45 % of the clear-sky value, so that share counts as no sunshine;
+    from 85 % the hour is fully sunny, in between it is partial. Counting the
+    plain share of clear sky gave 3-4 h on overcast days in the Alps where
+    other services show about 1 h."""
     doy = t.timetuple().tm_yday
     decl = math.radians(23.44) * math.sin(math.radians(360.0 * (284 + doy) / 365.0))
     solar_time = t.hour + 0.5 + lon / 15.0                 # UTC + longitude, middle of the hour
@@ -68,7 +77,7 @@ def _sun_seconds(sw: float, lat: float, lon: float, t: dt.datetime) -> float:
     if sin_el <= 0.02 or sw is None:
         return 0.0
     clear = 1000.0 * sin_el ** 1.15
-    return float(3600.0 * min(1.0, max(0.0, sw / clear)))
+    return float(3600.0 * min(1.0, max(0.0, (sw / clear - SUN_KT_NONE) / (SUN_KT_FULL - SUN_KT_NONE))))
 
 
 def _series_for(point: dict, archive_dir, pid: str, start: str, end: str) -> Dict[str, list]:
