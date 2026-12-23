@@ -318,7 +318,7 @@ jobs:
       # Once a day this cycle's export also goes to the tile service (job
       # "tiles" below): the first published scheduled cycle that ends between
       # 14 and 20 UTC -- the forecast the next day is planned with. A run is
-      # ~19 000 R2 writes; once a day stays inside Cloudflare's free plan.
+      # ~26 000 R2 writes; once a day stays inside Cloudflare's free plan.
       # The other cycles replace that export as usual (the map then renders
       # zoomed in on the device again).
       - name: Daily tiles?
@@ -397,6 +397,6 @@ jobs:
       publish: true
       source: live
       prerender_days: "5"
-      views: "ski6,density:1,dens20:1,dens40:1"
+      views: "ski6"
       same_run: true
     secrets: inherit
