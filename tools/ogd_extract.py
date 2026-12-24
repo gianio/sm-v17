@@ -190,6 +190,49 @@ def save_cloud_field(field_dir, model, fields, lead, ref_dt, lat, lon):
     print(f"  {model} clouds: {int(m.sum())} cells x {len(lead)} leads -> {f.name}", flush=True)
 
 
+_WARM = False
+
+
+def _fetch_all(coll, model, names, hours, workers=4):
+    """{name: (data, seconds)} of the variables that could be fetched.
+
+    ecCodes' first-use initialisation is not thread safe: with four threads
+    starting at once three of them failed ("definitions does not exist") and
+    were fetched again one by one, on every run. So the first field of the
+    process is fetched alone, the others then side by side. Whatever still
+    fails is fetched again one at a time.
+    """
+    from concurrent.futures import ThreadPoolExecutor
+    global _WARM
+    got, rest, failed = {}, list(names), []
+    if rest and not _WARM:
+        v = rest.pop(0)
+        try:
+            got[v] = _fetch_var(coll, v, hours)[1:]
+            _WARM = True
+        except Exception as e:
+            print(f"  {model} {v}: first fetch failed ({type(e).__name__}), retrying", flush=True)
+            failed.append(v)
+    if rest:
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            futs = {ex.submit(_fetch_var, coll, v, hours): v for v in rest}
+            for fu, v in futs.items():
+                try:
+                    got[v] = fu.result()[1:]
+                    _WARM = True
+                except Exception as e:
+                    print(f"  {model} {v}: parallel fetch failed ({type(e).__name__}), retrying", flush=True)
+                    failed.append(v)
+    for v in failed:
+        for attempt in range(2):
+            try:
+                got[v] = _fetch_var(coll, v, hours)[1:]
+                break
+            except Exception as e:
+                print(f"  {model} {v}: retry {attempt + 1} failed: {type(e).__name__}: {e}", flush=True)
+    return got
+
+
 def extract_clouds(model, hours, field_dir):
     coll = COLL[model]
     try:
@@ -201,18 +244,16 @@ def extract_clouds(model, hours, field_dir):
         return False
     hrs = list(range(0, hours + 1))
     got, geo = {}, None
+    fetched = _fetch_all(coll, model, CLOUD_VARS, hrs)
     for var in CLOUD_VARS:
-        for attempt in range(2):
-            try:
-                _, da, sec = _fetch_var(coll, var, hrs)
-                vals, lead, ref_dt = _series(da)
-                if geo is None:
-                    geo = (lead, ref_dt, *_latlon(da))
-                got[var] = vals
-                print(f"  {model} {var}: {vals.shape[0]} lead times in {sec:.0f}s", flush=True)
-                break
-            except Exception as e:
-                print(f"  {model} {var}: attempt {attempt + 1} failed: {type(e).__name__}: {e}", flush=True)
+        if var not in fetched:
+            continue
+        da, sec = fetched.pop(var)
+        vals, lead, ref_dt = _series(da)
+        if geo is None:
+            geo = (lead, ref_dt, *_latlon(da))
+        got[var] = vals
+        print(f"  {model} {var}: {vals.shape[0]} lead times in {sec:.0f}s", flush=True)
     if len(got) < len(CLOUD_VARS):
         return False
     save_cloud_field(field_dir, model, got, *geo)
@@ -231,7 +272,6 @@ def _fetch_var(coll, var, hours):
 
 
 def extract(points, model, hours, field_dir=None):
-    from concurrent.futures import ThreadPoolExecutor
     coll = COLL[model]
     try:
         have, ref = available(coll)
@@ -250,25 +290,7 @@ def extract(points, model, hours, field_dir=None):
     out = {p["id"]: {} for p in points}
     geo = None
     hrs = list(range(0, hours + 1))
-    got, failed = {}, []
-    # Parallel downloads; ecCodes' first-use initialisation is not thread
-    # safe ("definitions does not exist" in one of four threads on CI), so
-    # whatever fails is fetched again one at a time.
-    with ThreadPoolExecutor(max_workers=4) as ex:
-        futs = {ex.submit(_fetch_var, coll, v, hrs): v for v in want}
-        for fu, v in futs.items():
-            try:
-                got[v] = fu.result()[1:]
-            except Exception as e:
-                print(f"  {model} {v}: parallel fetch failed ({type(e).__name__}), retrying", flush=True)
-                failed.append(v)
-    for v in failed:
-        for attempt in range(2):
-            try:
-                got[v] = _fetch_var(coll, v, hrs)[1:]
-                break
-            except Exception as e:
-                print(f"  {model} {v}: retry {attempt + 1} failed: {type(e).__name__}: {e}", flush=True)
+    got = _fetch_all(coll, model, want, hrs)
     for var in want:
         if var not in got:
             continue

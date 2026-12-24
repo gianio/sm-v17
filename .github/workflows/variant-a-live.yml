@@ -388,7 +388,10 @@ jobs:
   # zoom 5-12 (about 26k tiles = R2 writes, inside the free 1M a month).
   tiles:
     needs: cycle
-    if: needs.cycle.outputs.daily_tiles == 'true'
+    # off unless the repository variable DAILY_TILES is 'true': the server
+    # pictures are only used by the opt-in «Server-Bilder» test in the app, and
+    # cost ~100 runner minutes a day
+    if: needs.cycle.outputs.daily_tiles == 'true' && vars.DAILY_TILES == 'true'
     permissions:
       contents: write
       actions: read

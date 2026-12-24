@@ -81,10 +81,12 @@ class OpenMeteoClient:
         backoff_s: float = 2.0,
         pause_between_chunks_s: float = 1.0,
         send_model: bool = True,
+        first_timeout: float = 25.0,
     ) -> None:
         self.base_url = base_url
         self.model = model
         self.timeout = timeout
+        self.first_timeout = first_timeout
         self.wind_speed_unit = wind_speed_unit
         self.max_retries = max_retries
         self.backoff_s = backoff_s
@@ -175,8 +177,12 @@ class OpenMeteoClient:
         last_exc: Exception | None = None
         for attempt in range(self.max_retries):
             try:
+                # a normal answer takes 1-2 s, but some requests hang and are
+                # never answered: give up on the first one early and ask
+                # again; later attempts wait longer, up to the full timeout
                 resp = requests.get(
-                    self.base_url, params=params, headers=headers, timeout=self.timeout
+                    self.base_url, params=params, headers=headers,
+                    timeout=min(self.timeout, self.first_timeout * 2 ** attempt),
                 )
             except (requests.ConnectionError, requests.Timeout) as exc:
                 wait = self.backoff_s * (2 ** attempt)

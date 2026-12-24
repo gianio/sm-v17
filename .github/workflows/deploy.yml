@@ -1,7 +1,7 @@
 name: Build and deploy snow model
 
-# Rebuilt after a merge to main, by hand, after a (hand-started) Cloudflare
-# tiles run, and after every successful Variant A live cycle (twice a day): that
+# Rebuilt after a merge to main, by hand, after a Cloudflare tiles run that
+# published something, and after every successful Variant A live cycle (twice a day): that
 # is what brings fresh weather and the new SNOWPACK run onto the site --
 # without it the forecast stayed as old as the last merge.
 on:
@@ -24,8 +24,13 @@ concurrency:
 
 jobs:
   build:
-    # after a Cloudflare tiles / Variant A run, only when it succeeded
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # after a Cloudflare tiles / Variant A run, only when it succeeded. Not
+    # after a tiles run started by a merge: that one only deploys the Worker,
+    # and the merge has already started this build.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       !(github.event.workflow_run.name == 'Cloudflare tiles' && github.event.workflow_run.event == 'push'))
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     # The critical step alone (shell + live data at res 3000) runs ~27 min, and
     # the optional demo build may add up to 13 more. At 30 the job was being
