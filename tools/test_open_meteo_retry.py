@@ -56,6 +56,21 @@ check("always truncated -> gives up after max_retries with a clear error",
 out, n, err = run([Resp('{"ok": 1}')])
 check("good body on the first try needs one call", out == {"ok": 1} and n == 1)
 
+# a request that hangs is given up early; later attempts wait longer
+waits = []
+def hanging_get(*a, **k):
+    waits.append(k["timeout"])
+    raise requests.ReadTimeout("hung")
+real_get, real_sleep = om.requests.get, om.time.sleep
+om.requests.get, om.time.sleep = hanging_get, lambda s: None
+try:
+    om.OpenMeteoClient("https://example.invalid", max_retries=4)._request_with_retry({})
+except RuntimeError:
+    pass
+finally:
+    om.requests.get, om.time.sleep = real_get, real_sleep
+check("hanging requests: 25 s first, then longer, never past the full timeout", waits == [25.0, 50.0, 90.0, 90.0], f"waits={waits}")
+
 if fails:
     print(f"\n{len(fails)} FAILED"); sys.exit(1)
 print("\nall passed")

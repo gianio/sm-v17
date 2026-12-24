@@ -1,10 +1,11 @@
 name: Cloudflare tiles
 
-# Everything Cloudflare in ONE workflow: started by hand, and once a day by
-# the "Variant A live" cycle that ends in the afternoon (workflow_call, job
-# "tiles" there -- the forecast the next day is planned with). Each run is
-# ~26 000 R2 writes, so once a day stays inside Cloudflare's free plan.
-# Nothing else in the repository touches Cloudflare.
+# Everything Cloudflare in ONE workflow: started by hand. The daily tiles (by
+# the "Variant A live" cycle that ends in the afternoon, job "tiles" there, or
+# the evening schedule below) run only with the repository variable
+# DAILY_TILES = true: the app draws the map on the device, the server pictures
+# are only the opt-in «Server-Bilder» test. Each tiles run is ~26 000 R2
+# writes, so once a day stays inside Cloudflare's free plan.
 #
 #   deploy_worker  test and deploy the Worker (tiles/worker). Needed once, and
 #                  again after a change to the Worker or the app's SNOWPACK
@@ -98,7 +99,7 @@ jobs:
   # schedule only: were the day's tiles already published (live cycle or a
   # manual run)? Then nothing to do -- R2 writes stay at once a day.
   gate:
-    if: github.event_name == 'schedule'
+    if: github.event_name == 'schedule' && vars.DAILY_TILES == 'true'
     runs-on: ubuntu-latest
     outputs:
       go: ${{ steps.g.outputs.go }}
