@@ -33,14 +33,17 @@ model has no other check. So reports are used the way the stations are used
    precipitation factor: geometric mean of (report + damp) / (model + damp),
    clipped per cycle to R_MIN..R_MAX and moved only by its STEP_EXP power
    (half the IMIS step: reports count for less than stations). It needs at
-   least MIN_REPORTS reports from MIN_USERS different people.
+   least MIN_REPORTS reports from MIN_USERS different people, and each report
+   moves the factor once only (the history remembers the ones used). Only
+   reports whose depth says something about snowfall count (DEPTH_SNOW):
+   not drifted or wind-pressed snow, not a crust.
 
 6. Hold out. A fixed HOLDOUT share of reports (by report id) never feeds the
    correction. They estimate whether the step would have helped: the MAE of
-   the model as it is vs the model scaled by the step. The step is only
-   applied when COMMUNITY_APPLY=1 is set AND the holdout says it helps --
-   otherwise it is computed and logged (shadow mode), so its effect can be
-   watched over a few weeks before it touches the forecast.
+   the model as it is vs the model scaled by the step. The step is applied
+   when COMMUNITY_APPLY=1 (the live workflow's default) unless at least
+   MIN_HOLDOUT held-out reports say it makes things worse; without
+   COMMUNITY_APPLY it is only computed and logged (shadow mode).
 
 The state is never overwritten with a report; only precipitation is nudged.
 """
@@ -68,6 +71,8 @@ MIN_USERS = 2
 USER_SHARE_MAX = 0.5
 HOLDOUT = 0.2
 MIN_HOLDOUT = 5
+# quick-report types whose depth is fallen snow (None: drawn zones, older reports)
+DEPTH_SNOW = (None, "pulver", "kantig", "nasspulver")
 OUTLIER_MAD = 3.0
 END_MAX, END_HALF = 0.60, 3.0      # as the app's progReportWeight
 TRUST_MAX, TRUST_HALF = 0.50, 8.0
@@ -267,7 +272,7 @@ def observations(rows, likes=None, stale=None, trust=None):
             out.append(Obs(rid=rid, uid=uid, kind="powder", lat=ll[0], lon=ll[1], t=t,
                            elev=_num(r.get("elevation_m")) or _num(cd.get("altitudeM")),
                            aspect=asp, slope=30.0 if asp is not None else None,
-                           cm=cm, w=w, holdout=ho))
+                           cm=cm, w=w, holdout=ho, extra={"snow": cd.get("snow")}))
     return out
 
 
@@ -375,6 +380,7 @@ def compare(obs, wps, runs, results, layer_ts, mets, now=None):
         from .slf_profiles import model_class, SKI6_CAT
         rf = {k[3:]: round(m[k], 3) for k in m if k.startswith("rf_")}
         rows.append({"rid": o.rid, "uid": o.uid, "kind": o.kind, "wp": w["id"], "run": run["id"],
+                     "snow": o.extra.get("snow"),
                      "lab": label(o.kind, o.cm),
                      "mod": SKI6_CAT.get(model_class(m), "hard"),
                      "mod_rules": SKI6_CAT.get(model_class(m, rules_only=True), "hard"),
@@ -485,12 +491,18 @@ def _median(xs):
     return float(np.median(np.array(xs))) if xs else 0.0
 
 
-def suggest_steps(rows):
+def _says_snowfall(r):
+    """A powder depth that can correct precipitation."""
+    return r["kind"] == "powder" and r["rep_cm"] is not None and r.get("snow") in DEPTH_SNOW
+
+
+def suggest_steps(rows, used=(), took=None):
     """{wp: multiplicative step on the precipitation factor} from the
-    non-holdout powder-depth comparisons."""
+    non-holdout powder-depth comparisons. `used`: report ids that moved a
+    factor before and do not again; `took` (a set) collects those that do now."""
     by = {}
     for r in rows:
-        if r["kind"] == "powder" and r["rep_cm"] is not None and not r["holdout"]:
+        if _says_snowfall(r) and not r["holdout"] and r["rid"] not in used:
             by.setdefault(r["wp"], []).append(r)
     steps = {}
     for wp, rs in by.items():
@@ -510,14 +522,15 @@ def suggest_steps(rows):
         ws = [r["w"] * scale[r["uid"]] for r, _ in keep]
         g = math.exp(sum(w * x for w, (_, x) in zip(ws, keep)) / sum(ws))
         steps[wp] = round(min(R_MAX, max(R_MIN, g)) ** STEP_EXP, 4)
+        if took is not None:
+            took.update(r["rid"] for r, _ in keep)
     return steps
 
 
 def holdout_check(rows, steps):
     """Would the steps have helped on reports they never saw? MAE of the
     model as is vs scaled by the step (snow depth ~ precipitation)."""
-    rs = [r for r in rows if r["holdout"] and r["kind"] == "powder" and r["rep_cm"] is not None
-          and r["wp"] in steps]
+    rs = [r for r in rows if r["holdout"] and _says_snowfall(r) and r["wp"] in steps]
     if not rs:
         return {"n": 0}
     raw = np.mean([abs(r["mod_cm"] - r["rep_cm"]) for r in rs])
@@ -533,18 +546,21 @@ def apply_steps(factors, steps):
     return out
 
 
-def cycle(wps, runs, results, layer_ts, mets, factors, now=None, fetched=None):
+def cycle(wps, runs, results, layer_ts, mets, factors, now=None, fetched=None, used=()):
     """One live cycle: fetch, compare, suggest, check, maybe apply.
 
-    Returns (new_factors, rows, summary)."""
+    Returns (new_factors, rows, summary); summary["used_now"] holds the report
+    ids that moved a factor in this cycle (pass them in `used` from then on)."""
     rows_db, likes, stale, trust = fetched if fetched is not None else fetch(now=now)
     obs = observations(rows_db, likes, stale, trust)
     rows, summ = compare(obs, wps, runs, results, layer_ts, mets, now=now)
-    steps = suggest_steps(rows)
+    took = set()
+    steps = suggest_steps(rows, used=used, took=took)
     hold = holdout_check(rows, steps)
     want = os.environ.get("COMMUNITY_APPLY", "0") == "1"
-    ok = hold.get("n", 0) >= MIN_HOLDOUT and hold.get("helps")
-    applied = bool(want and ok and steps)
+    harm = hold.get("n", 0) >= MIN_HOLDOUT and not hold.get("helps")
+    applied = bool(want and steps and not harm)
     summ.update({"reports": len(rows_db), "steps": steps, "holdout_check": hold,
-                 "mode": "apply" if want else "shadow", "applied": applied})
+                 "mode": "apply" if want else "shadow", "applied": applied,
+                 "used_now": sorted(took) if applied else []})
     return (apply_steps(factors, steps) if applied else dict(factors or {})), rows, summ

@@ -249,9 +249,9 @@ jobs:
         env:
           SNOWPACK_BIN: ${{ github.workspace }}/snowpack-build/install/bin/snowpack
           SNOWPACK_LIBS: ${{ github.workspace }}/snowpack-build/install/lib
-          # community reports nudge precipitation only when this repository
-          # variable is "1" (and the held-out reports agree); else shadow mode
-          COMMUNITY_APPLY: ${{ vars.COMMUNITY_APPLY || '0' }}
+          # community reports nudge precipitation (small steps, each report once,
+          # not when the held-out reports disagree); variable "0" = shadow mode
+          COMMUNITY_APPLY: ${{ vars.COMMUNITY_APPLY || '1' }}
         run: |
           set -o pipefail
           ARGS="--live --state-dir state --state-out state_new --step-h 2"
