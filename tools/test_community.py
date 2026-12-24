@@ -84,12 +84,16 @@ def main():
     f, _, s = C.cycle(wps, runs, results, TS, METS, {"w1": 1.1}, now=NOW,
                       fetched=(rows_db, {}, stale, {}))
     assert f == {"w1": 1.1} and s["mode"] == "shadow" and not s["applied"], s
-    # applied only when asked for and confirmed by the holdout
+    # applied when asked for, unless the holdout says it makes things worse
     os.environ["COMMUNITY_APPLY"] = "1"
     f, _, s = C.cycle(wps, runs, results, TS, METS, {"w1": 1.1}, now=NOW,
                       fetched=(rows_db, {}, stale, {}))
-    if s["holdout_check"]["n"] >= C.MIN_HOLDOUT:
-        assert s["applied"] and f["w1"] > 1.1, s
+    assert s["applied"] and f["w1"] > 1.1 and s["used_now"], s
+    # each report moves a factor once: the same reports again change nothing
+    f2, _, s2 = C.cycle(wps, runs, results, TS, METS, f, now=NOW,
+                        fetched=(rows_db, {}, stale, {}), used=set(s["used_now"]))
+    left = C.suggest_steps(rows, used=set(s["used_now"]))
+    assert bool(s2["applied"]) == bool(left) and (s2["applied"] or f2 == f), s2
     os.environ.pop("COMMUNITY_APPLY")
 
     # one person alone cannot move a weather point
@@ -103,6 +107,14 @@ def main():
     st = C.suggest_steps(r2)
     full = (C.R_MAX) ** C.STEP_EXP
     assert not st or st["w1"] < full - 1e-3, st
+
+    # drifted snow and crusts say nothing about how much snow fell
+    for kind in ("trieb", "windgepresst", "kruste"):
+        qs = [{"id": f"{kind}{i}", "user_id": f"u{i % 4}", "location": "POINT(9.83 46.80)", "elevation_m": 2400,
+               "condition_data": {"quick": True, "snow": kind, "powderAmountCm": 40, "exposition": "NE"},
+               "created_at": (NOW - timedelta(hours=3)).isoformat()} for i in range(12)]
+        r6, _ = C.compare(C.observations(qs), wps, runs, results, TS, METS, now=NOW)
+        assert r6 and C.suggest_steps(r6) == {}, kind
 
     # out of range: too far away, too old, in the future
     far = [{**rep(200, "u1", 30), "condition_data": {"zones": [{"type": "powder", "cm": 30,

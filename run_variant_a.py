@@ -309,10 +309,11 @@ def _carry_station_files(state_dir):
 def _carry_files(state_dir):
     """Side files of the old state that travel on unchanged (advance-only)."""
     from pathlib import Path as _P
-    from variant_a import precip as precip_mod, drift
+    from variant_a import precip as precip_mod, drift, community
     if not state_dir:
         return []
-    return [f for f in (_P(state_dir) / precip_mod.HIST_FILE, _P(state_dir) / drift.HIST_FILE)
+    return [f for f in (_P(state_dir) / precip_mod.HIST_FILE, _P(state_dir) / drift.HIST_FILE,
+                        _P(state_dir) / community.HIST_FILE)
             if f.exists()] + _carry_station_files(state_dir) + [
         f for f in (_P(state_dir) / "calib_hs.json",) if f.exists()]
 
@@ -540,19 +541,23 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
         _t["imis"] = _time.time() - _ts
 
     # Community reports: compared every live cycle; the precipitation step
-    # they suggest is only applied with COMMUNITY_APPLY=1 and when the
-    # held-out reports confirm it helps (community.py).
+    # they suggest is applied with COMMUNITY_APPLY=1 unless the held-out
+    # reports say it makes things worse (community.py).
     comm_rows, comm_summary, comm_hist_path = [], {"observations": 0}, None
     if (args.live or args.community) and recent:
         _ts = _time.time()
         try:
             from variant_a import community
+            # the season's history also remembers which reports already moved a factor
+            ch = community.load_hist(args.state_dir, config.season_label(win[0]))
             new_factors, comm_rows, comm_summary = community.cycle(
-                wps, runs, results, layer_ts, METS, new_factors)
+                wps, runs, results, layer_ts, METS, new_factors, used=set(ch.get("used") or {}))
+            took = comm_summary.pop("used_now", [])
             print(f"COMMUNITY: {comm_summary}")
             if args.live:
                 # labelled reports of the season: training labels (Vorschlag 4)
-                ch = community.load_hist(args.state_dir, config.season_label(win[0]))
+                ch["used"] = {**(ch.get("used") or {}),
+                              **{r: datetime.utcnow().strftime("%Y-%m-%d") for r in took}}
                 comm_summary["history_added"] = community.update_hist(ch, comm_rows)
                 comm_summary["history"] = len(ch["rows"])
                 comm_summary["season_labels"] = community.label_scores(list(ch["rows"].values()))
@@ -715,8 +720,13 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
             hist_files.append(drift_hist_path)
         if slf_hist_path is not None:
             hist_files.append(slf_hist_path)
+        # a failed report fetch must not drop the history (and what was used)
+        from variant_a import community as _comm
+        old_comm = _P(args.state_dir) / _comm.HIST_FILE if args.state_dir else None
         if comm_hist_path is not None:
             hist_files.append(comm_hist_path)
+        elif old_comm is not None and old_comm.exists():
+            hist_files.append(old_comm)
         hist_files.extend(st_files)
         hist_files.extend(calib_files)
         meta = state_mod.save(args.state_out or args.state_dir, win[0], sno_src,
