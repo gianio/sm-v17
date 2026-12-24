@@ -2313,7 +2313,8 @@ try{if(window.visualViewport)visualViewport.addEventListener('resize',fit);}catc
  html,body{margin:0;padding:0;height:100%;height:100dvh;width:100%;overflow:hidden;font-family:var(--font);color:var(--fg);overscroll-behavior:none;background:var(--map-bg);position:fixed;inset:0;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
  #map{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--map-bg);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
  .leaflet-control-scale{margin-right:92px!important;margin-bottom:10px!important}
- #flow{position:absolute;top:0;left:0;right:0;bottom:0;z-index:450;pointer-events:none}
+ #flow,#nsWind{position:absolute;top:0;left:0;right:0;bottom:0;z-index:450;pointer-events:none}
+ #nsWind{width:100%;height:100%}
  #modeGlow{display:none}
  .rail-btn svg,#legendBtn svg{color:currentColor}
  /* ============ Alpin Grid component recipes (docs/design-system.md §6) ====
@@ -4330,6 +4331,9 @@ html[data-theme="dark"] .sh-tour{background:#18202B;color:#E5E7EB}
  .mfab-row{position:relative;display:flex;align-items:center}
  /* density map: which depth -- a vertical switch with the side buttons,
     the top band on top (as in the snowpack) */
+ #nsWindBtn{display:none;align-items:center;justify-content:center;width:var(--fab);height:var(--fab);padding:0;border:0;border-radius:50%;background:#fff;color:#94A3B8;box-shadow:0 2px 10px rgba(15,23,42,.16);cursor:pointer}
+ #nsWindBtn svg{width:22px;height:22px}#nsWindBtn.on{color:#1F2937;box-shadow:0 0 0 2px #1F2937 inset,0 2px 10px rgba(15,23,42,.16)}
+ body.nsw-can #nsWindBtn{display:flex}
  #densBand{display:none;flex-direction:column;align-items:stretch;gap:2px;width:var(--fab);padding:4px 3px;
    border-radius:14px;border:1px solid var(--hair);background:var(--card);box-shadow:var(--elev2)}
  body.dens-on #densBand{display:flex}
@@ -9453,7 +9457,7 @@ html[data-theme="dark"] .lg-st.lo b,html[data-theme="dark"] .lg-st.sn b{color:#7
 <!-- ===================== Pane: Search ================================== -->
 <section class="pane" id="paneSearch" aria-label="Karte">
 <div id="map"></div>
-<canvas id="flow"></canvas>
+<canvas id="flow"></canvas><canvas id="nsWind" aria-hidden="true"></canvas>
 <div id="modeGlow"></div>
 <div id="statusScrim"></div>
 <div id="statusScrimB"></div>
@@ -9497,6 +9501,7 @@ html[data-theme="dark"] .lg-st.lo b,html[data-theme="dark"] .lg-st.sn b{color:#7
     <button class="mfab" id="favFab" onclick="fpOpen()" title="Favoriten: Prognose und Powder-Alarm" aria-label="Favoriten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg><span class="n" id="favFabN"></span></button>
     <button class="mfab" id="threeFab" onclick="document.getElementById('btn3dFloat').click()" title="3D-Ansicht" aria-label="3D-Ansicht"><b class="fab-txt" id="threeFabTxt">3D</b></button>
   </div>
+  <button type="button" id="nsWindBtn" onclick="nswToggle()" aria-pressed="true" aria-label="Wind auf der Neuschneekarte" title="Wind auf 3000 m: je dichter die Pfeile, desto stärker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg></button>
   <div id="densBand" role="group" aria-label="Dichte in welcher Tiefe">
     <span class="db-t">Tiefe</span>
     <button type="button" onclick="vaDensSet(0)" aria-label="Dichte 0 bis 20 cm">0–20</button>
@@ -10812,6 +10817,8 @@ const I18N_DICT={
 "Hangneigung ab 30°":["Slope from 30°","Pente dès 30°","Pendenza da 30°"],
 "Wildruhezonen":["Wildlife rest areas","Zones de tranquillité","Zone di tranquillità"],
 "Wind":["Wind","Vent","Vento"],
+"Wind auf der Neuschneekarte":["Wind on the new snow map","Vent sur la carte de neige fraîche","Vento sulla mappa della neve fresca"],
+"Wind auf 3000 m: je dichter die Pfeile, desto stärker":["Wind at 3000 m: the denser the arrows, the stronger","Vent à 3000 m : plus les flèches sont denses, plus il est fort","Vento a 3000 m: più le frecce sono fitte, più è forte"],
 "Wind Max":["Wind max","Vent max","Vento max"],
 "Wind Min":["Wind min","Vent min","Vento min"],
 "Wind Mittel":["Wind mean","Vent moyen","Vento medio"],
@@ -20215,6 +20222,8 @@ function showOverlay(){
   else if(layer=="progdiff"){prognosisOverlay.setOpacity(om);map.addLayer(prognosisOverlay);renderProgDiff();}
   else if(layer=="progpat"){prognosisOverlay.setOpacity(om);map.addLayer(prognosisOverlay);renderProgPattern(stat);}
   if(layer=="wind"){map.addLayer(windArr);startFlow();}else{map.removeLayer(windArr);stopFlow();}
+  // (NSW is declared further down: the very first draw runs before it)
+  try{nswSync();}catch(e){}
 }
 // Everything that asks for a redraw during a gesture asks many times a
 // second; the work is worth doing once per frame.
@@ -20506,7 +20515,7 @@ const LY_TEXT={
     d:'Modellschätzung aus Neuschneemenge, Wind und Temperatur — wo lockerer, ungepresster Schnee zu erwarten ist. Keine Messung und kein Lawinenbulletin.',
     u:'Skala 0–100'},
   newsnow:{t:'Neuschnee im Zeitfenster',
-    d:'Summe des Neuschnees über den unten gewählten Zeitraum, in der SLF-Skala eingefärbt. Verschiebe das Fenster, und die Karte rechnet neu.',
+    d:'Summe des Neuschnees über den unten gewählten Zeitraum, in der SLF-Skala eingefärbt. Verschiebe das Fenster, und die Karte rechnet neu. Die Pfeile zeigen den Wind auf 3000 m: je dichter, desto stärker (Schalter «Wind»).',
     u:'cm'},
   depth:{t:'Gesamte Schneehöhe',
     d:'Modellierte Schneedecke am Boden zum gewählten Zeitpunkt, nicht nur der frische Anteil. Farbe ist immer Tiefe — dieselbe Skala wie auf den Zeichnungen der Community.',
@@ -22869,6 +22878,60 @@ function animFlow(){if(layer!="wind"||!flowVel){stopFlow();return;}
 map.on('move',()=>{if(layer=="wind"){flowResize();fx.clearRect(0,0,flow.width,flow.height);}});
 map.on('resize',()=>{if(layer=="wind")flowResize();});
 drawTimeline();
+// ── wind over the new snow map ─────────────────────────────────────────────
+// Fine neutral arrows drifting with the wind on the ridges (3000 m, mean of
+// the time window): the denser they stand, the stronger it blows. Calm places
+// have none, so the new snow colours stay readable.
+const NSW={cv:null,g:null,req:0,parts:[],key:'',on:true,last:0,t:0};
+try{NSW.on=localStorage.getItem('ssm_nswind')!=='0';}catch(e){}
+function nswCovered(){const c=document.body.classList;return c.contains('sim-home')||c.contains('sim-area');}
+function nswCan(){try{return layer==='snow'&&!nswCovered()&&!(typeof is3d!=='undefined'&&is3d)&&map.hasLayer(raster)&&!(ovOn.variantA&&typeof vaAvailable==='function'&&vaAvailable());}catch(e){return false;}}
+// share of the arrows shown at this speed: none below 8 km/h, all from 70
+function nswShare(kmh){return Math.max(0,Math.min(1,(kmh-8)/62));}
+// where the wind goes (unit vector, screen axes) and how fast, at one cell
+function nswAt(p){const wk=mainToWind[p];if(wk<0)return null;let ss=0,sc=0,ws=0,n=0;
+  for(let t=a;t<Math.max(a+1,b)&&t<T;t++){const v=crestWind(t,p,wk),d=WDIR[t*P+wk]*M.dir_div*Math.PI/180;if(!(v===v))continue;ss+=Math.sin(d)*v;sc+=Math.cos(d)*v;ws+=v;n++;}
+  if(!n)return null;const to=Math.atan2(ss,sc)+Math.PI;return {ux:Math.sin(to),uy:-Math.cos(to),kmh:ws/n};}
+function nswBuild(){const size=map.getSize(),dpr=Math.min(2,window.devicePixelRatio||1),cv=NSW.cv,S=28;
+  cv.width=Math.round(size.x*dpr);cv.height=Math.round(size.y*dpr);NSW.g.setTransform(dpr,0,0,dpr,0,0);NSW.parts=[];
+  for(let j=0,y=S/2;y<size.y;j++,y+=S)for(let i=0,x=S/2;x<size.x;i++,x+=S){
+    // an even spread at every share (low-discrepancy rank), a little jitter
+    const r=(i*.7548776662+j*.5698402909)%1,jx=((i*.6180339887+j*.3247179572)%1-.5)*9,jy=((i*.3819660113+j*.8191725134)%1-.5)*9;
+    const ll=map.containerPointToLatLng([x+jx,y+jy]),p=ptCell(ll.lat,ll.lng);if(p<0||inDomainEdge(p))continue;
+    const w=nswAt(p);if(!w||r>=nswShare(w.kmh))continue;
+    NSW.parts.push({x:x+jx,y:y+jy,ux:w.ux,uy:w.uy,kmh:w.kmh,ph:(i*.4656+j*.2326)%1});}}
+function nswDraw(dt){const g=NSW.g,size=map.getSize();g.clearRect(0,0,size.x,size.y);g.lineCap='round';g.lineJoin='round';
+  // six shades of the fade, each drawn as one path: hundreds of arrows cost
+  // twelve strokes a frame
+  const B=[[],[],[],[],[],[]];
+  for(const q of NSW.parts){q.ph=(q.ph+dt*(.3+q.kmh/130))%1;B[Math.min(5,(dt?Math.sin(Math.PI*q.ph):1)*6|0)].push(q);}
+  B.forEach((L_,k)=>{if(!L_.length)return;const al=(k+.5)/6;g.beginPath();
+    for(const q of L_){const L=8+Math.min(5,q.kmh/18),off=dt?(q.ph-.5)*18:0,x=q.x+q.ux*off,y=q.y+q.uy*off,hx=x+q.ux*L/2,hy=y+q.uy*L/2,ang=Math.atan2(q.uy,q.ux);
+      g.moveTo(x-q.ux*L/2,y-q.uy*L/2);g.lineTo(hx,hy);
+      g.moveTo(hx+Math.cos(ang+2.55)*3.4,hy+Math.sin(ang+2.55)*3.4);g.lineTo(hx,hy);g.lineTo(hx+Math.cos(ang-2.55)*3.4,hy+Math.sin(ang-2.55)*3.4);}
+    g.strokeStyle='rgba(255,255,255,'+(.55*al).toFixed(2)+')';g.lineWidth=2.6;g.stroke();
+    g.strokeStyle='rgba(24,33,48,'+(.68*al).toFixed(2)+')';g.lineWidth=1;g.stroke();});}
+function nswLoop(ts){NSW.req=0;if(!nswCan()||!NSW.on){nswSync();return;}
+  if(ts-NSW.last>=32){nswDraw(Math.min(.08,(ts-NSW.last)/1000));NSW.last=ts;}
+  NSW.req=requestAnimationFrame(nswLoop);}
+function nswStop(){if(NSW.req)cancelAnimationFrame(NSW.req);NSW.req=0;if(NSW.g)NSW.g.clearRect(0,0,NSW.cv.width,NSW.cv.height);}
+// called after every redraw of the map and after each move
+function nswSync(){const can=nswCan(),btn=document.getElementById('nsWindBtn');
+  document.body.classList.toggle('nsw-can',can);if(btn){btn.classList.toggle('on',NSW.on);btn.setAttribute('aria-pressed',String(NSW.on));}
+  if(!can||!NSW.on){nswStop();return;}
+  if(!NSW.cv){NSW.cv=document.getElementById('nsWind');if(!NSW.cv)return;NSW.g=NSW.cv.getContext('2d');}
+  // the free-air wind comes with the extra package: until it is there the
+  // ground wind stands in (crestWind)
+  try{if(extraNeeded())extraLoad();}catch(e){}
+  const c=map.getCenter(),s=map.getSize(),key=[a,b,map.getZoom(),c.lat.toFixed(4),c.lng.toFixed(4),s.x,s.y,W700.length].join('|');
+  if(key!==NSW.key||!NSW.req){NSW.key=key;nswBuild();}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){nswDraw(0);return;}
+  if(!NSW.req){NSW.last=performance.now();NSW.req=requestAnimationFrame(nswLoop);}}
+function nswToggle(){NSW.on=!NSW.on;try{localStorage.setItem('ssm_nswind',NSW.on?'1':'0');}catch(e){}NSW.key='';try{haptic(3);}catch(e){}nswSync();}
+map.on('movestart zoomstart',()=>{nswStop();NSW.key='';});
+map.on('moveend zoomend resize',()=>{try{nswSync();}catch(e){}});
+// the home and area screens lie over the map: stop there, start on the way back
+new MutationObserver(()=>{const c=nswCovered();if(c!==NSW.cov){NSW.cov=c;try{nswSync();}catch(e){}}}).observe(document.body,{attributes:true,attributeFilter:['class']});
 // --- Point Inspector (universal click popup) ---
 map.setMaxBounds([[laMinW-1.0,loMinW-1.5],[laMaxW+1.0,loMaxW+1.5]]);
 const _mz2=map.getBoundsZoom([[laMinW,loMinW],[laMaxW,loMaxW]])+0.3;if(map.getZoom()<_mz2)map.setZoom(_mz2,{animate:false});map.setMinZoom(_mz2);
