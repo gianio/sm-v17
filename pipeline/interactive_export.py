@@ -2313,8 +2313,7 @@ try{if(window.visualViewport)visualViewport.addEventListener('resize',fit);}catc
  html,body{margin:0;padding:0;height:100%;height:100dvh;width:100%;overflow:hidden;font-family:var(--font);color:var(--fg);overscroll-behavior:none;background:var(--map-bg);position:fixed;inset:0;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
  #map{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--map-bg);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
  .leaflet-control-scale{margin-right:92px!important;margin-bottom:10px!important}
- #flow,#nsWind{position:absolute;top:0;left:0;right:0;bottom:0;z-index:450;pointer-events:none}
- #nsWind{width:100%;height:100%}
+ #flow,#nsWind{position:absolute;top:0;left:0;pointer-events:none}
  #modeGlow{display:none}
  .rail-btn svg,#legendBtn svg{color:currentColor}
  /* ============ Alpin Grid component recipes (docs/design-system.md §6) ====
@@ -8405,6 +8404,41 @@ body.desk .av-sheet{align-items:center}body.desk .av-in{border-radius:28px}
 .vst-k{align-self:flex-start;color:#fff;font:700 11px/1 var(--font);font-style:normal;padding:4px 6px;border-radius:6px;margin:2px 0 4px}
 .vst-pop table{border-collapse:collapse;font-size:12.5px}.vst-pop th{text-align:left;font-weight:600;padding:2px 6px 2px 0;color:var(--md-on-surface-var,#555)}
 .vst-pop td{padding:2px 6px 2px 0;font-variant-numeric:tabular-nums}.vst-pop small{color:var(--md-on-surface-var,#777);margin-top:4px}
+.vst-pop table{width:100%}
+.stn.vst.old{opacity:.72;color:var(--mut)}
+.sdot{box-sizing:border-box;width:20px;height:20px;margin:1px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 10px/1 var(--font);font-variant-numeric:tabular-nums;background:#fff;color:#1d1d1f;border:1.2px solid rgba(15,23,42,.55);box-shadow:0 1px 3px rgba(0,0,0,.25);cursor:pointer}
+.sdot.sq{border-radius:4px}
+.sdot.nil{width:13px;height:13px;margin:4.5px;background:#6B7280;border-color:#fff}
+/* manual station popup: two pages side by side */
+.vst-wrap .leaflet-popup-content{width:272px!important;max-width:calc(100vw - 72px)}
+.vp-tabs{display:flex;gap:3px;background:rgba(15,23,42,.07);border-radius:999px;padding:3px;margin:6px 0 0}
+.vp-tabs button{flex:1;border:0;background:none;border-radius:999px;padding:8px 4px;font:700 12.5px/1 var(--font);color:var(--mut);cursor:pointer}
+.vp-tabs button.on{background:var(--paper);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.16)}
+.vp-pages{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;height:min(384px,47vh);min-height:200px;touch-action:pan-x pan-y;overscroll-behavior:contain;scrollbar-width:none}
+.vp-pages::-webkit-scrollbar{display:none}
+.vp-page{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start;overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-top:8px;touch-action:pan-x pan-y}
+.vp-page>*{flex:none}
+.vp-big{display:flex;align-items:center;gap:12px}
+.vp-big b{font:800 32px/1 var(--font);color:var(--fg)}.vp-big b small{font-size:14px}
+.vp-big span{font-size:12.5px;line-height:1.35}
+.vp-big.old b{color:var(--mut)}
+.vp-miss{margin:0;font-size:12px;color:var(--mut)}
+.vp-who{display:flex;align-items:center;gap:8px}.vp-who>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.vp-who b{font-size:13.5px}.vp-who span{font-size:11.5px}
+.vp-tiles{display:flex;gap:6px}
+.vp-tiles>div{flex:1;background:rgba(15,23,42,.06);border-radius:12px;padding:4px 8px}
+.vp-tiles span{display:block;font-size:10.5px}.vp-tiles b{font:800 17px/1.2 var(--font)}.vp-tiles small{display:inline;font-size:10px;margin:0;font-weight:600}
+.vp-cap{margin:4px 0 0;font:700 12px/1.3 var(--font);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.vp-cap em{font:500 10.5px/1.3 var(--font);font-style:normal;color:var(--mut)}
+.vp-wind{width:100%;height:auto;display:block}
+.vp-wind .b{fill:#7C6CD6}.vp-wind .g{stroke:#B4552A;stroke-width:2;fill:none}
+.vp-wind .a{stroke:var(--fg);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.vp-wind text{font:700 9px var(--font);fill:var(--fg);text-anchor:middle}.vp-wind text.h{font-weight:500;fill:var(--mut)}
+.vp-bars{display:flex;gap:6px;align-items:flex-end}
+.vp-bars>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.vp-bars b{font:800 11px/1 var(--font)}.vp-bars i{display:flex;align-items:flex-end;width:100%;height:36px;border-radius:6px;background:rgba(15,23,42,.05)}
+.vp-bars u{display:block;width:100%;border-radius:6px;background:linear-gradient(#2A8FD8,#4E9A9A);text-decoration:none}
+.vp-bars span{font-size:10.5px}
+.vp-all{flex:none;border:0;border-radius:999px;background:rgba(20,89,179,.12);color:var(--acc,#1459B3);font:700 12px/1 var(--font);padding:8px 11px;cursor:pointer}
 
 .acc-more{display:inline-block;margin:2px 0 4px;font:600 13px var(--font);color:var(--md-primary,#0B63B5);text-decoration:none}
 /* 3D on a computer: MapLibre's own compact control (zoom, compass that
@@ -8427,23 +8461,32 @@ body.z-deep .va-hi canvas,body.z-deep .va-srv img,body.z-deep .va-srv canvas,bod
 .wc-pop .wc-media{cursor:zoom-in}
 .wc-pop .wc-zoom{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:13px;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;pointer-events:none}
 .wc-pop .wc-zoom svg{width:14px;height:14px}
-.wc-full{position:fixed;inset:0;z-index:20050;background:#000;display:flex;flex-direction:column;
-  padding:calc(env(safe-area-inset-top,0px) + 8px) env(safe-area-inset-right,0px) calc(env(safe-area-inset-bottom,0px) + 10px) env(safe-area-inset-left,0px)}
-.wcf-hd{display:flex;align-items:center;gap:10px;padding:6px 12px 8px;color:#fff}
-.wcf-hd b{font:600 16px/1.2 var(--font);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wcf-hd button{flex:none;width:40px;height:40px;border-radius:20px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:24px;line-height:1;cursor:pointer}
-.wcf-seg{display:flex;gap:4px;margin:0 12px 10px;padding:3px;border-radius:999px;background:rgba(255,255,255,.1);align-self:flex-start}
-.wcf-seg button{border:0;background:none;color:rgba(255,255,255,.8);font:600 13px/1 var(--font);padding:8px 12px;border-radius:999px;cursor:pointer}
+.wc-full{position:fixed;inset:0;z-index:20050;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+.wcf-stage{position:absolute;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%)}
+/* the app stays upright: the picture turns instead */
+@media (orientation:portrait){body:not(.desk) .wcf-stage{width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
+.wcf-media{position:absolute;inset:0}
+.wcf-media .wc-fr{width:100%;height:100%;touch-action:none}
+.wcf-media .wc-fr>img{width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.wcf-media .wc-fr>iframe{width:100%;height:100%;border:0;background:#000}
+.wcf-media .wc-guard{touch-action:none}
+.wcf-ui{position:absolute;left:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-bottom,0px) + 62px);top:10px;z-index:3;display:flex;align-items:center;gap:10px;
+  pointer-events:none;transition:opacity .3s}
+.wc-full.bare .wcf-ui{opacity:0}
+.wc-full.bare .wcf-seg{pointer-events:none}
+.wcf-ui b{font:700 14px/1.2 var(--font);color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wcf-seg{flex:none;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(0,0,0,.5);pointer-events:auto}
+.wcf-seg button{border:0;background:none;color:rgba(255,255,255,.85);font:700 12.5px/1 var(--font);padding:8px 11px;border-radius:999px;cursor:pointer}
 .wcf-seg button.on{background:#fff;color:#111}
-.wcf-media{flex:1;min-height:0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
-/* one picture, as wide as the screen, zoomable */
-.wcf-zoom{touch-action:none;cursor:zoom-in;user-select:none;-webkit-user-select:none}
-.wcf-zoom.zoomed{cursor:grab}
-.wcf-zoom img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:50% 50%;will-change:transform;pointer-events:none;-webkit-user-drag:none}
-/* the players: a window of their own (16:9 plus their slider), not stretched */
-.wcf-player{align-items:flex-start}
-.wcf-player iframe{width:100%;aspect-ratio:16/10;max-height:100%;border:0;background:#000;border-radius:12px}
-.wcf-hint{color:rgba(255,255,255,.6);font:500 12px/1.3 var(--font);text-align:center;padding:8px 16px 0}
+.wcf-x{position:absolute;right:calc(env(safe-area-inset-bottom,0px) + 10px);top:10px;z-index:4;width:40px;height:40px;border-radius:20px;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:24px;line-height:1;cursor:pointer}
+/* a picture or a player that two fingers can zoom; over the player lies a
+   glass pane, only its time slider at the bottom stays free */
+.wc-fr{position:relative;overflow:hidden;display:block;touch-action:pan-y}
+.wc-fr>img,.wc-fr>iframe{display:block;transform-origin:50% 50%}
+.wc-fr.zoomed{cursor:grab}
+.wc-guard{position:absolute;left:0;right:0;top:0;bottom:56px;z-index:1;touch-action:pan-y}
+.wcv-tv .wc-fr{position:absolute;inset:0}
+.wc-pop .wc-media{overflow:hidden}
 /* the layer icon as large as the side buttons; its scale folds out below */
 #miniLegend,#mapFabs #miniLegend,body.desk #mapFabs #miniLegend{width:36px!important;height:36px!important;max-width:36px!important}
 #miniLegend #mlName{height:36px!important}#miniLegend #mlName svg{width:18px!important;height:18px!important}
@@ -10984,6 +11027,18 @@ const I18N_DICT={
 "Gemessen in der Nähe":["Measured nearby","Mesuré à proximité","Misurato nelle vicinanze"],
 "Schneefall der letzten Tage":["Snowfall of the last days","Chutes de neige des derniers jours","Nevicate degli ultimi giorni"],
 "Ganze Station":["Full station","Station complète","Stazione completa"],
+"Neuschnee in # h":["New snow in # h","Neige fraîche en # h","Neve fresca in # h"],
+"gemessen heute, #:# Uhr":["measured today at #:#","mesuré aujourd'hui à #:#","misurato oggi alle #:#"],
+"gemessen gestern, #:# Uhr":["measured yesterday at #:#","mesuré hier à #:#","misurato ieri alle #:#"],
+"# h bis #:#":["# h to #:#","# h jusqu'à #:#","# h fino alle #:#"],
+"Wind · IMIS":["Wind · IMIS","Vent · IMIS","Vento · IMIS"],
+"Wind, letzte # h":["Wind, last # h","Vent, dernières # h","Vento, ultime # h"],
+"Balken Mittel · Strich Böe":["bar mean · line gust","barre moyenne · trait rafale","barra media · linea raffica"],
+"Neuschnee pro Tag, cm":["New snow per day, cm","Neige fraîche par jour, cm","Neve fresca al giorno, cm"],
+"Schneehöhe # cm":["Snow depth # cm","Hauteur de neige # cm","Altezza neve # cm"],
+"Mehr ›":["More ›","Plus ›","Altro ›"],
+"Keine automatische Station in der Nähe.":["No automatic station nearby.","Aucune station automatique à proximité.","Nessuna stazione automatica nelle vicinanze."],
+"Lädt …":["Loading …","Chargement …","Caricamento …"],
 "Wetterprognose":["Weather forecast","Prévisions météo","Previsioni meteo"],
 "kein Neuschnee in Sicht":["no new snow in sight","pas de neige fraîche en vue","nessuna neve fresca in vista"],
 "Schmelzkruste":["Melt crust","Croûte de regel","Crosta da rigelo"],
@@ -16109,12 +16164,66 @@ function wcIsNight(){try{const d=zLocal(Date.now()),h=d.getUTCHours()+d.getUTCMi
   half=dayLenH(doy)/2;return h<12.5-half+0.3||h>12.5+half-0.3;}catch(e){return false;}}
 function wcPopMedia(c,mode){
   if(mode==='auto')mode=wcIsNight()&&c.dimg?'daylight':'img';
-  if((mode==='day'&&c.player)||(mode==='month'&&c.month))return '<iframe class="wc-frame" src="'+escapeHtml(mode==='month'?c.month:c.player)+'" loading="lazy" allow="autoplay" referrerpolicy="no-referrer-when-downgrade" title="'+escapeHtml(c.t)+(mode==='month'?' – 30 Tage':' – 24 h')+'"></iframe>';
+  if((mode==='day'&&c.player)||(mode==='month'&&c.month))return wcFr(wcIframe(mode==='month'?c.month:c.player,c.t+(mode==='month'?' – 30 Tage':' – 24 h'),'wc-frame'));
   const s=mode==='daylight'?(c.dimg||c.img):(c.img||c.dimg);
-  return s?'<img src="'+escapeHtml(s)+'" alt="">':'<div class="wc-img"></div>';}
+  return s?wcFr('<img src="'+escapeHtml(s)+'" alt="" draggable="false">'):'<div class="wc-img"></div>';}
+// Windy's player, kept inside the app: no new windows, no leaving the page
+function wcIframe(src,title,cls){return '<iframe'+(cls?' class="'+cls+'"':'')+' src="'+escapeHtml(src)+'" sandbox="allow-scripts allow-same-origin" allow="autoplay" referrerpolicy="no-referrer-when-downgrade" title="'+escapeHtml(title)+'"></iframe>';}
+function wcFr(inner){return '<div class="wc-fr">'+inner+(inner.indexOf('<iframe')===0?'<div class="wc-guard"></div>':'')+'</div>';}
+// two fingers zoom and it stays zoomed (double tap or pinching back ends it).
+// Touch events: iOS keeps them coming for both fingers. o.on takes the fingers
+// (the glass pane over a player, whose own page would swallow them), o.tap is
+// a single tap, o.turned() says the frame stands a quarter turn.
+function wcZoom(box,el,o){const on=o.on||box;if(!el||on._wz)return;on._wz=1;
+  let k=1,tx=0,ty=0,g=null,t0=null,last=0,wait=0,md=null,dragged=false;
+  const local=p=>{const r=box.getBoundingClientRect(),dx=p.clientX-r.left-r.width/2,dy=p.clientY-r.top-r.height/2;return o.turned&&o.turned()?[dy,-dx]:[dx,dy];};
+  const draw=ease=>{let w=el.offsetWidth,h=el.offsetHeight;
+    // a letterboxed picture: stop at its own edges, not at the black around it
+    if(el.naturalWidth&&getComputedStyle(el).objectFit==='contain'){const q=Math.min(w/el.naturalWidth,h/el.naturalHeight);w=el.naturalWidth*q;h=el.naturalHeight*q;}
+    const mx=Math.max(0,(w*k-box.clientWidth)/2),my=Math.max(0,(h*k-box.clientHeight)/2);tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty));
+    el.style.transition=ease?'transform .22s cubic-bezier(.2,.8,.2,1)':'none';
+    el.style.transform=k>1?'translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+k.toFixed(3)+')':'';
+    box.classList.toggle('zoomed',k>1.01);if(o.zoom)o.zoom(k);};
+  const zoomAt=(nk,p,ease)=>{nk=Math.max(1,Math.min(8,nk));const f=nk/k;tx=p[0]-(p[0]-tx)*f;ty=p[1]-(p[1]-ty)*f;k=nk;if(k<1.02){k=1;tx=ty=0;}draw(ease);};
+  const two=e=>{const a=local(e.touches[0]),b=local(e.touches[1]);return {d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,m:[(a[0]+b[0])/2,(a[1]+b[1])/2]};};
+  const stop=e=>{if(e.cancelable)e.preventDefault();};
+  on.addEventListener('touchstart',e=>{
+    if(e.touches.length>1){const t=two(e);g={pinch:1,d:t.d,m:t.m,k,tx,ty};t0=null;clearTimeout(wait);stop(e);}
+    else{const p=local(e.touches[0]);g={p,tx,ty};t0={p,at:Date.now(),moved:false};}},{passive:false});
+  on.addEventListener('touchmove',e=>{if(!g)return;
+    if(g.pinch){stop(e);if(e.touches.length<2)return;const t=two(e),nk=Math.max(1,Math.min(8,g.k*t.d/g.d)),f=nk/g.k;
+      k=nk;tx=t.m[0]-(g.m[0]-g.tx)*f;ty=t.m[1]-(g.m[1]-g.ty)*f;draw();return;}
+    const p=local(e.touches[0]);if(t0&&Math.hypot(p[0]-g.p[0],p[1]-g.p[1])>10)t0.moved=true;
+    // zoomed: one finger looks around; not zoomed: the sheet scrolls
+    if(k>1){tx=g.tx+p[0]-g.p[0];ty=g.ty+p[1]-g.p[1];draw();stop(e);}},{passive:false});
+  const end=e=>{
+    if(g&&g.pinch){stop(e);if(e.touches.length>1)return;if(k<1.08){k=1;tx=ty=0;draw(true);}
+      g=e.touches.length?{p:local(e.touches[0]),tx,ty}:null;return;}
+    if(e.touches.length)return;g=null;
+    if(!t0){stop(e);return;}                                  // the last finger of a pinch
+    const tap=e.type==='touchend'&&!t0.moved&&Date.now()-t0.at<350,p=t0.p;t0=null;
+    if(!tap){if(k>1)stop(e);return;}
+    stop(e);                                                  // no click on top of it
+    if(!o.dbl){if(o.tap)o.tap();return;}
+    if(Date.now()-last<300){clearTimeout(wait);last=0;zoomAt(k>1?1:3,p,true);}
+    else{last=Date.now();wait=setTimeout(()=>{if(o.tap&&on.isConnected)o.tap();},300);}};
+  on.addEventListener('touchend',end,{passive:false});on.addEventListener('touchcancel',end,{passive:false});
+  // mouse: wheel, drag, double click
+  on.addEventListener('wheel',e=>{e.preventDefault();zoomAt(k*Math.exp(-e.deltaY*0.0022),local(e));},{passive:false});
+  on.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;dragged=false;if(k>1){md={p:local(e),tx,ty};try{on.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();}});
+  on.addEventListener('pointermove',e=>{if(!md)return;const p=local(e);if(Math.hypot(p[0]-md.p[0],p[1]-md.p[1])>4)dragged=true;tx=md.tx+p[0]-md.p[0];ty=md.ty+p[1]-md.p[1];draw();});
+  const drop=()=>{md=null;};on.addEventListener('pointerup',drop);on.addEventListener('pointercancel',drop);
+  if(o.dbl)on.addEventListener('dblclick',e=>zoomAt(k>1?1:3,local(e),true));
+  if(o.click)on.addEventListener('click',()=>{if(!dragged&&o.tap)o.tap();});
+  if(el.tagName==='IMG')el.addEventListener('load',()=>draw());}
+function wcArm(root,o){const fr=root&&root.querySelector('.wc-fr');if(fr)wcZoom(fr,fr.firstElementChild,Object.assign({on:fr.querySelector('.wc-guard')||fr},o));}
+// the preview on the map: a tap opens the full screen (the mouse through the
+// frame's own onclick)
+function wcArmPop(id){wcArm(document.getElementById('wcm-'+id),{tap:()=>wcFull(id)});}
 const _wcPop={};
 function wcPopMode(id,mode,save){const c=_wcPop[id];if(!c)return;if(save)wcDefSet(mode);
-  const box=document.getElementById('wcm-'+id);if(box){const z=box.querySelector('.wc-zoom');box.innerHTML=wcPopMedia(c,mode);if(z)box.appendChild(z);}
+  c.mode=mode;
+  const box=document.getElementById('wcm-'+id);if(box){const z=box.querySelector('.wc-zoom');box.innerHTML=wcPopMedia(c,mode);if(z)box.appendChild(z);wcArmPop(id);}
   document.querySelectorAll('#wcs-'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
   const n=document.getElementById('wcn-'+id);if(n)n.textContent=wcNoteTxt(c,mode);
   try{haptic(3);}catch(e){}}
@@ -16130,59 +16239,35 @@ async function wcPeek(id,mk,title){if(!document.body.classList.contains('desk')|
   if(!mk.getTooltip())mk.bindTooltip(html(null),{direction:'top',offset:[0,-16],className:'wc-tipw',opacity:1});
   mk.openTooltip();const src=await wcThumb(id);
   if(mk.getTooltip()&&!mk.isPopupOpen()){mk.setTooltipContent(html(src));}}
-// A tap on the preview: ONE picture over the whole screen, upright -- no
-// turning the phone: pinch (or wheel / double tap) to zoom into it and drag
-// to look around. The 24 h / 30 day players come in a window of their own
-// size underneath the same header; never the player's own full-screen mode
-// (on a phone it stacked the frames over each other, see 5.12.).
-function wcFullModes(c){return [['img','Jetzt',!!(c.big||c.img)],['daylight','Tag',!!(c.dbig||c.dimg)],['day','24 h',!!c.player],['month','30 Tage',!!c.month]].filter(m=>m[2]);}
-function wcFull(id,mode){const c=_wcPop[id];if(!c)return;wcFullClose();
+// Full screen: the picture or the player alone, lying sideways on an upright
+// phone (turn the phone to the left). Never the player's own full screen: that
+// led out of the app.
+function wcFullModes(c){return [['img','Jetzt',!!(c.big||c.img)],['daylight','Tag',!!(c.dbig||c.dimg)],['day','24 h',!!c.player],['live','Live',!!c.live],['month','30 Tage',!!c.month]].filter(m=>m[2]);}
+const wcTurned=()=>!document.body.classList.contains('desk')&&matchMedia('(orientation: portrait)').matches;
+function wcFull(id,mode){const c=_wcPop[id];if(!c)return;wcFullClose(true);
   const ms=wcFullModes(c);if(!ms.length)return;
-  if(!mode||!ms.some(m=>m[0]===mode))mode=(wcIsNight()&&(c.dbig||c.dimg))?'daylight':ms[0][0];
+  if(!mode)mode=c.mode;
+  if(!mode||mode==='auto')mode=(wcIsNight()&&(c.dbig||c.dimg))?'daylight':'img';
+  if(!ms.some(m=>m[0]===mode))mode=ms[0][0];
   const el=document.createElement('div');el.id='wcFull';el.className='wc-full';el.setAttribute('role','dialog');el.setAttribute('aria-label',c.t);
-  el.dataset.id=id;
-  el.innerHTML='<div class="wcf-hd"><b>'+escapeHtml(c.t)+'</b><button type="button" onclick="wcFullClose()" aria-label="Schliessen">×</button></div>'
-    +'<div class="wcf-seg" role="group" aria-label="Ansicht">'+ms.map(m=>'<button type="button" data-m="'+m[0]+'" onclick="wcFullMode(\''+escapeHtml(String(id))+'\',\''+m[0]+'\')">'+m[1]+'</button>').join('')+'</div>'
-    +'<div class="wcf-media"></div><small class="wcf-hint"></small>';
+  el.innerHTML='<div class="wcf-stage"><div class="wcf-media"></div><div class="wcf-ui"><b>'+escapeHtml(c.t)+'</b>'
+    +(ms.length>1?'<div class="wcf-seg" role="group" aria-label="Ansicht">'+ms.map(m=>'<button type="button" data-m="'+m[0]+'" onclick="wcFullMode(\''+escapeHtml(String(id))+'\',\''+m[0]+'\')">'+m[1]+'</button>').join('')+'</div>':'')
+    +'</div><button type="button" class="wcf-x" onclick="wcFullClose()" aria-label="Schliessen">×</button></div>';
   document.body.appendChild(el);document.body.classList.add('wcf-open');try{haptic(4);}catch(e){}
   wcFullMode(id,mode,true);}
+// the name and the switch step aside after a moment; a tap brings them back
+function wcFullUi(show){const el=document.getElementById('wcFull');if(!el)return;clearTimeout(el._t);el.classList.toggle('bare',!show);
+  if(show)el._t=setTimeout(()=>el.classList.add('bare'),3000);}
 function wcFullMode(id,mode,quiet){const el=document.getElementById('wcFull'),c=_wcPop[id];if(!el||!c)return;
   el.querySelectorAll('.wcf-seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
-  const box=el.querySelector('.wcf-media'),hint=el.querySelector('.wcf-hint');
-  if(mode==='day'||mode==='month'){
-    box.className='wcf-media wcf-player';
-    box.innerHTML='<iframe src="'+escapeHtml(mode==='month'?c.month:c.player)+'" allow="autoplay" referrerpolicy="no-referrer-when-downgrade" title="'+escapeHtml(c.t)+'"></iframe>';
-    hint.textContent=mode==='month'?'Letzte 30 Tage · Zeitregler im Player':'Letzte 24 Stunden · Zeitregler im Player';}
+  const box=el.querySelector('.wcf-media');
+  if(mode==='day'||mode==='month'||mode==='live')box.innerHTML=wcFr(wcIframe(mode==='month'?c.month:mode==='live'?c.live:c.player,c.t));
   else{const src=mode==='daylight'?(c.dbig||c.dimg||c.big||c.img):(c.big||c.img||c.dbig||c.dimg);
-    box.className='wcf-media wcf-zoom';
-    box.innerHTML='<img src="'+escapeHtml(src||'')+'" alt="" draggable="false">';
-    hint.textContent=(mode==='daylight'?'Letztes Bild bei Tageslicht':'Aktuelles Bild')+' · mit zwei Fingern zoomen, ziehen zum Verschieben, Doppeltipp = Zoom';
-    wcZoomInit(box);}
-  if(!quiet)try{haptic(3);}catch(e){}}
-// pinch / pan / double tap / wheel on one picture (the page's own pinch zoom
-// is blocked app-wide, so this is done by hand with pointer events)
-function wcZoomInit(box){const img=box.querySelector('img');if(!img)return;
-  let k=1,tx=0,ty=0,pts=new Map(),start=null,lastTap=0;
-  const clamp=()=>{const w=box.clientWidth,h=box.clientHeight,iw=img.offsetWidth*k,ih=img.offsetHeight*k;
-      const mx=Math.max(0,(iw-w)/2),my=Math.max(0,(ih-h)/2);tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty));};
-  const draw=()=>{clamp();img.style.transform='translate('+tx+'px,'+ty+'px) scale('+k+')';box.classList.toggle('zoomed',k>1.01);};
-  // zoom about a point (px,py relative to the box centre)
-  const zoomAt=(nk,px,py)=>{nk=Math.max(1,Math.min(8,nk));const f=nk/k;tx=px-(px-tx)*f;ty=py-(py-ty)*f;k=nk;draw();};
-  const rel=e=>{const r=box.getBoundingClientRect();return [e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2];};
-  box.onpointerdown=e=>{box.setPointerCapture(e.pointerId);pts.set(e.pointerId,rel(e));
-    if(pts.size===2){const [a,b]=[...pts.values()];start={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,k,tx,ty,c:[(a[0]+b[0])/2,(a[1]+b[1])/2]};}
-    else if(pts.size===1){start={p:rel(e),tx,ty};
-      const now=Date.now();if(now-lastTap<300){const p=rel(e);k>1.01?(k=1,tx=0,ty=0,draw()):zoomAt(3,p[0],p[1]);lastTap=0;}else lastTap=now;}};
-  box.onpointermove=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,rel(e));
-    if(pts.size>=2&&start&&start.d){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2];
-      const nk=Math.max(1,Math.min(8,start.k*d/start.d)),f=nk/start.k;
-      k=nk;tx=c[0]-(start.c[0]-start.tx)*f;ty=c[1]-(start.c[1]-start.ty)*f;draw();}
-    else if(pts.size===1&&start&&start.p&&k>1.01){const p=rel(e);tx=start.tx+p[0]-start.p[0];ty=start.ty+p[1]-start.p[1];draw();}};
-  const up=e=>{pts.delete(e.pointerId);if(pts.size===1){const p=[...pts.values()][0];start={p,tx,ty};}else if(!pts.size)start=null;};
-  box.onpointerup=up;box.onpointercancel=up;
-  box.onwheel=e=>{e.preventDefault();const p=rel(e);zoomAt(k*Math.exp(-e.deltaY*0.0022),p[0],p[1]);};
-  img.onload=draw;draw();}
-function wcFullClose(){const el=document.getElementById('wcFull');if(el)el.remove();document.body.classList.remove('wcf-open');}
+    box.innerHTML=wcFr('<img src="'+escapeHtml(src||'')+'" alt="" draggable="false">');}
+  wcArm(box,{dbl:true,click:true,turned:wcTurned,tap:()=>wcFullUi(el.classList.contains('bare'))});
+  wcFullUi(true);if(!quiet)try{haptic(3);}catch(e){}}
+function wcFullClose(keep){const el=document.getElementById('wcFull');if(el)el.remove();document.body.classList.remove('wcf-open');
+  if(!keep&&el&&WCV.hold){WCV.hold=false;if(!document.getElementById('wcv').hidden){if(WCV.view>=0)wcvView(WCV.view);else wcvStep(0);}}}
 addEventListener('keydown',e=>{if(e.key==='Escape')wcFullClose();});
 // ── phone: the webcam preview as a bottom sheet ──
 function wcSheetOpen(id,mk,title){wcSheetClose(true);
@@ -16221,6 +16306,7 @@ async function wcPreview(id,mk){
       +'<button class="wc-fav wc-tvb" onclick="wcTvFrom(\''+escapeHtml(id)+'\')">▶ Webcam-TV</button>'
       +'<a href="'+escapeHtml(link)+'" target="_blank" rel="noopener">Live auf windy.com ›</a>'
       +'<em>Webcams bereitgestellt von <a href="https://www.windy.com/" target="_blank" rel="noopener">windy.com</a></em></div>');
+    c.mode=def;wcArmPop(eid);
   }catch(e){mk.setPopupContent('<div class="wc-pop"><b>Vorschau nicht verfügbar</b></div>');}
 }
 // iOS Safari: pinching anywhere zoomed the whole page (the viewport's
@@ -16262,28 +16348,22 @@ async function wcDetails(ids){if(!ids.length)return [];
   return (j.webcams||[]).map(w=>{const I=w.images||{},loc=w.location||{},im=(dl?(I.daylight||I.current):(I.current||I.daylight))||{},pl=w.player||{};
     const day=typeof pl.day==='string'?pl.day:(pl.day&&typeof pl.day==='object'?(pl.day.embed||pl.day.link):null),alt=loc.latitude!=null?fineElev(loc.latitude,loc.longitude):null;
     const live=typeof pl.live==='string'?pl.live:(pl.live&&typeof pl.live==='object'?(pl.live.embed||pl.live.link):null);
-    return {id:String(w.webcamId||w.id),t:w.title||'Webcam',lat:loc.latitude,lon:loc.longitude,img:im.preview||im.thumbnail||null,
+    return {id:String(w.webcamId||w.id),t:w.title||'Webcam',lat:loc.latitude,lon:loc.longitude,img:im.preview||im.thumbnail||null,big:im.full||null,
       player:typeof day==='string'?day:null,live:typeof live==='string'?live:null,alt:alt!=null?Math.round(alt):null,at:Date.now()};});}
 // kind: true/'day' = 24 h timelapse, 'live' = live stream (where the camera
 // has one, else its player says so), anything else = the latest picture
 function wcMedia(c,kind){const src=kind==='live'?(c.live||c.player):(kind===true||kind==='day')?c.player:null;
-  return src?'<iframe src="'+escapeHtml(src)+'" loading="lazy" allow="autoplay" referrerpolicy="no-referrer-when-downgrade" title="'+escapeHtml(c.t)+'"></iframe>'
-    :(c.img?'<img src="'+escapeHtml(c.img)+'" alt="" loading="lazy">':'<div class="wcv-noimg">kein Bild</div>');}
-function wcPinchAll(root){try{(root||document).querySelectorAll('.wcv-tv img,.wc-pop img,.wc-big img').forEach(wcPinch);}catch(e){}}
-function wcPinch(img){if(!img||img._pz)return;img._pz=1;const P=new Map();let d0=0,m0=null,box=null;
-  img.style.touchAction='none';img.style.transformOrigin='0 0';img.draggable=false;
-  const dist=()=>{const a=[...P.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);},mid=()=>{const a=[...P.values()];return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};};
-  const reset=()=>{img.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)';img.style.transform='';d0=0;m0=null;
-    if(WCV&&WCV.mode&&WCV.paused){WCV.paused=false;if(WCV.view<0&&WCV.tvList&&WCV.tvList.length)WCV.tvT=setTimeout(()=>wcvStep(1),WC_TV_MS/2);}};
-  img.addEventListener('pointerdown',e=>{P.set(e.pointerId,{x:e.clientX,y:e.clientY});try{img.setPointerCapture(e.pointerId);}catch(_){}
-    if(P.size===2){d0=dist();m0=mid();box=img.getBoundingClientRect();img.style.transition='none';try{clearTimeout(WCV.tvT);WCV.paused=true;}catch(_){}}});
-  img.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size<2||!d0)return;e.preventDefault();
-    const k=Math.max(1,Math.min(5,dist()/d0)),m=mid(),ox=m0.x-box.left,oy=m0.y-box.top;
-    img.style.transform='translate('+(m.x-box.left-ox*k).toFixed(1)+'px,'+(m.y-box.top-oy*k).toFixed(1)+'px) scale('+k.toFixed(3)+')';});
-  const up=e=>{P.delete(e.pointerId);if(P.size<2&&d0)reset();};
-  img.addEventListener('pointerup',up);img.addEventListener('pointercancel',up);
-  // iOS: keep the page itself from zooming
-  img.addEventListener('gesturestart',e=>e.preventDefault());}
+  return src?wcIframe(src,c.t)
+    :(c.img?'<img src="'+escapeHtml(c.img)+'" alt="" loading="lazy" draggable="false">':'<div class="wcv-noimg">kein Bild</div>');}
+// the large picture on the webcam screen: zoom it, a tap opens the full screen;
+// the slideshow waits meanwhile
+function wcvArm(el,c){WCV.paused=false;
+  wcArm(el.querySelector('.wcv-tv'),{click:true,tap:()=>wcFullCam(c),
+    zoom:k=>{const z=k>1.01;if(z===WCV.paused)return;WCV.paused=z;clearTimeout(WCV.tvT);
+      if(!z&&WCV.view<0)WCV.tvT=setTimeout(()=>wcvStep(1),WC_TV_MS/2);}});}
+function wcFullCam(c){const id=c.id,mode=WCV.kind==='live'&&c.live?'live':WCV.kind!=='img'&&c.player?'day':'img';
+  _wcPop[id]=Object.assign({t:c.t},_wcPop[id]||{},{img:c.img,player:c.player,live:c.live},c.big?{big:c.big}:{});
+  clearTimeout(WCV.tvT);clearTimeout(WCV.viewT);WCV.hold=true;wcFull(id,mode);}
 function wcCap(c){return '<div class="wcv-cap"><span>'+escapeHtml(c.t)+'</span>'+(c.alt!=null?'<em>'+c.alt+' m</em>':'')+'</div>';}
 // without favourites the screen starts with the cameras around you
 function wcvOpen(){document.getElementById('wcv').hidden=false;document.body.classList.add('wcv-open');wcvMode(WCV.mode||(wcFavs().length?'fav':'near'));}
@@ -16327,13 +16407,13 @@ async function wcvView(i){const cams=WCV.tvList,c=cams[i];if(!c)return;WCV.view=
   if(Date.now()-(c.at||0)>8*60e3){try{const f=(await wcDetails([c.id]))[0];if(f)cams[i]=Object.assign(c,f);}catch(e){}}
   const fav=wcFavHas(c.id);
   el.innerHTML='<div class="wcv-bar"><button onclick="wcvBack()">‹ Übersicht</button><span>'+(i+1)+' / '+cams.length+'</span></div>'
-    +'<div class="wcv-tv">'+wcMedia(c,WCV.kind)+wcCap(c)
+    +'<div class="wcv-tv">'+wcFr(wcMedia(c,WCV.kind))+wcCap(c)
     +'<button class="wcv-star" onclick="wcFavToggle(\''+escapeHtml(c.id)+'\',this);this.textContent=wcFavHas(\''+escapeHtml(c.id)+'\')?\'★\':\'☆\'" data-t="'+escapeHtml(c.t)+'" data-lat="'+c.lat+'" data-lon="'+c.lon+'" aria-label="Merken">'+(fav?'★':'☆')+'</button></div>'
     +wcvKindBar()
     +'<div class="wcv-bar"><button onclick="wcvView('+((i-1+cams.length)%cams.length)+')">‹</button><span style="flex:1;text-align:center">'
     +(WCV.kind==='img'?'aktualisiert sich jede Minute':WCV.kind==='live'?'Live, wo die Kamera einen Stream hat':'die letzten 24 Stunden')
     +'</span><button onclick="wcvView('+((i+1)%cams.length)+')">›</button></div>';
-  wcPinchAll(el);
+  wcvArm(el,c);
   // the latest picture refreshes itself while you look at it
   if(WCV.kind==='img')WCV.viewT=setTimeout(()=>{c.at=0;if(WCV.view===i)wcvView(i);},60e3);}
 // the camera pins on the map (Ebenen → Auf der Karte → Webcams), in one tap
@@ -16345,10 +16425,10 @@ function wcvBack(){clearTimeout(WCV.viewT);WCV.view=-1;const el=document.getElem
 function wcvTv(el,cams,ap,what){WCV.tvList=cams;if(WCV.tv>=cams.length)WCV.tv=0;
   if(!cams.length){el.innerHTML='<div class="wcv-empty">Keine Webcams gefunden.</div>';return;}
   const c=cams[WCV.tv];
-  el.innerHTML='<div class="wcv-tv">'+wcMedia(c,WCV.kind==='img'?null:WCV.kind)+'<div class="wcv-prog" id="wcvProg"></div>'+wcCap(c)+'</div>'
+  el.innerHTML='<div class="wcv-tv">'+wcFr(wcMedia(c,WCV.kind==='img'?null:WCV.kind))+'<div class="wcv-prog" id="wcvProg"></div>'+wcCap(c)+'</div>'
     +'<div class="wcv-bar"><button onclick="wcvStep(-1)">‹</button><span style="flex:1;text-align:center">'+(WCV.tv+1)+' / '+cams.length+' · '+what+'</span><button onclick="wcvStep(1)">›</button></div>'+ap;
   const pr=document.getElementById('wcvProg');if(pr){pr.style.width='0';pr.animate([{width:'0%'},{width:'100%'}],{duration:WC_TV_MS,fill:'forwards'});}
-  WCV.tvT=setTimeout(()=>wcvStep(1),WC_TV_MS);wcPinchAll(el);}
+  WCV.tvT=setTimeout(()=>wcvStep(1),WC_TV_MS);wcvArm(el,c);}
 function wcvStep(d){clearTimeout(WCV.tvT);const n=WCV.tvList.length||1;WCV.tv=(WCV.tv+d+n)%n;
   const el=document.getElementById('wcvBody');if(!el)return;
   if(WCV.mode==='near')wcvNearShow(el);else wcvTv(el,WCV.tvList,'',WCV.mode==='tv'?'Favoriten':'');}
@@ -19692,11 +19772,13 @@ function stnTip(s,sv){let t=(s.label||s.code)+' · '+s.elev+' m';
     const mv=layer=="snow"?nsAtHeight(p,nsAt(p,a,b),s.elev-melevv(p)):depthHere(p,b,s.elev);
     t+=' · gemessen '+(sv!=null?(layer=="snow"?'+':'')+Math.round(sv)+' cm':'–')+' · Modell '+(layer=="snow"?'+':'')+Math.round(mv)+' cm';}catch(e){}
   return t;}
-function renderStations(){stnGroup.clearLayers();if(!showStn)return;
+function renderStations(){stnGroup.clearLayers();liveLoad();if(!showStn)return;
   const dirAb=d=>["N","NE","E","SE","S","SW","W","NW"][Math.round(d/45)%8];
   const tier=detailTier();
+  // far out the snow layers draw numbered points of their own
+  if(tier===0&&(layer==='snow'||layer==='depth')){stnFarRender();return;}
   // Thin out at the lowest zoom so dots don't clutter
-  const stns=tier===0?M.stations.filter((_,i)=>i%2===0):M.stations;
+  const every=stnAll(),stns=tier===0?every.filter((_,i)=>i%2===0):every;
   for(const s of stns){const ns=newSnowInt(s);
     const hs=s.hs_now!=null?s.hs_now.toFixed(0):"–";
     const nsv=ns!=null?"+"+ns.toFixed(0):"";
@@ -19749,22 +19831,171 @@ const VST_KIND={slf:['SLF','Manuelles Messfeld SLF','von Hand gemessen, täglich
 function valStnRender(tier){const v=_accVal;
   if(!v){accLoad().then(()=>{if(showStn&&_accVal)renderStations();});return;}
   const show=layer==='snow'?'ns':(layer==='temp'||layer==='tsurf')?'t':null;if(!show)return;
-  const fmtD=d=>new Date(d+'T12:00Z').toLocaleDateString('de-CH',{weekday:'short',day:'numeric',month:'numeric'});
-  const add=(s,kind,val,tip,body)=>{const K=VST_KIND[kind];
+  const add=(s,kind,val,tip,old)=>{const K=VST_KIND[kind];
     const html=tier===0?'<div class="stn-dot vst-'+kind+'"></div>'
-      :'<div class="stn vst vst-'+kind+'" title="'+escapeHtml(tip)+'"><i>'+K[0]+'</i>'+val+'</div>';
-    const m=L.marker([s.lat,s.lon],{icon:L.divIcon({className:'',html,iconSize:tier===0?[12,12]:[64,22],iconAnchor:tier===0?[6,6]:[32,11]}),zIndexOffset:450});
-    m.bindPopup('<div class="vst-pop"><b>'+escapeHtml(s.name||s.code)+'</b><span>'+s.z+' m · '+K[1]+'</span><em class="vst-k vst-'+kind+'">'+K[0]+' · '+K[2]+'</em>'+body
-      +'<small>Daten: '+(kind==='slf'?'WSL-Institut für Schnee- und Lawinenforschung SLF':'MeteoSchweiz')+', CC BY 4.0</small></div>',{maxWidth:260});
-    m.addTo(stnGroup);};
-  if(show==='ns')(v.stations_newsnow||[]).forEach(s=>{const d=s.days[s.days.length-1];
-    const rows=s.days.slice().reverse().map(x=>'<tr><td>'+fmtD(x.d)+'</td><td>'+Math.round(x.o)+' cm</td><td>'+Math.round(x.m)+' cm</td></tr>').join('');
-    add(s,s.src,Math.round(d.o)+'<small> cm</small>',(s.name||s.code)+' · Neuschnee 24 h gemessen '+Math.round(d.o)+' cm · Modell '+Math.round(d.m)+' cm',
-      '<table><tr><th>Neuschnee 24 h</th><th>gemessen</th><th>Modell</th></tr>'+rows+'</table>');});
+      :'<div class="stn vst vst-'+kind+(old?' old':'')+'" title="'+escapeHtml(tip)+'"><i>'+K[0]+'</i>'+val+'</div>';
+    const m=L.marker([s.lat,s.lon],{icon:L.divIcon({className:'',html,iconSize:tier===0?[12,12]:[80,22],iconAnchor:tier===0?[6,6]:[40,11]}),zIndexOffset:450});
+    m.on('click',ev=>{L.DomEvent.stopPropagation(ev);vstOpen(s,kind);});m.addTo(stnGroup);};
+  if(show==='ns'){const ref=vstRef(v);(v.stations_newsnow||[]).forEach(s=>{const days=vstDays(s),d=days[days.length-1];if(!d)return;const old=d.d<ref;
+    // a reading from an earlier morning says so: greyed, with its weekday
+    add(s,s.src,Math.round(d.o)+'<small> cm'+(old?' · '+WD()[new Date(d.d+'T12:00Z').getUTCDay()]:'')+'</small>',
+      (s.name||s.code)+' · Neuschnee 24 h gemessen '+Math.round(d.o)+' cm · '+vstDay(d.d)+' '+vstClock(d.d)+' Uhr',old);});}
   else ((v.temp&&v.temp.stations)||[]).forEach(s=>{const d=s.days[s.days.length-1];
-    const rows=s.days.slice().reverse().map(x=>'<tr><td>'+fmtD(x.d)+'</td><td>'+Math.round(x.on)+' / '+Math.round(x.ox)+'°</td><td>'+Math.round(x.mn)+' / '+Math.round(x.mx)+'°</td></tr>').join('');
-    add(s,'smn',Math.round(d.ox)+'°',(s.name||s.code)+' · Max gemessen '+Math.round(d.ox)+'° · Modell '+Math.round(d.mx)+'°',
-      '<table><tr><th>Min / Max</th><th>gemessen</th><th>Modell</th></tr>'+rows+'</table>');});}
+    add(s,'smn',Math.round(d.ox)+'°',(s.name||s.code)+' · Max gemessen '+Math.round(d.ox)+'° · Modell '+Math.round(d.mx)+'°',false);});}
+// ── fresh measurements ─────────────────────────────────────────────────────
+// The build carries the station series up to its own time. The night's new
+// snow and the morning readings come later: stations-live (a Supabase function,
+// the SLF API itself refuses browsers) hands them over, and they are written
+// into the same series every view already reads.
+const LIVE={at:0,p:null,d:null,into:null,extra:[],more:{}};
+const MSW_LIVE={};
+function liveFetch(q){return fetch(SB_URL+'/functions/v1/stations-live'+(q||''),{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}})
+  .then(r=>r.ok?r.json():null).catch(()=>null);}
+function liveLoad(){
+  if(LIVE.d&&LIVE.into!==M.stations)liveMerge(LIVE.d);       // the data set was swapped
+  if(LIVE.p)return LIVE.p;
+  if(Date.now()-LIVE.at<10*60e3)return Promise.resolve(LIVE.d);
+  let req;try{req=liveFetch();}catch(e){return Promise.resolve(null);}   // the key is declared further down: not ready yet
+  LIVE.p=req.then(d=>{LIVE.p=null;const ok=!!(d&&d.imis&&d.st);LIVE.at=ok?Date.now():Date.now()-8*60e3;
+    if(ok){LIVE.d=d;liveMerge(d);}return LIVE.d;});
+  return LIVE.p;}
+let _hiT=null,_hi=null;
+function hourIdx(ms){if(_hiT!==M.times){_hiT=M.times;_hi=new Map(M.times.map((t,i)=>[t.slice(0,13),i]));}
+  const i=_hi.get(new Date(ms).toISOString().slice(0,13));return i==null?-1:i;}
+// hourly rows [hours since t0, hs, ta, tss, vw, vwmax, dw] into a station
+function liveRows(s,t0,rows){if(!t0||!rows||!rows.length)return;const base=Date.parse(t0+':00:00Z');let got=false;
+  for(const r of rows){const i=hourIdx(base+r[0]*3.6e6);if(i<0)continue;
+    ['hs','ta_s','tss_s','vw_s','vwmax_s','dw_s'].forEach((k,j)=>{const v=r[j+1];if(v==null)return;const a=s[k]||(s[k]=[]);while(a.length<i)a.push(null);a[i]=v;got=true;});}
+  if(!got)return;
+  for(const [cur,k] of [['hs_now','hs'],['ta','ta_s'],['tss','tss_s'],['vw','vw_s'],['dw','dw_s']]){const v=_stnCur(s[k]);if(v!=null)s[cur]=v;}}
+function liveMerge(d){const I=d.imis||{},V=I.v||{},have=new Set();LIVE.into=M.stations;LIVE.more={};
+  for(const s of M.stations||[]){have.add(s.code);liveRows(s,I.t0,V[s.code]);}
+  // the stations the build leaves out: a day of values, for the map and popups
+  LIVE.extra=[];
+  for(const code in d.st){if(have.has(code)||!V[code])continue;const m=d.st[code];
+    const s={code,label:m[0],lat:m[1],lon:m[2],elev:m[3],hs:null};liveRows(s,I.t0,V[code]);
+    if(s.hs_now!=null||s.vw!=null)LIVE.extra.push(s);}
+  // the correction of the past new snow learns from the fresh values
+  try{_nsFC.clear();_nsFK='';_nsF=null;}catch(e){}
+  setTimeout(()=>{try{renderAll();}catch(e){}},0);}
+const stnAll=()=>(M.stations||[]).concat(LIVE.extra);
+// a station's last seven days, fetched when its page or popup opens
+function liveWeek(s){const code=s.code;if(LIVE.more[code])return LIVE.more[code];
+  let req;try{req=liveFetch('?code='+encodeURIComponent(code));}catch(e){return Promise.resolve(false);}
+  return LIVE.more[code]=req.then(d=>{if(d&&d.v&&d.v.length){liveRows(s,d.t0,d.v);return true;}return false;});}
+// MeteoSwiss allows browsers: the station's own file, newer than the build's
+async function mswLoad(code){if(MSW_LIVE[code])return true;
+  try{const c=String(code).toLowerCase(),r=await fetch('https://data.geo.admin.ch/ch.meteoschweiz.ogd-nime/'+c+'/ogd-nime_'+c+'_d_recent.csv');if(!r.ok)return false;
+    const L_=(await r.text()).trim().split(/\r?\n/),H_=L_[0].split(';'),it=H_.indexOf('reference_timestamp'),ih=H_.indexOf('hns000d0');if(it<0||ih<0)return false;
+    MSW_LIVE[code]=L_.slice(-14).map(l=>{const f=l.split(';'),m=/^(\d\d)\.(\d\d)\.(\d{4})/.exec(f[it]||'');if(!m||!f[ih])return null;
+      // the file's day D is the 24 h that END at 06 UTC of D+1
+      return {d:new Date(Date.UTC(+m[3],+m[2]-1,+m[1]+1)).toISOString().slice(0,10),o:+f[ih],m:null};}).filter(x=>x&&x.o>=0);
+    return true;}catch(e){return false;}}
+// a manual station's days, with what arrived since the build
+function vstDays(s){const d=(s.days||[]).slice(),add=x=>{if(x.o!=null&&!d.some(y=>y.d===x.d))d.push(x);};
+  const q=s.src==='slf'&&LIVE.d&&LIVE.d.slf&&LIVE.d.slf[s.code];
+  if(q&&q[0].slice(11,13)==='06')add({d:q[0].slice(0,10),o:q[1],m:null});
+  if(s.src==='msw')(MSW_LIVE[s.code]||[]).forEach(add);
+  return d.sort((x,y)=>x.d<y.d?-1:1).slice(-14);}
+// the newest morning anyone has reported: older readings are the grey ones
+function vstRef(v){let r='';for(const s of (v&&v.stations_newsnow)||[]){const d=vstDays(s);if(d.length&&d[d.length-1].d>r)r=d[d.length-1].d;}return r;}
+// read at 06 UTC: 07:00 in winter, 08:00 in summer
+const vstClock=d=>new Date(d+'T06:00:00Z').toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Zurich'});
+function vstDay(d){const k=n=>new Date(Date.now()+n*864e5).toLocaleDateString('sv-SE',{timeZone:'Europe/Zurich'});
+  return d===k(0)?'heute':d===k(-1)?'gestern':new Date(d+'T12:00Z').toLocaleDateString('de-CH',{weekday:'short',day:'numeric',month:'numeric'});}
+// ── far view: numbered points, as the SLF draws them ───────────────────────
+// round = automatic, square = read by hand, grey = nothing measured yet; where
+// they would overlap, a morning reading wins over the rest
+function stnFill(v){let c=null;
+  if(layer==='depth'){let j=-1;while(j+1<DEP_B.length&&v>=DEP_B[j+1])j++;c=j<0?null:DEP_RGB[j];}
+  else{const j=snowBand(v);c=j<0?null:RGB[j];}
+  if(!c)return ['#fff','#1d1d1f'];
+  return ['rgb('+c.join(',')+')',.299*c[0]+.587*c[1]+.114*c[2]>150?'#1d1d1f':'#fff'];}
+function stnFarRender(){const v=_accVal,cand=[];
+  if(!v)accLoad().then(()=>{if(showStn&&_accVal)renderStations();});
+  else{const ref=vstRef(v);
+    for(const s of v.stations_newsnow||[]){const d=vstDays(s),q=d[d.length-1];if(!q)continue;let val=null;
+      if(layer==='snow'){if(q.d===ref)val=q.o;}
+      else{const h=s.src==='slf'&&LIVE.d&&LIVE.d.slf&&LIVE.d.slf[s.code];if(!h)continue;val=h[2];}
+      cand.push({lat:s.lat,lon:s.lon,val,sq:true,rank:val==null?4:s.src==='slf'?0:2,go:()=>vstOpen(s,s.src)});}}
+  for(const s of stnAll()){if(s.lat==null||!(s.hs&&s.hs.length))continue;const val=layer==='snow'?newSnowInt(s):s.hs_now;
+    cand.push({lat:s.lat,lon:s.lon,val:val==null?null:val,sq:false,rank:val==null?3:1,go:()=>stnOpen(s.code)});}
+  const z=map.getZoom(),G=21,taken=new Map();cand.sort((x,y)=>x.rank-y.rank);
+  for(const c of cand){const p=map.project([c.lat,c.lon],z),gx=Math.floor(p.x/G),gy=Math.floor(p.y/G);let free=true;
+    for(let i=-1;i<=1&&free;i++)for(let j=-1;j<=1;j++){const o=taken.get((gx+i)+','+(gy+j));if(o&&Math.abs(o.x-p.x)<G&&Math.abs(o.y-p.y)<G){free=false;break;}}
+    if(!free)continue;taken.set(gx+','+gy,p);
+    const nil=c.val==null,col=nil?null:stnFill(c.val);
+    const html='<div class="sdot'+(c.sq?' sq':'')+(nil?' nil':'')+'"'+(col?' style="background:'+col[0]+';color:'+col[1]+'"':'')+'>'+(nil?'':Math.round(c.val))+'</div>';
+    const m=L.marker([c.lat,c.lon],{icon:L.divIcon({className:'',html,iconSize:[22,22],iconAnchor:[11,11]}),zIndexOffset:nil?300:500});
+    m.on('click',ev=>{L.DomEvent.stopPropagation(ev);c.go();});m.addTo(stnGroup);}}
+// ── popup of a manual station: the readings, and beside them the nearest
+// automatic station (swipe, or tap the tab) ─────────────────────────────────
+const VST_SRC={slf:'WSL-Institut für Schnee- und Lawinenforschung SLF',msw:'MeteoSchweiz',smn:'MeteoSchweiz'};
+function vstMainHTML(s,kind){const fmt=d=>new Date(d+'T12:00Z').toLocaleDateString('de-CH',{weekday:'short',day:'numeric',month:'numeric'});
+  const foot='<small>Daten: '+VST_SRC[kind]+', CC BY 4.0</small>';
+  if(kind==='smn'){const rows=s.days.slice().reverse().map(x=>'<tr><td>'+fmt(x.d)+'</td><td>'+Math.round(x.on)+' / '+Math.round(x.ox)+'°</td><td>'+Math.round(x.mn)+' / '+Math.round(x.mx)+'°</td></tr>').join('');
+    return '<em class="vst-k vst-smn">SMN · automatisch gemessen</em><table><tr><th>Min / Max</th><th>gemessen</th><th>Modell</th></tr>'+rows+'</table>'+foot;}
+  const days=vstDays(s),q=days[days.length-1];if(!q)return foot;
+  const ref=vstRef(_accVal),old=q.d<ref,at=vstClock(q.d);
+  const rows=days.slice().reverse().map(x=>'<tr><td>'+fmt(x.d)+'</td><td>'+Math.round(x.o)+' cm</td><td>'+(x.m==null?'–':Math.round(x.m)+' cm')+'</td></tr>').join('');
+  return '<div class="vp-big'+(old?' old':'')+'"><b>'+Math.round(q.o)+'<small> cm</small></b><span>Neuschnee in 24 h<br>gemessen '+vstDay(q.d)+', '+at+' Uhr</span></div>'
+    +(old?'<p class="vp-miss">Von '+vstDay(ref)+' ist hier noch nichts veröffentlicht.</p>':'')
+    +'<table><tr><th>24 h bis '+at+'</th><th>gemessen</th><th>Modell</th></tr>'+rows+'</table>'+foot;}
+function vstOpen(s,kind){const K=VST_KIND[kind];
+  const html='<div class="vst-pop"><b>'+escapeHtml(s.name||s.code)+'</b><span>'+s.z+' m · '+K[1]+'</span>'
+    +'<div class="vp-tabs" role="tablist"><button type="button" role="tab" class="on" aria-selected="true">'+(kind==='smn'?'Temperatur':'Neuschnee')+'</button>'
+    +'<button type="button" role="tab" aria-selected="false">Wind · IMIS</button></div>'
+    +'<div class="vp-pages"><section class="vp-page" data-main></section><section class="vp-page" data-imis><p class="vp-miss">Lädt …</p></section></div></div>';
+  const pop=L.popup({maxWidth:300,minWidth:272,className:'vst-wrap',autoPanPaddingTopLeft:[10,80],autoPanPaddingBottomRight:[10,190]})
+    .setLatLng([s.lat,s.lon]).setContent(html).openOn(map);
+  const root=pop.getElement();if(!root)return;
+  const pages=root.querySelector('.vp-pages'),main=root.querySelector('[data-main]'),imis=root.querySelector('[data-imis]'),tabs=[...root.querySelectorAll('.vp-tabs button')];
+  const draw=()=>{if(main.isConnected)main.innerHTML=vstMainHTML(s,kind);};draw();
+  tabs.forEach((b,i)=>{b.onclick=()=>pages.scrollTo({left:i*pages.clientWidth,behavior:'smooth'});});
+  pages.onscroll=()=>{const i=Math.round(pages.scrollLeft/Math.max(1,pages.clientWidth));tabs.forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-selected',String(i===j));});};
+  liveLoad().then(()=>{draw();vpImis(imis,s);});
+  if(kind==='msw')mswLoad(s.code).then(ok=>{if(ok)draw();});}
+// the nearest automatic station with that measurement; 100 m of height
+// difference count like a kilometre
+function vpNear(lat,lon,z,key){return stnAll().filter(q=>q.lat!=null&&_stHas(q,key)).map(q=>{
+    const km=Math.hypot((q.lat-lat)*111.2,(q.lon-lon)*111.2*Math.cos(lat*Math.PI/180));return {s:q,km,rank:km+Math.abs((q.elev||0)-z)/100};})
+  .sort((a,b)=>a.rank-b.rank)[0];}
+function vpImis(el,at){const w=vpNear(at.lat,at.lon,at.z,'vw_s'),h=vpNear(at.lat,at.lon,at.z,'hs');
+  if(!w&&!h){el.innerHTML='<p class="vp-miss">Keine automatische Station in der Nähe.</p>';return;}
+  const draw=()=>{if(el.isConnected)el.innerHTML=vpImisHTML(w,h);};draw();
+  Promise.all([w,h].filter(Boolean).map(o=>liveWeek(o.s))).then(draw);}
+const vpLast=a=>{for(let i=a.length-1;i>=0;i--)if(a[i]!=null)return i;return -1;};
+function vpImisHTML(w,h){const km=o=>(o.km<10?o.km.toFixed(1):Math.round(o.km))+' km';
+  const who=o=>'<div class="vp-who"><div><b>'+escapeHtml(o.s.label||o.s.code)+'</b><span>'+o.s.elev+' m · '+km(o)+' · '+escapeHtml(_stnAgo(o.s))+'</span></div>'
+    +'<button type="button" class="vp-all" onclick="map.closePopup();stnOpen(\''+escapeHtml(o.s.code)+'\')" aria-label="Ganze Station">Mehr ›</button></div>';
+  const tile=(l,v,u)=>'<div><span>'+l+'</span><b>'+v+(u?'<small> '+u+'</small>':'')+'</b></div>';
+  let out='';
+  if(w){const s=w.s,i=vpLast(s.vw_s),gu=s.vwmax_s&&s.vwmax_s[i],dw=s.dw_s&&s.dw_s[i];
+    out+=who(w)+'<div class="vp-tiles">'+tile('Wind',Math.round(s.vw_s[i]*3.6),'km/h')+(gu!=null?tile('Böe',Math.round(gu*3.6),'km/h'):'')
+      +(dw!=null?tile('aus',['N','NE','E','SE','S','SW','W','NW'][Math.round(dw/45)%8],''):'')+'</div>'
+      +'<p class="vp-cap">Wind, letzte 24 h <em>Balken Mittel · Strich Böe</em></p>'+vpWindSVG(s);}
+  if(h){const s=h.s,rg=_stnRange(s),inc=stnSnow(s.hs,rg.t0,rg.t1),D=[];
+    for(let t=rg.t0;t<rg.t1;t++){const d=zLocal(tMs(t)),k=d.toISOString().slice(0,10);let q=D[D.length-1];if(!q||q.k!==k)D.push(q={k,wd:d.getUTCDay(),v:0});q.v+=inc[t-rg.t0];}
+    const last=D.slice(-6),mx=Math.max(10,...last.map(q=>q.v));
+    if(!w||w.s.code!==s.code)out+=who(h);
+    out+='<p class="vp-cap">Neuschnee pro Tag, cm <em>Schneehöhe '+Math.round(s.hs[vpLast(s.hs)])+' cm</em></p><div class="vp-bars">'
+      +last.map(q=>'<div><b>'+Math.round(q.v)+'</b><i><u style="height:'+(q.v>=1?Math.max(8,q.v/mx*100).toFixed(0):0)+'%"></u></i><span>'+WD()[q.wd]+'</span></div>').join('')+'</div>';}
+  return out+'<small>Daten: WSL/SLF (IMIS), CC BY 4.0</small>';}
+// the last day's wind in 3-hour bars: mean, strongest gust, where it blows to
+function vpWindSVG(s){const end=vpLast(s.vw_s)+1,B=[];
+  for(let k=7;k>=0;k--){const t1=end-k*3;let sum=0,n=0,g=0,sx=0,sy=0;
+    for(let t=Math.max(0,t1-3);t<t1;t++){const v=s.vw_s[t];if(v==null)continue;sum+=v;n++;if(s.vwmax_s&&s.vwmax_s[t]>g)g=s.vwmax_s[t];
+      const d=s.dw_s&&s.dw_s[t];if(d!=null){sx+=Math.sin(d*Math.PI/180)*v;sy+=Math.cos(d*Math.PI/180)*v;}}
+    B.push({t:t1-1,v:n?sum/n*3.6:null,g:g*3.6,d:(sx||sy)?Math.atan2(sx,sy)*180/Math.PI:null});}
+  const top=Math.max(20,...B.map(b=>Math.max(b.v||0,b.g))),H0=66,y=v=>H0-v/top*(H0-14);
+  let o='<svg class="vp-wind" viewBox="0 0 256 96" role="img" aria-label="Wind der letzten 24 Stunden in km/h">';
+  B.forEach((b,i)=>{const x=i*32+16;if(b.v==null)return;
+    o+='<rect class="b" x="'+(x-9)+'" y="'+y(b.v).toFixed(1)+'" width="18" height="'+Math.max(1,H0-y(b.v)).toFixed(1)+'" rx="3"/>';
+    if(b.g>b.v)o+='<path class="g" d="M'+(x-9)+' '+y(b.g).toFixed(1)+'h18"/>';
+    o+='<text x="'+x+'" y="'+(y(Math.max(b.g,b.v))-3).toFixed(1)+'">'+Math.round(b.v)+'</text>';
+    if(b.d!=null)o+='<path class="a" transform="translate('+x+' 76) rotate('+Math.round(b.d+180)+')" d="M0 6V-6M-3.5 -2L0 -6L3.5 -2"/>';
+    if(i%2===1&&b.t>=0)o+='<text class="h" x="'+x+'" y="94">'+String(zLocal(tMs(b.t)).getUTCHours()).padStart(2,'0')+' h</text>';});
+  return o+'</svg>';}
 // A viewport-scoped raster has to follow the viewport.
 let _progMoveT=null;
 function progRefresh(){
@@ -19786,7 +20017,7 @@ let _lastTier=-1;
 // made two-finger panning feel laggy there. None of this is visible under
 // the drawing canvas anyway; it settles once for real the next time the
 // map is used normally.
-map.on('zoomend',()=>{if(document.body.classList.contains('draw-on'))return;try{const t=detailTier();if(t!==_lastTier){_lastTier=t;renderStations();}loadReportMarkers();}catch(e){}});
+map.on('zoomend',()=>{if(document.body.classList.contains('draw-on'))return;try{const t=detailTier();if(t!==_lastTier||t===0){_lastTier=t;renderStations();}loadReportMarkers();}catch(e){}});
 function fmt(i){const d=new Date(M.times[Math.max(0,Math.min(T-1,i))]+"Z");const wd=WD()[d.getUTCDay()];return wd+' '+d.getUTCDate()+'.'+(d.getUTCMonth()+1)+'., '+d.getUTCHours()+':00';}
 function dayLabel(doy){const d=new Date(2026,0,1);d.setDate(doy);return d.toLocaleDateString(LOCALE(),{day:'2-digit',month:'short'});}
 function legendFor(l){const sn={avg:'Mittel',max:'Max',min:'Min',sub0:'immer <0°C',max05:'Max 0–5°C',lt10:'max <10 km/h'}[stat];
@@ -22921,7 +23152,7 @@ let flowVel=null,parts=[],flowReq=null;
 const FLOW_N=800,FLOW_MAX_AGE=90,FLOW_FADE=0.08;
 function buildFlow(){flowVel=new Array(P);for(let k=0;k<P;k++){const w=windStat(k);const A=(w.dir+180)*Math.PI/180;flowVel[k]={ux:Math.sin(A),uy:-Math.cos(A),sp:w.v};}}
 function wIdx(lat,lon){let ix=Math.round((lon-loMinW)/(loMaxW-loMinW)*(M.wind.nx-1)),iy=Math.round((lat-laMinW)/(laMaxW-laMinW)*(M.wind.ny-1));ix=Math.max(0,Math.min(M.wind.nx-1,ix));iy=Math.max(0,Math.min(M.wind.ny-1,iy));return iy*M.wind.nx+ix;}
-function flowResize(){const s=map.getSize();flow.width=s.x;flow.height=s.y;}
+function flowResize(){const s=map.getSize();flow.width=s.x;flow.height=s.y;windPane(flow);}
 function fspawn(){return{x:Math.random()*flow.width,y:Math.random()*flow.height,age:Math.random()*FLOW_MAX_AGE|0,maxAge:FLOW_MAX_AGE*(0.6+Math.random()*0.4)|0};}
 function startFlow(){if(flowReq)return;flowResize();parts=[];for(let i=0;i<FLOW_N;i++)parts.push(fspawn());fx.clearRect(0,0,flow.width,flow.height);animFlow();}
 function stopFlow(){if(flowReq)cancelAnimationFrame(flowReq);flowReq=null;fx.clearRect(0,0,flow.width,flow.height);}
@@ -22944,6 +23175,11 @@ function animFlow(){if(layer!="wind"||!flowVel){stopFlow();return;}
 map.on('move',()=>{if(layer=="wind"){flowResize();fx.clearRect(0,0,flow.width,flow.height);}});
 map.on('resize',()=>{if(layer=="wind")flowResize();});
 drawTimeline();
+// The wind canvases live inside the map, above the colours and below the
+// names, the stations and the popups; placed back over the view after a move.
+function windPane(cv){let p=map.getPane('windPane');if(!p){p=map.createPane('windPane');p.style.zIndex=458;p.style.pointerEvents='none';}
+  if(cv.parentNode!==p)p.appendChild(cv);const s=map.getSize();cv.style.width=s.x+'px';cv.style.height=s.y+'px';
+  L.DomUtil.setPosition(cv,map.containerPointToLayerPoint([0,0]));}
 // ── wind over the new snow map ─────────────────────────────────────────────
 // Fine neutral arrows drifting with the wind on the ridges (3000 m, mean of
 // the time window): the denser they stand, the stronger it blows. Calm places
@@ -22989,6 +23225,7 @@ function nswSync(){const can=nswCan(),btn=document.getElementById('nsWindBtn');
   // the free-air wind comes with the extra package: until it is there the
   // ground wind stands in (crestWind)
   try{if(extraNeeded())extraLoad();}catch(e){}
+  windPane(NSW.cv);
   const c=map.getCenter(),s=map.getSize(),key=[a,b,map.getZoom(),c.lat.toFixed(4),c.lng.toFixed(4),s.x,s.y,W700.length].join('|');
   if(key!==NSW.key||!NSW.req){NSW.key=key;nswBuild();}
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){nswDraw(0);return;}
@@ -23899,7 +24136,8 @@ function _stnAgo(s){const r=_stnRange(s);if(!r)return '';
   const d=new Date(M.times[r.t1-1]+'Z'),h=Math.round((Date.now()-d.getTime())/36e5);
   if(h<=1)return 'aktuell';if(h<=48)return 'vor '+h+' h';
   return 'Stand '+d.toLocaleDateString(LOCALE(),{day:'numeric',month:'short'});}
-function stnOpen(code){const s=(M.stations||[]).find(x=>x.code===code);if(!s)return;
+function stnOpen(code){const s=stnAll().find(x=>x.code===code);if(!s)return;
+  if(!LIVE.more[code])liveWeek(s).then(ok=>{if(ok&&inspLast&&inspLast.stn===code&&document.body.classList.contains('insp-open'))stnOpen(code);});
   if(document.body.classList.contains('feed-side')){feedClose();return;}
   inspLast={stn:code};document.body.classList.add('insp-open');
   if(inspMarker){map.removeLayer(inspMarker);inspMarker=null;}
@@ -31590,7 +31828,7 @@ function cdRender(){const el=document.getElementById('cmpDash');if(!el)return;co
     +'<div class="cd-mapw" id="cdMapW"'+(_cd.map?'':' hidden')+'><div class="cd-dchips">'+D.slice(-14).map(d=>{const dl=cdDayLbl(d);return '<button type="button" class="'+(d===_cd.day?'on':'')+'" onclick="cdPick(\''+d+'\')">'+dl.wd+' '+dl.dm+'</button>';}).join('')+'</div>'
     +'<div id="cdMap" class="cd-map"></div><div class="cd-mleg"><span>Modell − Messung ('+L.u+')</span><div>'
     +(L.u==='cm'?['< −10','−5','−2','±2','+5','+10','> +10']:['< −4','−2','−1','±1','+2','+4','> +4']).map((t,i)=>'<i style="background:'+['#2166AC','#4393C3','#92C5DE','#E0E0E0','#F4A582','#D6604D','#B2182B'][i]+'"></i><small>'+t+'</small>').join('')+'</div>'
-    +'<p>'+(L.k==='ns'?'Punkte: SLF-Messfelder und MeteoSchweiz-Beobachter, von Hand gemessen um 06 UTC (Neuschnee der 24 h davor).':'Punkte: SwissMetNet-Stationen (automatisch), Tagesminimum/-maximum; das Modell auf die Stationshöhe umgerechnet.')+'</p></div>'
+    +'<p>'+(L.k==='ns'?'Punkte: SLF-Messfelder und MeteoSchweiz-Beobachter, von Hand gemessen um 7 Uhr (Sommerzeit 8 Uhr), Neuschnee der 24 h davor. Von weitem: Quadrat = von Hand, Kreis = automatisch, grau = noch nichts gemeldet.':'Punkte: SwissMetNet-Stationen (automatisch), Tagesminimum/-maximum; das Modell auf die Stationshöhe umgerechnet.')+'</p></div>'
     +accHsHTML(_accDrift)
     +'<div class="acc-sec"><h4>Schneetyp <small>keine Messstationen – die Community prüft mit Schnellmeldungen</small></h4>'+(_hit.n>=1?'<p class="acc-note">Diese Woche '+Math.round(_hit.ok/_hit.n*100)+' % von '+_hit.n+' Schnellmeldung'+(_hit.n>1?'en':'')+' bestätigt'+(_hit.n<5?' (noch wenige – mit Vorsicht lesen)':'')+'. Jede einzelne unter «Meldungen in __APPNAME__».</p>':'<p class="acc-note">Diese Woche noch keine Schnellmeldungen.</p>')+'</div>'
     +accChgHTML(v)+accSrcHTML(v);
