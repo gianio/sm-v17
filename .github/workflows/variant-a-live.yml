@@ -380,6 +380,14 @@ jobs:
           echo "::error::publish gates failed -- the previous cycle stays online"
           exit 1
 
+      # job logs are not readable from everywhere: the end of the run's output
+      # also goes into an annotation, which the API serves
+      - name: Say why the cycle failed
+        if: failure() && hashFiles('run.log') != ''
+        run: |
+          MSG=$(tail -n 30 run.log | tail -c 6000 | sed -e 's/%/%25/g' -e 's/\r/%0D/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=Cycle failed - last lines of run.log::${MSG}"
+
   # The daily sharp tiles (see "Daily tiles?"): the Cloudflare workflow,
   # called with this run's export. It never fails the run -- a tile problem
   # leaves the forecast publishable and the map renders on the device -- and
