@@ -9738,7 +9738,8 @@ html[data-theme="dark"] #simHome .sh-ah strong{color:#7CB4FF}
   <div class="auth-switch"><button onclick="authBackToForm()">Abbrechen</button></div>
 </div>
 <div class="auth-switch" id="authSwitch">Kein Account? <button onclick="authToggle()">Registrieren</button></div>
-<div class="auth-switch"><button onclick="authHide();setOpen()">Einstellungen &amp; Darstellung</button></div>
+<div class="auth-switch" id="authSetRow"><button onclick="authHide();setOpen()">Einstellungen &amp; Darstellung</button></div>
+<div class="auth-switch" id="authLater" style="display:none"><button onclick="authHide()">Ohne Konto weiter</button></div>
 </div>
 </div>
 <div id="drawWrap">
@@ -10732,6 +10733,7 @@ const I18N_DICT={
 "Sprengung":["Explosive","Minage","Esplosivo"],
 "Spuren":["Tracks","Traces","Tracce"],
 "Später":["Later","Plus tard","Più tardi"],
+"Ohne Konto weiter":["Continue without an account","Continuer sans compte","Continua senza account"],
 "Später ▶":["Later ▶","Plus tard ▶","Più tardi ▶"],
 "Standard-Zeitfenster":["Default time window","Fenêtre par défaut","Finestra predefinita"],
 "Standardmässig blendet der Feed deine eigenen Meldungen aus, damit er die Community zeigt statt dich selbst. Aktiviere dies, um sie dort auch zu sehen.":["By default the feed hides your own reports so it shows the community rather than you. Turn this on to see them there too.","Par défaut, le fil masque tes propres observations pour montrer la communauté. Active ceci pour les y voir aussi.","Per impostazione predefinita il feed nasconde le tue segnalazioni per mostrare la community. Attivalo per vederle anche lì."],
@@ -24709,7 +24711,10 @@ const COACH_STEPS=[
   {sel:'#layersFab',g:'tap',html:'<b>Wechsle die Ebene.</b><br>Skiqualität, Neuschnee, Schneehöhe, Wind … Rechts steht immer, was die Karte gerade zeigt.'}
 ];
 let coachIdx=0;
-function maybeOnboard(){try{if(localStorage.getItem('ssm_onboarded')){maybeA2HS();return;}}catch(e){}coachIdx=0;startCoach();}
+function maybeOnboard(){try{if(localStorage.getItem('ssm_onboarded')){maybeA2HS();return;}}catch(e){}
+  const go=()=>{coachIdx=0;startCoach();};
+  // reloaded while waiting for the code from the mail: back to its field
+  let p=null;try{p=authPendingGet();}catch(e){}if(p)authFirst(go);else go();}
 // --- Add-to-Home-Screen sheet ---
 function maybeA2HS(){
   if(isStandalone())return;
@@ -25160,7 +25165,9 @@ let onb={step:0,slide:0,again:false,lockOk:null};
 // No location step: the position is asked for the first time when you tap
 // «Mein Standort» (or open the tour finder) -- a prompt with a reason you
 // just gave yourself, not one more screen before the map.
-function onbSteps(){const st=['lang','tour','disc'];if(onb.lockOk)st.push('lock');return st;}
+function onbSteps(){const st=['lang','tour','disc'];
+  // Face ID keeps an account signed in: without one it is offered after the login
+  if(onb.lockOk&&(onb.again||sbUser||!sb))st.push('lock');return st;}
 async function onbOpen(again){onb={step:0,slide:0,again:!!again,lockOk:null};
   document.getElementById('onb').hidden=false;document.body.classList.add('onb-open');onbRender();
   try{onb.lockOk=await lockAvailable();}catch(e){onb.lockOk=false;}onbRender();}
@@ -25181,7 +25188,17 @@ function onbFinish(){try{localStorage.setItem('ssm_welcome_v1','1');}catch(e){}
   // first time: the three gestures on the map itself (endCoach marks the
   // app as onboarded and offers the home-screen sheet afterwards)
   if(!onb.again){let seen=false;try{seen=!!localStorage.getItem('ssm_onboarded');}catch(e){}
-    if(seen){try{maybeA2HS();}catch(e){}}else setTimeout(()=>{coachIdx=0;try{startCoach();}catch(e){endCoach();}},600);}}
+    const hints=()=>{if(seen){try{maybeA2HS();}catch(e){}}else setTimeout(()=>{coachIdx=0;try{startCoach();}catch(e){endCoach();}},600);};
+    authFirst(hints);}}
+// First start: the disclaimer leads on to the login (or signing up, or «Ohne
+// Konto weiter»); the hints on the map wait until that is closed, including
+// the Face ID offer that follows a login.
+function authFirst(then){if(!sb||sbUser){then();return;}
+  try{authShow();}catch(e){then();return;}
+  const st=document.getElementById('authSetRow'),lt=document.getElementById('authLater');st.style.display='none';lt.style.display='';
+  let idle=0;const t=setInterval(()=>{
+    if(document.getElementById('authOverlay').style.display==='none'){st.style.display='';lt.style.display='none';}
+    idle=_userBusyOverlay()?0:idle+1;if(idle<5)return;clearInterval(t);then();},350);}
 function onbDots(n,i){return '<div class="onb-dots">'+Array.from({length:n},(_,k)=>'<i class="'+(k===i?'on':'')+'"></i>').join('')+'</div>';}
 function onbRender(){const el=document.getElementById('onbCard');if(!el)return;const st=onbSteps(),k=st[onb.step];
   const prog='<div class="onb-prog">'+st.map((x,i)=>'<i class="'+(i<=onb.step?'on':'')+'"></i>').join('')+'</div>';
