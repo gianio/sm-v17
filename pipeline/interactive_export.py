@@ -7478,10 +7478,10 @@ body.desk #tsRadBar{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 /* filter slider for temperature / wind: one slim see-through row on the
    map, left of the button column and the legend, above the time panel */
 #thrFloat{position:absolute;z-index:1001;left:12px;width:min(320px,calc(100% - 140px));box-sizing:border-box;
-  bottom:calc(env(safe-area-inset-bottom,0px) + var(--btm-h,100px) + 18px);padding:5px 10px 3px;border-radius:14px;
+  bottom:calc(env(safe-area-inset-bottom,0px) + var(--btm-h,100px) + 50px);padding:5px 10px 3px;border-radius:14px;
   background:color-mix(in srgb,var(--card) 30%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   box-shadow:0 2px 10px rgba(18,21,26,.10);color:var(--fg);pointer-events:auto}
-body.nav-vis:not(.desk) #thrFloat{bottom:calc(var(--nav-h) + var(--btm-h,100px) + 14px)}
+body.nav-vis:not(.desk) #thrFloat{bottom:calc(var(--nav-h) + var(--btm-h,100px) + 36px)}
 #thrFloat[hidden]{display:none}
 #thrFloat .thr-h{display:flex;align-items:center;gap:6px;font:700 11.5px/1.2 var(--font)}
 #thrFloat .thr-h svg{width:14px;height:14px;flex:none;color:var(--accent)}
@@ -7602,7 +7602,7 @@ body.desk #simHome .sd-card,body.desk #simHome .sh-card{max-width:none}
 .rk-ort{font-style:normal;font-weight:600;color:var(--md-on-surface-var,#4E6A8C)}
 body.ui-simple .tsh-rec{display:none!important}
 .frm{width:100%;margin:2px 0 8px;text-align:center}.frm svg{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}
-.frm path{cursor:pointer;transition:fill .15s}.frm small{display:block;font-size:11.5px;color:var(--md-on-surface-var,#4E6A8C);margin-top:2px}
+.frm path{cursor:pointer;transition:fill .15s}.frm small{display:block;font:700 14px/1.3 var(--font);color:var(--md-on-surface-var,#4E6A8C);margin-top:8px}
 .qd{position:fixed;inset:0;z-index:9400;pointer-events:none;opacity:0;transition:opacity .16s}
 .qd.on{opacity:1}
 .qd-bg{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(243,245,248,0) 0%,rgba(243,245,248,0) 33%,rgba(243,245,248,.78) 44%,rgba(243,245,248,.96) 56%)}
@@ -10191,6 +10191,8 @@ const I18N_DICT={
 "teils":["partly", "partiel", "parziale"],
 "bedeckt":["overcast", "couvert", "coperto"],
 "Mittlerer Wind im gewählten Zeitfenster":["Mean wind in the selected time window", "Vent moyen dans la fenêtre choisie", "Vento medio nella finestra scelta"],
+"Stärkster Wind im gewählten Zeitfenster":["Strongest wind in the selected time window","Vent le plus fort dans la fenêtre choisie","Vento più forte nella finestra scelta"],
+"Schwächster Wind im gewählten Zeitfenster":["Weakest wind in the selected time window","Vent le plus faible dans la fenêtre choisie","Vento più debole nella finestra scelta"],
 "Mittlere Temperatur im gewählten Zeitfenster":["Mean temperature in the selected time window", "Température moyenne dans la fenêtre choisie", "Temperatura media nella finestra scelta"],
 "Triebschnee aus dem Modell":["Wind slab from the model", "Neige soufflée selon le modèle", "Neve ventata dal modello"],
 "Wo der Wind Schnee abgelagert (violett) oder gepresst hat, aus der simulierten Schneedecke. Triebschnee fährt sich oft gut, ist aber das typische Lawinenproblem – Lawinenbulletin des SLF beachten.":["Where wind has deposited (violet) or packed snow, from the simulated snowpack. Wind slab often skis well but is the typical avalanche problem – check the SLF avalanche bulletin.", "Où le vent a déposé (violet) ou tassé la neige, selon le manteau simulé. La neige soufflée se skie souvent bien mais c'est le problème avalancheux typique – consulte le bulletin du SLF.", "Dove il vento ha depositato (viola) o compattato la neve, dal manto simulato. La neve ventata spesso si scia bene ma è il tipico problema valanghivo – consulta il bollettino SLF."],
@@ -10324,7 +10326,7 @@ const I18N_DICT={
 "Aktuelles Bild":["Latest picture","Image actuelle","Immagine attuale"],"▶ Zeitraffer 24 h":["▶ 24 h timelapse","▶ Accéléré 24 h","▶ Timelapse 24 h"],
 "Tief":["Low","Bas","Basso"],
 "Nur wo kälter als":["Only where colder than","Seulement où plus froid que","Solo dove più freddo di"],
-"Nur wo weniger Wind als":["Only where wind below","Seulement où le vent est inférieur à","Solo dove il vento è sotto"],
+"Max. Wind":["Max. wind","Vent max.","Vento max."],
 "alle":["all","tout","tutti"],
 "Median":["Median","Médiane","Mediana"],
 "Feedback zur App":["Feedback on the app","Avis sur l'app","Feedback sull'app"],"Wir lesen alles.":["We read everything.","Nous lisons tout.","Leggiamo tutto."],
@@ -20221,7 +20223,7 @@ function legSpec(l){
     const wl=WIND_LVLS[windLvl][1];
     const W4=[[0,10,'<10','ruhig'],[10,25,'10–25','mässig'],[25,50,'25–50','stark – Schnee wird verfrachtet'],[50,Infinity,'50+','stürmisch']];
     const rows=W4.map((w,k)=>({k,lo:w[0],hi:w[1],c:rgb(rampBYR(Math.min(1,((w[1]===Infinity?60:(w[0]+w[1])/2))/70))),s:w[2],n:w[2]+' km/h · '+w[3]})).reverse();
-    return {t:'Wind\u00A0'+String(wl).replace(' ','\u00A0'),u:'km/h',rows,steps:{cols:rows.map(r=>r.c).reverse(),ticks:[[1,10],[2,25],[3,50]]},long:'Mittlerer Wind im gewählten Zeitfenster'};}
+    return {t:'Wind\u00A0'+String(wl).replace(' ','\u00A0'),u:'km/h',rows,steps:{cols:rows.map(r=>r.c).reverse(),ticks:[[1,10],[2,25],[3,50]]},long:(stat==='max'?'Stärkster':stat==='min'?'Schwächster':'Mittlerer')+' Wind im gewählten Zeitfenster'};}
   if(l==='temp'||l==='tsurf'){
     const nm=l==='temp'?'Temperatur 2\u00A0m':'Schneeoberfläche';
     const T5=[[-Infinity,-10,'<−10',-15],[-10,-5,'−10–−5',-7],[-5,0,'−5–0',-2],[0,5,'0–5',2],[5,10,'5–10',7],[10,Infinity,'10+',14]];
@@ -20257,7 +20259,7 @@ const LEG_FIXED=new Set(['wind','cloud','va:wind','snow','depth','temp','tsurf']
 // Temperature and wind are filtered by a slider instead: "only where it stays
 // below X". The top of the scale means no filter.
 const THR={temp:{min:-20,max:20,step:1,all:20,def:0,u:'°C',lbl:'Nur wo kälter als'},
-           wind:{min:5,max:80,step:5,all:80,def:10,u:'km/h',lbl:'Nur wo weniger Wind als'}};
+           wind:{min:5,max:80,step:5,all:80,def:40,u:'km/h',lbl:'Max. Wind'}};
 const thrVal={};
 for(const k in THR){let v=null;try{v=localStorage.getItem('ssm_thr2_'+k);}catch(e){}thrVal[k]=v!=null&&!isNaN(+v)?+v:THR[k].def;}
 function thrKey(l){l=l||layer;return l==='tsurf'?'temp':THR[l]?l:null;}
@@ -20595,7 +20597,7 @@ const GROUPS={
     // Wind and temperature keep their statistic (over the chosen window) as
     // sub-layers; which classes show is picked on the legend.
     {id:'temp',label:'Temperatur',vars:[{l:'temp',s:'avg',label:'Mittel'},{l:'temp',s:'max',label:'Max'},{l:'temp',s:'min',label:'Min'},{l:'tsurf',s:'avg',label:'Oberfläche'}]},
-    {id:'wind',label:'Wind',vars:[{l:'wind',s:'avg',label:'Mittel'},{l:'wind',s:'max',label:'Max'},{l:'wind',s:'min',label:'Min'}]},
+    {id:'wind',label:'Wind',vars:[{l:'wind',s:'max',label:'Max'},{l:'wind',s:'avg',label:'Mittel'},{l:'wind',s:'min',label:'Min'}]},
     {id:'cloud',label:'Bewölkung',needs:'cloud',vars:[{l:'cloud',s:'avg',label:'Bewölkung'}]},
     {id:'sunh',label:'Sonne',vars:[{l:'sun',s:'avg',label:'Sonnenstunden pro Tag'}]}
   ]},
@@ -21675,7 +21677,7 @@ addEventListener('pointerdown',e=>{if(!document.body.classList.contains('rep-ope
 // tours nearby), four tabs and one big «Melden», the map with one layer at a
 // time. The full app stays one switch away (profile → Einstellungen).
 const SIM_LAYERS=[['snowpack','Schneetyp','Was liegt wo'],['newsnow','Neuschnee','im gewählten Zeitraum'],
-  ['depth','Schneehöhe','gesamte Decke'],['vapq','Pulverqualität','wie gut der Pulver ist'],['vadens','Dichte','0–20 / 20–40 / 40–60 cm'],['temp','Temperatur','nur unter der Grenze'],['sunh','Sonne','Sonnenstunden pro Tag']];
+  ['depth','Schneehöhe','gesamte Decke'],['vapq','Pulverqualität','wie gut der Pulver ist'],['vadens','Dichte','0–20 / 20–40 / 40–60 cm'],['wind','Wind','nur unter der Grenze'],['temp','Temperatur','nur unter der Grenze'],['sunh','Sonne','Sonnenstunden pro Tag']];
 // three previews: snow type, new snow (the next 3 days), snow depth
 const SIM_TILES=[['snowpack','Schneetyp',''],['nsn','Neuschnee',''],['depth','Schneehöhe','']];
 // a tile opens the map on its layer and, for new snow, on its time window
@@ -21741,6 +21743,7 @@ const LD_IC={
   depth:'<path d="M2.5 20c3-3.2 6-4.2 9.5-4.2s6.5 1 9.5 4.2z" fill="currentColor" fill-opacity=".22"/><path d="M2.5 20c3-3.2 6-4.2 9.5-4.2s6.5 1 9.5 4.2"/><path d="M15.5 3v14.5M15.5 5h3M15.5 8.5h2M15.5 12h3"/>',
   vapq:'<path d="M10 3.5l1.6 4.4L16 9.5l-4.4 1.6L10 15.5l-1.6-4.4L4 9.5l4.4-1.6z" fill="currentColor" fill-opacity=".22"/><path d="M10 3.5l1.6 4.4L16 9.5l-4.4 1.6L10 15.5l-1.6-4.4L4 9.5l4.4-1.6z"/><path d="M18 14l.8 2.2 2.2.8-2.2.8L18 20l-.8-2.2-2.2-.8 2.2-.8z"/>',
   vadens:'<path d="M3 7.5c3-1.6 6-1.6 9 0s6 1.6 9 0" /><path d="M3 12.5c3-1.6 6-1.6 9 0s6 1.6 9 0"/><path d="M3 17.5c3-1.6 6-1.6 9 0s6 1.6 9 0V21H3z" fill="currentColor" fill-opacity=".22"/><path d="M7 9.8v.1M15 10v.1M11 14.8v.1"/>',
+  wind:'<path d="M3 8h10.5a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h6.5a2.5 2.5 0 1 1-2.5 2.5"/>',
   temp:'<path d="M14 14.6V5a2 2 0 0 0-4 0v9.6a4 4 0 1 0 4 0z" fill="currentColor" fill-opacity=".22"/><path d="M14 14.6V5a2 2 0 0 0-4 0v9.6a4 4 0 1 0 4 0z"/><path d="M12 9v7"/><path d="M18 4l1.5 1.5M19.5 4 18 5.5"/>',
   sunh:'<circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity=".3"/><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>'};
 let ld=null;
@@ -21755,7 +21758,7 @@ function ldOpen(){ldClose(true);try{simExtras(false);}catch(e){}
   document.body.appendChild(el);document.body.classList.add('ld-open');ld={el,rot:0};ldRender();requestAnimationFrame(()=>el.classList.add('on'));try{haptic(5);}catch(e){}
   el.addEventListener('pointerdown',ldDown);el.addEventListener('wheel',ldWheel,{passive:false});
   addEventListener('resize',ldRender);}
-const LD_COL={temp:'#0EA5E9',sunh:'#F59E0B',none:'#6B7A8F',snowpack:'#4F46E5',newsnow:'#1E88E5',depth:'#0D9488',vapq:'#C026D3',vadens:'#D97706'};
+const LD_COL={wind:'#4C7A78',temp:'#0EA5E9',sunh:'#F59E0B',none:'#6B7A8F',snowpack:'#4F46E5',newsnow:'#1E88E5',depth:'#0D9488',vapq:'#C026D3',vadens:'#D97706'};
 // The layers sit on a wheel around the side button: turn it (drag, scroll
 // or tap an icon) and the icon in the fixed marker is the chosen layer.
 let LD_SLOT=225,LD_STEP=16;
@@ -30505,9 +30508,9 @@ function slfRegionAt(lat,lon){for(const r of SLF_REG){const b=r.b;if(lat<b[0]||l
     for(const R of r.rings){let ins=false;for(let i=0,j=R.length-1;i<R.length;j=i++){const a=R[i],c=R[j];
         if((a[1]>lat)!==(c[1]>lat)&&lon<(c[0]-a[0])*(lat-a[1])/(c[1]-a[1])+a[0])ins=!ins;}if(ins)return r;}}
   return null;}
-const FEED_REGIONS=[{id:'near',label:'In der Nähe'}].concat(Object.keys(SLF_AREAS).map(k=>({id:'slf'+k,label:SLF_AREAS[k],slf:k})));
+const FEED_REGIONS=Object.keys(SLF_AREAS).map(k=>({id:'slf'+k,label:SLF_AREAS[k],slf:k}));
 let feedRegion='';try{feedRegion=localStorage.getItem('ssm_feed_region')||'';}catch(e){}
-if(/^(gr|vs|be|zs|ti|vd|os)$/.test(feedRegion))feedRegion='';   // the old boxes, now SLF areas
+if(/^(gr|vs|be|zs|ti|vd|os|near|fav:.*)$/.test(feedRegion))feedRegion='';   // choices without a button any more
 // Two regions that are not a canton: the map view a person came from
 // («Beiträge hier im Feed» on the map, a snapshot of its bounds) and their
 // favourite areas and tours (posts within FEED_FAV_KM of any / of one).
@@ -30521,7 +30524,6 @@ function feedRegionSet(id,keep){feedRegion=(feedRegion===id&&!keep)?'':id;try{lo
   if(feedRegion==='fav'||feedRegion.indexOf('fav:')===0){if(!sbUser){authShow();return;}
     if(!favs){favLoad().then(()=>{try{feedRegionsRender();feedTopRender();}catch(e){}feedRender();});}}
   try{feedRegionsRender();}catch(e){}
-  if(feedRegion==='near'&&!myLoc){try{geoLocate(p=>{myLoc=[p.coords.latitude,p.coords.longitude];feedRender();},()=>{});}catch(e){}}
   try{haptic(3);}catch(e){}try{feedTopRender();}catch(e){}feedRender();}
 function feedRegionFilter(list){if(!feedRegion)return list;const _mine=list.filter(rptMineFresh);
   const out=feedRegionFilter0(list);return out.concat(_mine.filter(r=>out.indexOf(r)<0));}
@@ -30532,7 +30534,6 @@ function feedRegionFilter0(list){
   if(feedRegion==='fav'||feedRegion.indexOf('fav:')===0){
     const F=(favs||[]).filter(f=>feedRegion==='fav'||'fav:'+f.id===feedRegion);if(!F.length)return [];
     return list.filter(r=>F.some(f=>haversineKm(f.lat,f.lon,r.lat,r.lng)<=FEED_FAV_KM));}
-  if(feedRegion==='near'){if(!myLoc)return list;return list.filter(r=>haversineKm(myLoc[0],myLoc[1],r.lat,r.lng)<=40);}
   return list.filter(r=>feedRegionOf(r)===feedRegion);}
 // The selected window, as real dates, so a report can be tested against it.
 function feedWindowMs(){
@@ -30781,7 +30782,8 @@ function feedFiltMark(){
   const b=document.getElementById('feedFiltFab');if(!b)return;
   b.classList.toggle('on',!!feedRegion||!feedTxtOn()||feedFriendsOn());
 }
-// The SLF main areas as a small map above the chips: a tap picks the area.
+// The SLF main areas as a small map: a tap picks the area, its name stands
+// underneath. The map is the list -- no chip per region beside it.
 let _frmPaths=null;
 const FRM_COL={'1':'#8fb6dd','2':'#9fd3c0','3':'#c3b7e6','4':'#f0c48f','5':'#a7c7ef','6':'#f2a9a0','7':'#b8dca0','8':'#d9cfa5','9':'#d5dbe3'};
 function feedRegMap(){const W=320,B=[45.8,5.9,47.85,10.55],k=Math.cos(46.8*Math.PI/180),sx=W/((B[3]-B[1])*k),H=Math.round((B[2]-B[0])*sx);
@@ -30789,16 +30791,16 @@ function feedRegMap(){const W=320,B=[45.8,5.9,47.85,10.55],k=Math.cos(46.8*Math.
       (_frmPaths[r.area]=_frmPaths[r.area]||[]).push(d);});}
   const sel=(feedRegion||'').replace(/^slf/,'');
   return '<div class="frm" style="flex-basis:100%"><svg viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Region auf der Karte wählen">'
-    +Object.keys(_frmPaths).map(a=>'<path d="'+_frmPaths[a].join('')+'" fill="'+(sel===a?'#1259B8':(FRM_COL[a]||'#dde3ea'))+'" stroke="#fff" stroke-width="'+(sel===a?1.2:.8)+'" onclick="feedRegionSet(\'slf'+a+'\',true);feedFilterClose()"><title>'+escapeHtml(SLF_AREAS[a]||'')+'</title></path>').join('')
-    +'</svg><small>Region antippen</small></div>';}
+    +Object.keys(_frmPaths).map(a=>'<path d="'+_frmPaths[a].join('')+'" fill="'+(sel===a?'#1259B8':(FRM_COL[a]||'#dde3ea'))+'" stroke="#fff" stroke-width="'+(sel===a?1.2:.8)+'" onclick="feedRegionSet(\'slf'+a+'\',true);feedFilterClose()" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\')this.onclick()"><title>'+escapeHtml(SLF_AREAS[a]||'')+'</title></path>').join('')
+    +'</svg><small>'+escapeHtml(SLF_AREAS[sel]||'Region antippen')+'</small></div>';}
 function feedRegionsRender(){const el=document.getElementById('feedFilter');if(!el)return;
   const chip=(id,label)=>'<button class="'+(feedRegion===id?'active':'')+'" onclick="feedRegionSet(\''+id+'\',true);feedFilterClose()">'+label+'</button>';
   const F=favs||[];
+  // beside the map only what it cannot say: everywhere, my favourites
   el.innerHTML='<button class="'+(feedRegion?'':'active')+'" onclick="feedRegionSet(\'\');feedFilterClose()">Überall</button>'
     +(feedViewB?chip('view','▢ Kartenausschnitt'):'')
-    +(sbUser?(F.length?chip('fav','★ Meine Favoriten')+F.slice(0,12).map(f=>chip('fav:'+f.id,'★ '+escapeHtml(f.name))).join('')
-       :'<button onclick="toast(\'Noch keine Favoriten: Tippe bei einer Tour oder auf der Karte (langes Drücken) auf ☆.\',\'info\')">★ Favoriten</button>'):'')
-    +FEED_REGIONS.map(g=>chip(g.id,escapeHtml(g.label))).join('');
+    +(sbUser?(F.length?chip('fav','★ Meine Favoriten')
+       :'<button onclick="toast(\'Noch keine Favoriten: Tippe bei einer Tour oder auf der Karte (langes Drücken) auf ☆.\',\'info\')">★ Favoriten</button>'):'');
   try{el.insertAdjacentHTML('afterbegin',feedRegMap());}catch(e){}
   if(sbUser&&!favs)favLoad().then(()=>{if(favs&&favs.length)feedRegionsRender();});}
 // «Beiträge hier im Feed»: with the community reports on the map, a pill
