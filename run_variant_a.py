@@ -544,10 +544,23 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
     # they suggest is applied with COMMUNITY_APPLY=1 unless the held-out
     # reports say it makes things worse (community.py).
     comm_rows, comm_summary, comm_hist_path = [], {"observations": 0}, None
+    # measured station wind beside every comparison (measured_wind.py, shadow:
+    # nothing drawn changes); the stations are fetched once for both
+    _mw: list = []
+
+    def measured(rows_cmp):
+        try:
+            from variant_a import measured_wind
+            if not _mw:
+                _mw.append(measured_wind.Stations())
+            print(f"MEASURED WIND (shadow): {measured_wind.annotate(rows_cmp, _mw[0])}/{len(rows_cmp)} rows")
+        except Exception as e:
+            print(f"measured wind unavailable: {type(e).__name__}: {e}")
+
     if (args.live or args.community) and recent:
         _ts = _time.time()
         try:
-            from variant_a import community
+            from variant_a import community, measured_wind
             # the season's history also remembers which reports already moved a factor
             ch = community.load_hist(args.state_dir, config.season_label(win[0]))
             new_factors, comm_rows, comm_summary = community.cycle(
@@ -558,8 +571,10 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
                 # labelled reports of the season: training labels (Vorschlag 4)
                 ch["used"] = {**(ch.get("used") or {}),
                               **{r: datetime.utcnow().strftime("%Y-%m-%d") for r in took}}
+                measured(comm_rows)
                 comm_summary["history_added"] = community.update_hist(ch, comm_rows)
                 comm_summary["history"] = len(ch["rows"])
+                comm_summary["shadow_wind"] = measured_wind.score(list(ch["rows"].values()), "lab")
                 comm_summary["season_labels"] = community.label_scores(list(ch["rows"].values()))
                 comm_hist_path = community.save_hist(config.WORK_DIR / "comm_hist" / community.HIST_FILE, ch)
         except Exception as e:
@@ -604,7 +619,7 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
     if (args.live or args.slf_profiles) and recent:
         _ts = _time.time()
         try:
-            from variant_a import slf_profiles
+            from variant_a import measured_wind, slf_profiles
             slf_rows, slf_summary = slf_profiles.cycle(wps, runs, results, layer_ts, METS,
                                                        cache_dir=config.CACHE_DIR / "slf_profiles")
             print(f"SLF PROFILES: {slf_summary}")
@@ -612,7 +627,9 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
                 # the season's comparisons travel with the state: calibration
                 # data for tools/calibrate_snow_type.py
                 sh = slf_profiles.load_hist(args.state_dir, config.season_label(win[0]))
+                measured(slf_rows)
                 slf_profiles.update_hist(sh, slf_rows)
+                slf_summary["shadow_wind"] = measured_wind.score(list(sh["rows"].values()))
                 slf_hist_path = slf_profiles.save_hist(config.WORK_DIR / "slf_hist" / slf_profiles.HIST_FILE, sh)
                 slf_summary["history"] = len(sh["rows"])
                 # running score over the season so far: map / rules / RF class

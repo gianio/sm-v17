@@ -118,6 +118,10 @@ cs = K.samples_from_community([{"rid": 1, "kind": "powder", "rep_cm": 2, "m": S[
                                {"rid": 2, "kind": "drift", "m": S[0]["m"]}])
 check("community: a 2 cm powder report tests 'no powder', wind reports are left out",
       len(cs) == 1 and cs[0]["obs"] == "notpowder" and cs[0]["w"] == K.COMMUNITY_W)
+cs = K.samples_from_community([{"rid": 3, "kind": "pressed", "m": S[0]["m"]},
+                               {"rid": 4, "kind": "crust", "m": S[0]["m"]}])
+check("community: wind-pressed tests 'hard', a crust 'crust' -- neither counts as powder",
+      [c["obs"] for c in cs] == ["hard", "crust"], str([c["obs"] for c in cs]))
 
 print("\nSNOW TYPE CALIBRATION OK" if not fails else f"\n{fails} FAILED")
 sys.exit(1 if fails else 0)

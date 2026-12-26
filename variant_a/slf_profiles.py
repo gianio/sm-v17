@@ -47,6 +47,8 @@ from pathlib import Path
 
 import numpy as np
 
+from . import measured_wind
+
 BASE = "https://snow-maps-sds.slf.ch/public/sds"
 DELAY_S = 0.3                # between requests: a public service, be polite
 MAX_PROFILES = 120           # per cycle (a winter week has ~100-300)
@@ -516,7 +518,7 @@ def update_hist(hist, rows):
     """Add this cycle's rows. A profile already in it is replaced: the newer
     cycle saw it closer to its own forecast time (analysis, not forecast)."""
     for r in rows:
-        hist["rows"][r["id"]] = r
+        hist["rows"][r["id"]] = measured_wind.carry(r, hist["rows"].get(r["id"]))
     return len(rows)
 
 
