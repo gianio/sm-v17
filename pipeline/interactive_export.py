@@ -7410,6 +7410,9 @@ body.desk #tsRadBar{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
  .heart-btn b{min-width:6px}
  /* post editor */
  .pe-sec{margin:12px 0 0}
+ .pe-mapw{position:relative;isolation:isolate}
+ #peMap{width:100%;height:190px;border-radius:14px;overflow:hidden}
+ .pe-loc{margin-top:6px;font:700 13px var(--font,inherit);color:var(--fg2);min-height:16px}
  .pe-l{display:block;font:700 12px var(--font,inherit);color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:0 0 6px}
  .pe-l b{display:inline;font-size:12px;margin:0;text-transform:none;letter-spacing:0;color:var(--fg)}
  .pe-ph{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
@@ -12702,6 +12705,7 @@ function ovToggle(k,auto){
   const l=ovBuild(k);if(!l)return;
   ovOn[k]=!ovOn[k];
   if(k==='skitourVec'&&!auto){try{localStorage.setItem('ssm_tours',ovOn[k]?'1':'0');}catch(e){}}
+  if(k==='slope'&&!auto){if(lyNoneOn()){try{localStorage.setItem('ssm_slope_none',ovOn[k]?'1':'0');}catch(e){}}else _slopeLayer=ovOn[k];}
   if(k==='reports'){try{localStorage.setItem('ssm_reports',ovOn[k]?'1':'0');}catch(e){}try{feedHereSync();}catch(e){}}
   if(k==='myacts'){try{localStorage.setItem('ssm_myacts',ovOn[k]?'1':'0');}catch(e){}if(ovOn[k])trkActsRefresh();try{loadReportMarkers();}catch(e){}}
   if(ovOn[k])map.addLayer(l);else map.removeLayer(l);
@@ -21006,8 +21010,15 @@ function lyExtraRow(k,label,on,ic,act){
 let _lyNone=false;try{_lyNone=localStorage.getItem('ssm_lynone')==='1';}catch(e){}
 function lyNoneOn(){return _lyNone;}
 function lyNoneSet(v){_lyNone=!!v;try{if(typeof is3d!=='undefined'&&is3d){close3D._picked=!_lyNone;upd3dSoon();}}catch(e){}try{localStorage.setItem('ssm_lynone',_lyNone?'1':'0');}catch(e){}
-  document.body.classList.toggle('ly-none',_lyNone);try{lyRender();}catch(e){}try{haptic(3);}catch(e){}try{updateBaseFade(true);}catch(e){}try{simChipsRender();}catch(e){}}
+  document.body.classList.toggle('ly-none',_lyNone);try{lyRender();}catch(e){}try{lyNoneSlope();}catch(e){}try{haptic(3);}catch(e){}try{updateBaseFade(true);}catch(e){}try{simChipsRender();}catch(e){}}
 try{if(_lyNone)document.addEventListener('DOMContentLoaded',()=>document.body.classList.add('ly-none'));document.body&&_lyNone&&document.body.classList.add('ly-none');}catch(e){}
+// the bare map carries the slope classes by default -- what a tourer reads on
+// it. Switched off there, it stays off; with a data layer the slope is as the
+// layer list left it
+let _slopeLayer=false;
+function lyNoneSlope(){let off=false;try{off=localStorage.getItem('ssm_slope_none')==='0';}catch(e){}
+  if(!!ovOn.slope!==(_lyNone?!off:_slopeLayer))ovToggle('slope',true);}
+try{if(_lyNone)setTimeout(()=>{try{lyNoneSlope();}catch(e){}},0);}catch(e){}
 // a second tap on the chosen layer switches it off (only the map stays)
 function lyPick(n){const t=lyLayers()[n];if(!t)return;
   if(!_lyNone&&n===lyIndex()){lyNoneSet(true);try{renderLayerStrip();}catch(e){}return;}
@@ -26025,6 +26036,10 @@ function postEdit(id,ev){if(ev&&ev.stopPropagation)ev.stopPropagation();
   const cm0=cd.powderAmountCm!=null?cd.powderAmountCm:(cd.depthBand?Math.round((cd.depthBand[0]+cd.depthBand[1])/2):15);
   _pe={id:String(id),r,cd,items:imgs.map(u=>({u,old:true})),cover0:imgs[0]||null,removed:[],type:ti,cm:Math.max(QS_CM_MIN,Math.min(QS_CM_MAX,cm0||15)),
     vis:r.visibility||'all',qual:q0,tracks:cd.tracks||null,when0:r.capturedAt||r.createdAt||null};
+  // the place can be moved where the post is one point (a drawing and a
+  // recorded route carry their own geometry)
+  _pe.ll0=(!cd.draw&&!cd.zones&&!cd.activity&&r.lat!=null&&r.lng!=null)?[r.lat,r.lng]:null;
+  peClose();
   let el=document.getElementById('postEditW');if(!el){el=document.createElement('div');el.id='postEditW';document.body.appendChild(el);}
   const ttl0=cd.title||(cd.activity&&cd.activity.name)||'';
   el.innerHTML='<div class="pe-in" role="dialog" aria-modal="true" aria-label="Beitrag bearbeiten"><b>Beitrag bearbeiten</b>'
@@ -26035,13 +26050,39 @@ function postEdit(id,ev){if(ev&&ev.stopPropagation)ev.stopPropagation();
       +'<div class="pe-dep" id="peDep"><span class="pe-l">Tiefe <b id="peDepV"></b></span><input type="range" class="qs-range" min="'+QS_CM_MIN+'" max="'+QS_CM_MAX+'" step="1" value="'+_pe.cm+'" oninput="peDepth(+this.value)" style="--qs-track:'+qsCmTrack()+'" aria-label="Tiefe"></div>'
       +'<div class="pe-q" id="peQual"></div>'
       +'<div class="pe-q" id="peTrk"><span class="pe-l">Spuren</span><div class="pe-vis">'+TRK_TRACKS.map(([k,l])=>'<button type="button" data-k="'+k+'" onclick="peTrk(\''+k+'\')">'+escapeHtml(l)+'</button>').join('')+'</div></div></div>':'')
+    +(_pe.ll0?'<div class="pe-sec"><span class="pe-l">Ort <small class="pe-hint">Karte unter dem Pin verschieben</small></span><div class="pe-mapw"><div id="peMap"></div></div><div class="pe-loc" id="peLoc"></div></div>':'')
     +(_pe.when0?'<div class="pe-sec"><span class="pe-l">Wann</span><input type="datetime-local" id="peWhen" class="pe-title" value="'+qsLocalIso(new Date(_pe.when0))+'" max="'+qsLocalIso(new Date())+'"></div>':'')
     +'<div class="pe-sec"><span class="pe-l">Beschreibung</span><textarea id="peText" rows="4" maxlength="1000" placeholder="Beschreibung">'+escapeHtml(r.caption||'')+'</textarea></div>'
     +'<div class="pe-sec"><span class="pe-l">Sichtbar für</span><div class="pe-vis" id="peVis">'
       +PE_VIS.map(([k,l])=>'<button type="button" data-k="'+k+'" onclick="peVis(\''+k+'\')">'+l+'</button>').join('')+'</div></div>'
-    +'<div class="pe-b"><button onclick="document.getElementById(\'postEditW\').remove()">Abbrechen</button><button class="pri" id="peSave" onclick="postEditSave(\''+id+'\')">Speichern</button></div></div>';
-  el.onclick=e=>{if(e.target===el)el.remove();};
-  pePhRender();if(ti>=0){peType(ti,true);peDepth(_pe.cm);peTrk(_pe.tracks,true);}peVis(_pe.vis);}
+    +'<div class="pe-b"><button onclick="peClose()">Abbrechen</button><button class="pri" id="peSave" onclick="postEditSave(\''+id+'\')">Speichern</button></div></div>';
+  el.onclick=e=>{if(e.target===el)peClose();};
+  pePhRender();if(ti>=0){peType(ti,true);peDepth(_pe.cm);peTrk(_pe.tracks,true);}peVis(_pe.vis);peMapInit();}
+function peClose(){if(_peMap){try{_peMap.remove();}catch(e){}_peMap=null;}const w=document.getElementById('postEditW');if(w)w.remove();}
+// the post's place: the map moves under a fixed pin, as in the reports
+let _peMap=null;
+function peMapInit(){const el=document.getElementById('peMap');if(!el||!_pe||!_pe.ll0)return;
+  _peMap=L.map(el,{zoomControl:false,attributionControl:false}).setView(_pe.ll0,15);
+  swissBaseLayer().addTo(_peMap);
+  el.parentElement.insertAdjacentHTML('beforeend','<div class="obs-pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" fill="rgba(224,36,94,.14)"/><circle cx="12" cy="10" r="3"/></svg></div>');
+  miniMapTools(_peMap,el.parentElement);
+  _peMap.on('moveend',peLocSync);peLocSync();
+  setTimeout(()=>{try{_peMap.invalidateSize();}catch(e){}},120);}
+// where the pin points now; null while it has not moved
+function peLocMoved(){if(!_pe||!_pe.ll0||!_peMap)return null;const c=_peMap.getCenter();
+  return _peMap.distance(c,_pe.ll0)>8?[c.lat,c.lng]:null;}
+function peLocSync(){const el=document.getElementById('peLoc');if(!el||!_peMap)return;
+  const m=peLocMoved(),d=m?obsDEM(m[0],m[1]):{elev:_pe.cd.altitudeM,aspect:_pe.cd.aspect};
+  el.textContent=[d.elev!=null?d.elev+' m':'',d.aspect||''].filter(Boolean).join(' · ');}
+// a moved post takes height and aspect from the new point; what was read off
+// the old one goes
+function peLocApply(cd,upd){const m=peLocMoved();if(!m)return;const d=obsDEM(m[0],m[1]);
+  upd.location='POINT('+m[1]+' '+m[0]+')';upd.elevation_m=d.elev!=null?d.elev:null;
+  if(d.elev!=null)cd.altitudeM=d.elev;else delete cd.altitudeM;
+  if(d.aspect)cd.aspect=d.aspect;else delete cd.aspect;
+  if(cd.exposition){if(d.aspect)cd.exposition=d.aspect;else delete cd.exposition;}
+  if(cd.source)cd.source='manual';
+  cd.moved=true;delete cd.gpsAcc;delete cd.model;delete cd.peak;delete cd.dest;}
 // the type's state (Pulver: Race Pow … super fluffig; Kruste: Deckel …) and the tracks
 function peQualRender(){const box=document.getElementById('peQual');if(!box||!_pe)return;const ty=QS_TYPES[_pe.type],Q=ty&&QS_QUAL[ty.k];
   box.hidden=!Q;if(!Q){box.innerHTML='';return;}
@@ -26109,6 +26150,7 @@ async function postEditSave(id){if(!_pe||!sb||!sbUser)return;const t=document.ge
     if(_pe.type>=0)upd.primary_categories=[QS_TYPES[_pe.type].cat||'snow'];
     {const w=document.getElementById('peWhen'),t2=w&&w.value?new Date(w.value).getTime():NaN;
      if(isFinite(t2)&&Math.abs(t2-new Date(_pe.when0).getTime())>=6e4)upd.captured_at=new Date(Math.min(Date.now(),t2)).toISOString();}
+    peLocApply(cd,upd);
     const{error}=await sb.from('reports').update(upd).eq('id',id).eq('user_id',sbUser.id);if(error)throw error;
     // removed photos: best effort, the post is already right
     const gone=_pe.removed.map(storagePathFromUrl).filter(Boolean);
@@ -26117,7 +26159,7 @@ async function postEditSave(id){if(!_pe||!sb||!sbUser)return;const t=document.ge
     if(urls[0]&&(added.length||coverChanged)){try{const first=_pe.items[0];let row={condition_data:cd};
       if(first&&!first.old)await withThumb(row,first.f);else{const t=await uploadThumb(urls[0]);if(t)row.condition_data=Object.assign(cd,{thumb:t});}
       if(row.condition_data.thumb)await sb.from('reports').update({condition_data:row.condition_data}).eq('id',id).eq('user_id',sbUser.id);}catch(e){}}
-    const w=document.getElementById('postEditW');if(w)w.remove();_pe=null;
+    peClose();_pe=null;
     toast('Beitrag aktualisiert','ok');try{haptic(8);}catch(e){}loadDbReports();
   }catch(e){toast('Speichern fehlgeschlagen: '+(e.message||e),'err');if(btn){btn.disabled=false;btn.textContent='Speichern';}}}
 async function deleteReport(id,ev){
