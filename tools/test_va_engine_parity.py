@@ -17,6 +17,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+from variant_a import classify as C  # noqa: E402
 from variant_a import matrix, export, classify
 from variant_a.gridding import METS
 from variant_a.subregions import NationalGrid
@@ -56,6 +57,9 @@ def fake_results(runs, frames, seed=9):
                      weak_layer_depth_cm=rng.choice([0, 0, 20]),
                      drift_load=rng.choice([0, 0, 0.3, 0.7]), wind_scour=rng.choice([0, 0, 0.3, 0.7]),
                      sun_crust=rng.choice([0, 0, 0, 1]))
+            # surface correction: ran on most pixels, any class can lead
+            if rng.random() < 0.8:
+                v.update({f"rf_{c}": float(rng.uniform(0, 1)) for c in C.RF_CLASSES})
             m[f] = [v.get(k, 0.0) for k in METS]
         res[r["id"]] = (m, None, None, None)
     return res

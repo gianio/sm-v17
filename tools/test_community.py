@@ -13,6 +13,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from variant_a import community as C  # noqa: E402
+from variant_a import measured_wind  # noqa: E402
 from variant_a.gridding import METS  # noqa: E402
 
 NOW = datetime(2026, 12, 10, 12)
@@ -186,6 +187,24 @@ def main():
         C.save_hist(Path(d) / C.HIST_FILE, old)
         h = C.load_hist(d, "2026/27")["rows"]["a"]
     assert (h["kind"], h["lab"]) == ("pressed", "hard"), h
+
+    # measured station wind, beside the model: storm at a near station of the
+    # same height turns "powder" into "hard" in mod_wind only
+    t0 = NOW.replace(minute=0, second=0, microsecond=0)
+    hist_w = lambda v: [(t0 - timedelta(hours=h / 2), v) for h in range(0, 150)]
+    st = measured_wind.Stations(stations=[("A", 46.81, 9.83, 2450), ("B", 46.80, 9.84, 2400), ("LOW", 46.80, 9.83, 1500)],
+                                series={"A": hist_w(3.0), "B": hist_w(14.0), "LOW": hist_w(30.0)}.get)
+    ix = st.index(46.80, 9.83, 2400, t0)
+    assert ix["mw7"] > 0.9 and ix["mw5"] >= ix["mw7"], ix
+    assert st.index(46.80, 9.83, 3600, t0) is None                       # no station at that height
+    assert st.index(46.80, 9.83, 2400, t0 - timedelta(days=5)) is None   # the series does not reach back
+    wr = [{"lat": 46.80, "lon": 9.83, "elev": 2400, "t": t0.strftime("%Y-%m-%dT%H:%M"), "mod": m, "obs": o}
+          for m, o in (("powder", "hard"), ("powder", "powder"), ("crust", "crust"))]
+    assert measured_wind.annotate(wr, st) == 3
+    assert [r["mod_wind"] for r in wr] == ["hard", "hard", "crust"] and [r["mod"] for r in wr] == ["powder", "powder", "crust"]
+    assert measured_wind.score(wr) == {"n": 3, "changed": 2, "better": 1, "worse": 1}
+    later = measured_wind.carry({"mod": "powder"}, wr[0])   # a later cycle keeps the wind
+    assert later["mw7"] == wr[0]["mw7"] and later["mod_wind"] == "hard", later
 
     # quick report with exposition and altitude
     q = [{"id": "q1", "user_id": "u1", "location": "POINT(9.83 46.80)", "elevation_m": 2050,

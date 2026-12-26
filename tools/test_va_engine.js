@@ -32,7 +32,11 @@ for (const s of fx.samples) {
   const a = E.clsSki(m), b = E.clsSimple(m);
   if (a === pySki) ski++; else if (miss.length < 5) miss.push(`ski ${a} vs py ${pySki}`);
   if (b === pySim) sim++;
-  const c6 = E.clsSki6(m), cw = E.clsWind(m);
+  let c6 = E.clsSki6(m); const cw = E.clsWind(m);
+  // Altpulver (11): the app keeps the class (powder colour, sparkle), the
+  // pipeline writes its powder band (classify.old_powder_as_powder)
+  if (c6 === 11) { const T = E.pk.thresholds, p = m[E.mi.powder_depth_cm];
+    c6 = p < T.SK_P1 ? 3 : p < T.SK_P2 ? 4 : (T.SK_P3 == null || p < T.SK_P3) ? 5 : (T.SK_P4 == null || p < T.SK_P4) ? 8 : 9; }
   if (c6 === pySk6) s6++; else if (miss6.length < 5) miss6.push(`ski6 ${c6} vs py ${pySk6}`);
   if (cw === pyWind) wd++;
 }

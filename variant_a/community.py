@@ -59,6 +59,8 @@ from pathlib import Path
 
 import numpy as np
 
+from . import measured_wind
+
 HOURS_BACK = 72
 MATCH_KM = 12.0
 MATCH_DZ = 300.0            # report height may sit this far outside the bands
@@ -500,7 +502,8 @@ def update_hist(hist, rows):
     for r in rows:
         if not r.get("lab"):
             continue
-        hist["rows"][r["rid"]] = {k: v for k, v in r.items() if k != "uid"} | {"uid_h": _uid_hash(r.get("uid"))}
+        row = {k: v for k, v in r.items() if k != "uid"} | {"uid_h": _uid_hash(r.get("uid"))}
+        hist["rows"][r["rid"]] = measured_wind.carry(row, hist["rows"].get(r["rid"]))
         n += 1
     return n
 

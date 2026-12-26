@@ -197,6 +197,10 @@ snow_type:
     # balanciert ohne "none" 0.386 -> 0.488 (+10.1 [+8.0, +12.2]); kantig 40 -> 45 %,
     # hart 4 -> 13 %, nass 36 -> 52 %, aber Kruste 58 -> 35 % (Kaelte-Krusten 38 -> 19 %).
     RF_MAP: 1.0
+    # 1 = wo die Regeln Kruste sagen, bleibt es Kruste (der RF verlor viele
+    # beobachtete Krusten, s. oben). Meldungen 21.-26.12.: 8 -> 11 von 20,
+    # SLF-Profile 16 -> 17 von 24; an der Saison noch nicht nachgerechnet.
+    RF_KEEP_CRUST: 1.0
     # Entscheidungsgewichte je Klasse auf den kalibrierten Wahrscheinlichkeiten:
     # geometrisches Mittel der je Testwinter nur aus den Trainingswintern
     # bestimmten Faktoren (Treffer dort hoechstens 3 Punkte unter ungewichtet)

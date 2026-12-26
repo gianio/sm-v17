@@ -181,6 +181,11 @@ class, aspect) at the report's time:
   drift, scoured, thin, surface hoar) vs the model's own classes → hit rate
   per category. A quick report's snow type decides its category
   (`SNOW_KIND`); only loose-snow types carry a powder depth.
+* **Measured wind (shadow, `measured_wind.py`)**: an index from the SLF
+  stations' wind of the last 72 h is stored with every report and profile
+  comparison (`mw5`, `mw7`, `mod_wind`); `shadow_wind` in the summaries counts
+  where it would have changed the class for better or worse. Nothing drawn
+  changes yet.
 * **Correction**: like IMIS, a slow step on the weather point's precipitation
   factor (half the IMIS step, ≥ 3 reports from ≥ 2 people, one author ≤ 50 %
   of the weight, MAD outlier test, confirmations and author trust as weight).

@@ -1154,6 +1154,9 @@ def classify_ski6(hs, powder, crust, sdens, slw, soft=None, base=None, refrozen=
 # auf den Wahrscheinlichkeiten (1 = reine Wahrscheinlichkeit), im Hindcast nur
 # aus Trainingswintern bestimmt; heben seltene Klassen (hart, kantig) an.
 RF_MAP = 0.0
+# >= 0.5: where the rules say Kruste (2) it stays Kruste, whatever the RF says
+# (the RF alone lost a good part of the observed crusts)
+RF_KEEP_CRUST = 0.0
 RF_CLASSES = ("powder", "crust", "wet", "hard", "faceted", "thin", "none")
 RF_W_POWDER = RF_W_CRUST = RF_W_WET = RF_W_HARD = RF_W_FACETED = RF_W_THIN = RF_W_NONE = 1.0
 
@@ -1185,6 +1188,8 @@ def ski6_rf(lab, rf, powder, hs):
                     [np.where(tiers, lab, tier_pw), 2, np.where(lab == 6, 6, 7), np.where(lab == 12, 12, 1),
                      11, np.where((lab == 2) & ~(h >= THIN_COVER_HS), 2, 10), 0], default=lab)
     use = (k >= 0) & (h >= SK_THIN_POWDER_HS)
+    if RF_KEEP_CRUST >= 0.5:
+        use = use & (lab != 2)
     return np.where(use, out, lab).astype(np.uint8)
 
 
@@ -1319,7 +1324,7 @@ SNOW_TYPE_KEYS = (
     "SK_P1", "SK_P2", "SK_P3", "SK_P4", "SK_FACET_SHARE", "THIN_COVER_HS", "WIND_MIN",
     "CRUST_FINE", "CRUST_BREAKING", "MF_CRUST_DENSITY_MIN", "CRUST_DENSITY_MIN", "ICE_DENSITY_MIN",
     "SK_WET_LWC", "SOFT_LWC", "SULZ_SOFT_MIN", "SULZ_SOFT_MAX", "SULZ_LWC_MAX", "SULZ_BASE_MIN",
-    "RF_MAP", "RF_W_POWDER", "RF_W_CRUST", "RF_W_WET", "RF_W_HARD", "RF_W_FACETED", "RF_W_THIN", "RF_W_NONE",
+    "RF_MAP", "RF_KEEP_CRUST", "RF_W_POWDER", "RF_W_CRUST", "RF_W_WET", "RF_W_HARD", "RF_W_FACETED", "RF_W_THIN", "RF_W_NONE",
 )
 SNOW_TYPE_DEFAULTS = {k: globals()[k] for k in SNOW_TYPE_KEYS}
 

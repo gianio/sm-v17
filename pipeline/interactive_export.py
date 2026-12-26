@@ -13414,6 +13414,7 @@ function vaHiEngine(){
     var L=E.clsSki6rules(m),T=E.pk.thresholds;
     if(!(T.RF_MAP>=0.5))return L;
     var k=E.rfClass(m);if(k<0)return L;
+    if(L===2&&T.RF_KEEP_CRUST>=0.5)return 2;
     var x=E.mi,tp=T.SK_THIN_POWDER_HS!=null?T.SK_THIN_POWDER_HS:3;
     if(!(m[x.total_hs_cm]>=tp))return L;
     if(k===0){if(L===3||L===4||L===5||L===8||L===9)return L;var pw=m[x.powder_depth_cm];
