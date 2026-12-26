@@ -81,8 +81,16 @@ NOSNOW_MAX_CM = 5.0
 
 # drawn zone type -> observation kind
 ZONE_KIND = {"powder": "powder", "drift": "drift", "wet": "wet", "firn": "wet",
-             "suncrust": "crust", "windpressed": "crust", "icy": "crust",
+             "suncrust": "crust", "windpressed": "pressed", "icy": "crust",
              "scoured": "scoured", "nosnow": "nosnow"}
+# quick-report snow type (condition_data.snow) -> observation kind. A type not
+# listed says nothing about the surface ("schwimm" is deep in the pack)
+SNOW_KIND = {"pulver": "powder", "nasspulver": "powder", "kantig": "powder",
+             "kruste": "crust", "windgepresst": "pressed", "hart": "hard", "abgeblasen": "scoured",
+             "trieb": "drift", "nass": "wet", "sulz": "wet", "regen": "wet",
+             "reif": "faceted", "duenn": "thin", "aper": "nosnow"}
+# kinds that say "no powder here" (powder threshold)
+NOT_POWDER = ("crust", "hard", "pressed", "scoured", "thin", "nosnow")
 ASPECT_DEG = {"N": 0, "NO": 45, "NE": 45, "O": 90, "E": 90, "SO": 135, "SE": 135, "S": 180,
               "SW": 225, "W": 270, "NW": 315}
 
@@ -266,13 +274,19 @@ def observations(rows, likes=None, stale=None, trust=None):
                                aspect=ASPECT_DEG.get(str(cd.get("aspect") or "").upper()),
                                slope=35.0, w=w, holdout=ho))
             continue
-        if cd.get("quick") and ll:
-            cm = _num(cd.get("powderAmountCm"))
-            asp = ASPECT_DEG.get(str(cd.get("exposition") or "").upper())
-            out.append(Obs(rid=rid, uid=uid, kind="powder", lat=ll[0], lon=ll[1], t=t,
+        # quick reports: the snow type says what was seen (types without a
+        # powder quality, like "abgeblasen", carry no "quick" flag)
+        snow = cd.get("snow") if isinstance(cd.get("snow"), str) else None
+        if (cd.get("quick") or snow) and ll:
+            kind = SNOW_KIND.get(snow) if snow else "powder"    # older reports: depth only
+            if not kind:
+                continue
+            asp = ASPECT_DEG.get(str(cd.get("aspect") or cd.get("exposition") or "").upper())
+            out.append(Obs(rid=rid, uid=uid, kind=kind, lat=ll[0], lon=ll[1], t=t,
                            elev=_num(r.get("elevation_m")) or _num(cd.get("altitudeM")),
                            aspect=asp, slope=30.0 if asp is not None else None,
-                           cm=cm, w=w, holdout=ho, extra={"snow": cd.get("snow")}))
+                           cm=_num(cd.get("powderAmountCm")) if kind in ("powder", "drift") else None,
+                           w=w, holdout=ho, extra={"snow": snow}))
     return out
 
 
@@ -327,8 +341,13 @@ def _model_hit(kind, cm, m):
         return hs < NOSNOW_MAX_CM
     if kind == "wet":
         return m["surface_lw"] >= C.WET_LWC_MIN or m.get("soft_top_cm", 0) >= 2
-    if kind == "crust":
-        return m["crust_thick_cm"] >= C.CRUST_TRACE or m.get("refrozen", 0) >= 0.5
+    if kind in ("crust", "hard", "pressed", "faceted", "thin"):
+        # what the map draws on that slope (a surface that merely froze
+        # overnight is not a crust the model shows)
+        from .slf_profiles import model_class, SKI6_CAT
+        want = {"crust": ("crust",), "hard": ("hard", "crust"), "pressed": ("hard", "crust"),
+                "faceted": ("faceted",), "thin": ("thin", "none")}[kind]
+        return SKI6_CAT.get(model_class(m), "hard") in want
     if kind in ("drift", "scoured"):
         wc = int(C.classify_wind(np.array([hs]), np.array([m["drift_load"]]), np.array([m["wind_scour"]]))[0])
         return wc >= 2 if kind == "drift" else wc == 1
@@ -341,7 +360,8 @@ def _model_hit(kind, cm, m):
 # model's classes and the surface correction's probabilities at that slope
 # and time, and with what a re-run needs (place, slope, time) -- so the
 # research hindcast can run them like SLF profiles and learn from them.
-LABEL = {"nosnow": "none", "wet": "wet", "crust": "crust", "scoured": "hard"}
+LABEL = {"nosnow": "none", "wet": "wet", "crust": "crust", "scoured": "hard", "pressed": "hard",
+         "hard": "hard", "faceted": "faceted", "thin": "thin"}
 HIST_FILE = "community_hist.json"
 HIST_VERSION = 1
 
@@ -410,15 +430,17 @@ def _depth_stats(rs):
 
 def suggest_powder_threshold(rows):
     """Model powder depth [cm] that best separates "powder" from "no powder"
-    reports -- the calibration hint for classify.POWDER_THIN. None if the
-    reports do not cover both sides."""
-    rs = [r for r in rows if r["kind"] == "powder" and r["rep_cm"] is not None and not r["holdout"]]
-    yes = [r for r in rs if r["rep_cm"] >= POWDER_MIN_CM]
+    reports (too little powder, or another surface) -- the calibration hint
+    for classify.POWDER_THIN. None if the reports do not cover both sides."""
+    powder = lambda r: r["kind"] == "powder" and r["rep_cm"] is not None and r["rep_cm"] >= POWDER_MIN_CM
+    rs = [r for r in rows if not r["holdout"]
+          and (r["kind"] in NOT_POWDER or (r["kind"] == "powder" and r["rep_cm"] is not None))]
+    yes = [r for r in rs if powder(r)]
     if len(yes) < 3 or len(rs) - len(yes) < 3:
         return None
     best, bs = None, -1.0
     for th in (1, 2, 3, 5, 8, 10, 15):
-        ok = sum(r["w"] for r in rs if (r["mod_cm"] >= th) == (r["rep_cm"] >= POWDER_MIN_CM))
+        ok = sum(r["w"] for r in rs if (r["mod_cm"] >= th) == powder(r))
         sc = ok / sum(r["w"] for r in rs)
         if sc > bs:
             best, bs = th, sc
@@ -458,6 +480,12 @@ def load_hist(state_dir, season):
         try:
             h = json.loads(f.read_text())
             if h.get("version") == HIST_VERSION and h.get("season") == season:
+                # rows stored before the snow type counted ("windgepresst"
+                # as powder) get their label from it
+                for r in h["rows"].values():
+                    kind = SNOW_KIND.get(r.get("snow"))
+                    if kind:
+                        r["kind"], r["lab"] = kind, label(kind, r.get("rep_cm"))
                 return h
         except Exception:
             pass

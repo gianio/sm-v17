@@ -177,8 +177,10 @@ class, aspect) at the report's time:
 
 * **Powder depth** (drawn powder zones, quick reports) vs `powder_depth_cm`
   → bias / MAE, plus a suggested model powder threshold for the classes.
-* **Categories** (powder, no snow, wet/corn, crust, drift, scoured) vs the
-  model's own classes → hit rate per category.
+* **Categories** (powder, no snow, wet/corn, crust, wind-pressed, hard,
+  drift, scoured, thin, surface hoar) vs the model's own classes → hit rate
+  per category. A quick report's snow type decides its category
+  (`SNOW_KIND`); only loose-snow types carry a powder depth.
 * **Correction**: like IMIS, a slow step on the weather point's precipitation
   factor (half the IMIS step, ≥ 3 reports from ≥ 2 people, one author ≤ 50 %
   of the weight, MAD outlier test, confirmations and author trust as weight).

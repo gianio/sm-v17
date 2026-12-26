@@ -4,6 +4,7 @@ Synthetic weather point, runs and model output; reports shaped like the
 app writes them (drawn zones, quick reports, hex EWKB locations)."""
 import os
 import struct
+import tempfile
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -151,6 +152,40 @@ def main():
         assert not C.load_hist(td, "2027/28")["rows"]          # a new season starts empty
         ls = C.label_scores(list(h2["rows"].values()))
         assert ls.get("n", 0) in (0, len(rows) + 1), ls        # only where the RF ran
+
+    # quick reports as the app writes them: aspect, and the snow type says what
+    # was seen
+    def quick(i, snow, cm=None, **cd):
+        d = {"snow": snow, "aspect": "SW", "altitudeM": 2400, **cd}
+        if cm is not None:
+            d.update(quick=True, powderAmountCm=cm)
+        return {"id": f"s{i}", "user_id": "u1", "location": "POINT(9.83 46.80)", "elevation_m": 2400,
+                "condition_data": d, "created_at": (NOW - timedelta(hours=3)).isoformat()}
+    types = ["pulver", "windgepresst", "kruste", "abgeblasen", "trieb", "nass", "aper", "schwimm"]
+    cms = [30, 45, 0, None, 20, 0, None, None]
+    so = C.observations([quick(i, s, c) for i, (s, c) in enumerate(zip(types, cms))])
+    assert [o.kind for o in so] == ["powder", "pressed", "crust", "scoured", "drift", "wet", "nosnow"], so
+    assert [C.label(o.kind, o.cm) for o in so] == ["powder", "hard", "crust", "hard", None, "wet", "none"]
+    assert [o.cm for o in so] == [30, None, None, None, 20, None, None]
+    assert all(o.aspect == 225 and o.slope == 30 for o in so)
+    r7, s7 = C.compare(so, wps, runs, results, TS, METS, now=NOW)
+    assert all(r["run"] == "w1_2400_5_38" for r in r7), {r["run"] for r in r7}   # the SW slope
+    # 45 cm "windgepresst" is no powder depth, and it counts against a powder map
+    assert s7["powder_depth"]["n"] <= 1 and s7["hit_rate"].get("pressed", {"hit": 0.0})["hit"] == 0.0, s7
+    # a surface that only froze overnight is not the crust the report saw
+    frozen = {r["id"]: (results[r["id"]][0].copy(),) for r in runs}
+    for v in frozen.values():
+        v[0][:, METS.index("refrozen")] = 1
+        v[0][:, METS.index("surface_density")] = 90
+    r8, _ = C.compare([o for o in so if o.kind == "crust"], wps, runs, frozen, TS, METS, now=NOW)
+    assert r8[0]["mod"] == "powder" and r8[0]["hit"] is False, r8
+    # history stored before the snow type counted is relabelled on load
+    old = {"version": C.HIST_VERSION, "season": "2026/27",
+           "rows": {"a": {"rid": "a", "kind": "powder", "snow": "windgepresst", "rep_cm": 45, "lab": "powder"}}}
+    with tempfile.TemporaryDirectory() as d:
+        C.save_hist(Path(d) / C.HIST_FILE, old)
+        h = C.load_hist(d, "2026/27")["rows"]["a"]
+    assert (h["kind"], h["lab"]) == ("pressed", "hard"), h
 
     # quick report with exposition and altitude
     q = [{"id": "q1", "user_id": "u1", "location": "POINT(9.83 46.80)", "elevation_m": 2050,

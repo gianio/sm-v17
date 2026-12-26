@@ -73,8 +73,10 @@ def samples_from_rows(rows, source="slf"):
 
 
 def samples_from_community(rows):
-    """Community comparisons -> samples with a test of their own:
-    powder (cm >= 5 or no cm) / no powder (cm < 5), crust, wet, no snow."""
+    """Community comparisons -> samples: powder (cm >= 5 or no cm) / no powder
+    (cm < 5), else the class the reported snow type says (community.LABEL).
+    Drifted snow is another layer and stays out."""
+    from variant_a.community import label
     out = []
     for r in rows:
         k, m = r.get("kind"), r.get("m")
@@ -82,12 +84,10 @@ def samples_from_community(rows):
             continue
         if k == "powder":
             obs = "powder" if (r.get("rep_cm") is None or r["rep_cm"] >= 5) else "notpowder"
-        elif k in ("crust", "wet"):
-            obs = k
-        elif k == "nosnow":
-            obs = "none"
         else:
-            continue                                   # wind reports: another layer
+            obs = label(k, None)
+        if obs is None:
+            continue
         out.append({"id": "c" + str(r.get("rid")), "src": "community", "obs": obs, "m": m,
                     "ser": None, "w": COMMUNITY_W})
     return out
