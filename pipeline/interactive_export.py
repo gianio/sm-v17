@@ -4004,7 +4004,7 @@ try{if(window.visualViewport)visualViewport.addEventListener('resize',fit);}catc
 .sd2-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;margin-top:14px;height:118px}
 .sd2-b{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
 .sd2-b em{font:750 11px var(--font-d,inherit);font-style:normal;color:#334155;min-height:13px}
-.sd2-b u{width:100%;max-width:30px;border-radius:8px 8px 4px 4px;display:block}
+.sd2-b u{width:100%;max-width:30px;border-radius:8px 8px 4px 4px;display:block;box-shadow:inset 0 0 0 1px rgba(20,32,46,.14)}
 .sd2-b small{font:700 11px var(--font-d,inherit);color:#64748B}.sd2-b.now small{color:#1D4ED8}
 .sd2-list{padding:6px 14px!important}
 .sd2-hd,.sd2-r{display:grid;grid-template-columns:62px 30px minmax(70px,1fr) 56px 64px;align-items:center;column-gap:8px}
@@ -5826,7 +5826,7 @@ body.desk #tsRadBar{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
  .sa-map{display:block;width:100%;height:50px;margin-top:18px;border:0;border-radius:16px;background:#1259B8;color:#fff;font:700 15px var(--font-d);cursor:pointer}
  .sh-wk{display:flex;align-items:flex-end;gap:4px;margin-top:6px;height:44px}
  .sh-wk span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;width:22px;height:100%}
- .sh-wk u{display:block;width:12px;border-radius:3px 3px 1px 1px}
+ .sh-wk u{display:block;width:12px;border-radius:3px 3px 1px 1px;box-shadow:inset 0 0 0 1px rgba(20,32,46,.14)}
  .sh-wk small{font-size:9.5px;color:var(--fg2);line-height:1}
  .sh-rmini{flex:none;display:grid;place-items:center}
  .sh-pv,.sh-tpv{display:block;width:100%;height:100%;object-fit:cover;background:#F1F3F6}
@@ -5943,7 +5943,7 @@ body.desk #tsRadBar{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
  .rk-r:active{background:#F1F4F8}
  .rk-n b{display:block;font-size:14.5px;line-height:1.2}.rk-n small{display:block;font-size:12px;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .rk-b{position:relative;height:18px;border-radius:6px;background:#EEF2F7}
- .rk-b u{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+ .rk-b u{position:absolute;left:0;top:0;bottom:0;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(20,32,46,.14)}
  .rk-b s{position:absolute;top:50%;height:2px;margin-top:-1px;background:#15202E;opacity:.55;text-decoration:none}
  .rk-b s::before,.rk-b s::after{content:'';position:absolute;top:-4px;width:2px;height:10px;background:#15202E}.rk-b s::before{left:0}.rk-b s::after{right:0}
  .rk-v{text-align:right;font:800 16px/1 var(--font-d);color:#15202E}.rk-v small{font-size:11px;font-weight:700;color:var(--fg2)}.rk-v.top{color:#1259B8}
@@ -21992,8 +21992,8 @@ function simOrderSave(){const ids=_simAreaList.filter(A=>A.fav!=null).map(A=>Str
 // snowfall per day around today: three days back, today, three ahead
 function simWeek7(lat,lon,elev){try{const r=fpHourly({lat,lon,elev}),days=fpDays().filter(d=>d.rel>=0&&d.rel<=6);
   return days.map(d=>{let v=0;for(let t=d.t0;t<d.t1;t++)v+=r.h[t]||0;return {d,v};});}catch(e){return [];}}
-// bars in one calm blue scale
-function shSnowCol(v){return v<5?'#BFDBFE':v<10?'#93C5FD':v<20?'#60A5FA':v<30?'#3B82F6':'#1D4ED8';}
+// bars in the snow scale of the Neuschnee map and its legend (snowCol)
+function shSnowCol(v){return 'rgb('+snowCol(Math.max(SB[0],v)).join(',')+')';}
 function simWeek7HTML(wk){if(!wk.length)return '';const mx=Math.max(10,...wk.map(x=>x.v));
   return '<span class="sh-wk sh-wk7" style="--n:'+wk.length+'" aria-label="Neuschnee pro Tag">'+wk.map(x=>'<span class="'+(x.d.rel<0?'past':x.d.rel===0?'now':'')+'">'
     +(x.v>=1?'<i>'+Math.round(x.v)+'</i>':'<i></i>')+'<u style="height:'+(x.v<1?3:Math.max(6,Math.round(x.v/mx*26)))+'px;background:'+(x.v<1?'var(--sm-chip)':shSnowCol(x.v))+'"></u><small>'
@@ -22285,7 +22285,7 @@ function simNsBoard(){const n=Math.max(0,Math.min(T-1,nowIdx)),a=_simNsPast?Math
     return '<button type="button" class="rk-r'+(x.fav?' fav':'')+'" onclick="simGo(\'map\');try{map.setView(['+x.p[2]+','+x.p[3]+'],12)}catch(e){};simLayer(\'newsnow\')">'
       // the summit is what counts: its name first, the resort in brackets
       +'<span class="rk-n"><b>'+(x.fav?'<i class="rk-st">★</i>'+escapeHtml(x.p[0]):escapeHtml(x.p[1]))+'</b>'+(x.fav?'':'<small>'+escapeHtml(x.p[0])+'</small>')+'</span>'
-      +'<span class="rk-b"><u style="width:'+w.toFixed(1)+'%;background:linear-gradient(90deg,'+shSnowCol(x.v*.4)+','+shSnowCol(x.v)+')"></u>'
+      +'<span class="rk-b"><u style="width:'+w.toFixed(1)+'%;background:'+shSnowCol(x.v)+'"></u>'
       +'<s style="left:'+l0.toFixed(1)+'%;width:'+Math.max(.5,l1-l0).toFixed(1)+'%"></s></span>'
       +'<span class="rk-v'+(i===0?' top':'')+'">'+Math.round(x.v)+'<small> cm</small></span></button>';}).join('')+'</div>'
     +(_simNsPast&&nowIdx<24*_simNsW?'<p class="rk-cap">Daten reichen nur '+Math.floor(nowIdx/24)+' Tage zurück.</p>':'');}
