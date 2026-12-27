@@ -6112,7 +6112,12 @@ body.desk #tsRadBar{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
  .sa-mtn{height:300px!important}
  #shRows{position:relative;background:#E5484D}
  #shRows .sh-arow{background:var(--card)!important;position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
- #shRows::before{content:'Entfernen';position:absolute;right:18px;top:50%;transform:translateY(-50%);color:#fff;font:800 13px var(--font-d);opacity:var(--sw,0)}
+ .sh-grip{flex:none;align-self:stretch;display:flex;align-items:center;margin:0 -8px 0 -15px;padding:0 6px;color:#9AA8B8;touch-action:none;cursor:grab}
+.sh-grip svg{width:18px;height:18px}
+#shRows.reord{background:var(--card)}#shRows.reord::before{display:none}
+#shRows.reord .sh-arow{transition:transform .18s}
+#shRows.reord .sh-arow.lift{transition:none;z-index:3;box-shadow:0 8px 22px rgba(20,32,46,.22);cursor:grabbing}
+#shRows::before{content:'Entfernen';position:absolute;right:18px;top:50%;transform:translateY(-50%);color:#fff;font:800 13px var(--font-d);opacity:var(--sw,0)}
  .ss-wrap{position:fixed;inset:0;z-index:6000}
  .ss-bg{position:absolute;inset:0;background:rgba(12,20,32,.38);opacity:0;transition:opacity .2s}
  .ss-wrap.on .ss-bg{opacity:1}
@@ -10322,6 +10327,7 @@ const I18N_DICT={
 "Webcam-TV":["Webcam TV","Webcam TV","Webcam TV"],"Favoriten":["Favourites","Favoris","Preferiti"],"In der Nähe":["Nearby","À proximité","Nelle vicinanze"],
 "☆ Merken":["☆ Save","☆ Enregistrer","☆ Salva"],"★ Gemerkt":["★ Saved","★ Enregistrée","★ Salvata"],
 "Aus den Favoriten entfernt":["Removed from favourites","Retirée des favoris","Rimossa dai preferiti"],
+"Verschieben":["Move","Déplacer","Sposta"],
 "Zu den Webcam-Favoriten hinzugefügt":["Added to webcam favourites","Ajoutée aux webcams favorites","Aggiunta alle webcam preferite"],
 "Webcams sind noch nicht freigeschaltet":["Webcams are not enabled yet","Les webcams ne sont pas encore activées","Le webcam non sono ancora attive"],
 "Lade Webcams …":["Loading webcams …","Chargement des webcams …","Caricamento webcam …"],
@@ -21974,6 +21980,13 @@ function simRoseLegend(D){const ks=new Set();D.forEach(r=>r.forEach(v=>{if(v&&v.
 function simAreas(fv){return fv.length?fv.map(f=>({nm:String(f.name||'Gebiet').replace(/^Region /,''),lat:f.lat,lon:f.lon,elev:f.elev||2200,fav:f.id}))
   :SIM_AREAS.map(x=>({nm:x[0],lat:x[1],lon:x[2],elev:x[3]}));}
 let _simAreaList=[];
+// the order of «Meine Gebiete», dragged on the home screen (kept on the device)
+let _shDrag=false;
+function simOrderGet(){try{const v=JSON.parse(localStorage.getItem('ssm_area_order')||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}}
+function simOrderSort(fv){const o=simOrderGet(),r=f=>{const k=o.indexOf(String(f.id));return k<0?o.length:k;};
+  return fv.map((f,i)=>[f,i]).sort((a,b)=>r(a[0])-r(b[0])||a[1]-b[1]).map(x=>x[0]);}
+function simOrderSave(){const ids=_simAreaList.filter(A=>A.fav!=null).map(A=>String(A.fav));
+  try{localStorage.setItem('ssm_area_order',JSON.stringify(ids.concat(simOrderGet().filter(x=>!ids.includes(x))).slice(0,60)));}catch(e){}}
 // ── area rows: the week's total big, the bars below, and on the right the
 // snow types of the coming days, one day per second ──
 // snowfall per day around today: three days back, today, three ahead
@@ -21985,8 +21998,9 @@ function simWeek7HTML(wk){if(!wk.length)return '';const mx=Math.max(10,...wk.map
   return '<span class="sh-wk sh-wk7" style="--n:'+wk.length+'" aria-label="Neuschnee pro Tag">'+wk.map(x=>'<span class="'+(x.d.rel<0?'past':x.d.rel===0?'now':'')+'">'
     +(x.v>=1?'<i>'+Math.round(x.v)+'</i>':'<i></i>')+'<u style="height:'+(x.v<1?3:Math.max(6,Math.round(x.v/mx*26)))+'px;background:'+(x.v<1?'var(--sm-chip)':shSnowCol(x.v))+'"></u><small>'
     +(x.d.rel===0?'H':WD()[x.d.wd].slice(0,2))+'</small></span>').join('')+'</span>';}
+const SH_GRIP='<span class="sh-grip" role="button" aria-label="Verschieben"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></span>';
 function simAreaRow(A,i){const wk=simWeek7(A.lat,A.lon,A.elev),nx=Math.round(wk.reduce((s2,x)=>s2+x.v,0));
-  return '<button type="button" class="sh-row sh-arow" data-i="'+i+'" onclick="simAreaOpen('+i+')"><span class="sh-n"><span class="sh-ah"><b>'+escapeHtml(A.nm)+'</b>'
+  return '<button type="button" class="sh-row sh-arow" data-i="'+i+'" onclick="simAreaOpen('+i+')">'+(A.fav!=null&&_simAreaList.length>1?SH_GRIP:'')+'<span class="sh-n"><span class="sh-ah"><b>'+escapeHtml(A.nm)+'</b>'
     +'<strong'+(nx<1?' class="z"':'')+'>'+(nx>=1?'+':'')+nx+'<em> cm</em></strong></span>'+simWeek7HTML(wk)+'</span></button>';}
 // snow types for the next days: the SNOWPACK frame closest to each day's noon
 function simTagTs(g){return Date.parse(String(g).replace(/T(\d{2})(\d{2})$/,'T$1:$2')+':00Z');}
@@ -22901,7 +22915,27 @@ async function simAreaDel(i){const A=_simAreaList[i];if(!A||!A.fav)return;simShe
 function simAreaAsk(i){const A=_simAreaList[i];if(!A||!A.fav)return;try{haptic(10);}catch(e){}
   simSheet('<h3>'+escapeHtml(A.nm)+'</h3><button type="button" class="ss-act del" onclick="simAreaDel('+i+')">Aus den Favoriten entfernen</button>'
     +'<button type="button" class="ss-act" onclick="simSheetClose();simAreaOpen('+i+')">Details öffnen</button><button type="button" class="ss-ok" onclick="simSheetClose()">Abbrechen</button>');}
-function simRowsWire(){document.querySelectorAll('#shRows .sh-arow').forEach(row=>{const i=+row.dataset.i,A=_simAreaList[i];if(!A||!A.fav||row._w)return;row._w=1;
+function simRowsFill(){const rws=document.getElementById('shRows');if(rws&&_simAreaList.length){rws.innerHTML=_simAreaList.map(simAreaRow).join('');simRowsWire();}}
+// drag a row by its grip: the others make room, the drop sets the new order
+function simGripWire(){document.querySelectorAll('#shRows .sh-grip').forEach(g=>{if(g._w)return;g._w=1;
+  const row=g.closest('.sh-arow'),stop=e=>{e.preventDefault();e.stopPropagation();};
+  g.addEventListener('click',stop);
+  g.addEventListener('pointerdown',e=>{stop(e);if(_shDrag)return;const box=row.parentNode,home=document.getElementById('simHome'),
+      rows=[...box.querySelectorAll('.sh-arow')],from=rows.indexOf(row),tops=rows.map(r=>r.offsetTop),hs=rows.map(r=>r.offsetHeight),
+      y0=e.clientY,s0=home.scrollTop;let to=from;_shDrag=true;box.classList.add('reord');row.classList.add('lift');
+    try{g.setPointerCapture(e.pointerId);}catch(_){}try{haptic(8);}catch(_){}
+    const move=ev=>{if(ev.clientY<90)home.scrollTop-=10;else if(ev.clientY>innerHeight-110)home.scrollTop+=10;
+      const dy=Math.max(tops[0]-tops[from],Math.min(tops[rows.length-1]+hs[rows.length-1]-tops[from]-hs[from],ev.clientY-y0+home.scrollTop-s0));
+      row.style.transform='translateY('+dy+'px)';
+      const top=tops[from]+dy,bot=top+hs[from];to=from;
+      rows.forEach((r,i)=>{if(i===from)return;const mid=tops[i]+hs[i]/2,up=i>from&&bot>mid,down=i<from&&top<mid;
+        r.style.transform=up?'translateY('+(-hs[from])+'px)':down?'translateY('+hs[from]+'px)':'';if(up)to=Math.max(to,i);if(down)to=Math.min(to,i);});};
+    const end=()=>{g.removeEventListener('pointermove',move);g.removeEventListener('pointerup',end);g.removeEventListener('pointercancel',end);g.removeEventListener('lostpointercapture',end);
+      if(!_shDrag)return;_shDrag=false;box.classList.remove('reord');
+      if(to!==from&&row.isConnected){_simAreaList.splice(to,0,_simAreaList.splice(from,1)[0]);simOrderSave();try{haptic(6);}catch(_){}}
+      simRowsFill();};
+    g.addEventListener('pointermove',move);g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);g.addEventListener('lostpointercapture',end);});});}
+function simRowsWire(){simGripWire();document.querySelectorAll('#shRows .sh-arow').forEach(row=>{const i=+row.dataset.i,A=_simAreaList[i];if(!A||!A.fav||row._w)return;row._w=1;
   let x0=0,y0=0,dx=0,on=false,lp=0,moved=false;
   row.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;dx=0;on=true;moved=false;row.style.transition='none';
     lp=setTimeout(()=>{if(on&&!moved){on=false;row._skip=1;simAreaAsk(i);}},550);});
@@ -22915,13 +22949,13 @@ function simRowsWire(){document.querySelectorAll('#shRows .sh-arow').forEach(row
   row.addEventListener('pointerup',end);row.addEventListener('pointercancel',end);
   row.addEventListener('click',e=>{if(row._skip){e.preventDefault();e.stopImmediatePropagation();row._skip=0;}},true);
   row.addEventListener('contextmenu',e=>e.preventDefault());});}
-async function simHomeRender(){const h=document.getElementById('simHome');if(!h||h.hidden)return;
+async function simHomeRender(){const h=document.getElementById('simHome');if(!h||h.hidden||_shDrag)return;
   const d=new Date(),date=d.toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'});
   let fv=[];try{if(typeof sbUser!=='undefined'&&sbUser)fv=(await favLoad())||[];}catch(e){}
   if(fv.length)mdlRegDefault(fv[0].lat,fv[0].lon);
   else try{const hr=CH_RESORTS.find(x=>x.name===prefs.home);if(hr)mdlRegDefault(hr.lat,hr.lng);}catch(e){}
   if(!fv.length)fv=simLocAreas();
-  fv=fv.filter(f=>f.lat!=null&&f.lon!=null).slice(0,8);_simAreaList=simAreas(fv);
+  fv=simOrderSort(fv.filter(f=>f.lat!=null&&f.lon!=null)).slice(0,8);_simAreaList=simAreas(fv);
   const rows=_simAreaList.map(simAreaRow).join('');
   // the newest posts: photos, and quick reports with their snow-type icon
   let pics='';try{const okImg=r=>r.img&&typeof r.img==='string'&&/^https?:|^data:image/.test(r.img);
@@ -22957,7 +22991,7 @@ async function simHomeRender(){const h=document.getElementById('simHome');if(!h|
     if(simVaReady()){clearInterval(iv);simHomeFill();}},1500);}}
 function simHomeFill(){const h=document.getElementById('simHome');if(!h||h.hidden)return;
   h.querySelectorAll('[data-pv=snowpack]').forEach(e=>{e.outerHTML=simPvImg('snowpack',e.getAttribute('data-cls')||'sh-pv');});
-  const rws=document.getElementById('shRows');if(rws&&_simAreaList.length){rws.innerHTML=_simAreaList.map(simAreaRow).join('');simRowsWire();}
+  if(!_shDrag)simRowsFill();
   const lg=h.querySelector('.lg-card');if(lg){const x=simLageHTML(simLage());if(x){lg.outerHTML=x;requestAnimationFrame(lgMtnBoot);}}
   simAnimStart().then(()=>simLageAnim());}
 // ── back where you were ──
