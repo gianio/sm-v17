@@ -1401,6 +1401,12 @@ def test_ski6_and_wind_classes():
         check("RF_KEEP_CRUST: the rules' crust stays against powder and hard, only wet ends it",
               RK("powder") == 2 and RK("hard") == 2 and RK("wet") == 7, f"{RK('powder')}, {RK('hard')}, {RK('wet')}")
         check("... under 20 cm of loose snow the correction decides", RK("powder", 20) == 5 and RK("crust", 20) == 2)
+        check("thin / none are a depth, not a surface: the rules' class stays",
+              RK("thin", 20) == 5 and RK("none", 20) == 5 and RK("thin", 2, 0) == 12, f"{RK('thin', 20)}, {RK('none', 20)}")
+        RT = lambda cls: int(C.classify_ski6(np.array([12]), np.array([1]), np.array([0]), np.array([200]), np.array([0]),
+                                             rf={f"rf_{cls}": np.array([1.0])})[0])
+        check("... and a thin cover stays thin, whatever the correction says",
+              [RT(c) for c in ("powder", "crust", "wet", "hard", "faceted")] == [10] * 5)
         C.RF_KEEP_CRUST = 0.0
         check("RF_KEEP_CRUST off: the correction alone", RK("powder") == 3 and RK("crust", sun=0) == 2)
     finally:

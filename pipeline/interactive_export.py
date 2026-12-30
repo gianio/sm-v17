@@ -13415,7 +13415,7 @@ function vaHiEngine(){
   E.clsSki6=function(m){
     var L=E.clsSki6rules(m),T=E.pk.thresholds;
     if(!(T.RF_MAP>=0.5))return L;
-    var k=E.rfClass(m);if(k<0)return L;
+    var k=E.rfClass(m);if(k<0||L===10)return L;     // thin is a depth: the rules know it
     // the rules' crust stays, unless the surface correction says wet (k 2)
     if(L===2&&k!==2&&T.RF_KEEP_CRUST>=0.5)return 2;
     var x=E.mi,tp=T.SK_THIN_POWDER_HS!=null?T.SK_THIN_POWDER_HS:3;

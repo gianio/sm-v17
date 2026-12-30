@@ -1189,7 +1189,7 @@ def ski6_rf(lab, rf, powder, hs):
     out = np.select([k == 0, k == 1, k == 2, k == 3, k == 4, k == 5, k == 6],
                     [np.where(tiers, lab, tier_pw), 2, np.where(lab == 6, 6, 7), np.where(lab == 12, 12, 1),
                      11, np.where((lab == 2) & ~(h >= THIN_COVER_HS), 2, 10), 0], default=lab)
-    use = (k >= 0) & (h >= SK_THIN_POWDER_HS)
+    use = (k >= 0) & (h >= SK_THIN_POWDER_HS) & (lab != 10)     # thin is a depth: the rules know it
     if RF_KEEP_CRUST >= 0.5:
         use = use & ((lab != 2) | (k == 2))             # only "wet" ends a crust
     return np.where(use, out, lab).astype(np.uint8)
