@@ -130,8 +130,11 @@ check('wind (Triebschnee) agrees with the pipeline', wd / N >= 0.985, (100 * wd 
     (() => { const o = one({ details: { snow: 'Bruchharsch' } }); return o.g === 'crust' && o.sum === true; })());
 
   const c0 = E.repCred(0, 0, null, false), c3 = E.repCred(3, 3, null, false), g = E.repCred(0, 0, 'bergfuehrer', false);
-  check('confirmations and a mountain guide raise the credibility, at most 1',
-    c0 === 0.55 && c3 > 0.7 && g === 0.8 && E.repCred(50, 500, 'bergfuehrer', true) === 1, [c0, c3, g].join(' '));
+  check('confirmations raise the credibility, at most 1',
+    c0 === 0.55 && c3 > 0.7 && E.repCred(50, 500, 'bergfuehrer', true) === 1, [c0, c3].join(' '));
+  // people give themselves the guide label: worth one confirmation, not three
+  check('the self-declared guide label counts about as much as one confirmation',
+    g > c0 && g < E.repCred(2, 0, null, false) && Math.abs(g - E.repCred(1, 0, null, false)) < 0.03, [c0, g].join(' '));
   check('a more credible report reaches further', E.repReach(1) > E.repReach(c0) && E.repReach(c0, true) === E.repReach(c0) / 2,
     Math.round(E.repReach(c0)) + ' m / ' + Math.round(E.repReach(1)) + ' m');
   check('fades with age, ends with new snow; wet snow only for a few hours',

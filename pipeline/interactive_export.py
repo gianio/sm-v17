@@ -10571,6 +10571,10 @@ const I18N_DICT={
 "Jetzt gemessen":["Measured now", "Mesuré maintenant", "Misurato ora"],
 "aktuell":["current", "actuel", "attuale"],
 "vor # h":["# h ago", "il y a # h", "# h fa"],
+"vor #h":["#h ago","il y a # h","# h fa"],"vor #d":["#d ago","il y a # j","# g fa"],"vor # min":["# min ago","il y a # min","# min fa"],
+"vor einem Tag":["a day ago","il y a un jour","un giorno fa"],"vor # Tagen":["# days ago","il y a # jours","# giorni fa"],
+"vor einer Woche":["a week ago","il y a une semaine","una settimana fa"],"vor # Wochen":["# weeks ago","il y a # semaines","# settimane fa"],
+"Bergführer":["Mountain guide","Guide de montagne","Guida alpina"],
 "Neuschnee 24 h":["New snow 24 h", "Neige fraîche 24 h", "Neve fresca 24 h"],
 "Luft":["Air", "Air", "Aria"],
 "Böe":["Gust", "Rafale", "Raffica"],
@@ -13633,9 +13637,10 @@ function vaHiEngine(){
     return out;
   };
   // how much a report counts, 0..1: a base, plus confirmations, the author's
-  // trust, a verified guide label and a photo
+  // trust and a photo. The guide label is what people say about themselves
+  // (nobody checks it), so it counts about as much as one confirmation.
   E.repCred=function(likes,trust,guide,photo){
-    var n=Math.max(0,likes||0),t=Math.max(0,trust||0),G={bergfuehrer:0.25,sac2:0.18,sac1:0.12};
+    var n=Math.max(0,likes||0),t=Math.max(0,trust||0),G={bergfuehrer:0.1,sac2:0.08,sac1:0.06};
     return Math.min(1,0.55+0.25*n/(n+2)+0.1*t/(t+8)+(G[guide]||0)+(photo?0.05:0));};
   E.repReach=function(c,small){return (600+2900*c*c)*(small?0.5:1);};   // metres
   // 0..1 over its age (h: frame minus report) and the new snow since (cm)
@@ -26248,7 +26253,9 @@ async function loadDbReports(opts){
     // likes (reuse report_reactions type=like)
     // 'like' = «Bestätigen» (counts for trust), 'helpful' = the heart («Gefällt mir»)
     let likeCount={},likedByMe={},heartCount={},heartByMe={},staleCount={};try{
-      rx.forEach(x=>{if(x.type==='stale'){staleCount[x.report_id]=(staleCount[x.report_id]||0)+1;return;}
+      const by=new Map(data.map(r=>[r.id,r.user_id]));   // nobody confirms their own report
+      rx.forEach(x=>{if(x.type==='like'&&x.user_id===by.get(x.report_id))return;
+        if(x.type==='stale'){staleCount[x.report_id]=(staleCount[x.report_id]||0)+1;return;}
         if(x.type==='helpful'){heartCount[x.report_id]=(heartCount[x.report_id]||0)+1;if(sbUser&&x.user_id===sbUser.id)heartByMe[x.report_id]=true;return;}
         likeCount[x.report_id]=(likeCount[x.report_id]||0)+1;if(sbUser&&x.user_id===sbUser.id)likedByMe[x.report_id]=true;});}catch(e){}
     let cmtCount={},cmtNew={};try{
