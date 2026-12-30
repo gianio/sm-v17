@@ -1385,8 +1385,26 @@ def test_ski6_and_wind_classes():
           C.sun_crust_series(_t, _tl2, np.full(30, 50.0)).sum() == 0)
     SS = lambda hs, pw, sun, lw=0: int(C.classify_ski6(np.array([hs]), np.array([pw]), np.array([0]), np.array([80]),
                                                       np.array([lw]), sun=np.array([sun]))[0])
-    check("sun crust beats the loose snow SNOWPACK keeps around it", SS(60, 20, 1) == 2 and SS(60, 20, 0) == 5)
-    check("sun crust: wet still wins, thin cover stays thin rules", SS(60, 20, 1, lw=2) == 7 and SS(15, 8, 1) == 3)
+    check("sun crust under less than SK_POWDER_MIN of loose snow -> Kruste", SS(60, 4, 1) == 2 and SS(60, 4, 0) == 12)
+    check("... from there on the loose snow decides", SS(60, 5, 1) == 3 and SS(60, 20, 1) == 5,
+          f"{SS(60, 5, 1)}, {SS(60, 20, 1)}")
+    check("... its raw depth, also where it is too dense for powder",
+          int(C.classify_ski6(np.array([60]), np.array([20]), np.array([0]), np.array([200]), np.array([0]),
+                              sun=np.array([1]))[0]) == 12)
+    check("sun crust: wet still wins, thin cover stays thin rules", SS(60, 2, 1, lw=2) == 7 and SS(15, 8, 1) == 3)
+    # the rules' crust against the surface correction (RF_KEEP_CRUST)
+    _rfm, _rfk = C.RF_MAP, C.RF_KEEP_CRUST
+    RK = lambda cls, pw=2, sun=1: int(C.classify_ski6(np.array([60]), np.array([pw]), np.array([0]), np.array([80]), np.array([0]),
+                                                      sun=np.array([sun]), rf={f"rf_{cls}": np.array([1.0])})[0])
+    try:
+        C.RF_MAP = C.RF_KEEP_CRUST = 1.0
+        check("RF_KEEP_CRUST: the rules' crust stays against powder and hard, only wet ends it",
+              RK("powder") == 2 and RK("hard") == 2 and RK("wet") == 7, f"{RK('powder')}, {RK('hard')}, {RK('wet')}")
+        check("... under 20 cm of loose snow the correction decides", RK("powder", 20) == 5 and RK("crust", 20) == 2)
+        C.RF_KEEP_CRUST = 0.0
+        check("RF_KEEP_CRUST off: the correction alone", RK("powder") == 3 and RK("crust", sun=0) == 2)
+    finally:
+        C.RF_MAP, C.RF_KEEP_CRUST = _rfm, _rfk
     _ts = {"n": 4, "heights": np.array([40., 48., 49., 50.]), "density": np.array([200., 90., 95., 50.]),
            "lw": np.array([0, 0, 0.7, 0]), "dd": np.zeros(4), "sp": np.zeros(4), "rg": np.full(4, 0.5),
            "grain": np.array([300, 200, 330, 200]), "ice_frac": np.zeros(4), "hardness": np.zeros(4)}

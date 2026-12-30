@@ -13383,8 +13383,10 @@ function vaHiEngine(){
       if(lw>T.SK_WET_LWC)return 7;
     }else if(lw>T.SK_WET_LWC)return 7;
     // sun crust (classify.sun_crust_series): melted in the top few cm since
-    // the last snowfall, frozen again, not snowed over -- what the ski meets
-    if(x.sun_crust!=null&&m[x.sun_crust]>=0.5)return 2;
+    // the last snowfall, frozen again, not snowed over -- what the ski meets,
+    // under less than SK_POWDER_MIN of loose snow. The raw depth, as in
+    // classify_ski6: pw is 0 by now where the loose snow is no powder
+    if(x.sun_crust!=null&&m[x.sun_crust]>=0.5&&m[x.powder_depth_cm]<pmin)return 2;
     // 20-30 / 30-40 / > 40 cm; a pack without SK_P3 keeps the old "> 20" (5)
     if(lo)return 11;
     if(pw>=T.SK_POWDER_MIN)return pw<T.SK_P1?3:pw<T.SK_P2?4:(T.SK_P3==null||pw<T.SK_P3)?5:(T.SK_P4==null||pw<T.SK_P4)?8:9;
@@ -13414,7 +13416,8 @@ function vaHiEngine(){
     var L=E.clsSki6rules(m),T=E.pk.thresholds;
     if(!(T.RF_MAP>=0.5))return L;
     var k=E.rfClass(m);if(k<0)return L;
-    if(L===2&&T.RF_KEEP_CRUST>=0.5)return 2;
+    // the rules' crust stays, unless the surface correction says wet (k 2)
+    if(L===2&&k!==2&&T.RF_KEEP_CRUST>=0.5)return 2;
     var x=E.mi,tp=T.SK_THIN_POWDER_HS!=null?T.SK_THIN_POWDER_HS:3;
     if(!(m[x.total_hs_cm]>=tp))return L;
     if(k===0){if(L===3||L===4||L===5||L===8||L===9)return L;var pw=m[x.powder_depth_cm];
@@ -13497,10 +13500,16 @@ function vaHiEngine(){
     E.cls=L;var tab=E.pk.rgba[key]||E.pk.rgba.ski18,c=tab[L]||(key==='ski6'&&VA_PALETTE.ski6[L])||[0,0,0,0];
     out[0]=c[0];out[1]=c[1];out[2]=c[2];out[3]=c[3];
   };
+  // What a map pixel evaluates, per layer. A metric missing here is 0 on the
+  // map while the point card, which evaluates all of them, still has it: the
+  // sun crust and the surface correction (rf_*) were, so neither was drawn.
+  function ski6x(){var x=E.mi,k=['sun_crust'];
+    if(E.pk.thresholds.RF_MAP>=0.5)k=k.concat(E.RFC.map(function(c){return 'rf_'+c;}));
+    return k.filter(function(n){return x[n]!=null;});}
   E.metsFor=function(layer){
     var x=E.mi,names=layer==='density'?['surface_density','total_hs_cm'].concat(x[E.DENS_K[E.densBand|0]]!=null?[E.DENS_K[E.densBand|0]]:[])
       :layer==='pquality'?['total_hs_cm','powder_depth_cm','surface_density','surface_lw'].concat(x.dens_0_20!=null?['dens_0_20']:[]).concat(x.wind_scour!=null?['wind_scour']:[])
-      :(layer==='ski6'||layer==='powder')?['total_hs_cm','powder_depth_cm','crust_thick_cm','surface_density','surface_lw','soft_top_cm','mf_base_cm','refrozen'].concat(x.powder_facet!=null?['powder_facet']:[]).concat(x.wind_scour!=null?['wind_scour']:[])
+      :(layer==='ski6'||layer==='powder')?['total_hs_cm','powder_depth_cm','crust_thick_cm','surface_density','surface_lw','soft_top_cm','mf_base_cm','refrozen'].concat(x.powder_facet!=null?['powder_facet']:[]).concat(x.wind_scour!=null?['wind_scour']:[]).concat(layer==='ski6'?ski6x():[])
       :layer==='wind'?['total_hs_cm','drift_load','wind_scour']
       :layer==='simple'
       ?['total_hs_cm','powder_depth_cm','crust_thick_cm','surface_lw','sh_surface','drift_load','wind_scour']
