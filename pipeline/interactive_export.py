@@ -9012,6 +9012,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .li-more>svg{width:22px;height:22px;flex:none}.li-more .li-go{margin-left:auto;width:20px;height:20px;opacity:.7}
 .li-more span{display:flex;flex-direction:column;gap:2px;min-width:0}.li-more b{font:700 14px/1.2 var(--font)}.li-more small{font:400 12px/1.3 var(--font);opacity:.8}
 #lyPanel .ly-info .li-more{display:flex}
+.li-rep{margin-top:6px}.li-rep i,.leg-info .li-rep i{border-radius:50%;background:none;border:1.5px dashed currentColor;box-shadow:none;box-sizing:border-box}
 .va-rep{display:flex;flex-direction:column;gap:3px;width:100%;margin:4px 0 10px;padding:10px 12px;border:1.5px dashed rgba(127,127,127,.6);border-radius:14px;background:transparent;color:inherit;text-align:left;cursor:pointer}
 .va-rep b{font:700 13px/1.2 var(--font)}.va-rep .va-rep-l{font:400 12px/1.4 var(--font)}.va-rep small{font:400 11.5px/1.3 var(--font);opacity:.75}
 /* the snow-type screen */
@@ -10331,6 +10332,9 @@ const I18N_DICT={
 "Aus den Favoriten entfernt":["Removed from favourites","Retirée des favoris","Rimossa dai preferiti"],
 "Verschieben":["Move","Déplacer","Sposta"],
 "Meldungen einrechnen":["Include reports","Intégrer les signalements","Includi le segnalazioni"],
+"Einrechnen":["Use reports","Intégrer","Includi"],
+"Stationen":["Stations","Stations","Stazioni"],"Wildruhe":["Wildlife","Faune","Fauna"],"Neigung":["Slope","Pente","Pendenza"],"Bulletin":["Bulletin","Bulletin","Bollettino"],
+"Reichweite einer Meldung":["Reach of a report","Portée d’un signalement","Raggio di una segnalazione"],
 "Frische Meldungen gelten auch auf ähnlichen Hängen in der Nähe. Gestrichelte Ringe zeigen, wie weit.":["Fresh reports also apply to similar slopes nearby. Dashed rings show how far.","Les signalements récents valent aussi pour les pentes semblables à proximité. Les cercles en tirets montrent jusqu’où.","Le segnalazioni recenti valgono anche per pendii simili nelle vicinanze. I cerchi tratteggiati mostrano fin dove."],
 "Aus einer Meldung":["From a report","D’après un signalement","Da una segnalazione"],
 "Modell allein":["Model alone","Modèle seul","Solo modello"],
@@ -14295,7 +14299,7 @@ function vaRepSet(v){vaRepOn=!!v;try{localStorage.setItem('ssm_repov',vaRepOn?'1
 // how far the reports reach, as dashed rings (zoomed in): a track with ten
 // snow points gives one or two rings, not ten
 function vaRepCircles(){
-  const on=vaRepOn&&vaGrp&&vaHiTag&&layer==='snowpack'&&vaKey==='ski6'&&map.getZoom()>=10;
+  const on=vaRepOn&&vaGrp&&vaHiTag&&vaKey==='ski6'&&map.getZoom()>=10;
   if(!vaRepLG){if(!on)return;vaRepLG=L.layerGroup();}
   vaRepLG.clearLayers();
   if(!on)return;
@@ -14309,6 +14313,9 @@ function vaRepCircles(){
     L.circle([o.lat,o.lon],{pane:'vaRepPane',radius:rr,color:'#0f172a',weight:1.4,opacity:.55,dashArray:'5 6',fill:false,interactive:false}).addTo(vaRepLG);
   });
 }
+// a ring in view: the legend explains it
+function vaRepInView(){try{return !!(vaRepLG&&map.hasLayer(vaGrp)&&vaRepLG.getLayers().some(c=>map.getBounds().intersects(c.getBounds())));}catch(e){return false;}}
+function vaRepLegHTML(){return vaRepInView()?'<div class="li-rows li-s li-rep"><div><i></i><span>Reichweite einer Meldung</span></div></div>':'';}
 // the point card says when a report, not the model, decided what is shown
 const VA_REP_L={pow:'Pulver',alt:'Altpulver',crust:'Kruste',hard:'Hart',sulz:'Sulz',wet:'Nass',thin:'Wenig Schnee',set:'gesetzt'};
 function vaRepNoteHTML(o,mk6){
@@ -20606,7 +20613,7 @@ function legSimpleHTML(sp){const sh=s=>String(s||'').split(/ [–-] /)[0].replac
 function legInfoRender(){
   const el=document.getElementById('legInfo');if(!el)return;
   const sp=legSpec(layer);if(!sp){el.innerHTML='';return;}
-  if(document.body.classList.contains('ui-simple')){el.innerHTML=legSimpleHTML(sp);return;}
+  if(document.body.classList.contains('ui-simple')){el.innerHTML=legSimpleHTML(sp)+vaRepLegHTML();return;}
   const L=lyLayers(),it=L[lyIndex()]&&L[lyIndex()][2],info=it&&LY_TEXT[it.id];
   let body='';
   if(sp.grad){
@@ -20632,7 +20639,7 @@ function legInfoRender(){
   el.innerHTML='<div class="li-hd"><div><b>'+escapeHtml(sp.t)+'</b><span>Einheit: '+escapeHtml(sp.u||'–')+'</span></div>'
     +'<button type="button" class="tour-x" onclick="legInfoClose()" aria-label="Schliessen">×</button></div>'
     +(info?'<p class="li-desc">'+escapeHtml(info.d)+'</p>':(sp.va?'<p class="li-desc">'+escapeHtml(LY_TEXT.snowpack.d)+'</p>':''))
-    +body+(sp.va?vaNoteHTML():'');
+    +body+vaRepLegHTML()+(sp.va?vaNoteHTML():'');
 }
 addEventListener('pointerdown',e=>{if(!document.body.classList.contains('leg-open'))return;
   const t=e.target;if(t&&t.closest&&(t.closest('#legInfo')||t.closest('#miniLegend')||t.closest('#simInfo')||t.closest('.sim-i')))return;legInfoClose();},true);
@@ -21176,6 +21183,7 @@ const OV_ICON={
   aerial:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8" r="1.6"/>',
   uncert:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 11l8-8M3 19L19 3M9 21L21 9M17 21l4-4"/>',
   reports:'<path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17"/>',
+  repov:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9" stroke-dasharray="3 3.6"/>',
   myacts:'<path d="M4 18c3 0 3-5 6-5s3 4 6 4 3-6 4-9"/><circle cx="4" cy="18" r="1.6"/><circle cx="20" cy="8" r="1.6"/>',
   webcams:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
   skitourVec:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18c4 0 3-6 7-6 2.5 0 2-4 2-4"/>',
@@ -21222,7 +21230,7 @@ function ovRender(){
   const cm=document.getElementById('lyCommOv');
   if(cm){cm.innerHTML=OV_COMMUNITY.filter(k=>OVERLAYS[k]).map(ovRowHTML).join('');
     // whether fresh reports also colour the slopes around them
-    try{if(vaAvailable())cm.innerHTML+=lyExtraRow('rep','Meldungen einrechnen',vaRepOn,'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9" stroke-dasharray="3 3.6"/>','vaRepSet(!vaRepOn);ovRender()');}catch(e){}}
+    try{if(vaAvailable())cm.innerHTML+=lyExtraRow('rep','Meldungen einrechnen',vaRepOn,OV_ICON.repov,'vaRepSet(!vaRepOn);ovRender()');}catch(e){}}
   // what the stations measured, right with the weather it is compared to
   const wx=document.getElementById('lyWxOv'),stnRow=lyExtraRow('stn','Messstationen (SLF) · gemessen',typeof showStn!=='undefined'&&showStn,'<line x1="12" y1="21" x2="12" y2="10"/><path d="M8 21h8"/><circle cx="12" cy="7.5" r="2.5"/><path d="M7 4.5a7 7 0 0 1 10 0"/>','toggleStations();ovRender()');
   // the stations switch sits at the end of «Auf der Karte»
@@ -21966,12 +21974,16 @@ function simChipsRender(){const el=document.getElementById('simChips');if(!el)re
   if(el._h!==h){el._h=h;el.innerHTML=h;}}
 // the extras behind one side button: webcams, stations, routes, slope ...
 const SIM_EXTRAS=[['webcams','Webcams'],['xstn','Messstationen'],['avalanche','Lawinenbulletin'],['skitourVec','Skitouren'],['wildlife','Wildruhezonen'],
-  ['slope','Hangneigung'],['reports','Meldungen']];
+  ['slope','Hangneigung'],['reports','Meldungen'],['repov','Meldungen einrechnen']];
+// (webcams etc. are overlays; the stations and «Meldungen einrechnen» are not)
+function simXHas(k){return k==='xstn'||(k==='repov'?vaAvailable():!!OVERLAYS[k]);}
+function simXOn(k){return k==='xstn'?!!(typeof showStn!=='undefined'&&showStn):k==='repov'?vaRepOn:!!ovOn[k];}
+function simXTog(k){if(k==='xstn')toggleStations();else if(k==='repov')vaRepSet(!vaRepOn);else ovToggle(k);}
 function simExtras(open){const el=document.getElementById('simX');if(!el)return;
   if(open==null)open=el.hidden;el.hidden=!open;document.body.classList.toggle('simx-open',!!open);if(!open)return;
-  const on=k=>k==='xstn'?!!(typeof showStn!=='undefined'&&showStn):!!ovOn[k];
+  const on=simXOn;
   el.innerHTML='<div class="simx-h"><b>Auf der Karte</b><button type="button" onclick="simExtras(false)" aria-label="Schliessen">✕</button></div>'
-    +SIM_EXTRAS.filter(x=>x[0]==='xstn'||OVERLAYS[x[0]]).map(x=>'<button type="button" class="simx-r" role="switch" aria-checked="'+on(x[0])+'" onclick="simExtraTog(\''+x[0]+'\')">'
+    +SIM_EXTRAS.filter(x=>simXHas(x[0])).map(x=>'<button type="button" class="simx-r" role="switch" aria-checked="'+on(x[0])+'" onclick="simExtraTog(\''+x[0]+'\')">'
       +'<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(OV_ICON[x[0]]||'<path d="M12 21V10"/><circle cx="12" cy="7" r="2.5"/><path d="M7 4.5a7 7 0 0 1 10 0"/>')+'</svg></i>'
       +'<span>'+x[1]+'</span><em></em></button>').join('')
     +'<button type="button" class="simx-r" onclick="simExtras(false);try{document.getElementById(\'btn3dFloat\').click()}catch(e){}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></i><span>3D-Ansicht</span></button>';}
@@ -22008,9 +22020,9 @@ const LD_COL={wind:'#4C7A78',temp:'#0EA5E9',sunh:'#F59E0B',none:'#6B7A8F',snowpa
 // or tap an icon) and the icon in the fixed marker is the chosen layer.
 let LD_SLOT=225,LD_STEP=16;
 function ldRender(){if(!ld)return;const it=ldItems(),cur=ldCur(),box=document.getElementById('ldItems'),xb=document.getElementById('ldX');if(!box)return;
-  const on=k=>k==='xstn'?!!(typeof showStn!=='undefined'&&showStn):!!ovOn[k];
-  const ex=SIM_EXTRAS.filter(x=>x[0]==='xstn'||OVERLAYS[x[0]]);
-  const SH={webcams:'Webcams',xstn:'Stationen',avalanche:'Bulletin',skitourVec:'Touren',wildlife:'Wild',slope:'Neigung',reports:'Meldungen'};
+  const on=simXOn;
+  const ex=SIM_EXTRAS.filter(x=>simXHas(x[0]));
+  const SH={webcams:'Webcams',xstn:'Stationen',avalanche:'Bulletin',skitourVec:'Touren',wildlife:'Wildruhe',slope:'Neigung',reports:'Meldungen',repov:'Einrechnen'};
   if(xb)xb.innerHTML=ex.map(x=>'<button type="button" class="ld-xb'+(on(x[0])?' on':'')+'" data-k="'+x[0]+'" role="switch" aria-checked="'+on(x[0])+'" aria-label="'+escapeHtml(x[1])+'" onclick="ldExtra(this)">'
       +'<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+(OV_ICON[x[0]]||'<circle cx="12" cy="12" r="3"/>')+'</svg></i><b>'+escapeHtml(SH[x[0]]||x[1])+'</b></button>').join('');
   // a quarter circle in the right corner, sitting just above the timeline
@@ -22053,11 +22065,11 @@ function ldSpin(i){if(!ld)return;i=Math.max(0,Math.min(ld.it.length-1,i));const 
   const step=t=>{if(!ld)return;const f=Math.min(1,(t-t0)/T),k=1-Math.pow(1-f,3);ld.rot=r0+(i-r0)*k;ldPos();if(f<1)ld.anim=requestAnimationFrame(step);else ldPick(ld.it[i][0]);};
   ld.anim=requestAnimationFrame(step);}
 function ldPick(k){if(k===ldCur())return;try{simLayer(k);}catch(e){}try{haptic(4);}catch(e){}}
-function ldExtra(b){const k=b.dataset.k;try{if(k==='xstn')toggleStations();else ovToggle(k);}catch(e){}
-  const v=k==='xstn'?!!(typeof showStn!=='undefined'&&showStn):!!ovOn[k];b.classList.toggle('on',v);b.setAttribute('aria-checked',String(v));try{haptic(3);}catch(e){}}
+function ldExtra(b){const k=b.dataset.k;try{simXTog(k);}catch(e){}
+  const v=simXOn(k);b.classList.toggle('on',v);b.setAttribute('aria-checked',String(v));try{haptic(3);}catch(e){}}
 function ldClose(quiet){const el=document.getElementById('ldial');removeEventListener('resize',ldRender);if(ld)cancelAnimationFrame(ld.anim);ld=null;document.body.classList.remove('ld-open');
   if(el){if(quiet)el.remove();else{el.classList.remove('on');setTimeout(()=>el.remove(),180);}}}
-function simExtraTog(k){try{if(k==='xstn')toggleStations();else ovToggle(k);}catch(e){}simExtras(true);}
+function simExtraTog(k){try{simXTog(k);}catch(e){}simExtras(true);}
 // ── small pictures of the maps (same data, same colours) ──
 const _simPv={};let _simVaCand=new Map();
 function simRgb(h){if(Array.isArray(h))return h;const m=String(h).match(/\d+/g);if(String(h)[0]==='#'){const x=parseInt(h.slice(1),16);return [x>>16&255,x>>8&255,x&255];}return m?m.slice(0,3).map(Number):[200,200,200];}
