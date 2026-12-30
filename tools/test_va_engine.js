@@ -108,5 +108,87 @@ check('wind (Triebschnee) agrees with the pipeline', wd / N >= 0.985, (100 * wd 
   check('255 (no correction) leaves the cell alone', m3[x.powder_depth_cm] === 20);
   E.precip = null; E.pk.precip = undefined;
 }
+// ── reports on the map (E.rep*) ─────────────────────────────────────────
+{
+  const T = E.pk.thresholds;
+  const quick = (cd, extra) => Object.assign({ lat: 46.8, lng: 9.0, condition_data: cd }, extra);
+  const one = cd => E.repParse(quick(cd))[0];
+  check('a powder report carries its depth and exposure',
+    (() => { const o = one({ snow: 'pulver', powderAmountCm: 25, aspect: 'N', altitudeM: 2100 });
+      return o.g === 'pow' && o.cm === 25 && o.asp === 0 && o.alt === 2100; })());
+  check('stages: windpressed, wet powder, corn, old powder',
+    one({ snow: 'windgepresst', qual: { v: 0 } }).g === 'set' && one({ snow: 'windgepresst', qual: { v: 2 } }).g === 'crust'
+    && one({ snow: 'nasspulver', qual: { v: 0 } }).g === 'pow' && one({ snow: 'nasspulver', qual: { v: 2 } }).g === 'wet'
+    && one({ snow: 'sulz' }).g === 'sulz' && one({ snow: 'kantig', qual: { v: 1 } }).g === 'set');
+  check('no snow stays a local, thin-cover report', (() => { const o = one({ snow: 'aper' });
+    return o.g === 'thin' && o.hsMax === 40 && o.small === true; })());
+  const drawn = E.repParse(quick({ zones: [{ type: 'drift', centroid: [46.8, 9.0] },
+    { type: 'powder', centroid: [46.81, 9.01], elevMin: 2000, elevMax: 2200, cm: 30, aspectDeg: 10, slope: 30 }] }));
+  check('drawn zones: drift says nothing on this map, powder keeps its height band',
+    drawn.length === 1 && drawn[0].g === 'pow' && drawn[0].e0 === 2000 && drawn[0].alt === 2100);
+  check('a recorded tour\'s overall answer counts, marked as a summary',
+    (() => { const o = one({ details: { snow: 'Bruchharsch' } }); return o.g === 'crust' && o.sum === true; })());
+
+  const c0 = E.repCred(0, 0, null, false), c3 = E.repCred(3, 3, null, false), g = E.repCred(0, 0, 'bergfuehrer', false);
+  check('confirmations and a mountain guide raise the credibility, at most 1',
+    c0 === 0.55 && c3 > 0.7 && g === 0.8 && E.repCred(50, 500, 'bergfuehrer', true) === 1, [c0, c3, g].join(' '));
+  check('a more credible report reaches further', E.repReach(1) > E.repReach(c0) && E.repReach(c0, true) === E.repReach(c0) / 2,
+    Math.round(E.repReach(c0)) + ' m / ' + Math.round(E.repReach(1)) + ' m');
+  check('fades with age, ends with new snow; wet snow only for a few hours',
+    E.repAge('pow', 6, 0) === 1 && E.repAge('pow', 30, 0) < 1 && E.repAge('pow', 49, 0) === 0 && E.repAge('pow', 6, 10) === 0
+    && E.repAge('pow', -5, 0) === 0 && E.repAge('sulz', 2, 0) === 1 && E.repAge('sulz', 6, 0) === 0);
+
+  // a report on a 30 degree north slope at 2000 m
+  const ob = (over) => Object.assign({ e: 700000, n: 200000, e0: 2000, e1: 2000, slp: 30, asp: 0, at: 35,
+    g: 'crust', cm: null, w: 0.55, R: E.repReach(0.55), fo: null, u: 'a' }, over);
+  const k = (dx, el, sl, as, o) => E.repKern(o || ob(), 700000 + dx, 200000, el, sl, as, null);
+  check('same slope next door matches', k(300, 2050, 32, 10) >= E.REP_T, k(300, 2050, 32, 10).toFixed(2));
+  check('not on the other side of the mountain, not 400 m higher, not on flat ground, not far away',
+    k(300, 2000, 30, 180) === 0 && k(300, 2400, 30, 0) === 0 && k(300, 2000, 2, 0) === 0 && k(5000, 2000, 30, 0) === 0);
+  const pick = (list, m6, dx, hs) => E.repPick(list, 700000 + (dx || 300), 200000, 2000, 30, 0, null, m6, hs == null ? 80 : hs, 0);
+  check('crust report overrides model powder', (pick([ob()], 4) || {}).cls === 2);
+  check('the model seeing it wet now ends a crust report', pick([ob()], 7) === null);
+  check('thin cover keeps its warning', pick([ob({ g: 'pow', cm: 30 })], 10) === null);
+  const pw = pick([ob({ g: 'pow', cm: 25 })], 2);
+  check('powder gets the class of its depth', pw && pw.cls === (25 < T.SK_P1 ? 3 : 25 < T.SK_P2 ? 4 : 5) && pw.pw === 25, JSON.stringify(pw && [pw.cls, pw.pw]));
+  // too weak alone 1 km away, enough when a second person says the same
+  const weak = ob({ w: 0.45, R: 2000 }), far = 1250;
+  check('a second person saying the same adds up',
+    pick([weak], 4, far) === null && (pick([weak, ob({ w: 0.45, R: 2000, u: 'b' })], 4, far) || {}).cls === 2);
+  check('the same person twice does not', pick([weak, ob({ w: 0.45, R: 2000 })], 4, far) === null);
+  check('the more credible report wins', (pick([ob({ g: 'pow', cm: 20, w: 0.5, u: 'b' }), ob({ w: 0.95 })], 4) || {}).cls === 2);
+  check('a tie goes to the newer one (first in the list)', (pick([ob({ g: 'pow', cm: 15, u: 'b' }), ob()], 1) || {}).cls === 4
+    && (pick([ob(), ob({ g: 'pow', cm: 15, u: 'b' })], 1) || {}).cls === 2);
+
+  // render(): around a report the tile changes, further away it does not
+  const G = fx.pack.grid, ce = G.xll + G.nc * G.cs / 2, cn = G.yll + G.nr * G.cs / 2;
+  let lat = 46.5, lon = 7.5;
+  for (let it = 0; it < 50; it++) { const [e, n] = E.wgs2lv03(lat, lon); lon += (ce - e) / 76000; lat += (cn - n) / 111000; }
+  const z = 12, nn = 2 ** z, S = 256;
+  const x = Math.floor((lon + 180) / 360 * nn);
+  const y = Math.floor((1 - Math.log(Math.tan(lat * Math.PI / 180) + 1 / Math.cos(lat * Math.PI / 180)) / Math.PI) / 2 * nn);
+  const mid = [Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + 0.5) / nn))) * 180 / Math.PI, (x + 0.5) / nn * 360 - 180];
+  const [me, mn] = E.wgs2lv03(mid[0], mid[1]);
+  const tb = new Uint8ClampedArray(256 * 256 * 4);
+  for (let i = 0; i < 256 * 256; i++) { tb[i * 4] = (2000 + 32768) >> 8; tb[i * 4 + 1] = (2000 + 32768) & 255; tb[i * 4 + 3] = 255; }
+  const q = { z, x, y, size: S, layer: 'ski6', tkey: 'flat', tz: z, tx: x, ty: y, tbytes: tb, track: true };
+  const a = E.render(q);
+  // thin cover: never vetoed by wet snow, so the fixture's weather cannot hide it
+  const rp = { e: me, n: mn, e0: 2000, e1: 2000, slp: 0, asp: null, at: 35, g: 'thin', cm: null, w: 1, R: 900, fo: null, u: 'a', k: 7 };
+  const b = E.render(Object.assign({}, q, { reps: [rp] }));
+  const at = (t, dx) => t.trk.c[(S / 2) * S + S / 2 + dx];
+  check('render(): the report decides the class around it, and says which report',
+    at(b, 0) === 10 && b.trk.r[(S / 2) * S + S / 2] === 7, at(a, 0) + ' -> ' + at(b, 0));
+  let outside = 0, diff = 0;
+  const [mx] = [S / 2], mpp = 156543.03392 * Math.cos(mid[0] * Math.PI / 180) / nn * 256 / S;
+  for (let py = 0; py < S; py++) for (let px = 0; px < S; px++) {
+    if (Math.hypot(px - mx, py - mx) * mpp < 1100) continue; outside++;
+    if (a.trk.c[py * S + px] !== b.trk.c[py * S + px]) diff++; }
+  check('render(): nothing changes beyond its reach', outside > 1000 && diff === 0, diff + ' of ' + outside);
+  const a2 = E.render(q);
+  check('render() without reports is as before', a2.every((v, i) => v === a[i]) && E.force6 === 0);
+  const w0 = E.render(Object.assign({}, q, { layer: 'wind' })), w1 = E.render(Object.assign({}, q, { layer: 'wind', reps: [rp] }));
+  check('other layers ignore reports', w1.every((v, i) => v === w0[i]));
+}
 console.log('\n' + (fails.length ? 'FAILED: ' + fails : 'VA ENGINE OK'));
 process.exit(fails.length ? 1 : 0);
