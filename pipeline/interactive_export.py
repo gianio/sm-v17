@@ -13618,7 +13618,9 @@ function vaHiEngine(){
     if(cd.zones&&cd.zones.length){
       cd.zones.forEach(function(z){if(!z)return;var c=z.centroid||[r.lat,r.lng];if(c[0]==null)return;
         var e0=z.elevMin!=null?+z.elevMin:null,e1=z.elevMax!=null?+z.elevMax:null;
-        item(E.REP_ZONE[z.type],{lat:+c[0],lon:+c[1],cm:z.cm>0?+z.cm:null,zone:true,small:z.type==='scoured',
+        // a snow point on a recorded track has no exposure of its own: a pin,
+        // it takes the slope it stands on
+        item(E.REP_ZONE[z.type],{lat:+c[0],lon:+c[1],cm:z.cm>0?+z.cm:null,zone:z.aspectDeg!=null||z.aspectConc!=null,small:z.type==='scoured',
           e0:e0,e1:e1,alt:e0!=null&&e1!=null?(e0+e1)/2:null,slp:z.slope!=null?+z.slope:null,
           asp:z.aspectDeg!=null?+z.aspectDeg:null,conc:z.aspectConc!=null?+z.aspectConc:null});});
       return out;}
@@ -13695,6 +13697,15 @@ function vaHiEngine(){
   E.repFo=function(e,n){return E.forest?(E.gridBil(E.forest,e,n,E.pk.forest?E.pk.forest.cs:0,true)>127?1:0):null;};
   // how far one report reaches on a perfectly similar slope (0: too weak)
   E.repRadius=function(o){var q=E.REP_T/o.w;return q>1?0:o.R*(1-q/2);};
+  // the reports that reach into one map tile
+  E.repIn=function(list,z,x,y){
+    if(!list||!list.length)return [];
+    var n=Math.pow(2,z),la=function(q){return Math.atan(Math.sinh(Math.PI*(1-2*q/n)))*180/Math.PI;},lo=function(q){return q/n*360-180;};
+    var c=[wgs2lv03(la(y),lo(x)),wgs2lv03(la(y),lo(x+1)),wgs2lv03(la(y+1),lo(x)),wgs2lv03(la(y+1),lo(x+1))];
+    var es=c.map(function(p){return p[0];}),ns=c.map(function(p){return p[1];});
+    var w0=Math.min.apply(null,es),w1=Math.max.apply(null,es),s0=Math.min.apply(null,ns),s1=Math.max.apply(null,ns);
+    return list.filter(function(o){return o.e+o.R>w0&&o.e-o.R<w1&&o.n+o.R>s0&&o.n-o.R<s1;});
+  };
   // Render one map tile. q: {z,x,y,size,layer,tkey,tz,tx,ty,tbytes,reps}
   E.render=function(q){
     var S=q.size,out=new Uint8ClampedArray(S*S*4);
@@ -13719,14 +13730,7 @@ function vaHiEngine(){
     var cand=E.prune(ce[0],ce[1],half,E.candidates(ce[0],ce[1],half+3*E.pk.d0_m*2));
     // only the reports that reach into this tile
     var rps=null;
-    if(q.reps&&q.reps.length&&q.layer==='ski6'){
-      var la=function(y){return Math.atan(Math.sinh(Math.PI*(1-2*y/n2)))*180/Math.PI;},lo=function(x){return x/n2*360-180;};
-      var cs4=[wgs2lv03(la(q.y),lo(q.x)),wgs2lv03(la(q.y),lo(q.x+1)),wgs2lv03(la(q.y+1),lo(q.x)),wgs2lv03(la(q.y+1),lo(q.x+1))];
-      var es=cs4.map(function(c){return c[0];}),ns=cs4.map(function(c){return c[1];});
-      var w0=Math.min.apply(null,es),w1=Math.max.apply(null,es),s0=Math.min.apply(null,ns),s1=Math.max.apply(null,ns);
-      rps=q.reps.filter(function(o){return o.e+o.R>w0&&o.e-o.R<w1&&o.n+o.R>s0&&o.n-o.R<s1;});
-      if(!rps.length)rps=null;
-    }
+    if(q.reps&&q.reps.length&&q.layer==='ski6'){rps=E.repIn(q.reps,q.z,q.x,q.y);if(!rps.length)rps=null;}
     for(var py=0;py<S;py++){
       var gy=(q.y*256+(py+0.5)*256/S)/(256*n2);
       var lat=Math.atan(Math.sinh(Math.PI*(1-2*gy)))*180/Math.PI;
@@ -14246,7 +14250,7 @@ function vaHiPump(){
 // back is a copy, not a render. ~32 MB at most.
 const vaHiCache=new Map();let vaHiCacheB=0;
 function vaHiCKey(tag,layer,c,S){
-  return tag+'|'+layer+(layer.indexOf('ski6')===0?vaRepObs(tag).sig:'')+'|'+c.z+'/'+c.x+'/'+c.y+'|'+S;}
+  return tag+'|'+layer+(layer.indexOf('ski6')===0?vaRepTile(tag,c).sig:'')+'|'+c.z+'/'+c.x+'/'+c.y+'|'+S;}
 // ── Meldungen auf der Karte ─────────────────────────────────────────────
 // The rules are in vaHiEngine (E.rep*). Here: which reports count at a time
 // step, with their terrain and the new snow that fell since.
@@ -14257,7 +14261,32 @@ function vaRepObs(tag){
   const tf=Date.parse(String(tag).replace(/T(\d{2})(\d{2})$/,'T$1:$2')+':00Z');if(!isFinite(tf))return none;
   // not cached when it fails (asked for before the page has finished loading)
   let list;try{list=vaRepCollect(tf);}catch(e){return none;}
-  const R={list,sig:vaRepSig(list)};_vaRepC.set(tag,R);return R;}
+  const R={list,sig:vaRepSig(list),tiles:new Map()};_vaRepC.set(tag,R);return R;}
+// The reports that reach one tile, and their part of its cache key: a new
+// report in the Valais leaves the finished tiles of Graubünden alone.
+function vaRepTile(tag,c){
+  const RO=vaRepObs(tag);if(!RO.list.length)return RO;
+  const k=c.z+'/'+c.x+'/'+c.y;let v=RO.tiles.get(k);
+  if(!v){const list=vaEng.repIn(RO.list,c.z,c.x,c.y);v={list,sig:vaRepSig(list)};RO.tiles.set(k,v);}
+  return v;}
+// Height, steepness and exposure of the slope under a report's pin, from the
+// ~25 m terrain the map is painted from. What is stored with a report came
+// from the national raster (~120 m, then one of eight directions): one report
+// in eight missed its own slope. Loaded for the pins in view; until then the
+// stored values count.
+const _vaRepT=new Map();let _vaRepTT=0;   // pin -> terrain, or when it was asked for
+function vaRepTerrLoad(){
+  if(!vaRepOn||!vaHiTag||vaKey!=='ski6'||map.getZoom()<10)return;
+  const b=map.getBounds(),now=Date.now();
+  for(const o of vaRepObs(vaHiTag).list){
+    if(!o.pin)continue;const h=_vaRepT.get(o.pin);
+    if(h&&(h.elev!=null||now-h<6e4))continue;
+    if(!b.intersects(L.latLng(o.lat,o.lon).toBounds(2*o.R)))continue;
+    _vaRepT.set(o.pin,now);const p=pinTile(o.lat,o.lon);
+    terrFineLoad(p.key).then(el=>{_vaRepT.set(o.pin,p.of(el));
+      clearTimeout(_vaRepTT);_vaRepTT=setTimeout(vaRepRefresh,150);}).catch(()=>{});
+  }
+}
 function vaRepNewSnow(lat,lon,alt,t0,t1){
   try{const p=ptCell(lat,lon);if(p<0)return 0;
     const i0=Math.max(0,Math.floor((t0-tMs(0))/36e5)+1),i1=Math.min(T,Math.floor((t1-tMs(0))/36e5)+1);
@@ -14271,16 +14300,18 @@ function vaRepCollect(tf){
     const t=rptTimeMs(r),age=(tf-t)/36e5;if(!(age>=-3&&age<=72))continue;
     const cred=E.repCred(r.likes,progTrustOf(r.userId),GUIDE_OF[r.userId],!!r.img);
     for(const o of E.repParse(r)){
-      const d=drawDemFull(o.lat,o.lon)||{},alt=o.alt!=null?o.alt:d.elev;if(alt==null)continue;
+      const pin=o.zone?null:o.lat.toFixed(5)+','+o.lon.toFixed(5),ft=pin?_vaRepT.get(pin):null,fine=!!(ft&&ft.elev!=null);
+      const d=fine?{elev:ft.elev,slope:ft.slope,aspectDeg:ft.slope<5?null:ft.aspect}:drawDemFull(o.lat,o.lon)||{};
+      const alt=o.alt!=null&&!fine?o.alt:d.elev;if(alt==null)continue;
       const w=cred*E.repAge(o.g,age,vaRepNewSnow(o.lat,o.lon,alt,t,tf))*(o.sum?0.7:1);if(!(w>0.2))continue;
       // a drawn zone: its own exposure, wider when it was spread around
       let asp=o.asp,at=35;
       if(o.zone){at=o.conc!=null&&o.conc>=0.8?30:50;if(o.conc!=null&&o.conc<0.35)asp=null;}
-      else if(asp==null&&d.aspectDeg!=null)asp=d.aspectDeg;
+      else if(fine||asp==null)asp=d.aspectDeg!=null?d.aspectDeg:null;
       const en=E.wgs2lv03(o.lat,o.lon);
       list.push({e:en[0],n:en[1],lat:o.lat,lon:o.lon,e0:o.e0!=null?o.e0:alt,e1:o.e1!=null?o.e1:alt,
         slp:o.slp!=null?o.slp:(d.slope!=null?d.slope:null),asp,at,g:o.g,cm:o.cm,hsMax:o.hsMax,
-        w,R:E.repReach(cred,o.small),fo:E.repFo(en[0],en[1]),u:r.userId||('#'+r.id),rid:r.id,t});
+        w,R:E.repReach(cred,o.small),fo:E.repFo(en[0],en[1]),u:r.userId||('#'+r.id),rid:r.id,pin,t});
     }
   }
   // newest first (a tie goes to the newer report); k = its number on the pixels
@@ -14288,7 +14319,8 @@ function vaRepCollect(tf){
   return list;}
 // changes when what gets painted changes: part of every ski6 tile's cache key
 function vaRepSig(list){if(!list.length)return '';
-  const s=list.map(o=>[o.rid,o.g,o.cm,Math.round(o.e),Math.round(o.n),Math.round(o.w*50),Math.round(o.R)].join(',')).join(';');
+  const s=list.map(o=>[o.rid,o.g,o.cm,Math.round(o.e),Math.round(o.n),Math.round(o.w*50),Math.round(o.R),
+    Math.round(o.e0),Math.round(o.e1),o.slp==null?'':Math.round(o.slp),o.asp==null?'':Math.round(o.asp)].join(',')).join(';');
   let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
   return '!r'+(h>>>0).toString(36);}
 // reports, votes or the switch changed
@@ -14310,6 +14342,7 @@ function vaRepCircles(){
   if(!on)return;
   if(!map.getPane('vaRepPane')){map.createPane('vaRepPane');const p=map.getPane('vaRepPane');p.style.zIndex=450;p.style.pointerEvents='none';}
   if(!vaGrp.hasLayer(vaRepLG))vaGrp.addLayer(vaRepLG);
+  try{vaRepTerrLoad();}catch(e){}
   const done=[];
   vaRepObs(vaHiTag).list.slice().sort((a,b)=>b.w-a.w).forEach(o=>{
     const rr=vaEng.repRadius(o);if(!rr)return;
@@ -14343,7 +14376,7 @@ function vaHiTile(c,S,tag,layer,prio,stale){
   if(vaHiCache.has(k)){const px=vaHiCache.get(k);vaHiCache.delete(k);vaHiCache.set(k,px);PERF.cnt('tileMem');return Promise.resolve(px);}
   // the lasting store next (finished tiles of this model run), then render
   const dk=S>=128&&vaMan?'tile2|'+(vaMan.generated||'')+'|'+k:null;
-  const reps=layer.indexOf('ski6')===0?vaRepObs(tag).list:null;
+  const reps=layer.indexOf('ski6')===0?vaRepTile(tag,c).list:null;
   const render=()=>{PERF.cnt('tileNew');return vaHiQueue({c,S,tag,layer,reps,prio:prio||0,stale}).then(px=>{
     if(px&&px.length===S*S*4){vaHiCachePut(k,px);if(dk)zPack(px).then(z=>{if(z)tdbPut('tile',dk,{d:z});});}
     return px;});};
@@ -16098,7 +16131,7 @@ async function tourMapR(t,r){if(!r||!r.cls||!vaPk||!vaEng)return null;const w=to
   const fr=await vaPkFrame(w.tag);if(!fr)return null;const g=tourGeo(t),segs=g.segs,n=segs.length,z=VA_TERR_Z,S=vaTileS(z),N2=Math.pow(2,z);
   const cls=Int8Array.from(r.cls),hs=Float32Array.from(r.hs),pw=Float32Array.from(r.pw);let got=0;
   for(let i=0;i<n;i++){const s1=segs[i],sn=Math.sin(s1.lat*Math.PI/180),gx=(s1.lon+180)/360*N2,gy=(0.5-Math.log((1+sn)/(1-sn))/(4*Math.PI))*N2,x=Math.floor(gx),y=Math.floor(gy);
-    const key=z+'/'+x+'/'+y,RO=vaRepObs(w.tag),ck=w.tag+RO.sig+'|'+key;let R=_tmTile.get(ck);
+    const key=z+'/'+x+'/'+y,RO=vaRepTile(w.tag,{z,x,y}),ck=w.tag+RO.sig+'|'+key;let R=_tmTile.get(ck);
     if(!R){let tb=null;try{tb=await vaTerrBytes(key);}catch(e){continue;}vaEng.setFrame(fr.vals,fr.ok);
       const out=vaEng.render({z,x,y,size:S,layer:'ski6',tkey:key,tz:z,tx:x,ty:y,tbytes:tb,track:true,reps:RO.list});R=out&&out.trk;if(!R)continue;
       _tmTile.set(ck,R);if(_tmTile.size>48)_tmTile.delete(_tmTile.keys().next().value);}
@@ -18316,6 +18349,29 @@ function terrStats(el,px,py,lat,z){
   return {elev:e,slope:Math.atan(Math.hypot(dR,dC))*180/Math.PI,
           aspect:((Math.atan2(-dC,dR)*180/Math.PI)%360+360)%360};
 }
+// The slope a pin stands on: the mean over ~45 m, a GPS fix is no better than
+// that. Where the exposures around it cancel out (a ridge, a gully) it is the
+// side the pin is on.
+function terrPin(el,px,py,lat,z){
+  const k=Math.max(1,Math.round(45*Math.pow(2,z)/(156543.03392*Math.cos(lat*Math.PI/180)))),D=Math.PI/180;
+  let n=0,e=0,s=0,w=0,x=0,y=0;
+  for(let j=-k;j<=k;j++)for(let i=-k;i<=k;i++){if(i*i+j*j>k*k)continue;
+    const t=terrStats(el,px+i,py+j,lat,z),q=Math.sin(t.slope*D);
+    n++;e+=t.elev;s+=t.slope;w+=q;x+=q*Math.cos(t.aspect*D);y+=q*Math.sin(t.aspect*D);}
+  return {elev:e/n,slope:s/n,aspect:w>0&&Math.hypot(x,y)>=0.6*w?(Math.atan2(y,x)/D+360)%360:terrStats(el,px,py,lat,z).aspect};
+}
+// its zoom-12 tile (the one the map is painted from) and how to read it there
+function pinTile(lat,lon){const [fx,fy]=terrXY(lat,lon,VA_TERR_Z),tx=Math.floor(fx),ty=Math.floor(fy);
+  return {key:VA_TERR_Z+'/'+tx+'/'+ty,of:el=>terrPin(el,(fx-tx)*256,(fy-ty)*256,lat,VA_TERR_Z)};}
+// Sync lookup for the forms; null while the tile is on its way, the open form
+// is written again when it is here.
+const _pinBad=new Map();let _pinT=0;
+function pinTerr(lat,lon){const p=pinTile(lat,lon),el=terrFine.get(p.key);if(el)return p.of(el);
+  if(Date.now()-(_pinBad.get(p.key)||0)>2e4)
+    terrFineLoad(p.key).then(()=>{clearTimeout(_pinT);_pinT=setTimeout(pinTerrSync,30);},()=>_pinBad.set(p.key,Date.now()));
+  return null;}
+function pinTerrSync(){
+  [qsLocText,qdLoc,npSnow,peLocSync,obsLocSync].forEach(f=>{try{f();}catch(e){}});}
 // Sync lookup for the tap readout; null (and the tile on its way) if not loaded.
 function fineTerrain(lat,lon,onLoad){
   const [fx,fy]=terrXY(lat,lon,TERR_FZ),tx=Math.floor(fx),ty=Math.floor(fy),key=TERR_FZ+'/'+tx+'/'+ty;
@@ -23551,6 +23607,7 @@ function inspKeepPointVisible(lat,lon){const k=lat+','+lon;if(_inspPanKey===k)re
 // dismiss, not a probe -- the point inspector would fight the panel for
 // the same screen space, so it is skipped while the feed is open.
 map.on('zoomend',function(){vaSyncOpacity();if(ovOn.variantA)vaHiSyncSoon();try{vaRepCircles();}catch(e){}});
+map.on('moveend',function(){try{vaRepTerrLoad();}catch(e){}});
 // The legend lists what is in view, so it follows the view.
 map.on('moveend',function(){if(vaLegendUp()){try{miniLegendRender();}catch(e){}}});
 // A tap beside an open card closes it -- the point card and report /
@@ -29610,12 +29667,18 @@ function obsNewState(type){return{type,step:0,steps:OBS_STEPS[type]||[],media:[]
   avalanche:{triggerType:'unknown',remoteTrigger:false,caughtPersons:[],characteristics:{size:'unknown',sizeRank:0,avalancheType:'unknown',wetness:'unknown'}},
   whumpfFrequency:null,fresh:{kind:type==='wind_slab'?'drift':null,cm:20},
   snow:{kind:null,depth:30,lightness:null,powderline:2200,thickness:null,alt:2200,altLow:1800,altHigh:2600,aspects:[],wetness:null,firnState:null,firnTime:'',tracks:null}};}
-function obsDEM(lat,lon){const fe=fineElev(lat,lon),fa=fineAspectDeg(lat,lon);
+// Height and exposure to show and store with a post: the slope under the pin as
+// the map has it, from the national raster while that terrain is not here.
+function obsDEM(lat,lon){const ft=pinTerr(lat,lon);
+  if(ft&&ft.elev>0)return{elev:Math.round(ft.elev),aspect:ft.slope<5?null:asp8(ft.aspect)};
+  const fe=fineElev(lat,lon),fa=fineAspectDeg(lat,lon);
   const cx2=Math.round((lon-loMin)/(loMax-loMin)*(W-1)),cy2=Math.round((laMax-lat)/(laMax-laMin)*(H-1));
   let ce=null,ca=null;if(cx2>=0&&cx2<W&&cy2>=0&&cy2<H){const p=cy2*W+cx2;ce=Math.round(melevv(p));ca=aspectQ(maspv(p));}
   const el=(fe!=null?Math.round(fe):ce),as=(fa!=null?asp8(fa):ca);
   if(el==null&&as==null)return{};return{elev:el,aspect:as};}
 function obsApplyLoc(lat,lon,source){const d=obsDEM(lat,lon);obsState.location={lat,lon,elevation:(d.elev!=null?d.elev:null),aspect:(d.aspect||null),source};}
+function obsLocSync(){const l=obsState&&obsState.location;if(!l||l.lat==null)return;obsApplyLoc(l.lat,l.lon,l.source);
+  const r=document.getElementById('obsLocRow');if(r)r.innerHTML=obsLocRowHTML();}
 function obsWarmLocation(){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>{obsDeviceFix={lat:p.coords.latitude,lon:p.coords.longitude};
   if(obsState&&obsState.location.source!=='exif'&&obsState.location.source!=='manual'){obsApplyLoc(p.coords.latitude,p.coords.longitude,'device');if(!obsState.observedAt)obsState.observedAt=new Date();const st=obsState.steps[obsState.step];if(st&&(st.k==='submit'||st.final))obsRender();}
 },()=>{},{enableHighAccuracy:true,timeout:12000,maximumAge:0});}

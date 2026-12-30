@@ -126,6 +126,10 @@ check('wind (Triebschnee) agrees with the pipeline', wd / N >= 0.985, (100 * wd 
     { type: 'powder', centroid: [46.81, 9.01], elevMin: 2000, elevMax: 2200, cm: 30, aspectDeg: 10, slope: 30 }] }));
   check('drawn zones: drift says nothing on this map, powder keeps its height band',
     drawn.length === 1 && drawn[0].g === 'pow' && drawn[0].e0 === 2000 && drawn[0].alt === 2100);
+  // no exposure stored with it: the app reads the slope under the point
+  const pts = E.repParse(quick({ zones: [{ type: 'powder', centroid: [46.8, 9.0], elevMin: 2010, elevMax: 2090, cm: 20, n: 1, src: 'route' }] }));
+  check('a snow point on a recorded track is a pin, not a zone for every exposure',
+    pts.length === 1 && !pts[0].zone && pts[0].asp === null && drawn[0].zone === true);
   check('a recorded tour\'s overall answer counts, marked as a summary',
     (() => { const o = one({ details: { snow: 'Bruchharsch' } }); return o.g === 'crust' && o.sum === true; })());
 
@@ -188,10 +192,37 @@ check('wind (Triebschnee) agrees with the pipeline', wd / N >= 0.985, (100 * wd 
     if (Math.hypot(px - mx, py - mx) * mpp < 1100) continue; outside++;
     if (a.trk.c[py * S + px] !== b.trk.c[py * S + px]) diff++; }
   check('render(): nothing changes beyond its reach', outside > 1000 && diff === 0, diff + ' of ' + outside);
+  // a tile gets (and is keyed by) the reports that reach it, wherever the pin is
+  const w = 156543.03392 * Math.cos(mid[0] * Math.PI / 180) / nn * 256;   // tile width, m
+  const near = Object.assign({}, rp, { e: me + w * 0.5 + 500, k: 1 }), away = Object.assign({}, rp, { e: me + w * 0.5 + 2500, k: 2 });
+  const some = E.repIn([near, away, rp], z, x, y);
+  check('repIn(): a report next door that reaches over the edge counts, one further away does not',
+    some.length === 2 && some[0] === near && some[1] === rp && E.repIn([away], z, x, y).length === 0 && E.repIn([away], z, x + 1, y).length === 1);
+  const all = E.render(Object.assign({}, q, { reps: [near, away, rp] })), cut = E.render(Object.assign({}, q, { reps: some }));
+  check('render() draws the same from that short list', all.every((v, i) => v === cut[i]));
   const a2 = E.render(q);
   check('render() without reports is as before', a2.every((v, i) => v === a[i]) && E.force6 === 0);
   const w0 = E.render(Object.assign({}, q, { layer: 'wind' })), w1 = E.render(Object.assign({}, q, { layer: 'wind', reps: [rp] }));
   check('other layers ignore reports', w1.every((v, i) => v === w0[i]));
+}
+// terrPin(): the slope a report's pin stands on
+{
+  const terrPin = new Function(grab('terrStats') + '\n' + grab('terrPin') + '\nreturn terrPin;')();
+  const lat = 46.5, z = 12, mpp = 156543.03392 * Math.cos(lat * Math.PI / 180) / 2 ** z, N = 256;
+  const tile = (f) => { const el = new Float32Array(N * N);
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) el[r * N + c] = f((c + 0.5 - 128) * mpp, (128 - r - 0.5) * mpp); return el; };   // x east, y north, m
+  const off = (a, b) => Math.abs((a - b + 540) % 360 - 180), tan = Math.tan(30 * Math.PI / 180);
+  // falls to the north-east at 30 degrees, with 4 m of bumps from pixel to pixel
+  const ne = terrPin(tile((x, y) => 2000 - (x + y) / Math.SQRT2 * tan + 2 * Math.sin(x) + 2 * Math.cos(1.7 * y)), 128, 128, lat, z);
+  check('terrPin(): exposure, steepness and height of a bumpy slope', off(ne.aspect, 45) < 5 && Math.abs(ne.slope - 30) < 4 && Math.abs(ne.elev - 2000) < 5,
+    [ne.aspect, ne.slope, ne.elev].map((v) => Math.round(v)).join(' '));
+  // a ridge running north-south: the pin 40 m east of the crest is on the east side
+  const ridge = tile((x) => 2500 - Math.abs(x) * tan);
+  const east = terrPin(ridge, 128 + 40 / mpp, 128, lat, z), west = terrPin(ridge, 128 - 40 / mpp, 128, lat, z);
+  check('terrPin(): on a ridge it is the side the pin is on', off(east.aspect, 90) < 5 && off(west.aspect, 270) < 5,
+    [east.aspect, west.aspect].map((v) => Math.round(v)).join(' '));
+  const edge = terrPin(tile((x, y) => 2000 - y * tan), 0.2, 255.8, lat, z);
+  check('terrPin(): at the corner of a tile', off(edge.aspect, 0) < 5 && Math.abs(edge.slope - 30) < 2);
 }
 console.log('\n' + (fails.length ? 'FAILED: ' + fails : 'VA ENGINE OK'));
 process.exit(fails.length ? 1 : 0);
