@@ -13,7 +13,9 @@ model has no other check. So reports are used the way the stations are used
 
 2. Weight and filter. Each report weighs as in the app's "Gemeldetes Powder"
    layer: confirmations ("like") and the author's trust (likes received over
-   all their reports) raise it, "stale" votes can drop it. A single author
+   all their reports) raise it, votes against ("stale", «Stimmt nicht mehr»)
+   lower it, and two or more that outnumber the confirmations drop it. Nobody
+   votes on their own report. A single author
    may not carry more than USER_SHARE_MAX of a weather point. Reports far off
    both the model and the other reports nearby (MAD test) are dropped.
 
@@ -155,11 +157,14 @@ def fetch(hours=HOURS_BACK, now=None):
         "select": "id,user_id,location,elevation_m,subtype,primary_categories,condition_data,captured_at,created_at",
         "created_at": f"gte.{since}", "order": "created_at.desc", "limit": "2000"})
     ids = [r["id"] for r in rows]
+    author = {r["id"]: r.get("user_id") for r in rows}
     likes, stale = {}, {}
     for ch in _chunks(ids):
         for x in _get(s, url, key, "report_reactions", {
-                "select": "report_id,type", "type": "in.(like,stale)",
+                "select": "report_id,user_id,type", "type": "in.(like,stale)",
                 "report_id": f"in.({','.join(ch)})"}):
+            if x["user_id"] == author.get(x["report_id"]):
+                continue
             d = likes if x["type"] == "like" else stale
             d[x["report_id"]] = d.get(x["report_id"], 0) + 1
     # trust: likes received over all of an author's reports
@@ -173,9 +178,9 @@ def fetch(hours=HOURS_BACK, now=None):
         by_id = {o["id"]: o["user_id"] for o in own}
         for ch in _chunks(list(by_id)):
             for x in _get(s, url, key, "report_reactions", {
-                    "select": "report_id", "type": "eq.like", "report_id": f"in.({','.join(ch)})"}):
+                    "select": "report_id,user_id", "type": "eq.like", "report_id": f"in.({','.join(ch)})"}):
                 u = by_id.get(x["report_id"])
-                if u:
+                if u and u != x["user_id"]:
                     trust[u] = trust.get(u, 0) + 1
     return rows, likes, stale, trust
 
@@ -228,9 +233,9 @@ def is_holdout(rid):
     return int(hashlib.sha1(str(rid).encode()).hexdigest()[:8], 16) % 1000 < HOLDOUT * 1000
 
 
-def report_weight(n_likes, trust):
-    n, t = max(0, n_likes or 0), max(0, trust or 0)
-    return (1 + END_MAX * n / (n + END_HALF)) * (1 + TRUST_MAX * t / (t + TRUST_HALF))
+def report_weight(n_likes, trust, n_stale=0):
+    n, t, v = max(0, n_likes or 0), max(0, trust or 0), max(0, n_stale or 0)
+    return (1 + END_MAX * n / (n + END_HALF)) * (1 + TRUST_MAX * t / (t + TRUST_HALF)) * (n + 1) / (n + 1 + v)
 
 
 def observations(rows, likes=None, stale=None, trust=None):
@@ -248,7 +253,7 @@ def observations(rows, likes=None, stale=None, trust=None):
         t = _ts(r.get("captured_at")) or _ts(r.get("created_at"))
         if t is None:
             continue
-        w = report_weight(nl, trust.get(r.get("user_id"), 0))
+        w = report_weight(nl, trust.get(r.get("user_id"), 0), ns)
         ho = is_holdout(rid)
         ll = parse_geo(r.get("location"))
         zones = cd.get("zones") or []

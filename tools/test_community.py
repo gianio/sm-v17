@@ -49,6 +49,27 @@ def rep(i, uid, cm, aspect=45.0, elev=2400, hours_ago=6):
             "created_at": (NOW - timedelta(hours=hours_ago)).isoformat() + "Z"}
 
 
+def votes():
+    """fetch(): votes are counted per report, nobody's own vote counts"""
+    a, b = "r1", "r2"
+    rx = [(a, "bea", "like"), (a, "cleo", "stale"), (a, "anna", "like"), (a, "anna", "stale"),
+          (b, "anna", "like"), (b, "bea", "like")]
+
+    def get(_s, _url, _key, table, q):
+        if table == "reports":
+            return [{"id": a, "user_id": "anna"}, {"id": b, "user_id": "bea"}]
+        types = q["type"].removeprefix("in.(").removeprefix("eq.").rstrip(")").split(",")
+        cols = q["select"].split(",")
+        return [{k: v for k, v in zip(("report_id", "user_id", "type"), r) if k in cols} for r in rx if r[2] in types]
+    keep = C._get, C.sb_config
+    C._get, C.sb_config = get, lambda: ("x", "y")
+    try:
+        _, likes, stale, trust = C.fetch(now=NOW)
+    finally:
+        C._get, C.sb_config = keep
+    assert likes == {a: 1, b: 1} and stale == {a: 1} and trust == {"anna": 1, "bea": 1}, (likes, stale, trust)
+
+
 def main():
     # geometry parsing
     assert C.parse_geo(ewkb(46.5, 9.1)) == [46.5, 9.1]
@@ -59,6 +80,10 @@ def main():
     assert C.report_weight(0, 0) == 1.0
     assert 1.0 < C.report_weight(3, 0) < C.report_weight(30, 0) < 1.6 + 1e-9
     assert C.report_weight(100, 1000) < 1.6 * 1.5 + 1e-9
+    # votes «Stimmt nicht mehr» take away, less from a confirmed report
+    assert C.report_weight(0, 0, 1) == 0.5
+    assert 0.75 < C.report_weight(3, 0, 1) / C.report_weight(3, 0) < 1
+    votes()
 
     wps, runs, results = setup(model_powder=10.0)
     # many reports say 30 cm where the model has 10 cm, from several people

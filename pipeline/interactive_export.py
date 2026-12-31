@@ -3899,6 +3899,19 @@ try{if(window.visualViewport)visualViewport.addEventListener('resize',fit);}catc
  .feed-card-actions button.endorsed svg{stroke:currentColor}
  .feed-card-actions .del-btn{color:var(--danger)}
  .feed-card-actions .del-btn svg{stroke:var(--danger)}
+ /* «Stimmt» / «Stimmt nicht mehr» on a fresh report: feed, pin, point card */
+ .vote-bar{display:flex;flex-wrap:wrap;gap:8px}
+ .vote-b{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0;padding:8px 12px;box-sizing:border-box;
+   border:1.5px solid var(--vb);border-radius:999px;background:none;color:var(--vb);font:700 13px/1.15 var(--font,inherit);cursor:pointer;white-space:nowrap}
+ .vote-b.ok{--vb:color-mix(in srgb,var(--ok) 68%,var(--fg))}.vote-b.no{--vb:var(--fg2)}   /* the plain green is too pale to read */
+ .vote-b svg{width:16px;height:16px;flex:none}
+ .vote-b b{font:inherit}.vote-b b:empty{display:none}
+ .vote-b.on{background:var(--vb);color:var(--paper)}
+ .vote-b:active{transform:scale(.97)}
+ .vote-bar.own{gap:4px 14px;font:600 12.5px/1.4 var(--font,inherit);color:var(--fg2)}
+ .feed-card>.vote-bar{padding:10px 16px 0}
+ .rpop-body .vote-bar{gap:6px;margin:0 0 8px}
+ .va-pt .vote-bar,.va-rep+.vote-bar{margin:-2px 0 12px}
  .uv-del{position:absolute;top:6px;right:6px;width:28px;height:28px;border:none;border-radius:9px;background:rgba(14,17,22,.32);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
  .uv-del svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
  .uv-cell{position:relative}
@@ -6053,7 +6066,7 @@ body.desk #tsRadBar{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
  body.ui-simple .feed-card-body{padding:12px 16px 4px!important}
  body.ui-simple .feed-card-caption{color:var(--fg)!important;font-size:15.5px!important;line-height:1.45!important}
  body.ui-simple .feed-card-read{padding:8px 12px 4px!important;gap:8px!important}
- body.ui-simple .fc-facts{flex:1;min-width:0;border-radius:14px;background:#F3F6FA;padding:8px 12px!important;margin:0!important;font-size:13.5px}
+ body.ui-simple .fc-facts{flex:1;min-width:0;border-radius:14px;background:color-mix(in srgb,var(--fill) 55%,var(--card));padding:8px 12px!important;margin:0!important;font-size:13.5px}
  body.ui-simple .fc-facts .fc-snow{font-weight:750}
  body.ui-simple .fc-stars{padding:8px 10px;border-radius:14px;background:#FFF6E0}
  body.ui-simple .feed-card-actions{padding:4px 10px 8px!important}
@@ -10336,6 +10349,13 @@ const I18N_DICT={
 "Stationen":["Stations","Stations","Stazioni"],"Wildruhe":["Wildlife","Faune","Fauna"],"Neigung":["Slope","Pente","Pendenza"],"Bulletin":["Bulletin","Bulletin","Bollettino"],
 "Reichweite einer Meldung":["Reach of a report","Portée d’un signalement","Raggio di una segnalazione"],
 "Frische Meldungen gelten auch auf ähnlichen Hängen in der Nähe. Gestrichelte Ringe zeigen, wie weit.":["Fresh reports also apply to similar slopes nearby. Dashed rings show how far.","Les signalements récents valent aussi pour les pentes semblables à proximité. Les cercles en tirets montrent jusqu’où.","Le segnalazioni recenti valgono anche per pendii simili nelle vicinanze. I cerchi tratteggiati mostrano fin dove."],
+"Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.":["That didn’t work. Check your connection and try again.","Ça n’a pas marché. Vérifie la connexion et réessaie.","Non ha funzionato. Controlla la connessione e riprova."],
+"Stimmt":["Correct","Exact","Corretto"],
+"Stimmt nicht mehr":["No longer true","Plus d’actualité","Non è più così"],
+"#× stimmt nicht mehr":["#× no longer true","#× plus d’actualité","#× non è più così"],
+"Danke! Die Meldung zählt jetzt mehr.":["Thanks! The report now counts more.","Merci ! Le signalement compte maintenant davantage.","Grazie! La segnalazione ora conta di più."],
+"Danke! Die Meldung zählt jetzt weniger.":["Thanks! The report now counts less.","Merci ! Le signalement compte maintenant moins.","Grazie! La segnalazione ora conta di meno."],
+"Konnte nicht gespeichert werden. Versuch es nochmals.":["Could not be saved. Please try again.","Impossible d’enregistrer. Réessaie.","Impossibile salvare. Riprova."],
 "Aus einer Meldung":["From a report","D’après un signalement","Da una segnalazione"],
 "Modell allein":["Model alone","Modèle seul","Solo modello"],
 "laut Meldung":["as reported","selon un signalement","secondo una segnalazione"],
@@ -10349,7 +10369,6 @@ const I18N_DICT={
 "Suche Webcams in der Nähe …":["Looking for webcams nearby …","Recherche de webcams à proximité …","Ricerca webcam nelle vicinanze …"],
 "Keine Webcams gefunden.":["No webcams found.","Aucune webcam trouvée.","Nessuna webcam trovata."],
 "Aktuelles Bild":["Latest picture","Image actuelle","Immagine attuale"],"▶ Zeitraffer 24 h":["▶ 24 h timelapse","▶ Accéléré 24 h","▶ Timelapse 24 h"],
-"Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.":["That didn’t work. Check your connection and try again.","Ça n’a pas marché. Vérifie la connexion et réessaie.","Non ha funzionato. Controlla la connessione e riprova."],
 "Tief":["Low","Bas","Basso"],
 "Nur wo kälter als":["Only where colder than","Seulement où plus froid que","Solo dove più freddo di"],
 "Max. Wind":["Max. wind","Vent max.","Vento max."],
@@ -13642,9 +13661,12 @@ function vaHiEngine(){
   // how much a report counts, 0..1: a base, plus confirmations, the author's
   // trust and a photo. The guide label is what people say about themselves
   // (nobody checks it), so it counts about as much as one confirmation.
-  E.repCred=function(likes,trust,guide,photo){
-    var n=Math.max(0,likes||0),t=Math.max(0,trust||0),G={bergfuehrer:0.1,sac2:0.08,sac1:0.06};
-    return Math.min(1,0.55+0.25*n/(n+2)+0.1*t/(t+8)+(G[guide]||0)+(photo?0.05:0));};
+  // Votes «Stimmt nicht mehr» take a share of it: one against an unconfirmed
+  // report halves it (word against word: too little to override the model),
+  // against a confirmed one it only counts less.
+  E.repCred=function(likes,trust,guide,photo,stale){
+    var n=Math.max(0,likes||0),t=Math.max(0,trust||0),v=Math.max(0,stale||0),G={bergfuehrer:0.1,sac2:0.08,sac1:0.06};
+    return Math.min(1,0.55+0.25*n/(n+2)+0.1*t/(t+8)+(G[guide]||0)+(photo?0.05:0))*(n+1)/(n+1+v);};
   E.repReach=function(c,small){return (600+2900*c*c)*(small?0.5:1);};   // metres
   // 0..1 over its age (h: frame minus report) and the new snow since (cm)
   E.repAge=function(g,age,ns){
@@ -14297,9 +14319,9 @@ function vaRepCollect(tf){
   progTrustMap();
   for(const r of allReports||[]){
     const cd=r&&r.condition_data;if(!cd||cd.demoFit||demo.has(r))continue;
-    if((r.stale||0)>=2&&r.stale>(r.likes||0))continue;   // voted out of date, as community.py
+    if(rptOutdated(r))continue;
     const t=rptTimeMs(r),age=(tf-t)/36e5;if(!(age>=-3&&age<=72))continue;
-    const cred=E.repCred(r.likes,progTrustOf(r.userId),GUIDE_OF[r.userId],!!r.img);
+    const cred=E.repCred(r.likes,progTrustOf(r.userId),GUIDE_OF[r.userId],!!r.img,r.stale);
     for(const o of E.repParse(r)){
       const pin=o.zone?null:o.lat.toFixed(5)+','+o.lon.toFixed(5),ft=pin?_vaRepT.get(pin):null,fine=!!(ft&&ft.elev!=null);
       const d=fine?{elev:ft.elev,slope:ft.slope,aspectDeg:ft.slope<5?null:ft.aspect}:drawDemFull(o.lat,o.lon)||{};
@@ -14363,9 +14385,10 @@ function vaRepNoteHTML(o,mk6){
   const bits=[sp(VA_REP_L[o.g]+(o.g==='pow'&&o.cm!=null?' '+Math.round(o.cm)+' cm':'')),sp(timeAgo(o.t)),sp(r.user||'User')];
   if(g)bits.push(sp(g.s));
   bits.push(sp(r.likes?r.likes+'× bestätigt':'noch nicht bestätigt'));
+  if(r.stale)bits.push(sp(r.stale+'× stimmt nicht mehr'));
   return '<button type="button" class="va-rep" onclick="feedOpenAt(\''+escapeHtml(String(r.id))+'\')"><b>Aus einer Meldung</b>'
     +'<span class="va-rep-l">'+bits.join(' · ')+'</span>'
-    +'<small>'+sp('Modell allein')+': '+sp(VA_SKI6_DE[mk6]||'–')+'</small></button>';}
+    +'<small>'+sp('Modell allein')+': '+sp(VA_SKI6_DE[mk6]||'–')+'</small></button>'+(sbUser&&r.userId===sbUser.id?'':voteBarHTML(r));}   // your own: the counts are in the box already
 function vaHiCachePut(k,px){
   if(vaHiCache.has(k)){vaHiCacheB-=vaHiCache.get(k).length;vaHiCache.delete(k);}
   vaHiCache.set(k,px);vaHiCacheB+=px.length;
@@ -18683,8 +18706,8 @@ function progZoneFromPoint(r,type,cm,conc){
     cm:cm,ageH:progAgeH(r)};
 }
 // --- Report credibility: confirmations on the post + author trust score -----
-// "Bestätigen" writes a report_reactions row, so r.likes IS the number of
-// confirmations. A user's trust score is the sum of confirmations across all
+// «Stimmt» / «Bestätigen» writes a report_reactions row, so r.likes IS the
+// number of confirmations; «Stimmt nicht mehr» is r.stale and takes weight away. A user's trust score is the sum of confirmations across all
 // of their reports — the same number the profile shows as "Trust Score".
 // Both saturate, so no single popular post can dominate the map.
 const PROG_END_HALF=3;    // confirmations for half of the endorsement bonus
@@ -18788,7 +18811,7 @@ function progReportWeight(r){
   const n=Math.max(0,r.likes||0),t=Math.max(0,progTrustOf(r.userId));
   const endW=1+PROG_END_MAX*(n/(n+PROG_END_HALF));
   const trW=1+PROG_TRUST_MAX*(t/(t+PROG_TRUST_HALF));
-  return endW*trW;
+  return endW*trW*(n+1)/(n+1+Math.max(0,r.stale||0));
 }
 function progZones(){
   demoFitZones();progInvalidateTrust();
@@ -18798,7 +18821,7 @@ function progZones(){
     // Gemeldetes Powder layer following suit -- it reads as user reports, so
     // it must only ever reflect real ones, never the synthetic fleet that
     // otherwise fills the demo view (see demoFit below and drawDemos above).
-    if(cd.demoFit)return;
+    if(cd.demoFit||rptOutdated(r))return;
     const w=progReportWeight(r);
     if(cd.zones&&cd.zones.length){
       if(!useDraw)return;
@@ -26012,6 +26035,7 @@ function reportPopupHTML(r){
       +other+stars
     +'</div>'
     +(r.caption?('<p class="rpop-cap">'+capHtml(r.caption,r.condition_data)+'</p>'):'')
+    +voteBarHTML(r)
     +'<button class="rpop-cta" onclick="feedOpenAt(\''+r.id+'\')">Details ansehen \u2192</button>'
     +'</div></div>';}
 // A drawn snow map is about the SNOW, so its marker shows the dominant snow
@@ -26041,7 +26065,7 @@ function _rptMarker(r,mode){
   else if(mode==='dot'){html='<div class="rpt-tiny" style="--cc:'+col+'"></div>';w=h=12;}
   else{html='<div class="rpt-pin" style="--cc:'+col+'">'+(CAT_SVG[r.cat]||'')+'</div>';w=h=38;}
   const m=_rptAdd(r.lat,r.lng,html,w,h,null,700,[r.id]);
-  m.bindPopup(reportPopupHTML(r),{maxWidth:236,className:'rpt-pop',closeButton:true});}
+  m.bindPopup(()=>reportPopupHTML(r),{maxWidth:236,className:'rpt-pop',closeButton:true});}
 // Several drawings of the same slope are one statement about that slope, not
 // several. Anything within RPT_MERGE_M of another drawing joins it, at every
 // zoom, and the merged circle reports the importance-weighted position, depth
@@ -26116,7 +26140,7 @@ function _rptDrawMarker(g){
   const col=(m.cm!=null&&snowCol(m.cm))?('rgb('+snowCol(m.cm).join(',')+')'):'#0F3E80';
   const badge=(m.n>1)?('<i class="rc-ph">'+m.n+'</i>'):'';
   const mk=_rptAdd(m.lat,m.lng,_rptDrawMark(col,null,badge),44,44,null,700,g.map(r=>r&&r.id).filter(Boolean));
-  mk.bindPopup(m.n>1?_rptMergedPopup(g,m):reportPopupHTML(g[0]),
+  mk.bindPopup(()=>m.n>1?_rptMergedPopup(g,m):reportPopupHTML(g[0]),
     {maxWidth:236,className:'rpt-pop',closeButton:true});
 }
 function _rptCluster(g,zoom){
@@ -26309,11 +26333,12 @@ async function loadDbReports(opts){
     // usernames
     let nameMap={},avatarMap={};try{pr.forEach(p=>{nameMap[p.id]=p.username;if(p.avatar_url){avatarMap[p.id]=p.avatar_url;avatarPut(p.id,p.avatar_url);}});}catch(e){}
     // likes (reuse report_reactions type=like)
-    // 'like' = «Bestätigen» (counts for trust), 'helpful' = the heart («Gefällt mir»)
-    let likeCount={},likedByMe={},heartCount={},heartByMe={},staleCount={};try{
+    // 'like' = «Stimmt» / «Bestätigen» (counts for trust), 'stale' = «Stimmt
+    // nicht mehr», 'helpful' = the heart («Gefällt mir»)
+    let likeCount={},likedByMe={},heartCount={},heartByMe={},staleCount={},staleByMe={};try{
       const by=new Map(data.map(r=>[r.id,r.user_id]));   // nobody confirms their own report
-      rx.forEach(x=>{if(x.type==='like'&&x.user_id===by.get(x.report_id))return;
-        if(x.type==='stale'){staleCount[x.report_id]=(staleCount[x.report_id]||0)+1;return;}
+      rx.forEach(x=>{if(x.type!=='helpful'&&x.user_id===by.get(x.report_id))return;
+        if(x.type==='stale'){staleCount[x.report_id]=(staleCount[x.report_id]||0)+1;if(sbUser&&x.user_id===sbUser.id)staleByMe[x.report_id]=true;return;}
         if(x.type==='helpful'){heartCount[x.report_id]=(heartCount[x.report_id]||0)+1;if(sbUser&&x.user_id===sbUser.id)heartByMe[x.report_id]=true;return;}
         likeCount[x.report_id]=(likeCount[x.report_id]||0)+1;if(sbUser&&x.user_id===sbUser.id)likedByMe[x.report_id]=true;});}catch(e){}
     let cmtCount={},cmtNew={};try{
@@ -26325,7 +26350,7 @@ async function loadDbReports(opts){
       if(r.flagged)return null; // hide community-flagged reports
       const ll=parseGeo(r.location);if(!ll||(ll[0]===0&&ll[1]===0))return null;const lat=ll[0],lng=ll[1];
       const catId=r.primary_categories?.[0]||'info';const catObj=RP_CATS.find(c=>c.id===catId);
-      return{id:r.id,user:nameMap[r.user_id]||(r.user_id?.substring(0,8))||'User',userId:r.user_id,avatar:avatarMap[r.user_id]||null,cat:catId,icon:catObj?.icon||ic('pin'),sub:subDe(r.subtype),measurement:r.condition_data?.measurement||null,stars:r.condition_data?.stars||0,peak:r.condition_data?.peak||null,dest:r.condition_data?.dest||null,caption:r.caption,lat,lng,time:timeAgo(r.created_at),img:r.image_url,condition_data:r.condition_data||null,createdAt:r.created_at,capturedAt:r.captured_at||null,likes:likeCount[r.id]||0,stale:staleCount[r.id]||0,liked:!!likedByMe[r.id],hearts:heartCount[r.id]||0,hearted:!!heartByMe[r.id],comments:cmtCount[r.id]||0,
+      return{id:r.id,user:nameMap[r.user_id]||(r.user_id?.substring(0,8))||'User',userId:r.user_id,avatar:avatarMap[r.user_id]||null,cat:catId,icon:catObj?.icon||ic('pin'),sub:subDe(r.subtype),measurement:r.condition_data?.measurement||null,stars:r.condition_data?.stars||0,peak:r.condition_data?.peak||null,dest:r.condition_data?.dest||null,caption:r.caption,lat,lng,time:timeAgo(r.created_at),img:r.image_url,condition_data:r.condition_data||null,createdAt:r.created_at,capturedAt:r.captured_at||null,likes:likeCount[r.id]||0,stale:staleCount[r.id]||0,staled:!!staleByMe[r.id],liked:!!likedByMe[r.id],hearts:heartCount[r.id]||0,hearted:!!heartByMe[r.id],comments:cmtCount[r.id]||0,
         condN:condAgg[r.id]?condAgg[r.id].n:0,condAvg:condAgg[r.id]?condAgg[r.id].sum/condAgg[r.id].n:0,condPow:condAgg[r.id]?condAgg[r.id].pow:0,myCond:myCond[r.id]||null,dbRow:true,visibility:r.visibility||'all'};
     }).filter(Boolean);
     if(opts.uid){const have=new Set(allReports.map(x=>String(x.id)));
@@ -26524,17 +26549,52 @@ async function deleteReport(id,ev){
     loadDbReports();
   }catch(e){toast('Löschen fehlgeschlagen: '+(e.message||e),'err');}
 }
-// --- Likes ---
-async function toggleEndorse(id,ev){if(ev){ev.stopPropagation();}
+// --- «Stimmt» / «Stimmt nicht mehr» ---
+// One tap on a fresh report about the snow, in the feed, on its pin and in
+// the point card: does it still hold? One vote per person, a second tap
+// takes it back. Both weigh on the map at once (E.repCred). After three days,
+// and for everything else, only «Bestätigen» stays: by then the snow has
+// changed anyway, and a danger seen stays a danger seen.
+const VOTE_H=72;
+function rptVotable(r){const cd=r&&r.condition_data||{};
+  return !!(r&&r.dbRow)&&Date.now()-rptTimeMs(r)<VOTE_H*36e5
+    &&(r.cat==='snow'||r.cat==='tour'&&!!(cd.zones&&cd.zones.length||cd.details&&cd.details.snow));}
+// voted out of date: gone from the map's snow (as variant_a/community.py)
+function rptOutdated(r){return (r.stale||0)>=2&&r.stale>(r.likes||0);}
+const VOTE_IC={ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',no:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'};
+function voteIc(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+VOTE_IC[k]+'</svg>';}
+function voteBarHTML(r){
+  if(!rptVotable(r))return '';
+  const id=escapeHtml(String(r.id)),n=r.likes||0,v=r.stale||0;
+  // your own report: what the others say
+  if(sbUser&&r.userId===sbUser.id)return n||v?'<div class="vote-bar own">'+(n?'<span>'+n+'× bestätigt</span>':'')+(v?'<span>'+v+'× stimmt nicht mehr</span>':'')+'</div>':'';
+  const b=(k,on,c,l)=>'<button type="button" class="vote-b '+k+(on?' on':'')+'" aria-pressed="'+!!on+'" onclick="rptVote(\''+id+'\',\''+k+'\',event)">'+voteIc(k)+'<span>'+l+'</span><b>'+(c||'')+'</b></button>';
+  return '<div class="vote-bar" data-id="'+id+'">'+b('ok',r.liked,n,'Stimmt')+b('no',r.staled,v,'Stimmt nicht mehr')+'</div>';}
+function endorseBtnHTML(r){if(!r||!r.dbRow||rptVotable(r))return '';
+  return '<button type="button" class="endorse-btn'+(r.liked?' endorsed':'')+'" data-id="'+escapeHtml(String(r.id))+'" aria-pressed="'+!!r.liked+'" onclick="rptVote(\''+escapeHtml(String(r.id))+'\',\'ok\',event)">'
+    +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> '
+    +'<b>'+(r.likes||0)+'</b><span class="endorse-lbl">'+(r.liked?'Bestätigt':'Bestätigen')+'</span></button>';}
+// every place that shows this report's votes, without building the feed anew
+function votePaint(r){const q='[data-id="'+String(r.id).replace(/["\\]/g,'')+'"]',set=(b,on,c)=>{b.setAttribute('aria-pressed',on?'true':'false');b.querySelector('b').textContent=c;};
+  document.querySelectorAll('.vote-bar'+q).forEach(el=>{[['ok',r.liked,r.likes],['no',r.staled,r.stale]].forEach(([k,on,c])=>{
+    const b=el.querySelector('.vote-b.'+k);if(b){b.classList.toggle('on',!!on);set(b,on,c||'');}});});
+  document.querySelectorAll('.endorse-btn'+q).forEach(b=>{b.classList.toggle('endorsed',!!r.liked);set(b,r.liked,r.likes||0);
+    b.querySelector('.endorse-lbl').textContent=r.liked?'Bestätigt':'Bestätigen';});}
+async function rptVote(id,k,ev){if(ev)ev.stopPropagation();
   if(!sb||!sbUser){authShow();return;}
-  const r=allReports.find(x=>x.id===id);if(!r||!r.dbRow)return;
-  if(r.userId&&r.userId===sbUser.id){return;} // can't endorse your own
-  const willEndorse=!r.liked;r.liked=willEndorse;r.likes=(r.likes||0)+(willEndorse?1:-1);feedRender();progInvalidateTrust();vaRepRefresh();
-  try{
-    if(willEndorse)await sb.from('report_reactions').insert({report_id:id,user_id:sbUser.id,type:'like'});
-    else await sb.from('report_reactions').delete().match({report_id:id,user_id:sbUser.id,type:'like'});
-  }catch(e){r.liked=!willEndorse;r.likes+=(willEndorse?-1:1);feedRender();progInvalidateTrust();vaRepRefresh();}
-}
+  const r=(allReports||[]).find(x=>String(x.id)===String(id));
+  if(!r||!r.dbRow||r._vote||r.userId&&r.userId===sbUser.id)return;   // nobody judges their own report
+  const was={ok:!!r.liked,no:!!r.staled},now={ok:k==='ok'&&!was.ok,no:k==='no'&&!was.no};
+  const show=(a,b)=>{r.liked=b.ok;r.staled=b.no;r.likes=Math.max(0,(r.likes||0)+b.ok-a.ok);r.stale=Math.max(0,(r.stale||0)+b.no-a.no);
+    votePaint(r);progInvalidateTrust();vaRepRefresh();};
+  const save=(on,type)=>on?sb.from('report_reactions').insert({report_id:r.id,user_id:sbUser.id,type})
+    :sb.from('report_reactions').delete().match({report_id:r.id,user_id:sbUser.id,type});
+  r._vote=true;show(was,now);try{haptic(now.ok||now.no?10:4);}catch(e){}
+  try{const jobs=[];if(was.ok!==now.ok)jobs.push(save(now.ok,'like'));if(was.no!==now.no)jobs.push(save(now.no,'stale'));
+    const bad=(await Promise.all(jobs)).find(x=>x&&x.error&&x.error.code!=='23505');if(bad)throw bad.error;   // 23505: already there
+    if(now.ok)toast('Danke! Die Meldung zählt jetzt mehr.','ok');else if(now.no)toast('Danke! Die Meldung zählt jetzt weniger.','ok');}
+  catch(e){show(now,was);toast('Konnte nicht gespeichert werden. Versuch es nochmals.','err');}
+  r._vote=false;}
 // the heart: a plain «Gefällt mir», for every post and activity (own ones too)
 async function toggleHeart(id,ev){if(ev){ev.stopPropagation();}
   if(!sb||!sbUser){authShow();return;}
@@ -32372,7 +32432,6 @@ function feedRender(){
     const distTag=((feedAnchor||feedScope==='all')&&r._km!=null)?`<span class="feed-card-dist">${r._km<1?Math.round(r._km*1000)+' m':r._km.toFixed(r._km<10?1:0)+' km'}</span>`:'';
     const canFollow=r.dbRow&&r.userId&&(!sbUser||r.userId!==sbUser.id);
     const followBtn=canFollow?`<button class="feed-follow ${myFollowing.has(r.userId)?'following':''}" onclick="toggleFollow('${r.userId}',event)">${myFollowing.has(r.userId)?'Folge ich':'Folgen'}</button>`:'';
-    const endBtn=r.dbRow?`<button class="endorse-btn ${r.liked?'endorsed':''}" onclick="toggleEndorse('${r.id}',event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> ${r.likes||0}<span class="endorse-lbl">${r.liked?'Bestätigt':'Bestätigen'}</span></button>`:'';
     const isF=focus&&r===focus;
     return`${seenHd}<div class="feed-card${r.img?' photo':' text'}${isF?' focus':''}${seen?' seen':''}" id="feedcard-${r.id}">
       <div class="feed-card-head">
@@ -32396,6 +32455,7 @@ function feedRender(){
         ${r.stars?`<span class="fc-stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.9 21l1.2-6.8-5-4.9 6.9-1z" fill="currentColor" stroke="none"/></svg>${r.stars}/5</span>`:''}
       </div>
       ${isF?feedDetailsHTML(r):''}
+      ${voteBarHTML(r)}
       <div class="feed-card-actions">
         ${r.dbRow?`<button onclick="openComments('${r.id}',event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.8L3 21l1.9-5.2A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg> ${r.comments||0}</button>`:''}
         <button class="fc-sp" title="Auf der Karte zeigen" aria-label="Auf der Karte zeigen" onclick="event.stopPropagation();${(r.condition_data&&r.condition_data.activity)?`actShowFeed('${r.id}')`:`feedFlyTo(${r.lat},${r.lng})`}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></button>
@@ -32407,7 +32467,7 @@ function feedRender(){
           ${r.dbRow&&sbUser&&r.userId===sbUser.id?`<button class="edit-btn" title="Bearbeiten" aria-label="Beitrag bearbeiten" onclick="postEdit('${r.id}',event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Bearbeiten</span></button>`:''}
           ${r.dbRow&&sbUser&&r.userId===sbUser.id?`<button class="del-btn" title="Löschen" aria-label="Beitrag löschen" onclick="deleteReport('${r.id}',event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg><span>Löschen</span></button>`:''}
         </span></span>
-        ${heartBtnHTML(r)}${endBtn}
+        ${heartBtnHTML(r)}${endorseBtnHTML(r)}
       </div>
     </div>${isF&&filtered.length>1?`<div class="feed-more-hd">${feedScope==='post'?'Neueste Beiträge':'Weitere Beiträge'+(feedUserName?' von '+escapeHtml(feedUserName):'')}</div>`:''}`;
   }).join('')+(guest?('<div class="feed-gate"><span class="fg-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>'
@@ -32459,7 +32519,7 @@ function feedMapOpen(){
     // the report's symbol, no photo or map-snapshot bubble
     const w=34,html='<div class="rpt-pin fm-m" style="--cc:'+kc+'">'+(CAT_SVG[r.cat]||'')+'</div>';
     const m=L.marker([r.lat,r.lng],{icon:L.divIcon({className:'',html,iconSize:[w,w],iconAnchor:[w/2,w/2]}),zIndexOffset:900}).addTo(feedMapLayer);
-    m.bindPopup(reportPopupHTML(r)+'<button type="button" class="fm-open" onclick="feedOpenAt(\''+escapeHtml(String(r.id))+'\')">Beitrag öffnen ›</button>',{maxWidth:236,className:'rpt-pop',closeButton:true});
+    m.bindPopup(()=>reportPopupHTML(r)+'<button type="button" class="fm-open" onclick="feedOpenAt(\''+escapeHtml(String(r.id))+'\')">Beitrag öffnen ›</button>',{maxWidth:236,className:'rpt-pop',closeButton:true});
     pts.push([r.lat,r.lng]);});
   feedMapLayer.addTo(map);
   _feedMapRep=map.hasLayer(reportMarkers);if(_feedMapRep)map.removeLayer(reportMarkers);

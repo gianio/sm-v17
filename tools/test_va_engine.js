@@ -139,6 +139,11 @@ check('wind (Triebschnee) agrees with the pipeline', wd / N >= 0.985, (100 * wd 
   // people give themselves the guide label: worth one confirmation, not three
   check('the self-declared guide label counts about as much as one confirmation',
     g > c0 && g < E.repCred(2, 0, null, false) && Math.abs(g - E.repCred(1, 0, null, false)) < 0.03, [c0, g].join(' '));
+  // votes «Stimmt nicht mehr»
+  const v = (n, s) => E.repCred(n, 0, null, false, s);
+  check('a vote against takes weight away, less from a confirmed report',
+    v(0, 0) === c0 && v(0, 1) === c0 / 2 && v(3, 1) < v(3, 0) && v(3, 1) / v(3, 0) > 0.7 && v(3, 3) < v(3, 1), [v(0, 1), v(3, 1), v(3, 3)].join(' '));
+  check('one against an unconfirmed report: too little left to override the model', v(0, 1) < E.REP_T && v(1, 1) > E.REP_T, [v(0, 1), v(1, 1)].join(' '));
   check('a more credible report reaches further', E.repReach(1) > E.repReach(c0) && E.repReach(c0, true) === E.repReach(c0) / 2,
     Math.round(E.repReach(c0)) + ' m / ' + Math.round(E.repReach(1)) + ' m');
   check('fades with age, ends with new snow; wet snow only for a few hours',
