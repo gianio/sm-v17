@@ -104,14 +104,14 @@ check("random observations: nothing accepted", not rep2["accept"], str(rep2["cv"
 
 # the sun-crust series is re-computed from the stored melt / depth
 s = {"id": "x", "src": "slf", "obs": "crust", "w": 1.0,
-     "m": dict(S[0]["m"], powder_depth_cm=20.0, surface_density=90.0),
+     "m": dict(S[0]["m"], powder_depth_cm=2.0, surface_density=90.0),
      "ser": {"dt_h": 2.0, "top_lw": [0, 0, 0.4, 0, 0, 0], "hs": [100] * 6}}
 C.apply_snow_type({"SUN_MELT_LW": 0.3})
 a = K.model_cat(s)
 C.apply_snow_type({"SUN_MELT_LW": 0.5})
 b = K.model_cat(s)
 C.apply_snow_type()
-check("SUN_MELT_LW is calibratable: 0.4 % melt is a crust at 0.3, not at 0.5", a == "crust" and b == "powder", f"{a}/{b}")
+check("SUN_MELT_LW is calibratable: 0.4 % melt is a crust at 0.3, not at 0.5", a == "crust" and b == "hard", f"{a}/{b}")
 
 # community samples
 cs = K.samples_from_community([{"rid": 1, "kind": "powder", "rep_cm": 2, "m": S[0]["m"]},

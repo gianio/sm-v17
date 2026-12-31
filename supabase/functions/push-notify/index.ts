@@ -68,13 +68,16 @@ Deno.serve(async (req) => {
       }
     }
   } else if (table === 'report_reactions') {
+    // 'like' = «Stimmt» / «Bestätigen», 'helpful' = the heart. «Stimmt nicht
+    // mehr» ('stale') is told to nobody: the snow changed, that is no reproach.
     const [rid, uid] = id.split(':');
     const { data: x } = await admin.from('report_reactions').select('*').eq('report_id', rid).eq('user_id', uid)
-      .order('created_at', { ascending: false }).limit(1).maybeSingle();
+      .neq('type', 'stale').order('created_at', { ascending: false }).limit(1).maybeSingle();
     if (x && fresh(x.created_at)) {
       const { data: r } = await admin.from('reports').select('user_id,caption,location_name').eq('id', rid).maybeSingle();
       if (r && r.user_id !== uid) {
-        m = { to: r.user_id, title: `❤️ ${await name(uid)} gefällt dein Beitrag`,
+        m = { to: r.user_id,
+              title: x.type === 'like' ? `✅ ${await name(uid)} bestätigt deine Meldung` : `❤️ ${await name(uid)} gefällt dein Beitrag`,
               body: cut(r.caption || r.location_name || 'Dein Schnee-Report', 120),
               url: APP + '?post=' + rid, tag: 'like-' + rid, once: 'like:' + id };
       }

@@ -14,5 +14,6 @@
   {"date": "2026-11-27", "pr": 214, "models": ["ns"], "text": "Neuschnee: Dichte neu gegen 2682 Stationsmessungen kalibriert (vorher im Mittel nur halb so viel wie gemessen), leichter Schneefall geht beim Runden nicht mehr verloren"},
   {"date": "2026-11-27", "pr": 214, "models": ["ns", "hs"], "text": "Neuschnee ohne Luv/Lee-Faktor (keine Aussagekraft an den Messfeldern); Schneehöhe zu jeder Zeit direkt aus dem Schneedeckenmodell statt Startwert plus Neuschnee"},
   {"date": "2026-11-27", "pr": 214, "models": ["hs", "st"], "text": "Schneedeckenmodell: Regen/Schnee auf der Feuchtkugeltemperatur wie beim Neuschnee (vorher hart bei 1.2 °C Lufttemperatur)"},
-  {"date": "2026-12-27", "pr": 292, "models": ["st"], "text": "Kruste wird wieder häufiger erkannt"}
+  {"date": "2026-12-27", "pr": 292, "models": ["st"], "text": "Kruste wird wieder häufiger erkannt"},
+  {"date": "2026-12-31", "pr": 295, "models": ["st"], "text": "Schneetyp: die Karte rechnet Sonnenkruste und Oberflächen-Korrektur jetzt mit; Kruste nur noch, wo weniger als 5 cm lockerer Schnee darauf liegt"}
 ]
