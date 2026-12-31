@@ -1112,11 +1112,13 @@ def classify_ski6(hs, powder, crust, sdens, slw, soft=None, base=None, refrozen=
     if facet is not None:
         lo = p & (np.asarray(facet, float) >= SK_FACET_SHARE)
         lab[lo] = 11
-    # sun crust (sun_crust_series): what the ski meets, whatever loose snow
-    # SNOWPACK keeps above and below the refrozen layer; thin cover stays as
-    # it is, wet and corn below win
+    # sun crust (sun_crust_series): what the ski meets, as long as less than
+    # SK_POWDER_MIN of loose snow lies there. With more, SLF observers found a
+    # crust no more often than anywhere else, on south slopes too
+    # (snow-research-2, phase2_ergebnisse.md, "Kategorien-Test"). Thin cover
+    # stays as it is, wet and corn below win
     if sun is not None:
-        lab[(np.asarray(sun, float) >= 0.5) & (hs >= THIN_COVER_HS)] = 2
+        lab[(np.asarray(sun, float) >= 0.5) & (hs >= THIN_COVER_HS) & (pw < SK_POWDER_MIN)] = 2
     if soft is not None and base is not None and refrozen is not None:
         so = np.asarray(soft, float); ba = np.asarray(base, float); rf = np.asarray(refrozen, float)
         softened = (so >= SULZ_SOFT_MIN) | (lw > SOFT_LWC)
@@ -1154,7 +1156,7 @@ def classify_ski6(hs, powder, crust, sdens, slw, soft=None, base=None, refrozen=
 # auf den Wahrscheinlichkeiten (1 = reine Wahrscheinlichkeit), im Hindcast nur
 # aus Trainingswintern bestimmt; heben seltene Klassen (hart, kantig) an.
 RF_MAP = 0.0
-# >= 0.5: where the rules say Kruste (2) it stays Kruste, whatever the RF says
+# >= 0.5: where the rules say Kruste (2) it stays Kruste, unless the RF says wet
 # (the RF alone lost a good part of the observed crusts)
 RF_KEEP_CRUST = 0.0
 RF_CLASSES = ("powder", "crust", "wet", "hard", "faceted", "thin", "none")
@@ -1187,9 +1189,9 @@ def ski6_rf(lab, rf, powder, hs):
     out = np.select([k == 0, k == 1, k == 2, k == 3, k == 4, k == 5, k == 6],
                     [np.where(tiers, lab, tier_pw), 2, np.where(lab == 6, 6, 7), np.where(lab == 12, 12, 1),
                      11, np.where((lab == 2) & ~(h >= THIN_COVER_HS), 2, 10), 0], default=lab)
-    use = (k >= 0) & (h >= SK_THIN_POWDER_HS)
+    use = (k >= 0) & (h >= SK_THIN_POWDER_HS) & (lab != 10)     # thin is a depth: the rules know it
     if RF_KEEP_CRUST >= 0.5:
-        use = use & (lab != 2)
+        use = use & ((lab != 2) | (k == 2))             # only "wet" ends a crust
     return np.where(use, out, lab).astype(np.uint8)
 
 

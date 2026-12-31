@@ -21,8 +21,8 @@ const E = vaHiEngine();
 const sh = { w: fx.shade.w, h: fx.shade.h, data: Uint8Array.from(fx.shade.data) };
 E.init(fx.pack, sh, null);
 E.setFrame(Float32Array.from(fx.vals), Uint8Array.from(fx.ok));
-const m = new Float64Array(E.nm);
-let nOk = 0, ski = 0, sim = 0, s6 = 0, wd = 0, miss = [], miss6 = [];
+const m = new Float64Array(E.nm), mm6 = new Float64Array(E.nm), mets6 = E.metsFor('ski6');
+let nOk = 0, ski = 0, sim = 0, s6 = 0, wd = 0, drawn = 0, miss = [], miss6 = [];
 const t0 = Date.now();
 for (const s of fx.samples) {
   const [e, n, elev, slope, aspect, shade, pySki, pySim, pySk6, pyWind] = s;
@@ -33,6 +33,8 @@ for (const s of fx.samples) {
   if (a === pySki) ski++; else if (miss.length < 5) miss.push(`ski ${a} vs py ${pySki}`);
   if (b === pySim) sim++;
   let c6 = E.clsSki6(m); const cw = E.clsWind(m);
+  // a map tile evaluates only metsFor('ski6') per pixel
+  if (E.evalAt(e, n, elev, slope, aspect, shade, cand, mm6, mets6) && E.clsSki6(mm6) === c6) drawn++;
   // Altpulver (11): the app keeps the class (powder colour, sparkle), the
   // pipeline writes its powder band (classify.old_powder_as_powder)
   if (c6 === 11) { const T = E.pk.thresholds, p = m[E.mi.powder_depth_cm];
@@ -46,6 +48,7 @@ check('every modelled cell evaluates', nOk === N, nOk + '/' + N);
 check('ski18 class agrees with the pipeline', ski / N >= 0.985, (100 * ski / N).toFixed(1) + '% ' + miss.join('; '));
 check('simple class agrees with the pipeline', sim / N >= 0.985, (100 * sim / N).toFixed(1) + '%');
 check('ski6 (Skiqualität) agrees with the pipeline', s6 / N >= 0.985, (100 * s6 / N).toFixed(1) + '% ' + miss6.join('; '));
+check('a map tile gets every metric its ski6 class needs (metsFor)', drawn === nOk, drawn + '/' + nOk);
 check('wind (Triebschnee) agrees with the pipeline', wd / N >= 0.985, (100 * wd / N).toFixed(1) + '%');
 
 // render(): one tile over the fixture grid, flat 2000 m terrain

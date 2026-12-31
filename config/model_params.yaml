@@ -198,16 +198,18 @@ snow_type:
     # hart 4 -> 13 %, nass 36 -> 52 %, aber Kruste 58 -> 35 % (Kaelte-Krusten 38 -> 19 %).
     RF_MAP: 1.0
     # 1 = wo die Regeln Kruste sagen, bleibt es Kruste (der RF verlor viele
-    # beobachtete Krusten, s. oben). Meldungen 21.-26.12.: 8 -> 11 von 20,
-    # SLF-Profile 16 -> 17 von 24; an der Saison noch nicht nachgerechnet.
+    # beobachtete Krusten, s. oben), ausser der RF sagt nass.
     RF_KEEP_CRUST: 1.0
     # Entscheidungsgewichte je Klasse auf den kalibrierten Wahrscheinlichkeiten:
     # geometrisches Mittel der je Testwinter nur aus den Trainingswintern
-    # bestimmten Faktoren (Treffer dort hoechstens 3 Punkte unter ungewichtet)
+    # bestimmten Faktoren (Treffer dort hoechstens 3 Punkte unter ungewichtet).
+    # THIN / NONE 0: duenn und aper sind eine Schneehoehe, keine Oberflaeche, das
+    # entscheiden die Regeln. Mit 1.67 / 1.0 machte der RF an 5 % der Orte aus
+    # Pulver "duenne Schneedecke"; gemeldet war dort zu 73 % lockerer Schnee.
     RF_W_POWDER: 0.59
     RF_W_CRUST: 0.64
     RF_W_WET: 1.54
     RF_W_HARD: 0.64
     RF_W_FACETED: 1.29
-    RF_W_THIN: 1.67
-    RF_W_NONE: 1.0
+    RF_W_THIN: 0.0
+    RF_W_NONE: 0.0
