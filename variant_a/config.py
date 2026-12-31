@@ -162,6 +162,10 @@ FORCING_MIN_COVERAGE = 0.95        # share of hours a model must actually fill
 ILWR_FROM_CLOUD = os.environ.get("ILWR_FROM_CLOUD", "1") != "0"
 ILWR_CLOUD_K = float(os.environ.get("ILWR_CLOUD_K", "0.8"))
 TERRAIN_LW = os.environ.get("TERRAIN_LW", "1") != "0"
+# Measured sunshine (sun.py): the stations hand on how clear the sky was, not
+# their W/m² -- those carried the mountain shadow a station stands in to every
+# weather point around it. Along the height bands the sun follows a clear sky.
+SUN_FROM_CLEARNESS = os.environ.get("SUN_FROM_CLEARNESS", "1") != "0"
 # Forecast precipitation times this where nothing better is known: the warmer,
 # more realistic surface above settles and melts more, and the same profiles
 # then showed the model forecast short of snow (HS -16 cm at x1.0, -9 at x1.1,

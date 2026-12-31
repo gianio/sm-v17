@@ -598,6 +598,9 @@ def test_forcing_matrix_shares_weather():
             check("temperature is lapse-rated per band",
                   abs(ta[1] - 271.15) < 0.01 and abs((ta[0] - ta[2]) - 0.0065 * 900) < 0.01,
                   str([round(t, 2) for t in ta]))
+            noon = [float(l.split()[7]) for e in (1700, 2000, 2600)
+                    for l in (Path(td) / f"w000_{e}_F.smet").read_text().splitlines() if l.startswith("2026-03-28T12:00")]
+            check("sunshine follows the clear sky up the bands", noon[0] < noon[1] == 100.0 < noon[2] < 108, str(noon))
             forcing.build_forcing_matrix(wps, runs, "2026-03-30", win, Path(td), workers=1)
             check("a second build is served from the per-point cache", len(fetched) == 1)
     finally:
@@ -1931,6 +1934,86 @@ def test_ilwr_from_cloud():
           out["precipitation"])
 
 
+def test_sun_from_clearness():
+    """The stations hand on how clear the sky was, not their W/m²: one that
+    stands in the shadow of a mountain must not darken the open slopes around
+    it. Shade counts once, on the map."""
+    print("measured sunshine")
+    from variant_a import config, obs, sun
+    hz = sun.horizons()
+    check("skylines of the SwissMetNet and IMIS stations, 72 directions",
+          len(hz) > 300 and "SMN:DAV" in hz and "IMIS:WFJ2" in hz and all(len(h) == 72 for h in hz.values()),
+          str(len(hz)))
+    keys = [f"2026-12-15T{h:02d}:00" for h in range(1, 24)]
+    noon = keys.index("2026-12-15T12:00")
+    lat, lon = 46.8, 9.8
+    wall = np.where(np.abs(np.arange(72) * 5.0 - 180) <= 70, 30.0, 2.0)      # a mountain to the south
+    free = np.zeros(72)
+    clear = {n: sun.clear_hours(keys, lat, lon, z, h)[0]
+             for n, z, h in (("shade", 1600.0, wall), ("sun", 1700.0, free), ("point", 2100.0, None))}
+    check("a cloudless December noon at 2100 m", 330 < clear["point"][noon] < 450, f"{clear['point'][noon]:.0f} W/m2")
+    check("behind the mountain only the sky is left", clear["shade"][noon] < 0.35 * clear["point"][noon],
+          f"{clear['shade'][noon]:.0f} W/m2")
+
+    def stations(c):
+        out = []
+        for n, z, la in (("shade", 1600.0, lat), ("sun", 1700.0, lat + 0.03)):
+            o = obs.Obs(n, la, lon, z, "SMN")
+            o.s = {"sw": {k: float(c * g) for k, g in zip(keys, clear[n])}}
+            out.append(o)
+        return out
+    real, sun.horizons = sun.horizons, lambda: {"SMN:shade": wall, "SMN:sun": free}
+    w = {"id": "w", "lat": lat, "lon": lon, "ref_elev": 2100.0}
+
+    def at(c, raw=False):
+        st = stations(c)
+        n = sun.add_clearness(st, keys)
+        nb = obs._neighbours(w, st)
+        sw = [obs.interp_hour(nb, "sw", k) for k in keys]
+        return n, sw if raw else sun.at_point(keys, [obs.interp_hour(nb, "kc", k) for k in keys], sw, lat, lon, 2100.0)
+    try:
+        n, got = at(1.0)
+        _, before = at(1.0, raw=True)
+        _, dull = at(0.3)
+    finally:
+        sun.horizons = real
+    check("a station in the shade is not asked and does not darken the point", n == 1 and abs(got[noon] / clear["point"][noon] - 1) < 0.01
+          and before[noon] < 0.6 * clear["point"][noon], f"{before[noon]:.0f} -> {got[noon]:.0f} W/m2")
+    check("clouds count in full", abs(dull[noon] / clear["point"][noon] - 0.3) < 0.01, f"{dull[noon]:.0f} W/m2")
+    check("dark at night", got[0] == 0.0 and got[-1] == 0.0)
+    gap = sun.at_point(keys, [1.0] * 11 + [None] * 12, [1.0] * 11 + [None] * 12, lat, lon, 2100.0)
+    check("an hour nobody measured is left to the forecast", gap[noon - 1] > 200 and gap[noon] is None, str(gap[noon]))
+    # through obs.build: the calibration points (calib.py) are stations. One
+    # that measures its sun keeps it, one that does not (IMIS) gets its skyline
+    snow = obs.Obs("snow", lat, lon, 2000.0, "IMIS"); snow.s = {"ta": {k: -5.0 for k in keys}}
+    pts = [w, {"id": "st_sun", "code": "sun", "net": "SMN", "lat": lat + 0.03, "lon": lon, "ref_elev": 1700.0},
+           {"id": "st_snow", "code": "snow", "net": "IMIS", "lat": lat, "lon": lon, "ref_elev": 2000.0}]
+    keep = obs.fetch_smn, obs.fetch_imis, obs.cpc_series
+    sun.horizons = lambda: {"SMN:shade": wall, "SMN:sun": free, "IMIS:snow": wall}
+    obs.fetch_smn, obs.fetch_imis = lambda t0: stations(0.8), lambda t0: [snow]
+    obs.cpc_series = lambda p, a, b, cache_dir=None: {}
+    day = datetime(2026, 12, 15), datetime(2026, 12, 15, 23)
+    try:
+        built, summ = obs.build(pts, *day)
+        config.SUN_FROM_CLEARNESS = False
+        plain, _ = obs.build(pts, *day)
+    finally:
+        config.SUN_FROM_CLEARNESS = True
+        obs.fetch_smn, obs.fetch_imis, obs.cpc_series = keep
+        sun.horizons = real
+    sw = {k: b["shortwave_radiation"][noon] for k, b in built.items()}
+    check("weather point: clear sky times clearness", abs(sw["w"] / clear["point"][noon] - 0.8) < 0.01
+          and summ["stations"]["sun"] == 1, f"{sw['w']:.0f} W/m2")
+    check("switched off: the averaged W/m² as before", plain["w"]["shortwave_radiation"][noon] < 0.6 * sw["w"],
+          f"{plain['w']['shortwave_radiation'][noon]:.0f} W/m2")
+    check("a calibration station that measures its sun is left alone", built["st_sun"] == plain["st_sun"],
+          f"{sw['st_sun']:.0f} W/m2")
+    check("one without a sensor is shaded by its own skyline", sw["st_snow"] < 0.35 * sw["w"],
+          f"{sw['st_snow']:.0f} W/m2")
+    f = sun.band_factor(keys, lat, lon, 1500.0, 2700.0)
+    check("a little more sun higher up, nothing at night", 1.02 < f[noon] < 1.15 and f[0] == 1.0, f"{f[noon]:.3f}")
+
+
 def test_pquality_and_old_powder():
     """Powder quality from density and depth; Altpulver shown as plain powder."""
     from variant_a import classify as C
@@ -1957,7 +2040,7 @@ if __name__ == "__main__":
               test_rate_limit_backoff, test_precip_pattern, test_ski6_and_wind_classes,
               test_temperature_by_height, test_own_weather_first, test_orphan_points,
               test_measured_forcing, test_station_runs, test_precip_calibration,
-              test_imis_archive, test_ilwr_from_cloud, test_pquality_and_old_powder):
+              test_imis_archive, test_ilwr_from_cloud, test_sun_from_clearness, test_pquality_and_old_powder):
         t()
     print("\nVARIANT A PIPELINE " + ("OK" if not FAILS else f"FAILED: {FAILS}"))
     sys.exit(1 if FAILS else 0)
