@@ -4020,7 +4020,6 @@ try{if(window.visualViewport)visualViewport.addEventListener('resize',fit);}catc
 html[data-theme="dark"] .sd2-d b,html[data-theme="dark"] .sd2-r{color:#E5E7EB}html[data-theme="dark"] .sd2-r{border-top-color:#243041}
 .fl-u .fl-av{flex:none;align-self:center;width:24px;height:24px;border-radius:50%;margin-right:-1px;display:inline-grid;place-items:center;background:#CBD5E1 center/cover;color:#fff;font:800 11px/1 var(--font-d,inherit);font-style:normal;box-shadow:0 0 0 1.5px #fff,0 1px 3px rgba(15,23,42,.2);vertical-align:-6px}
 .fl-u{display:flex;align-items:center}
-.sh-testrow{display:flex;gap:8px;align-items:stretch;margin:-6px 0 14px}.sh-testrow .sh-test{flex:1;margin:0!important;min-width:0}
 .sh-tour{flex:none;width:74px;border:1px solid #EEF1F4;border-radius:16px;background:#F8FAFC;color:#1F2937;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:750 11.5px/1.1 var(--font-d,inherit);cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.08)}
 .sh-tour svg{width:24px;height:24px;color:#1259B8}
 html[data-theme="dark"] .sh-tour{background:#18202B;color:#E5E7EB}
@@ -5991,10 +5990,6 @@ body.desk #tsRadBar{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
    background:var(--card,#fff);color:#15202E;font:700 13.5px/1 var(--font-d);box-shadow:0 2px 10px rgba(20,32,46,.12);cursor:pointer}
  .sh-fb svg{width:18px;height:18px;color:#1259B8}.sh-fb:active{transform:scale(.96)}
  @media(max-width:360px){.sh-fb span{display:none}.sh-fb{padding:0 10px}}
- .sh-fbcard{display:flex!important;align-items:center;gap:12px;width:100%;margin-top:22px;padding:14px 16px;border:0;text-align:left;cursor:pointer;color:inherit;font:inherit}
- .sh-fbcard>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}
- .sh-fbcard b{font:800 15.5px/1.2 var(--font-d)}.sh-fbcard small{font-size:12.5px;color:var(--fg2)}
- .sh-fbcard i{font-style:normal;font-size:22px;color:#9AA5B4}
  .lg-card::after{right:auto!important;top:0!important;left:0;width:100%!important;height:100%!important;border:0!important;border-radius:0!important;box-shadow:none!important;
    background:var(--topo-d) 40px -20px/360px 260px repeat;-webkit-mask:linear-gradient(200deg,#000,rgba(0,0,0,.35) 60%);mask:linear-gradient(200deg,#000,rgba(0,0,0,.35) 60%);pointer-events:none}
  .sh-card{border-radius:22px!important;box-shadow:0 1px 2px rgba(20,32,46,.05),0 8px 22px rgba(20,32,46,.06)!important;position:relative;isolation:isolate}
@@ -7572,12 +7567,6 @@ body.ld-open #mapFabs,body.ld-open #simLegFab,body.ld-open #simInfo,body.ld-open
 .sh-fold.open .sh-fc{transform:rotate(90deg)}
 .sh-tot2{display:flex;gap:12px;margin-top:3px;font-size:12px;color:#4E6A8C}.sh-tot2 b{color:#15202E;font:800 13px var(--font-d,inherit)}
 .sh-arow .sh-n{flex:1;min-width:0}
-.sh-wk7{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));width:100%;height:auto!important;gap:4px!important;margin-top:10px!important;align-items:end}
-.sh-wk7 span{width:auto!important;height:68px!important;border-radius:10px;padding:4px 0 4px}
-.sh-wk7 u{width:60%!important;max-width:26px;border-radius:5px 5px 2px 2px!important}.sh-wk7 i{font-style:normal;font:700 9.5px/1 var(--font-d,inherit);color:#4E6A8C;min-height:10px}
-.sh-wk7 span.past u{opacity:.55}.sh-wk7 span.now small{color:#E5484D;font-weight:900;font-size:11px}
-.sh-test{display:flex;align-items:baseline;gap:8px;margin:-6px 0 14px;padding:9px 12px;border-radius:12px;background:#FFF4D6;color:#5C4400;font-size:12.5px;line-height:1.35}
-.sh-test b{flex:none;padding:2px 7px;border-radius:999px;background:#F5B700;color:#2B2000;font:800 11px/1.3 var(--font-d,inherit);text-transform:uppercase;letter-spacing:.03em}
 .onb-test{color:#8A6400}
 /* computer: the timeline cannot fold; the home screen uses the width */
 #tlFold{display:none!important}
@@ -8107,6 +8096,7 @@ body.desk #toastWrap{bottom:24px!important;left:auto!important;right:24px!import
 /* «Keine Ebene» */
 body.ly-none :is(.raster-smooth,.va-hi,.va-srv,.va-ovt,.ly-data,.ns-lab,.ns-edge,.ink-tiles){display:none!important}
 body.ly-none :is(#miniLegend,#thrFloat){display:none!important}
+body.leg-open #thrFloat{display:none!important}
 .ly-none-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 14px;padding:0 14px;border:1px solid var(--md-outline-var);
   border-radius:var(--md-shape-full);background:transparent;color:var(--md-on-surface-var);font:600 14px/1 var(--font);cursor:pointer}
 .ly-none-btn svg{width:20px;height:20px}
@@ -8409,6 +8399,38 @@ body.desk .av-sheet{align-items:center}body.desk .av-in{border-radius:28px}
 .vst-pop td{padding:2px 6px 2px 0;font-variant-numeric:tabular-nums}.vst-pop small{color:var(--md-on-surface-var,#777);margin-top:4px}
 .vst-pop table{width:100%}
 .stn.vst.old{opacity:.72;color:var(--mut)}
+.w-num{pointer-events:none!important;background:none!important;border:0!important}
+.w-num span{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:3px;white-space:nowrap;font:800 13px/1 var(--font);font-variant-numeric:tabular-nums;color:#0F1D33;
+  text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 5px rgba(255,255,255,.95),0 0 8px rgba(255,255,255,.8)}
+.w-num svg{width:11px;height:11px;flex:none;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff)}
+/* Messpunkte: a point, a point with its number, a value with the station's name */
+.ms-w{background:none!important;border:0!important}
+.ms{position:absolute;transform:translate(-50%,-50%);box-sizing:border-box;cursor:pointer;font-family:var(--font);font-variant-numeric:tabular-nums}
+.ms-d{width:11px;height:11px;border-radius:50%;border:1.2px solid rgba(15,29,51,.7);background:#fff}
+.ms-d.nil{width:8px;height:8px;background:#9AA5B4;border-color:#fff}
+.ms-d::after{content:'';position:absolute;inset:-9px}
+.ms-n{min-width:23px;height:23px;padding:0 4px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:3px;font-weight:800;font-size:11px;line-height:1;background:#fff;color:#14202E;
+  border:1.2px solid rgba(15,29,51,.55);box-shadow:0 1px 3px rgba(15,29,51,.22)}
+.ms.sq{border-radius:5px}
+.ms svg{width:10px;height:10px;flex:none}
+.ms-c{transform:translate(-50%,-14px);display:flex;flex-direction:column;align-items:center;gap:3px}
+.ms-c b{display:flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:14px;font-weight:800;font-size:15.5px;line-height:1;background:#fff;color:#14202E;border:1.5px solid #fff;box-shadow:0 2px 8px rgba(15,29,51,.32)}
+.ms-c svg{width:14px;height:14px}
+.ms-c span{padding:4px 8px;border-radius:9px;background:rgba(255,255,255,.95);color:#14202E;font-weight:700;font-size:11.5px;line-height:1.15;text-align:center;white-space:nowrap;box-shadow:0 1px 4px rgba(15,29,51,.2)}
+.ms-c small{display:block;font-weight:500;font-size:11px;color:#4B5B70}
+#messBar{position:absolute;z-index:1001;top:calc(env(safe-area-inset-top,0px) + 10px);left:54px;right:54px;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#messBar[hidden]{display:none}#messBar>*{pointer-events:auto}
+.mb-seg{display:flex;width:100%;max-width:360px;box-sizing:border-box;padding:3px;border-radius:999px;background:var(--card);box-shadow:0 2px 10px rgba(15,29,51,.16)}
+.mb-seg button{flex:1 1 auto;min-width:0;height:36px;padding:0 6px;border:0;border-radius:999px;background:none;color:var(--fg2);font:700 13px/1 var(--font-d);cursor:pointer;white-space:nowrap}
+.mb-seg button[aria-pressed=true]{background:#1259B8;color:#fff}
+.mb-sub{display:flex;align-items:center;gap:6px}
+.mb-sub>span,.mb-sub em{display:flex;align-items:center;height:30px;box-sizing:border-box;padding:0 12px;border-radius:999px;background:var(--card);color:var(--fg);font:650 12.5px/1 var(--font-d);white-space:nowrap;box-shadow:0 1px 6px rgba(15,29,51,.14)}
+.mb-sub em{padding:2px;font-style:normal}
+.mb-sub em button{height:26px;padding:0 11px;border:0;border-radius:999px;background:none;color:var(--fg2);font:700 12.5px/1 var(--font-d);cursor:pointer}
+.mb-sub em button[aria-pressed=true]{background:var(--fg);color:var(--card)}
+body.desk #messBar{top:122px;left:50%;right:auto;width:380px;transform:translateX(-50%)}
+body.draw-on #messBar,body.ts-open #messBar,body.tour-open #messBar,body.trk-open #messBar,body.qs-open #messBar,body.ld-open #messBar,body.ly-none #messBar,body.rep-open #messBar{display:none}
+body.ly-none .ms-w{display:none}
 .sdot{box-sizing:border-box;width:20px;height:20px;margin:1px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 10px/1 var(--font);font-variant-numeric:tabular-nums;background:#fff;color:#1d1d1f;border:1.2px solid rgba(15,23,42,.55);box-shadow:0 1px 3px rgba(0,0,0,.25);cursor:pointer}
 .sdot.sq{border-radius:4px}
 .sdot.nil{width:13px;height:13px;margin:4.5px;background:#6B7280;border-color:#fff}
@@ -9138,8 +9160,6 @@ body.desk .fc-wrap:has(.fc-nav) .fc-nav{display:flex}
 #simHome .sh-logo{box-shadow:0 1px 6px rgba(15,23,42,.12),0 0 0 1px #E5E7EB!important;border-radius:14px!important}
 #simHome .sh-fb{width:44px;height:44px;padding:0!important;justify-content:center;border-radius:50%!important;background:var(--sm-chip)!important;color:var(--sm-ink)!important;border:0!important;box-shadow:none!important}
 #simHome .sh-fb span{display:none}#simHome .sh-fb svg{width:21px;height:21px;color:var(--sm-ink)!important}
-#simHome .sh-test{background:var(--sm-soft)!important;color:var(--sm-ink)!important;border:1px solid var(--sm-line);border-radius:16px!important;box-shadow:none}
-#simHome .sh-test b{background:#FCD34D!important;color:#422006!important}
 /* white cards, soft corners, quiet shadow */
 #simHome .sh-card,#simHome .lg-card,#simHome .sh-tile{background:#fff!important;border:1px solid #EEF1F4;border-radius:22px!important;box-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.05)!important}
 #simHome .sh-tile{border-radius:18px!important}
@@ -9224,7 +9244,6 @@ html[data-theme="dark"] body #tabBar button[aria-current=page]{background:rgba(2
 #simArea .sd2-s.nil b{color:#CBD5E1!important}
 #simArea .sa-map,.np .np-go,.qd-cf-ok,.pav-in button.pri,#profModal .prof-avbar button.pri{background:var(--sm-blue)!important;color:#fff!important;border:0!important;border-radius:16px!important}
 #simArea .av-chip,#inspPanel .av-chip,#inspPanel .insp-fav{background:var(--sm-soft)!important;border:1px solid var(--sm-line)!important}
-#simHome .sh-test{background:var(--sm-soft)!important;border-color:var(--sm-line)!important}
 .sh-tour{background:var(--sm-soft)!important;border-color:var(--sm-line)!important}
 .qd-bg{background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 33%,rgba(255,255,255,.8) 44%,rgba(255,255,255,.97) 56%)!important}
 html[data-theme="dark"] .qd-bg{background:linear-gradient(180deg,rgba(15,20,27,0) 0%,rgba(15,20,27,0) 33%,rgba(15,20,27,.8) 44%,rgba(15,20,27,.97) 56%)!important}
@@ -9310,8 +9329,6 @@ html[data-theme="dark"] .ipl-s,html[data-theme="dark"] .ipl-s.big{color:#93C5FD}
 /* homescreen: more air, larger type, fewer words */
 #simHome#simHome{padding-left:18px;padding-right:18px}
 body.desk #simHome#simHome{padding-left:max(28px,calc((100vw - 1240px)/2));padding-right:max(28px,calc((100vw - 1240px)/2))}
-#simHome .sh-testrow{margin:6px 0 20px;align-items:center;gap:10px}
-#simHome#simHome .sh-test{background:none!important;border:0!important;padding:0!important;margin:0!important;align-items:center;color:var(--sm-sub)!important;font-size:13.5px}
 #simHome .sh-tour{flex-direction:row;width:auto;height:38px;padding:0 15px 0 11px;gap:7px;border:0;border-radius:999px;background:var(--sm-chip)!important;color:var(--sm-ink)!important;font:700 13.5px/1 var(--font-d)}
 #simHome .sh-tour svg{width:19px;height:19px;color:var(--sm-blue)}
 #simHome#simHome .lg-card{padding:14px 16px 14px;border-radius:28px!important;border-color:transparent!important;box-shadow:0 2px 6px rgba(15,23,42,.04),0 14px 40px rgba(15,23,42,.07)!important}
@@ -9338,21 +9355,67 @@ body.desk #simHome .lg-mtn{height:400px!important}
 #simHome .sh-ah strong{font:800 21px/1 var(--font-d);letter-spacing:-.02em;color:var(--sm-blue);white-space:nowrap}
 #simHome .sh-ah strong.z{color:#94A3B8}
 #simHome .sh-ah em{font:700 14px var(--font-d);font-style:normal;letter-spacing:0;color:var(--sm-sub)}
-#simHome .sh-wk7{grid-template-columns:repeat(var(--n,7),minmax(0,1fr))!important;margin-top:4px!important;gap:6px!important}
-#simHome .sh-wk7 span{height:auto!important;min-height:0;gap:3px;padding:0}
-#simHome .sh-wk7 u{width:100%!important;max-width:34px;border-radius:8px!important}
-#simHome .sh-wk7 i{font:700 12.5px/1 var(--font-d);color:var(--sm-ink);min-height:13px}
-#simHome .sh-wk7 small{font:600 12.5px/1 var(--font-d);color:var(--sm-sub)}
-#simHome .sh-wk7 span.now small{color:#E5484D;font-weight:900;font-size:13px}
 #simHome .sh-tiles{gap:10px}
 #simHome#simHome .sh-tile{border-radius:22px!important;border-color:transparent!important}
-#simHome#simHome .sh-fbcard{margin-top:30px;padding:18px 20px}
 #simHome .sh-ib{opacity:.55}
 #simHome .rk-card{padding:18px 16px 14px}
 #simHome .rk-list{display:flex;flex-direction:column;gap:6px}
 #simHome .rk-r{min-height:46px;grid-template-columns:128px minmax(0,1fr) 56px}#simHome .rk-n{min-width:0}#simHome .rk-n b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #simHome .rk-seg button{padding:10px 15px;font-size:13.5px}
 html[data-theme="dark"] #simHome .sh-ah strong{color:#7CB4FF}
+
+/* ── home, slim: a plain ground, flat cards with a hairline, one line per area,
+   small headings; the numbers carry the page ── */
+#simHome#simHome{background:#F7F8FA!important;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(var(--nav-h) + 24px)}
+html[data-theme="dark"] #simHome#simHome{background:#0F141B!important}
+body.desk #simHome#simHome{padding-left:max(28px,calc((100vw - 1080px)/2));padding-right:max(28px,calc((100vw - 1080px)/2))}
+#simHome#simHome::before,#simHome#simHome .lg-card::after{display:none!important}
+#simHome#simHome .sh-top{padding:0;margin:0 0 14px;gap:10px!important}
+#simHome#simHome .sh-logo{width:40px;height:40px;border-radius:12px!important}
+#simHome#simHome .sh-top>div{flex:1;min-width:0}
+#simHome#simHome .sh-top h1{display:flex;align-items:center;gap:7px;margin:0!important;font-size:21px!important;line-height:1.15;letter-spacing:-.015em!important}
+#simHome#simHome .sh-top small{margin-top:3px!important;font:500 13px/1.2 var(--font-d)!important;letter-spacing:0;text-transform:none}
+#simHome .sh-beta{padding:3px 6px;border-radius:6px;background:#FCD34D;color:#422006;font:700 10.5px/1 var(--font-d);letter-spacing:0}
+#simHome#simHome .sh-fb,#simHome#simHome .sh-tour{flex:none;display:grid;place-items:center;width:42px;height:42px;margin:0;padding:0!important;border:1px solid var(--sm-line)!important;border-radius:50%!important;background:#fff!important;color:var(--sm-ink)!important;cursor:pointer}
+#simHome#simHome .sh-fb svg,#simHome#simHome .sh-tour svg{width:20px;height:20px;color:var(--sm-ink)!important}
+#simHome#simHome .sh-card,#simHome#simHome .lg-card,#simHome#simHome .sh-tile{border:1px solid #E8ECF1!important;border-radius:18px!important;box-shadow:none!important}
+html[data-theme="dark"] #simHome#simHome :is(.sh-card,.lg-card,.sh-tile){border-color:#263241!important}
+html[data-theme="dark"] #simHome#simHome :is(.sh-fb,.sh-tour){background:#18202B!important}
+#simHome#simHome .lg-card{padding:12px 14px 12px}
+#simHome#simHome .lg-k{gap:8px;font:600 13px/1 var(--font-d);letter-spacing:0;text-transform:none;color:var(--sm-sub)!important}
+#simHome#simHome .lg-k .mdl-sel{margin:0 0 0 auto}
+#simHome#simHome .mdl-sel select{height:32px;max-width:170px;padding:0 10px;font-size:13px}
+#simHome#simHome .lg-ib{flex:none}
+#simHome#simHome .lg-h{font-size:19px!important;line-height:1.25;margin:8px 0 4px!important;font-weight:750}
+#simHome#simHome .lg-mtn{height:228px}
+body.desk #simHome#simHome .lg-mtn{height:340px!important}
+#simHome#simHome .lg-rose{gap:10px}
+#simHome#simHome .lg-days{gap:4px;flex-wrap:nowrap;width:100%}
+#simHome#simHome .lg-days button{flex:1 1 0;min-width:0;max-width:64px;padding:0 2px;height:34px;font-size:13px;background:none!important}
+#simHome#simHome .lg-days button.on{background:var(--sm-sel)!important}
+#simHome#simHome .lg-leg{gap:4px 14px;font-size:12.5px}
+#simHome#simHome .lg-more summary{margin-top:8px!important}
+#simHome#simHome .sh-sec{align-items:center;margin:20px 2px 8px!important}
+#simHome#simHome .sh-sec[hidden]{display:none!important}
+#simHome#simHome .sh-sec h2{display:flex;align-items:center;gap:6px;font-size:17px!important;font-weight:750!important}
+#simHome#simHome .sh-sec .sh-si{display:none}
+#simHome#simHome .sh-add{width:32px!important;height:32px!important;background:none!important;border:1px solid var(--sm-line)!important;color:var(--sm-ink)!important}
+#simHome#simHome .sh-arow{display:grid;grid-template-columns:minmax(0,1fr) auto 62px;align-items:center;gap:12px;min-height:54px;padding:6px 14px}
+#simHome .sa1-n{font:650 15.5px/1.2 var(--font-d);color:var(--sm-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#simHome .sa1-w{display:flex;align-items:flex-end;gap:5px}
+#simHome .sa1-w>span{display:flex;flex-direction:column;align-items:center;gap:3px;width:12px}
+#simHome .sa1-w u{display:block;width:12px;border-radius:3px;background:var(--sm-line);text-decoration:none}
+#simHome .sa1-w small{font:600 10.5px/1 var(--font-d);color:var(--sm-sub)}
+#simHome .sa1-w .now small{color:#D92D3A;font-weight:800}
+#simHome .sh-arow strong{font:800 18px/1 var(--font-d);letter-spacing:-.01em;color:var(--sm-blue);text-align:right;white-space:nowrap}
+#simHome .sh-arow strong.z{color:#8492A6}
+#simHome .sh-arow strong em{font:600 12.5px var(--font-d);font-style:normal;color:var(--sm-sub)}
+html[data-theme="dark"] #simHome .sh-arow strong{color:#7CB4FF}
+#simHome#simHome .rk-card{padding:12px 14px}
+#simHome#simHome .sh-tiles{gap:8px}
+#simHome#simHome .sh-tile{border-radius:16px!important}
+#simHome#simHome .sh-tl b{font-size:13.5px;font-weight:700}
+#simHome#simHome .sh-row{min-height:52px}
 
 </style>
 <script>
@@ -10086,6 +10149,11 @@ const __D=window.__D||{};const M=__D.meta||{};function db(k){return (__D.b&&__D.
 const _CAP=(typeof window!=='undefined'&&window.Capacitor)?window.Capacitor:null;
 const _isNative=!!(_CAP&&_CAP.isNativePlatform&&_CAP.isNativePlatform());
 const I18N_DICT={
+ "Messpunkte":["Stations","Stations","Stazioni"],"Temp":["Temp","Temp.","Temp."],
+ "letzte 24 h":["last 24 h","24 dernières h","ultime 24 h"],
+ "Messwerte laden …":["Loading readings …","Chargement des mesures …","Caricamento misure …"],
+ "Keine Messwerte":["No readings","Pas de mesures","Nessuna misura"],
+ "Messungen der Stationen":["Station readings","Mesures des stations","Misure delle stazioni"],
 "Zeitraum":["Time range", "Période", "Periodo"],
 "Zeitraum wählen":["Choose a time range", "Choisir une période", "Scegli un periodo"],
 "Heute Abend":["This evening", "Ce soir", "Stasera"],
@@ -11799,7 +11867,13 @@ const TEMP_STOPS=[[-20,'#22308F'],[-10,'#3F6CCB'],[-4,'#86B6EA'],[0,'#E4E7EA'],[
 function tempCol(t){return rampStops(TEMP_STOPS,Math.max(-20,Math.min(20,t)));}
 // wind: one direction only (more is worse) -- pale green when calm, then
 // yellow, orange, crimson and a dark plum for storm; lighter = calmer
-const WIND_STOPS=[[0,'#CDEBC0'],[.18,'#F3D560'],[.38,'#EC8834'],[.7,'#C02848'],[1,'#7A1858']].map(s=>[s[0],s[1],_hx(s[1])]);
+// wind in seven steps (km/h): calm pale blue, fresh green, strong yellow to
+// red, storm violet -- the same on the map, the legend and the stations; the
+// continuous ramp (charts, 3D) runs through the same colours
+const WIND_B=[0,10,20,30,45,60,80],WIND_HEX=['#DCEBF5','#A6DCD8','#7CCB8F','#F6D55C','#F2953C','#DB3A45','#7D2A8C'];
+const WIND_RGB=WIND_HEX.map(_hx),WIND_HID=WIND_B.length;WIND_RGB.push([148,158,172]);   // last: over the slider's limit
+function windBand(v){if(!(v>=0))return -1;let j=0;while(j+1<WIND_B.length&&v>=WIND_B[j+1])j++;return j;}
+const WIND_STOPS=WIND_HEX.map((h,i)=>[[0,.21,.36,.53,.74,1,1.3][i],h,_hx(h)]);
 function rampBYR(x){return rampStops(WIND_STOPS,Math.max(0,Math.min(1,x)));}
 // sunshine hours per day in classes: grey-blue overcast to deep yellow
 const SUN_B=[0,1,2,4,6,8],SUN_C=[[120,134,160,120],[176,190,206,150],[255,236,170,175],[255,214,90,190],[252,176,40,200],[240,128,20,210]];
@@ -19034,8 +19108,8 @@ function nearbyPowderZones(lat,lon,radiusKm){
   if(!_progFindSel)return [];
   return _progFindSel.filter(z=>progDistKm(lat,lon,z)<=radiusKm);
 }
-const windArr=L.layerGroup(); const stnGroup=L.layerGroup().addTo(map);
-let layer="snow",stat="avg",windowSize=48,a=nowIdx,b=Math.min(T,nowIdx+48),wtimer=null,
+const stnGroup=L.layerGroup().addTo(map);
+let layer="snow",stat="avg",windowSize=48,a=nowIdx,b=Math.min(T,nowIdx+48),
   showStn=(function(){try{return localStorage.getItem('ssm_stn')==='1';}catch(e){return false;}})();
 // Declared here (empty) rather than where it is actually populated further
 // down: the default layer is now Reported Powder, which reads this array
@@ -19135,8 +19209,8 @@ function setRasterCls(get,k){_isoV=null;isoHiHide();_tmpV=null;tempHiHide();
   cx.putImageData(img,0,0);
   // drawn fine enough already: the browser must not blur it again
   try{const e=raster.getElement();if(e)e.classList.add('cls-crisp');}catch(e){}}
-const _bandOf=v=>layer==='depth'?depthBand(v):snowBand(v);
-function setRasterIso(val,alpha,k){try{const e=raster.getElement();if(e)e.classList.remove('cls-crisp');}catch(e){}_tmpV=null;if(tempHi&&map.hasLayer(tempHi))map.removeLayer(tempHi);const chm=domMask(),V=new Float32Array(NP);
+const _bandOf=v=>layer==='depth'?depthBand(v):layer==='wind'?(thrHides('wind',v)?WIND_HID:windBand(v)):snowBand(v);
+function setRasterIso(val,alpha,k){try{const e=raster.getElement();if(e)e.classList.remove('cls-crisp');}catch(e){}_tmpV=null;if(tempHi&&map.hasLayer(tempHi))map.removeLayer(tempHi);const chm=layer==='wind'?chMask():domMask(),V=new Float32Array(NP);
   for(let p=0;p<NP;p++){const v=(inDomainEdge(p)||!chm[p])?null:val(p);V[p]=v==null?NaN:v;}
   const w=W*k,h=H*k;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
   const img=cx.createImageData(w,h),d=img.data,B=new Int8Array(w*h);
@@ -19149,7 +19223,7 @@ function setRasterIso(val,alpha,k){try{const e=raster.getElement();if(e)e.classL
       B[q]=sw?_bandOf(su/sw):-1;}}
   // with the Alps layer beyond, the last SEAM_CELLS before the edge fade out
   // while the Alps layer fades in over the same band: no hard rectangle
-  const fe=(typeof ALPS!=='undefined'&&ALPS&&layer==='snow')?SEAM_CELLS:0,dep=layer==='depth',PAL=dep?DEP_RGB:RGB;
+  const fe=(typeof ALPS!=='undefined'&&ALPS&&layer==='snow')?SEAM_CELLS:0,dep=layer==='depth',PAL=dep?DEP_RGB:layer==='wind'?WIND_RGB:RGB;
   for(let q=0;q<w*h;q++){const bq=B[q];if(bq<0)continue;const o=q*4,c=PAL[bq],X=q%w;
     if(dep&&bq<DEP_NH){if(depthHatch(bq,X,(q/w)|0)){d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=235;}continue;}
     const edge=!(dep&&bq<DEP_NH)&&((X<w-1&&B[q+1]!==bq)||(q+w<w*h&&B[q+w]!==bq));
@@ -19166,7 +19240,7 @@ var _isoV=null,_isoA=205,isoHi=null,isoHiCv=null,_isoRaf=0;   // var: setRaster 
 function isoHiSoon(){if(_isoRaf)return;_isoRaf=requestAnimationFrame(()=>{_isoRaf=0;isoHiRender();});}
 function isoHiHide(){if(isoHi&&map.hasLayer(isoHi))map.removeLayer(isoHi);const e=raster&&raster.getElement&&raster.getElement();if(e)e.style.visibility='';}
 function isoHiRender(){const V=_isoV;
-  if(!V||(layer!=='snow'&&layer!=='depth')||!map.hasLayer(raster)){isoHiHide();return;}
+  if(!V||(layer!=='snow'&&layer!=='depth'&&layer!=='wind')||!map.hasLayer(raster)){isoHiHide();return;}
   const bb=raster.getBounds(),sz=map.getSize(),p0=map.latLngToContainerPoint(bb.getNorthWest()),p1=map.latLngToContainerPoint(bb.getSouthEast());
   const sx=p1.x-p0.x,sy=p1.y-p0.y;
   if(sx/W<2.5){isoHiHide();return;}                 // cells already small: the coarse picture is fine
@@ -19221,7 +19295,7 @@ function isoHiRender(){const V=_isoV;
       v=V[yb*W+xb];wt=tx*ty;if(v===v&&wt>0){su+=v*wt;sw+=wt;}
       B[qq]=sw?_bandOf(su/sw):-1;}}
   const al=_isoA,fe=(typeof ALPS!=='undefined'&&ALPS&&layer==='snow')?SEAM_CELLS:0;
-  const dep=layer==='depth',PAL=dep?DEP_RGB:RGB;
+  const dep=layer==='depth',PAL=dep?DEP_RGB:layer==='wind'?WIND_RGB:RGB;
   for(let qq=0;qq<w*h;qq++){const bq=B[qq];if(bq<0)continue;const o=qq*4,c=PAL[bq],X=qq%w;
     if(dep&&bq<DEP_NH){if(depthHatch(bq,X,(qq/w)|0)){d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=235;}continue;}
     const edge=!(dep&&bq<DEP_NH)&&((X<w-1&&B[qq+1]!==bq)||(qq+w<w*h&&B[qq+w]!==bq));
@@ -19242,7 +19316,7 @@ function isoHiRender(){const V=_isoV;
 // while the map moves the coarse picture carries on, the sharp one follows
 map.on('movestart zoomstart',()=>{try{PERF.moveStart();}catch(e){}});map.on('moveend',()=>{try{PERF.moveEnd();}catch(e){}});
 map.on('movestart',()=>{if(!isoHi||!map.hasLayer(isoHi))return;const re=raster.getElement();if(re)re.style.visibility='';const e=isoHi.getElement();if(e)e.style.visibility='hidden';});
-map.on('moveend',()=>{if(_isoV&&(layer==='snow'||layer==='depth'))isoHiSoon();});
+map.on('moveend',()=>{if(_isoV&&(layer==='snow'||layer==='depth'||layer==='wind'))isoHiSoon();});
 // Temperature the same way, and at the terrain's own height: a 1 km cell
 // carries its mean height, so a summit read 2-5 K warm and a valley floor
 // cold. Zoomed in, every pixel takes the cell temperature (interpolated)
@@ -19491,10 +19565,37 @@ function vaPowAt(lat,lon){
   const k6=vaEng.clsSki6(m);return [3,4,5,8,9].includes(k6)?m[vaEng.mi.powder_depth_cm]:0;}
 function pbBand(v){if(!(v>=PB[0]))return -1;let j=0;while(j+1<PB.length-1&&v>=PB[j+1])j++;return j;}
 const PC_RGB=PC.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
+// Wind speeds written on the map: the screen in squares of ~90 px, in each the
+// strongest place with its arrow and km/h -- where it blows hard, a number stands.
+// the value drawn at a place; nothing where the map draws nothing
+function windAt(lat,lon){const V=_isoV;if(!V)return NaN;
+  const x=Math.round(Math.min(W-1,Math.max(0,(lon-loMin)/(loMax-loMin)*W-.5))),y=Math.round(Math.min(H-1,Math.max(0,(laMax-lat)/(laMax-laMin)*H-.5)));
+  return V[y*W+x]===V[y*W+x]?isoValAt(lat,lon):NaN;}
+function windNumRefresh(){
+  if(!nsBandG){nsBandG=L.layerGroup();map.on('moveend',()=>{try{nsBandRefresh();}catch(e){}});}
+  if(!_isoV||(typeof is3d!=='undefined'&&is3d)||!FLOW.vel){if(map.hasLayer(nsBandG))map.removeLayer(nsBandG);_nsBandK='';return;}
+  if(!map.hasLayer(nsBandG))nsBandG.addTo(map);
+  const k=['wind',stat,windLvl,a,b,map.getZoom().toFixed(1),map.getBounds().toBBoxString(),thrVal.wind].join('|');if(k===_nsBandK)return;_nsBandK=k;
+  nsBandG.clearLayers();const sz=map.getSize(),Q=92,st=15,put=[];
+  // not under the slider
+  let F=null;try{const f=document.getElementById('thrFloat'),r=f&&!f.hidden&&f.getBoundingClientRect(),m=map.getContainer().getBoundingClientRect();if(r&&r.width)F=[r.left-m.left-26,r.top-m.top-12,r.right-m.left+26,r.bottom-m.top+12];}catch(e){}
+  for(let y0=0;y0<sz.y;y0+=Q)for(let x0=0;x0<sz.x;x0+=Q){let m=null;
+    for(let y=y0+st/2;y<y0+Q;y+=st)for(let x=x0+st/2;x<x0+Q;x+=st){if(x<22||y<16||x>sz.x-22||y>sz.y-16||(F&&x>F[0]&&x<F[2]&&y>F[1]&&y<F[3]))continue;
+      const ll=map.containerPointToLatLng([x,y]),v=windAt(ll.lat,ll.lng);if(!(v===v)||thrHides('wind',v))continue;
+      const s=v-Math.hypot(x-x0-Q/2,y-y0-Q/2)*.05;if(!m||s>m.s)m={x,y,v,s,ll};}
+    if(m&&m.v>=5)put.push(m);}
+  put.sort((p,q)=>q.v-p.v);const done=[],names=[];resortGroup.eachLayer(l=>{try{names.push(map.latLngToContainerPoint(l.getLatLng()));}catch(e){}});
+  for(const m of put){if(names.some(q=>Math.abs(q.x-m.x)<62&&Math.abs(q.y-m.y)<20))continue;
+    if(done.some(q=>Math.abs(q.x-m.x)<58&&Math.abs(q.y-m.y)<34))continue;done.push(m);
+    const d=flowDir(m.ll.lat,m.ll.lng),deg=d?Math.atan2(d[0],-d[1])*180/Math.PI:0;
+    nsBandG.addLayer(L.marker(m.ll,{interactive:false,keyboard:false,zIndexOffset:-200,
+      icon:L.divIcon({className:'w-num',iconSize:null,html:'<span>'+WARROW(deg)+Math.round(m.v)+'</span>'})}));}}
+const WARROW=deg=>'<svg viewBox="0 0 20 20" style="transform:rotate('+Math.round(deg)+'deg)" aria-hidden="true"><path d="M10 1.5 16.5 18 10 14.2 3.5 18z" fill="currentColor"/></svg>';
 function nsBandRefresh(){
   const va=layer==='snowpack'&&typeof vaKey!=='undefined'&&(vaKey==='ski6'||vaKey==='powder')&&!!(vaEng&&vaEng.vals)&&map.getZoom()>=VA_HI_Z
     &&!(vaTilesActive()&&!vaSrvActive());   // no ski map on screen: no labels either
-  const dep=layer==='depth',on=(layer==='snow'||dep||va)&&(va||(typeof raster!=='undefined'&&map.hasLayer(raster)))&&!(typeof is3d!=='undefined'&&is3d);
+  const dep=layer==='depth';if(layer==='wind'){windNumRefresh();return;}
+  const on=(layer==='snow'||dep||va)&&(va||(typeof raster!=='undefined'&&map.hasLayer(raster)))&&!(typeof is3d!=='undefined'&&is3d);
   if(!nsBandG){nsBandG=L.layerGroup();map.on('moveend',()=>{try{nsBandRefresh();}catch(e){}});}
   if(!on){if(map.hasLayer(nsBandG))map.removeLayer(nsBandG);_nsBandK='';return;}
   if(!map.hasLayer(nsBandG))nsBandG.addTo(map);
@@ -19644,10 +19745,8 @@ function _renderRaster(){
         const mn=R.mn[p]/tm-to,mx=R.mx[p]/tm-to,su=R.su[p]/tm-c*to;V[p]=stat=="max"?mx:stat=="min"?mn:su/Math.max(1,c);}
       _tmpV=V;tempHiSoon();}}
   else if(layer=="wind"){const R=winRaw(WIND_LVLS[windLvl][2],'wind'+windLvl),k=3.6/M.spd_mul,c=Math.max(0,b-a);
-    setRaster(p=>{if(!c)return null;const mn=R.mn[p]*k,mx=R.mx[p]*k,su=R.su[p]*k;
-      if(stat=="lt10"){if(mx>=10)return null;return[40,190,90,215];}
-      const val=stat=="max"?mx:stat=="min"?mn:su/Math.max(1,c);if(val<0.5||thrHides('wind',val))return null;
-      const c2=rampBYR(val/70);return[c2[0],c2[1],c2[2],200];});}
+    // in clear steps like the snow layers; above the slider's limit grey
+    setRasterIso(p=>!c?null:stat=="max"?R.mx[p]*k:stat=="min"?R.mn[p]*k:R.su[p]*k/c,215,NP>50000?2:3);}
   // clouds are a state, like a satellite picture: one hour, not a window
   else if(layer=="cloud"&&_clvData){const t1=Math.max(0,Math.min(T-1,b-1));
     setRaster(p=>{const q=cloudLv(t1,p);return clvCol(q[0],q[1],q[2]);});}
@@ -19743,7 +19842,6 @@ function windStat(k){let mn=1e9,mx=-1e9,su=0,c=0,ss=0,sc=0;
   for(let t=a;t<b;t++){const v=SPD[t*P+k]/M.spd_mul,dd=WDIR[t*P+k]*M.dir_div*Math.PI/180;
     mn=Math.min(mn,v);mx=Math.max(mx,v);su+=v;c++;ss+=Math.sin(dd);sc+=Math.cos(dd);}
   return{v:(stat=="max"?mx:stat=="min"?mn:su/Math.max(1,c)),dir:(Math.atan2(ss,sc)*180/Math.PI+360)%360};}
-function renderWind(){windArr.clearLayers();}
 // ── Neuschnee an die Messungen angleichen ──────────────────────────────────
 // For the hours of the window that are past, every IMIS / SLF snow station
 // says how much new snow really came (the sum of its hourly snow-height gains,
@@ -19781,7 +19879,81 @@ function stnTip(s,sv){let t=(s.label||s.code)+' · '+s.elev+' m';
     const mv=layer=="snow"?nsAtHeight(p,nsAt(p,a,b),s.elev-melevv(p)):depthHere(p,b,s.elev);
     t+=' · gemessen '+(sv!=null?(layer=="snow"?'+':'')+Math.round(sv)+' cm':'–')+' · Modell '+(layer=="snow"?'+':'')+Math.round(mv)+' cm';}catch(e){}
   return t;}
-function renderStations(){stnGroup.clearLayers();liveLoad();if(!showStn)return;
+// ── Messpunkte: every station, one quantity, on the plain map ──────────────
+// IMIS and the SLF / MeteoSwiss plots as above, plus the MeteoSwiss automatic
+// network with its current 10-minute values (open data, browsers allowed).
+// Every station is at least a coloured point; where there is room it carries
+// its number, and the highest values, spread over the country, their name.
+const SMN_ST={"TAE":["Aadorf / Tänikon",47.4799,8.9049,539],"COM":["Acquarossa / Comprovasco",46.4595,8.9355,575],"ABO":["Adelboden",46.4917,7.5607,1321],"AIG":["Aigle",46.3266,6.9245,381],"ALT":["Altdorf",46.8871,8.6219,438],"ARH":["Altenrhein",47.4836,9.5669,398],"AND":["Andeer",46.6101,9.432,987],"ANT":["Andermatt",46.6309,8.5806,1435],"ARO":["Arosa",46.7927,9.679,1878],"RAG":["Bad Ragaz",47.0166,9.5026,497],"BAN":["Bantiger",46.9778,7.5287,942],"BAS":["Basel / Binningen",47.5411,7.5835,316],"LAT":["Bergün / Latsch",46.6273,9.7537,1408],"BER":["Bern / Zollikofen",46.9907,7.4641,553],"BEZ":["Beznau",47.5573,8.2333,326],"BIA":["Biasca",46.3361,8.9782,278],"BIN":["Binn",46.3677,8.1923,1479],"BIZ":["Bischofszell / Sitterdorf",47.5088,9.2668,507],"BIV":["Bivio",46.4625,9.6686,1856],"BIE":["Bière",46.5249,6.3424,684],"BLA":["Blatten, Lötschental",46.4223,7.8259,1548],"BOL":["Boltigen",46.6235,7.3842,820],"BOU":["Bouveret",46.3934,6.857,374],"BRZ":["Brienz",46.7407,8.0609,567],"BUS":["Buchs / Aarau",47.3844,8.0795,387],"BUF":["Buffalora",46.6484,10.2672,1971],"FRE":["Bullet / La Frétaz",46.8406,6.5764,1205],"CEV":["Cevio",46.3205,8.6032,417],"CHZ":["Cham",47.1883,8.4646,443],"CHA":["Chasseral",47.1318,7.0544,1594],"CHM":["Chaumont",47.0492,6.9788,1136],"CHU":["Chur",46.8706,9.5308,556],"CHD":["Château-d'Oex",46.4798,7.1397,1028],"CIM":["Cimetta",46.2005,8.7917,1661],"CDM":["Col des Mosses",46.3915,7.0982,1412],"GSB":["Col du Grand St-Bernard",45.8691,7.1707,2472],"COY":["Courtelary",47.1808,7.0907,695],"CMA":["Crap Masegn",46.8423,9.18,2468],"CRM":["Cressier",47.0476,7.0591,430],"DAV":["Davos",46.813,9.8436,1594],"DEM":["Delémont",47.3517,7.3496,439],"DIS":["Disentis",46.7066,8.8535,1197],"EBK":["Ebnat-Kappel",47.2734,9.1085,623],"EGH":["Eggishorn",46.4265,8.0927,2892],"EGO":["Egolzwil",47.1794,8.0048,522],"EIN":["Einsiedeln",47.133,8.7566,911],"ELM":["Elm",46.9237,9.1753,958],"ENG":["Engelberg",46.8216,8.4105,1036],"EVI":["Evionnaz",46.183,7.0267,482],"EVO":["Evolène / Villa",46.1122,7.5086,1825],"FAH":["Fahy",47.4238,6.9412,596],"FLU":["Flühli, LU",46.8894,8.0203,940],"GRA":["Fribourg / Grangeneuve",46.7714,7.1137,651],"FRU":["Frutigen",46.599,7.6575,756],"GVE":["Genève / Cointrin",46.2475,6.1277,411],"GES":["Gersau",46.9961,8.5234,521],"GIH":["Giswil",46.8494,8.1902,471],"GLA":["Glarus",47.0346,9.067,517],"GOR":["Gornergrat",45.9836,7.7859,3129],"GRE":["Grenchen",47.1791,7.4151,428],"GRH":["Grimsel Hospiz",46.5717,8.3333,1980],"GRO":["Grono",46.2551,9.1638,324],"GRC":["Grächen",46.1953,7.8368,1605],"GOS":["Göschenen",46.6927,8.5954,950],"GOE":["Gösgen",47.3631,7.9737,380],"GUE":["Gütsch, Andermatt",46.6525,8.6155,2286],"GUT":["Güttingen",47.6017,9.2794,440],"HLL":["Hallau",47.6973,8.4705,419],"HOE":["Hörnli",47.3709,8.9416,1133],"ILZ":["Ilanz",46.775,9.2154,698],"INT":["Interlaken",46.672,7.8704,578],"JUN":["Jungfraujoch",46.5476,7.9854,3571],"KOP":["Koppigen",47.1189,7.6055,485],"BRL":["La Brévine",46.9838,6.6103,1050],"CDF":["La Chaux-de-Fonds",47.0829,6.7923,1017],"DOL":["La Dôle",46.4248,6.0995,1670],"LAC":["Lachen / Galgenen",47.1792,8.8587,468],"LAG":["Langnau i.E.",46.9396,7.8064,744],"MLS":["Le Moléson",46.5462,7.0178,1974],"LEI":["Leibstadt",47.5974,8.1882,341],"ATT":["Les Attelas",46.0991,7.2687,2734],"CHB":["Les Charbonnières",46.6701,6.3124,1045],"DIA":["Les Diablerets",46.3267,7.2038,2964],"MAR":["Les Marécottes",46.1189,7.0166,990],"OTL":["Locarno / Monti",46.1723,8.7875,367],"LUG":["Lugano",46.0042,8.9603,273],"LUZ":["Luzern",47.0364,8.301,454],"LAE":["Lägern",47.4819,8.3972,845],"MAG":["Magadino / Cadenazzo",46.16,8.9337,203],"MAS":["Marsens",46.6565,7.0697,715],"MAH":["Mathod",46.737,6.568,435],"MTR":["Matro",46.4101,8.9247,2171],"MER":["Meiringen",46.7322,8.1692,589],"MOB":["Montagnier, Bagnes",46.071,7.2253,839],"MVE":["Montana",46.2988,7.4608,1423],"GEN":["Monte Generoso",45.9276,9.0179,1600],"MOA":["Mosen",47.2438,8.2328,453],"MTE":["Mottec",46.1479,7.624,1580],"MOE":["Möhlin",47.5722,7.8779,343],"MUB":["Mühleberg",46.9733,7.2782,480],"NAS":["Naluns / Schlivera",46.8172,10.2614,2380],"NAP":["Napf",47.0047,7.9401,1404],"NEU":["Neuchâtel",47.0001,6.9533,485],"CGI":["Nyon / Changins",46.4011,6.2277,458],"OBR":["Oberriet / Kriessern",47.3766,9.6127,409],"AEG":["Oberägeri",47.1336,8.6082,724],"ORO":["Oron",46.5723,6.8582,828],"BEH":["Passo del Bernina",46.4092,10.0196,2260],"PAY":["Payerne",46.8116,6.9425,490],"PIL":["Pilatus",46.9789,8.2523,2105],"PIO":["Piotta",46.5148,8.688,990],"COV":["Piz Corvatsch",46.418,9.8213,3294],"PMA":["Piz Martegnas",46.5772,9.5295,2668],"PLF":["Plaffeien",46.7477,7.2663,1042],"ROB":["Poschiavo / Robbia",46.3472,10.063,1078],"PUY":["Pully",46.5123,6.6675,456],"QUI":["Quinten",47.1287,9.216,419],"ROE":["Robièi",46.4431,8.5134,1898],"RUE":["Rünenberg",47.4346,7.8794,611],"SBE":["S. Bernardino",46.4635,9.1847,1639],"HAI":["Salen-Reutenen",47.6512,9.0239,719],"SAM":["Samedan",46.5262,9.8795,1709],"SAG":["Sattel, SZ",47.0811,8.637,790],"SHA":["Schaffhausen",47.6898,8.6201,438],"SRS":["Schiers",46.9755,9.6681,626],"SCM":["Schmerikon",47.2249,8.9403,408],"SPF":["Schüpfheim",46.947,8.0124,744],"SCU":["Scuol",46.7933,10.2833,1304],"SIA":["Segl-Maria",46.4323,9.7623,1804],"SIM":["Simplon-Dorf",46.1968,8.0563,1465],"SIO":["Sion",46.2186,7.3302,482],"PRE":["St-Prex",46.4837,6.443,425],"STC":["St. Chrischona",47.5718,7.6871,493],"STG":["St. Gallen",47.4255,9.3985,776],"SMM":["Sta. Maria, Val Müstair",46.6023,10.4263,1386],"SBO":["Stabio",45.8434,8.9324,351],"STK":["Steckborn",47.6686,8.9814,397],"SAE":["Säntis",47.2494,9.3435,2501],"THU":["Thun",46.7499,7.5852,570],"TIT":["Titlis",46.7706,8.426,3045],"UEB":["Uetliberg",47.3514,8.4902,854],"ULR":["Ulrichen",46.5049,8.3082,1346],"VAD":["Vaduz",47.1275,9.5176,457],"VAB":["Valbella",46.755,9.5544,1568],"VLS":["Vals",46.6278,9.1887,1242],"VEV":["Vevey / Corseaux",46.4712,6.8151,405],"VIO":["Vicosoprano",46.353,9.6278,1089],"VIT":["Villars-Tiercelin",46.6218,6.7101,859],"VIS":["Visp",46.3029,7.843,639],"WFJ":["Weissfluhjoch",46.8333,9.8064,2691],"WYN":["Wynau",47.255,7.7875,422],"WAE":["Wädenswil",47.221,8.6777,485],"PSI":["Würenlingen / PSI",47.5365,8.2269,334],"ZER":["Zermatt",46.0293,7.7524,1638],"REH":["Zürich / Affoltern",47.4277,8.518,444],"SMA":["Zürich / Fluntern",47.381,8.5672,604],"KLO":["Zürich / Kloten",47.4796,8.536,426],"PFA":["Pfäffikon, ZH",47.3768,8.7549,537]};
+const SMN={at:0,p:null,v:null,time:''};
+function smnLoad(){if(SMN.p)return SMN.p;if(Date.now()-SMN.at<10*60e3)return Promise.resolve(SMN.v);
+  return SMN.p=fetch('https://data.geo.admin.ch/ch.meteoschweiz.messwerte-aktuell/VQHA80.csv').then(r=>r.ok?r.text():'').catch(()=>'').then(t=>{SMN.p=null;SMN.at=Date.now();
+    const L_=t.trim().split(/\r?\n/),H_=L_[0].split(';'),ix=k=>H_.indexOf(k),I=['tre200s0','fu3010z0','fu3010z1','dkl010z0'].map(ix);if(L_.length<2||I[0]<0||I[1]<0)return SMN.v;
+    const v={};for(const l of L_.slice(1)){const f=l.split(';'),n=i=>i>=0&&f[i]!=null&&f[i]!==''&&isFinite(+f[i])?+f[i]:null;if(!SMN_ST[f[0]])continue;
+      v[f[0]]={ms:Date.UTC(+f[1].slice(0,4),+f[1].slice(4,6)-1,+f[1].slice(6,8),+f[1].slice(8,10),+f[1].slice(10,12)),ta:n(I[0]),vw:n(I[1]),gu:n(I[2]),dw:n(I[3])};}
+    return SMN.v=v;});}
+const MESS=[['snow','Neuschnee'],['depth','Höhe'],['wind','Wind'],['temp','Temp']];
+let messG=null,_messK='';
+const messVar=()=>{try{const i=+localStorage.getItem('ssm_mess');return i>=0&&i<5?i:0;}catch(e){return 0;}};
+function messPick(q){const i=['snow','depth','wind','temp','tsurf'].indexOf(q);try{localStorage.setItem('ssm_mess',String(i));}catch(e){}
+  setTopic(curTopic,curItem,i);try{haptic(3);}catch(e){}}
+function messCol(q,v){const c=q==='snow'?(v<1?null:RGB[snowBand(v)]):q==='depth'?(v<1?null:DEP_RGB[depthBand(v)]):q==='wind'?WIND_RGB[windBand(v)]:tempCol(v);
+  if(!c)return ['#fff','#1d1d1f'];return ['rgb('+c.map(Math.round).join(',')+')',.299*c[0]+.587*c[1]+.114*c[2]>140?'#14202E':'#fff'];}
+// the values: the newest ones, or -- with the timeline in the past -- those of
+// that hour. A station more than two hours behind the others counts as silent.
+function messData(q){const live=b-1>=nowIdx-1,tEnd=live?Math.min(T-1,nowIdx+1):b-1,ks={snow:'hs',depth:'hs',wind:'vw_s',temp:'ta_s',tsurf:'tss_s'}[q],out=[];
+  const lastAt=(A,lo)=>{for(let i=Math.min(tEnd,A.length-1);i>=Math.max(0,lo);i--)if(A[i]!=null)return i;return -1;};
+  const st=stnAll().filter(s=>s.lat!=null&&_stHas(s,ks)).map(s=>({s,i:lastAt(s[ks],tEnd-24)})),tm=Math.max(-1,...st.map(x=>x.i));
+  for(const {s,i} of st){let v=null,dir=null,gu=null;
+    if(i>=0&&i>=tm-2){if(q==='snow'){const t0=Math.max(0,i-24);let have=0;for(let t=t0;t<=i;t++)if(s.hs[t]!=null)have++;if(have>=(live?12:16))v=stnSnow(s.hs,t0,i+1).reduce((x,y)=>x+y,0);}
+      else v=q==='wind'?s.vw_s[i]*3.6:s[ks][i];
+      if(q==='wind'){dir=s.dw_s&&s.dw_s[i];gu=s.vwmax_s&&s.vwmax_s[i]!=null?s.vwmax_s[i]*3.6:null;}}
+    out.push({lat:s.lat,lon:s.lon,nm:s.label||s.code,z:s.elev,v,dir,gu,go:()=>stnOpen(s.code)});}
+  if(live&&(q==='snow'||q==='depth')&&_accVal){const ref=vstRef(_accVal);
+    for(const s of _accVal.stations_newsnow||[]){const d=vstDays(s),x=d[d.length-1],h=s.src==='slf'&&LIVE.d&&LIVE.d.slf&&LIVE.d.slf[s.code];
+      const v=q==='snow'?(x&&x.d===ref?x.o:null):h?h[2]:null;if(q==='depth'&&!h)continue;
+      out.push({lat:s.lat,lon:s.lon,nm:s.name||s.code,z:s.z,v,sq:1,go:()=>vstOpen(s,s.src)});}}
+  if(live&&(q==='wind'||q==='temp')&&SMN.v)for(const c in SMN.v){const x=SMN.v[c],m=SMN_ST[c],v=q==='wind'?x.vw:x.ta;if(v==null)continue;
+    out.push({lat:m[1],lon:m[2],nm:m[0],z:m[3],v,dir:x.dw,gu:x.gu,go:()=>smnOpen(c)});}
+  return {out,tm};}
+function smnOpen(c){const m=SMN_ST[c],x=SMN.v[c];if(!x)return;const r=(l,v,u)=>v==null?'':'<div><span>'+l+'</span><b>'+v+(u?'<small> '+u+'</small>':'')+'</b></div>';
+  L.popup({maxWidth:300,minWidth:250,className:'vst-wrap',autoPanPaddingTopLeft:[10,120],autoPanPaddingBottomRight:[10,190]}).setLatLng([m[1],m[2]])
+    .setContent('<div class="vst-pop"><b>'+escapeHtml(m[0])+'</b><span>'+m[3]+' m · '+new Date(x.ms).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Zurich'})+' Uhr</span><div class="vp-tiles">'
+      +r('Luft',x.ta==null?null:x.ta.toFixed(1),'°C')+r('Wind',x.vw==null?null:Math.round(x.vw),'km/h')+r('Böe',x.gu==null?null:Math.round(x.gu),'km/h')
+      +'</div><small>Daten: MeteoSchweiz</small></div>').openOn(map);}
+function messHide(){if(messG&&map.hasLayer(messG))map.removeLayer(messG);_messK='';const e=document.getElementById('messBar');if(e)e.hidden=true;document.body.classList.remove('mess-on');}
+function messRender(){const q=stat;if(!messG)messG=L.layerGroup();if(!map.hasLayer(messG))messG.addTo(map);document.body.classList.add('mess-on');
+  if((q==='snow'||q==='depth')&&!_accVal)accLoad().then(()=>{if(layer==='mess'&&_accVal)messRender();});
+  if((q==='wind'||q==='temp')&&Date.now()-SMN.at>=10*60e3)smnLoad().then(()=>{if(layer==='mess')messRender();});
+  const live=b-1>=nowIdx-1,z=map.getZoom(),k=[q,z.toFixed(2),live?'now':b,LIVE.at,LIVE.extra.length,SMN.at,_accVal?1:0,M.stations.length].join('|');if(k===_messK){messBar();return;}_messK=k;
+  messG.clearLayers();const {out,tm}=messData(q);messBar(tm,live,out.some(x=>x.v!=null));
+  const pos=q==='temp'||q==='tsurf',unit=v=>pos?Math.round(v)+'°':String(Math.round(v)),wd=q==='wind';
+  // the order: what is worth a name first (the most snow, the strongest wind,
+  // the highest place for the temperature)
+  out.sort((x,y)=>(x.v==null)-(y.v==null)||(pos?y.z-x.z:y.v-x.v));
+  const cards=[],nums=[],hit=(R,L_,g)=>L_.some(o=>R[0]<o[2]+g&&R[2]>o[0]-g&&R[1]<o[3]+g&&R[3]>o[1]-g),gap=z<9?44:z<10.5?26:10;
+  for(const c of out){const p=map.project([c.lat,c.lon],z),nil=c.v==null;let html,off=0;
+    const col=nil?null:messCol(q,c.v),sty=col?' style="background:'+col[0]+';color:'+col[1]+'"':'',arr=wd&&c.dir!=null?WARROW(c.dir+180):'';
+    const nm=String(c.nm).length>19?String(c.nm).slice(0,18)+'…':String(c.nm),cw=Math.max(56,nm.length*6.4+18)/2,R=[p.x-cw,p.y-14,p.x+cw,p.y+46];
+    if(!nil&&(pos||c.v>=1)&&!hit(R,cards,gap)&&!hit(R,nums,0)){cards.push(R);off=900;
+      html='<div class="ms ms-c"><b'+sty+'>'+arr+unit(c.v)+'</b><span>'+escapeHtml(nm)+'<small>'+Math.round(c.z)+' m</small></span></div>';}
+    else{const w=wd?20:12,N=[p.x-w,p.y-11,p.x+w,p.y+11];
+      if(!nil&&!hit(N,cards,1)&&!hit(N,nums,1)){nums.push(N);off=400;html='<div class="ms ms-n'+(c.sq?' sq':'')+(wd?' w':'')+'"'+sty+'>'+arr+unit(c.v)+'</div>';}
+      else html='<div class="ms ms-d'+(nil?' nil':'')+(c.sq?' sq':'')+'"'+sty+'></div>';}
+    const m=L.marker([c.lat,c.lon],{icon:L.divIcon({className:'ms-w',html,iconSize:[0,0]}),zIndexOffset:off,title:c.nm+' · '+Math.round(c.z)+' m',alt:c.nm});
+    m.on('click',ev=>{L.DomEvent.stopPropagation(ev);c.go();});m.addTo(messG);}}
+// the switch on top: which quantity, and from when the values are
+function messBar(tm,live,any){let el=document.getElementById('messBar');
+  if(!el){el=document.createElement('div');el.id='messBar';(document.getElementById('mapWrap')||document.body).appendChild(el);L.DomEvent.disableClickPropagation(el);}
+  if(tm!==undefined){el._u=!!any;const h=tm>=0?zLocal(tMs(tm)):null,day=h?h.toISOString().slice(0,10):'',now=zLocal(Date.now()).toISOString().slice(0,10);
+    el._t=!any?(LIVE.p||SMN.p?tr('Messwerte laden …'):tr('Keine Messwerte')):(stat==='snow'?tr('letzte 24 h')+' · ':'')+(h?(day===now?tr('Heute'):WD()[h.getUTCDay()]+' '+h.getUTCDate()+'.'+(h.getUTCMonth()+1)+'.')+', '+String(h.getUTCHours()).padStart(2,'0')+' '+tr('Uhr'):tr('aktuell'));}
+  const tp=stat==='temp'||stat==='tsurf',u=stat==='wind'?'km/h':tp?'°C':'cm';
+  const h='<div class="mb-seg" role="group" aria-label="'+escapeHtml(tr('Messpunkte'))+'">'+MESS.map(x=>{const on=x[0]===stat||(tp&&x[0]==='temp');
+      return '<button type="button" aria-pressed="'+on+'" onclick="messPick(\''+x[0]+'\')">'+escapeHtml(tr(x[1]))+'</button>';}).join('')+'</div>'
+    +'<div class="mb-sub"><span>'+escapeHtml(el._u===false?'':u+' · ')+(el._t||'')+'</span>'+(tp?'<em role="group"><button type="button" aria-pressed="'+(stat==='temp')+'" onclick="messPick(\'temp\')">'+escapeHtml(tr('Luft'))+'</button><button type="button" aria-pressed="'+(stat==='tsurf')+'" onclick="messPick(\'tsurf\')">'+escapeHtml(tr('Schnee'))+'</button></em>':'')+'</div>';
+  if(el._h!==h){el._h=h;el.innerHTML=h;}el.hidden=false;}
+map.on('zoomend',()=>{if(layer==='mess')try{messRender();}catch(e){}});
+function renderStations(){stnGroup.clearLayers();liveLoad();if(layer==='mess'){try{messRender();}catch(e){console.error(e);}return;}messHide();if(!showStn)return;
   const dirAb=d=>["N","NE","E","SE","S","SW","W","NW"][Math.round(d/45)%8];
   const tier=detailTier();
   // far out the snow layers draw numbered points of their own
@@ -20214,6 +20386,8 @@ function legSpec(l){
   }
   // rows carry k (the class) and lo/hi (its value range): the legend is
   // also the filter, see legHideFn()
+  // the stations wear the colours of the layer that shows the same thing
+  if(l==='mess'){const x=legSpec(stat);return x&&Object.assign({},x,{t:{snow:'Neuschnee\u00A024\u00A0h',depth:'Schneehöhe',wind:'Wind',temp:'Temperatur',tsurf:'Schneeoberfläche'}[stat],long:'Gemessen an den Stationen'});}
   if(l==='snow'){const rows=[];for(let i=SB.length-2;i>=0;i--){const top=i===SB.length-2;
       rows.push({k:i,lo:SB[i],hi:top?Infinity:SB[i+1],c:SC[Math.min(i,SC.length-1)],s:SB[i]+(top?'+':'–'+SB[i+1]),n:SB[i]+(top?'+':'–'+SB[i+1])+' cm'});}
     return {t:'Neuschnee',u:'cm',rows,steps:snowSteps()};}
@@ -20228,9 +20402,10 @@ function legSpec(l){
     more:PD_SURF_ROWS.map(([k,sv,n])=>({k,c:'rgb('+PD_SURF_COL[k].join(',')+')',s:sv,n:sv+' – '+n})),long:'Neuschnee, der als Pulver liegen bleibt; Deckkraft = wie sicher'};
   if(l==='wind'){
     const wl=WIND_LVLS[windLvl][1];
-    const W4=[[0,10,'<10','ruhig'],[10,25,'10–25','mässig'],[25,50,'25–50','stark – Schnee wird verfrachtet'],[50,Infinity,'50+','stürmisch']];
-    const rows=W4.map((w,k)=>({k,lo:w[0],hi:w[1],c:rgb(rampBYR(Math.min(1,((w[1]===Infinity?60:(w[0]+w[1])/2))/70))),s:w[2],n:w[2]+' km/h · '+w[3]})).reverse();
-    return {t:'Wind\u00A0'+String(wl).replace(' ','\u00A0'),u:'km/h',rows,steps:{cols:rows.map(r=>r.c).reverse(),ticks:[[1,10],[2,25],[3,50]]},long:(stat==='max'?'Stärkster':stat==='min'?'Schwächster':'Mittlerer')+' Wind im gewählten Zeitfenster'};}
+    const WN=['ruhig','leicht','mässig','frisch – Schnee wird verfrachtet','stark – Triebschnee','stürmisch','Sturm'];
+    const rows=WIND_B.map((lo,k)=>{const hi=k+1<WIND_B.length?WIND_B[k+1]:Infinity,t=hi===Infinity?lo+'+':k?lo+'–'+hi:'<'+hi;
+      return {k,lo,hi,c:WIND_HEX[k],s:t,n:t+' km/h · '+WN[k]};}).reverse();
+    return {t:'Wind\u00A0'+String(wl).replace(' ','\u00A0'),u:'km/h',rows,steps:{cols:WIND_HEX.slice(),ticks:WIND_B.slice(1).map((v,i)=>[i+1,String(v)])},long:(stat==='max'?'Stärkster':stat==='min'?'Schwächster':'Mittlerer')+' Wind im gewählten Zeitfenster'};}
   if(l==='temp'||l==='tsurf'){
     const nm=l==='temp'?'Temperatur 2\u00A0m':'Schneeoberfläche';
     const T5=[[-Infinity,-10,'<−10',-15],[-10,-5,'−10–−5',-7],[-5,0,'−5–0',-2],[0,5,'0–5',2],[5,10,'5–10',7],[10,Infinity,'10+',14]];
@@ -20262,11 +20437,11 @@ let _legSel=(function(){try{const o=JSON.parse(localStorage.getItem(LEG_KEY)||'{
   return o;}catch(e){return {};}})();
 function legKey(l){l=l||layer;return l==='snowpack'?'va:'+vaKey:l;}
 // These only explain their colours: every class always on the map.
-const LEG_FIXED=new Set(['wind','cloud','va:wind','snow','depth','temp','tsurf']);
+const LEG_FIXED=new Set(['mess','wind','cloud','va:wind','snow','depth','temp','tsurf']);
 // Temperature and wind are filtered by a slider instead: "only where it stays
 // below X". The top of the scale means no filter.
 const THR={temp:{min:-20,max:20,step:1,all:20,def:0,u:'°C',lbl:'Nur wo kälter als'},
-           wind:{min:5,max:80,step:5,all:80,def:40,u:'km/h',lbl:'Max. Wind'}};
+           wind:{min:5,max:80,step:5,all:80,def:80,u:'km/h',lbl:'Max. Wind'}};
 const thrVal={};
 for(const k in THR){let v=null;try{v=localStorage.getItem('ssm_thr2_'+k);}catch(e){}thrVal[k]=v!=null&&!isNaN(+v)?+v:THR[k].def;}
 function thrKey(l){l=l||layer;return l==='tsurf'?'temp':THR[l]?l:null;}
@@ -20296,7 +20471,7 @@ function thrFloatSync(){let el=document.getElementById('thrFloat');const k=thrKe
 function thrSet(k,v,live){thrVal[k]=v;const e=document.getElementById('thrV');if(e)e.textContent=thrTxt(k);
   {const f=document.getElementById('thrFloat');if(f)f.classList.toggle('all',v>=THR[k].all);}
   if(!live){try{localStorage.setItem('ssm_thr2_'+k,String(v));}catch(x){}}
-  if(_thrRaf)return;_thrRaf=requestAnimationFrame(()=>{_thrRaf=0;try{renderRaster();}catch(x){}try{miniLegendRender();}catch(x){}});}
+  if(_thrRaf)return;_thrRaf=requestAnimationFrame(()=>{_thrRaf=0;try{renderRaster();}catch(x){}try{miniLegendRender();}catch(x){}if(layer==='wind')try{flowGrid();nsBandRefresh();}catch(x){}});}
 // the snow-quality views always show every class: a map with holes in it
 // read as "no snow there"
 // (Skiqualität is the exception: its surfaces -- crust, hard, wet ... -- can be
@@ -20455,7 +20630,7 @@ function showOverlay(){
   else if(layer=="powfind"){prognosisOverlay.setOpacity(om);map.addLayer(prognosisOverlay);renderPowderFind();}
   else if(layer=="progdiff"){prognosisOverlay.setOpacity(om);map.addLayer(prognosisOverlay);renderProgDiff();}
   else if(layer=="progpat"){prognosisOverlay.setOpacity(om);map.addLayer(prognosisOverlay);renderProgPattern(stat);}
-  if(layer=="wind"){map.addLayer(windArr);startFlow();}else{map.removeLayer(windArr);stopFlow();}
+  try{if(layer!=="wind")stopFlow();}catch(e){}   // (the flow is declared further down)
   // (NSW is declared further down: the very first draw runs before it)
   try{nswSync();}catch(e){}
 }
@@ -20471,7 +20646,7 @@ function renderAll(){try{vaLayerSync();}catch(e){}showOverlay();renderRaster();r
   if(ovOn.variantA)vaRefresh();
   if(tlMode==='detail')drawTimeline();
   if(layer=="rad"||layer=="radsun")renderRadiation();
-  if(layer=="wind"){buildFlow();if(wtimer)clearTimeout(wtimer);wtimer=setTimeout(renderWind,120);}
+  if(layer=="wind")buildFlow();
   syncTl();legend();try{tlChipsRender();}catch(e){}}
 // --- Simple / Detailed timeline mode (detailed = default) ---
 let tlMode='detail',sliderActive=false;
@@ -20605,6 +20780,7 @@ const GROUPS={
     // sub-layers; which classes show is picked on the legend.
     {id:'temp',label:'Temperatur',vars:[{l:'temp',s:'avg',label:'Mittel'},{l:'temp',s:'max',label:'Max'},{l:'temp',s:'min',label:'Min'},{l:'tsurf',s:'avg',label:'Oberfläche'}]},
     {id:'wind',label:'Wind',vars:[{l:'wind',s:'max',label:'Max'},{l:'wind',s:'avg',label:'Mittel'},{l:'wind',s:'min',label:'Min'}]},
+    {id:'mess',label:'Messpunkte',vars:[{l:'mess',s:'snow',label:'Neuschnee'},{l:'mess',s:'depth',label:'Schneehöhe'},{l:'mess',s:'wind',label:'Wind'},{l:'mess',s:'temp',label:'Luft'},{l:'mess',s:'tsurf',label:'Schneeoberfläche'}]},
     {id:'cloud',label:'Bewölkung',needs:'cloud',vars:[{l:'cloud',s:'avg',label:'Bewölkung'}]},
     {id:'sunh',label:'Sonne',vars:[{l:'sun',s:'avg',label:'Sonnenstunden pro Tag'}]}
   ]},
@@ -20723,6 +20899,7 @@ function lySubNext(e){
 // A shape per layer. The pictogram is what you re-find the layer by after the
 // first time; the word underneath is what you learn it with.
 const LY_ICON={
+  mess:'<path d="M12 21.5c-3.6-4.2-6-7.6-6-11a6 6 0 0 1 12 0c0 3.4-2.4 6.8-6 11z"/><path d="M9.6 12.2v-1.8M12 12.2V8M14.4 12.2V9.4"/>',
   reppow:'<path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5"/><path d="M9.6 4.2L12 6.4l2.4-2.2M9.6 19.8L12 17.6l2.4 2.2M4.2 10.5l3.2-.9-.9-3.2M19.8 13.5l-3.2.9.9 3.2M4.2 13.5l3.2.9-.9 3.2M19.8 10.5l-3.2-.9.9-3.2"/>',
   // powder = quality: a sparkle; new snow = a cloud letting it fall
   powder:'<path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
@@ -20742,6 +20919,9 @@ function lyIconFor(id){return '<svg viewBox="0 0 24 24" fill="none" stroke="curr
 // Written for someone who has just installed the app: the point of the panel is
 // that a pictogram cannot say "this is a model estimate, not a measurement".
 const LY_TEXT={
+  mess:{t:'Messungen der Stationen',
+    d:'Gemessene Werte, kein Modell: automatische Stationen (IMIS, MeteoSchweiz) und von Hand abgelesene Messfelder (eckig). Grau = im Moment keine Messung. Ein Tipp öffnet die Station.',
+    u:'gemessen'},
   reppow:{t:'Von der Community gemeldetes Powder',
     d:'Schneehöhe aus den Zeichnen-Reports in der Nähe, gemittelt pro Exposition und Höhenband — keine Modellschätzung, sondern was Leute tatsächlich vorgefunden haben.',
     u:'cm, aus Meldungen'},
@@ -20909,7 +21089,7 @@ const LY_COLS=3;
 // The picker in short shelves -- how the skiing is (with what people
 // reported, last), what the weather does -- instead of one long run of
 // equal tiles. The community's map pins have a shelf of their own.
-const LY_SECTIONS=[['Skiqualität',['snowpack','powder','vadrift','vadens','reppow']],['Wetter',['newsnow','depth','temp','wind','cloud']],['Community',[]]];
+const LY_SECTIONS=[['Skiqualität',['snowpack','powder','vadrift','vadens','reppow']],['Wetter',['newsnow','depth','temp','wind','mess','cloud']],['Community',[]]];
 function lyRender(){
   const grid=document.getElementById('lyGrid');if(!grid)return;
   const L=lyLayers(),i=lyIndex(),it=L[i]&&L[i][2],vars=(it&&it.vars)||[];
@@ -21024,7 +21204,7 @@ try{if(_lyNone)setTimeout(()=>{try{lyNoneSlope();}catch(e){}},0);}catch(e){}
 function lyPick(n){const t=lyLayers()[n];if(!t)return;
   if(!_lyNone&&n===lyIndex()){lyNoneSet(true);try{renderLayerStrip();}catch(e){}return;}
   if(_lyNone)lyNoneSet(false);
-  setTopic(t[0],t[1],0);try{haptic(3);}catch(e){}}
+  setTopic(t[0],t[1],t[2].id==='mess'?messVar():0);try{haptic(3);}catch(e){}}
 function lyPickVar(n){if(n===curVar)return;
   setTopic(curTopic,curItem,n);try{haptic(3);}catch(e){}}
 function lyPanelOpen(){document.body.classList.add('ly-open');lyRender();
@@ -21691,7 +21871,7 @@ addEventListener('pointerdown',e=>{if(!document.body.classList.contains('rep-ope
 // tours nearby), four tabs and one big «Melden», the map with one layer at a
 // time. The full app stays one switch away (profile → Einstellungen).
 const SIM_LAYERS=[['snowpack','Schneetyp','Was liegt wo'],['newsnow','Neuschnee','im gewählten Zeitraum'],
-  ['depth','Schneehöhe','gesamte Decke'],['vapq','Pulverqualität','wie gut der Pulver ist'],['vadens','Dichte','0–20 / 20–40 / 40–60 cm'],['wind','Wind','nur unter der Grenze'],['temp','Temperatur','nur unter der Grenze'],['sunh','Sonne','Sonnenstunden pro Tag']];
+  ['depth','Schneehöhe','gesamte Decke'],['vapq','Pulverqualität','wie gut der Pulver ist'],['vadens','Dichte','0–20 / 20–40 / 40–60 cm'],['wind','Wind','nur unter der Grenze'],['temp','Temperatur','nur unter der Grenze'],['sunh','Sonne','Sonnenstunden pro Tag'],['mess','Messpunkte','alle Stationen']];
 // three previews: snow type, new snow (the next 3 days), snow depth
 const SIM_TILES=[['snowpack','Schneetyp',''],['nsn','Neuschnee',''],['depth','Schneehöhe','']];
 // a tile opens the map on its layer and, for new snow, on its time window
@@ -21725,7 +21905,7 @@ function simLayer(id){
   if(id==='none'){try{lyNoneSet(true);}catch(e){}simChipsRender();return;}
   try{if(lyNoneOn())lyNoneSet(false);}catch(e){}
   for(const g of Object.keys(GROUPS)){let ix=-1;try{ix=groupItems(g).findIndex(it=>it.id===id);}catch(e){}
-    if(ix>=0){try{setTopic(g,ix,0);}catch(e){}break;}}
+    if(ix>=0){try{setTopic(g,ix,id==='mess'?messVar():0);}catch(e){}break;}}
   simChipsRender();try{if(document.body.classList.contains('leg-open'))legInfoRender();}catch(e){}}
 function simChipsRender(){const el=document.getElementById('simChips');if(!el)return;let none=false;try{none=lyNoneOn();}catch(e){}const cur=none?'none':simLayerId();
   // «Karte» first: only the map, no layer (the detailed colour map)
@@ -21751,6 +21931,7 @@ function simExtras(open){const el=document.getElementById('simX');if(!el)return;
 // the arc is open. «OK» or a tap on the map closes it.
 // the layer wheel's icons: duotone (a soft fill under the line)
 const LD_IC={
+  mess:'<path d="M12 21.5c-3.6-4.2-6-7.6-6-11a6 6 0 0 1 12 0c0 3.4-2.4 6.8-6 11z" fill="currentColor" fill-opacity=".22"/><path d="M12 21.5c-3.6-4.2-6-7.6-6-11a6 6 0 0 1 12 0c0 3.4-2.4 6.8-6 11z"/><path d="M9.6 12.2v-1.8M12 12.2V8M14.4 12.2V9.4"/>',
   none:'<path d="M3 18.5 9 6l4 7 2.5-3.5L21 18.5z" fill="currentColor" fill-opacity=".22"/><path d="M3 18.5 9 6l4 7 2.5-3.5L21 18.5z"/><path d="m7.2 9.8 1.8 1.4 1.6-1.5"/>',
   snowpack:'<path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5"/><path d="M9.6 4.2 12 6.2l2.4-2M9.6 19.8 12 17.8l2.4 2M4.6 10.4l3.1-.6-1-3M19.4 13.6l-3.1.6 1 3M4.6 13.6l3.1.6-1 3M19.4 10.4l-3.1-.6 1-3"/>',
   newsnow:'<path d="M7 13.5a4 4 0 0 1-.5-7.96A5.5 5.5 0 0 1 17.2 6.6 3.6 3.6 0 0 1 17 13.5z" fill="currentColor" fill-opacity=".22"/><path d="M7 13.5a4 4 0 0 1-.5-7.96A5.5 5.5 0 0 1 17.2 6.6 3.6 3.6 0 0 1 17 13.5"/><path d="M8 17v3M6.6 18.5h2.8M15 16.5v3M13.6 18h2.8M11.5 19.5v2.2"/>',
@@ -21772,7 +21953,7 @@ function ldOpen(){ldClose(true);try{simExtras(false);}catch(e){}
   document.body.appendChild(el);document.body.classList.add('ld-open');ld={el,rot:0};ldRender();requestAnimationFrame(()=>el.classList.add('on'));try{haptic(5);}catch(e){}
   el.addEventListener('pointerdown',ldDown);el.addEventListener('wheel',ldWheel,{passive:false});
   addEventListener('resize',ldRender);}
-const LD_COL={wind:'#4C7A78',temp:'#0EA5E9',sunh:'#F59E0B',none:'#6B7A8F',snowpack:'#4F46E5',newsnow:'#1E88E5',depth:'#0D9488',vapq:'#C026D3',vadens:'#D97706'};
+const LD_COL={mess:'#DC4C64',wind:'#4C7A78',temp:'#0EA5E9',sunh:'#F59E0B',none:'#6B7A8F',snowpack:'#4F46E5',newsnow:'#1E88E5',depth:'#0D9488',vapq:'#C026D3',vadens:'#D97706'};
 // The layers sit on a wheel around the side button: turn it (drag, scroll
 // or tap an icon) and the icon in the fixed marker is the chosen layer.
 let LD_SLOT=225,LD_STEP=16;
@@ -21981,13 +22162,11 @@ function simWeek7(lat,lon,elev){try{const r=fpHourly({lat,lon,elev}),days=fpDays
   return days.map(d=>{let v=0;for(let t=d.t0;t<d.t1;t++)v+=r.h[t]||0;return {d,v};});}catch(e){return [];}}
 // bars in one calm blue scale
 function shSnowCol(v){return v<5?'#BFDBFE':v<10?'#93C5FD':v<20?'#60A5FA':v<30?'#3B82F6':'#1D4ED8';}
-function simWeek7HTML(wk){if(!wk.length)return '';const mx=Math.max(10,...wk.map(x=>x.v));
-  return '<span class="sh-wk sh-wk7" style="--n:'+wk.length+'" aria-label="Neuschnee pro Tag">'+wk.map(x=>'<span class="'+(x.d.rel<0?'past':x.d.rel===0?'now':'')+'">'
-    +(x.v>=1?'<i>'+Math.round(x.v)+'</i>':'<i></i>')+'<u style="height:'+(x.v<1?3:Math.max(6,Math.round(x.v/mx*26)))+'px;background:'+(x.v<1?'var(--sm-chip)':shSnowCol(x.v))+'"></u><small>'
-    +(x.d.rel===0?'H':WD()[x.d.wd].slice(0,2))+'</small></span>').join('')+'</span>';}
-function simAreaRow(A,i){const wk=simWeek7(A.lat,A.lon,A.elev),nx=Math.round(wk.reduce((s2,x)=>s2+x.v,0));
-  return '<button type="button" class="sh-row sh-arow" data-i="'+i+'" onclick="simAreaOpen('+i+')"><span class="sh-n"><span class="sh-ah"><b>'+escapeHtml(A.nm)+'</b>'
-    +'<strong'+(nx<1?' class="z"':'')+'>'+(nx>=1?'+':'')+nx+'<em> cm</em></strong></span>'+simWeek7HTML(wk)+'</span></button>';}
+function simAreaRow(A,i){const wk=simWeek7(A.lat,A.lon,A.elev),nx=Math.round(wk.reduce((s2,x)=>s2+x.v,0)),mx=Math.max(10,...wk.map(x=>x.v));
+  return '<button type="button" class="sh-row sh-arow" data-i="'+i+'" onclick="simAreaOpen('+i+')"><b class="sa1-n">'+escapeHtml(A.nm)+'</b>'
+    +'<span class="sa1-w" role="img" aria-label="Neuschnee pro Tag: '+escapeHtml(wk.map(x=>simDayLbl(x.d)+' '+Math.round(x.v)+' cm').join(', '))+'">'
+    +wk.map(x=>'<span class="'+(x.d.rel===0?'now':'')+'"><u style="height:'+(x.v<1?3:Math.max(5,Math.round(x.v/mx*24)))+'px'+(x.v<1?'':';background:'+shSnowCol(x.v))+'"></u><small>'+(x.d.rel===0?'H':WD()[x.d.wd].slice(0,1))+'</small></span>').join('')+'</span>'
+    +'<strong'+(nx<1?' class="z"':'')+'>'+nx+'<em> cm</em></strong></button>';}
 // snow types for the next days: the SNOWPACK frame closest to each day's noon
 function simTagTs(g){return Date.parse(String(g).replace(/T(\d{2})(\d{2})$/,'T$1:$2')+':00Z');}
 function simDayTags(){const tags=(typeof vaMan!=='undefined'&&vaMan&&vaMan.tags)||[];if(!tags.length)return [];
@@ -22180,11 +22359,10 @@ async function simToursRender(){const el=document.getElementById('shTours');if(!
   const h=simHere(),near=tourNearPoint(h[0],h[1],30000,40);
   const sc=near.map(x=>{let r=null;try{r=tourScore(x.t);}catch(e){}return {t:x.t,d:x.d,p:r&&r.powder!=null?r.powder:(r&&r.score!=null?r.score:null)};});
   sc.sort((x,y)=>((y.p||0)-(x.p||0))||(x.d-y.d));
-  const top=sc.slice(0,4);
+  const top=sc.slice(0,4),hd=document.getElementById('shToursH');if(hd)hd.hidden=!top.length;el.hidden=!top.length;
   el.innerHTML=top.length?top.map(x=>'<button type="button" class="sh-row" onclick="simGo(\'map\');tourOpenById('+JSON.stringify(String(x.t.id)).replace(/"/g,'&quot;')+')"><span class="sh-n"><b>'+escapeHtml(x.t.name||'Skitour')+'</b><small>'
       +(x.d/1000).toFixed(x.d<10000?1:0)+' km entfernt'+(x.t.gain?' · '+Math.round(x.t.gain)+' Hm':'')+'</small></span>'
-      +(x.p!=null?'<span class="sh-pw" style="--pw:'+(x.p>=50?'#1E6FD9':x.p>=20?'#70BAA0':'#9AA5B4')+'">'+Math.round(x.p)+'% Pulver</span>':'')+'<span class="sh-chev">›</span></button>').join('')
-    :'<div class="sh-empty">Keine Touren in der Nähe gefunden.</div>';}
+      +(x.p!=null?'<span class="sh-pw" style="--pw:'+(x.p>=50?'#1E6FD9':x.p>=20?'#70BAA0':'#9AA5B4')+'">'+Math.round(x.p)+'% Pulver</span>':'')+'<span class="sh-chev">›</span></button>').join(''):'';}
 // ── the community on a small map ──
 let _shMap=null;
 function simCommList(){try{const wk=Date.now()-7*864e5;return (allReports||[]).filter(r=>r&&r.lat!=null&&r.lng!=null&&isFinite(r.lat)&&isFinite(r.lng)
@@ -22429,7 +22607,7 @@ function simLageHTML(L){if(!L)return '';
   const days=fpDays().filter(d=>d.rel>=0).slice(0,7),r=v=>Math.round(v);
   const regs='<div class="lg-regs" role="group" aria-label="Region">'+SIM_REG.map(r=>'<button type="button" data-r="'+escapeHtml(r[0])+'" class="'+(r[0]===_lgReg?'on':'')+'" aria-pressed="'+(r[0]===_lgReg)+'" onclick="simLageReg(this.dataset.r)">'+escapeHtml(r[0])+'</button>').join('')+'</div>';
   const pkb='<button type="button" class="lg-peak" onclick="pkPick()" aria-label="Berg wählen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg><b>'+escapeHtml(_pk.n)+'</b><em>'+(_pk.e?_pk.e+' m':'')+'</em><i>ändern</i></button>';
-  const mx=D?'<div class="lg-rose">'+mdlRegsHTML()+'<canvas class="lg-mtn" id="lgMtn" aria-label="Schneetyp nach Höhe und Exposition, als Berg; mit dem Finger drehen"></canvas>'
+  const mx=D?'<div class="lg-rose"><canvas class="lg-mtn" id="lgMtn" aria-label="Schneetyp nach Höhe und Exposition, als Berg; mit dem Finger drehen"></canvas>'
     +'<div class="lg-days" role="group" aria-label="Tag wählen">'+days.map((d,ix)=>'<button type="button" class="'+(ix===_lgI?'on':'')+'" aria-pressed="'+(ix===_lgI)+'" onclick="simLageDay('+ix+')">'+escapeHtml(d.rel===0?'Heute':WD()[d.wd].slice(0,2))+'</button>').join('')+'</div>'
     +'<div class="lg-leg">'+mdlLegHTML(_mdlCur)+'</div></div>':'';
   const H=(L.hist||[]);
@@ -22437,7 +22615,7 @@ function simLageHTML(L){if(!L)return '';
     +H.map(x=>'<tr class="'+(x.d.rel===0?'now':x.d.rel>0?'fut':'')+'"><th>'+escapeHtml(simHistLbl(x.d,true))+'</th><td>'+(x.snow>=1?r(x.snow)+' cm':'–')+'</td><td>'
       +(x.w>=1?escapeHtml(asp8(x.wd))+' '+r(x.w)+' <small>Böen '+Math.round(x.gust/5)*5+'</small>':'–')+'</td><td>'+(x.fzMed===x.fzMed?Math.round(x.fzMed/100)*100+' m':'–')+'</td></tr>').join('')
     +'</tbody></table></details>':'';
-  return '<div class="lg-card"><div class="lg-k">Lage heute<button type="button" class="lg-ib" onclick="simInfo(\'lage\')" aria-label="Wie entsteht das?">i</button></div><h2 class="lg-h">'+escapeHtml(L.head)+'</h2>'
+  return '<div class="lg-card"><div class="lg-k"><span>Lage heute</span>'+(D?mdlRegsHTML():'')+'<button type="button" class="lg-ib" onclick="simInfo(\'lage\')" aria-label="Wie entsteht das?">i</button></div><h2 class="lg-h">'+escapeHtml(L.head)+'</h2>'
     +mx+hist+'</div>';}
 // «Lage heute» shows one real mountain: a 4 x 4 km patch of terrain around
 // the chosen summit (Terrarium tiles, ~25 m), every point coloured with the
@@ -22931,9 +23109,11 @@ async function simHomeRender(){const h=document.getElementById('simHome');if(!h|
         +(qt?'<b class="sh-qs">'+qsIc(qt.k,qt.c,'sm')+'</b>':'')+(r.lat!=null&&r.lng!=null?'<em class="sh-no" style="--c:'+simCommCol(r)+'">'+(no+1)+'</em>':'')
         +'<span>'+escapeHtml(qt?qt.l+(dep?' · '+dep:''):(r.sub||''))+'</span></button>';}).join('');}catch(e){}
   const nComm=simCommPow(_shDay).length,L=simLage();
-  h.innerHTML='<div class="sh-hero2" aria-hidden="true"><i></i></div><div class="sh-top"><span class="sh-logo"><img src="icon-192.png?v=2" alt="" width="44" height="44"></span><div><small>'+escapeHtml(date)+'</small><h1>__APPNAME__</h1></div><button type="button" class="sh-fb" onclick="rvOpen(\'Startseite\')" aria-label="Feedback senden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5a2 2 0 0 1-2 2H9l-4.5 3.5V6a2 2 0 0 1 2-2H18a2 2 0 0 1 2 2z"/><path d="M12.25 6.9l.95 1.95 2.15.3-1.55 1.5.37 2.13-1.92-1-1.92 1 .37-2.13-1.55-1.5 2.15-.3z" fill="currentColor" stroke="none"/></svg><span>Feedback</span></button></div>'
-    +'<div class="sh-testrow"><div class="sh-test" role="note"><b>Testversion</b><span>Ohne Gewähr</span></div>'
-    +'<button type="button" class="sh-tour" onclick="appTour()" aria-label="App-Tour starten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>App-Tour</span></button></div>'
+  // slim: one line on top, then cards without decoration; the feedback and the
+  // tour are round buttons in the header
+  h.innerHTML='<div class="sh-top"><span class="sh-logo"><img src="icon-192.png?v=2" alt="" width="40" height="40"></span><div><h1>__APPNAME__<em class="sh-beta" title="Testversion, ohne Gewähr">Test</em></h1><small>'+escapeHtml(date)+'</small></div>'
+    +'<button type="button" class="sh-tour" onclick="appTour()" aria-label="App-Tour starten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></button>'
+    +'<button type="button" class="sh-fb" onclick="rvOpen(\'Startseite\')" aria-label="Feedback senden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5a2 2 0 0 1-2 2H9l-4.5 3.5V6a2 2 0 0 1 2-2H18a2 2 0 0 1 2 2z"/><path d="M12.25 6.9l.95 1.95 2.15.3-1.55 1.5.37 2.13-1.92-1-1.92 1 .37-2.13-1.55-1.5 2.15-.3z" fill="currentColor" stroke="none"/></svg></button></div>'
     +simLageHTML(L)
     +'<div class="sh-sec sh-fold'+(_shOpen.areas?' open':'')+'" data-f="areas"><h2 onclick="simFold(\'areas\')">'+simSecIc('areas')+(fv.length?'Meine Gebiete':'Gebiete')+simInfoBtn('areas')+'<i class="sh-fc">›</i></h2><button type="button" class="sh-add" onclick="simAreaAdd()" aria-label="Gebiet hinzufügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>'
     +'<div class="sh-card sh-rows" id="shRows"'+(_shOpen.areas?'':' hidden')+'>'+rows+'</div>'
@@ -22941,13 +23121,12 @@ async function simHomeRender(){const h=document.getElementById('simHome');if(!h|
     +'<div class="sh-card rk-card" id="shBoard"'+(_shOpen.board?'':' hidden')+'>'+simNsBoard()+'</div>'
     +'<div class="sh-sec"><h2>'+simSecIc('maps')+'Schneekarten'+simInfoBtn('maps')+'</h2></div>'
     +'<div class="sh-tiles">'+SIM_TILES.map(l=>'<button type="button" class="sh-tile" data-k="'+l[0]+'" onclick="simTileGo(\''+l[0]+'\')">'+simPvImg(l[0],'sh-tpv')+'<span class="sh-tl"><b>'+l[1]+'</b>'+(l[2]?'<small>'+l[2]+'</small>':'')+'</span></button>').join('')+'</div>'
-    +'<div class="sh-sec"><h2>'+simSecIc('tours')+'Touren in deiner Nähe'+simInfoBtn('tours')+'</h2></div><div class="sh-card sh-rows" id="shTours"><div class="sh-empty">Touren werden bewertet…</div></div>'
+    +'<div class="sh-sec" id="shToursH" hidden><h2>'+simSecIc('tours')+'Touren in deiner Nähe'+simInfoBtn('tours')+'</h2></div><div class="sh-card sh-rows" id="shTours" hidden></div>'
 
     +'<div class="sh-sec"><h2>'+simSecIc('comm')+'Aus der Community'+simInfoBtn('comm')+'</h2><button type="button" onclick="simGo(\'feed\')">Alle ›</button></div>'
     +(pics?'<div class="sh-pics">'+pics+'</div>':'')
     +'<div class="sh-card sh-cmap"><div class="sa-seg sh-days" id="shDays" role="group" aria-label="Tag">'+simCommDays()+'</div><div id="shMap" class="sh-mapel" aria-label="Beiträge auf der Karte"></div><button type="button" class="sh-cgo" onclick="simCommGo()">'
-    +(nComm?nComm+' Meldung'+(nComm>1?'en':'')+' auf der Karte ›':'Zur Community ›')+'</button></div>'
-    +'<button type="button" class="sh-card sh-fbcard" onclick="rvOpen(\'Allgemein\')"><span class="sh-si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5a2 2 0 0 1-2 2H9l-4.5 3.5V6a2 2 0 0 1 2-2H18a2 2 0 0 1 2 2z"/><path d="M12.25 6.9l.95 1.95 2.15.3-1.55 1.5.37 2.13-1.92-1-1.92 1 .37-2.13-1.55-1.5 2.15-.3z" fill="currentColor" stroke="none"/></svg></span><span><b>Feedback senden</b></span><i>›</i></button>';
+    +(nComm?nComm+' Meldung'+(nComm>1?'en':'')+' auf der Karte ›':'Zur Community ›')+'</button></div>';
   requestAnimationFrame(()=>{try{simCommMap();}catch(e){}});
   simToursRender();requestAnimationFrame(lgMtnBoot);simAnimStart().then(()=>simLageAnim());simRowsWire();
   // the crest wind (700 hPa) comes with the extra package: load it, then redo the text
@@ -23165,32 +23344,50 @@ function tlChipPick(i){const c=TL_CHIPS[i];if(!c)return;const r=tlChipRange(c[1]
 // --- Windy.com-style Wind Animation ---
 const flow=document.getElementById('flow'),fx=flow.getContext('2d');
 const loMinW=Math.min(...M.wind.lon),loMaxW=Math.max(...M.wind.lon),laMinW=Math.min(...M.wind.lat),laMaxW=Math.max(...M.wind.lat);
-let flowVel=null,parts=[],flowReq=null;
-const FLOW_N=800,FLOW_MAX_AGE=90,FLOW_FADE=0.08;
-function buildFlow(){flowVel=new Array(P);for(let k=0;k<P;k++){const w=windStat(k);const A=(w.dir+180)*Math.PI/180;flowVel[k]={ux:Math.sin(A),uy:-Math.cos(A),sp:w.v};}}
-function wIdx(lat,lon){let ix=Math.round((lon-loMinW)/(loMaxW-loMinW)*(M.wind.nx-1)),iy=Math.round((lat-laMinW)/(laMaxW-laMinW)*(M.wind.ny-1));ix=Math.max(0,Math.min(M.wind.nx-1,ix));iy=Math.max(0,Math.min(M.wind.ny-1,iy));return iy*M.wind.nx+ix;}
-function flowResize(){const s=map.getSize();flow.width=s.x;flow.height=s.y;windPane(flow);}
-function fspawn(){return{x:Math.random()*flow.width,y:Math.random()*flow.height,age:Math.random()*FLOW_MAX_AGE|0,maxAge:FLOW_MAX_AGE*(0.6+Math.random()*0.4)|0};}
-function startFlow(){if(flowReq)return;flowResize();parts=[];for(let i=0;i<FLOW_N;i++)parts.push(fspawn());fx.clearRect(0,0,flow.width,flow.height);animFlow();}
-function stopFlow(){if(flowReq)cancelAnimationFrame(flowReq);flowReq=null;fx.clearRect(0,0,flow.width,flow.height);}
-function animFlow(){if(layer!="wind"||!flowVel){stopFlow();return;}
-  fx.globalCompositeOperation='destination-out';fx.fillStyle=`rgba(255,255,255,${FLOW_FADE+0.02})`;fx.fillRect(0,0,flow.width,flow.height);
-  fx.globalCompositeOperation='source-over';
-  for(const p of parts){const ll=map.containerPointToLatLng([p.x,p.y]);const v=flowVel[wIdx(ll.lat,ll.lng)];
-    const kmh=v.sp*3.6,sc=0.5+kmh*0.12;
-    const nx=p.x+v.ux*sc,ny=p.y+v.uy*sc;
-    const life=1-p.age/p.maxAge,alpha=Math.min(0.85,life*0.9+0.15);
-    const c=rampBYR(kmh/70);const lw=1.0+Math.min(2.5,kmh*0.05);
-    fx.strokeStyle=`rgba(${Math.max(0,c[0]-40)},${Math.max(0,c[1]-40)},${Math.max(0,c[2]-40)},${alpha.toFixed(2)})`;fx.lineWidth=lw;
-    fx.beginPath();fx.moveTo(p.x,p.y);fx.lineTo(nx,ny);fx.stroke();
-    if(p.age>3&&p.age%8===0){const asz=3+kmh*0.06;const ang=Math.atan2(v.uy,v.ux);
-      fx.fillStyle=fx.strokeStyle;fx.beginPath();fx.moveTo(nx+Math.cos(ang)*asz,ny+Math.sin(ang)*asz);
-      fx.lineTo(nx+Math.cos(ang+2.5)*asz*.7,ny+Math.sin(ang+2.5)*asz*.7);
-      fx.lineTo(nx+Math.cos(ang-2.5)*asz*.7,ny+Math.sin(ang-2.5)*asz*.7);fx.fill();}
-    p.x=nx;p.y=ny;p.age++;if(p.age>p.maxAge||nx<-10||ny<-10||nx>flow.width+10||ny>flow.height+10)Object.assign(p,fspawn());}
-  flowReq=requestAnimationFrame(animFlow);}
-map.on('move',()=>{if(layer=="wind"){flowResize();fx.clearRect(0,0,flow.width,flow.height);}});
-map.on('resize',()=>{if(layer=="wind")flowResize();});
+// Fine lines drifting with the wind, inside the country only: the colours
+// below say how strong it blows, the lines where to. The direction is
+// interpolated between the model's points, so the paths are smooth; it is laid
+// out on a 12 px screen grid once per view, a step is then only a lookup.
+const FLOW={vel:null,U:null,V:null,S:null,nx:0,ny:0,st:12,parts:[],req:0,last:0,w:0,h:0};
+function buildFlow(){const u=new Float32Array(P),v=new Float32Array(P);
+  for(let k=0;k<P;k++){const A=(windStat(k).dir+180)*Math.PI/180;u[k]=Math.sin(A);v[k]=-Math.cos(A);}
+  FLOW.vel=[u,v];flowGrid();try{nsBandRefresh();}catch(e){}}
+// where the wind blows to at a place: a unit vector in screen axes
+function flowDir(lat,lon){const F=FLOW.vel;if(!F)return null;const X=M.wind.nx,Y=M.wind.ny;
+  const fx=Math.max(0,Math.min(X-1.001,(lon-loMinW)/(loMaxW-loMinW)*(X-1))),fy=Math.max(0,Math.min(Y-1.001,(lat-laMinW)/(laMaxW-laMinW)*(Y-1)));
+  const x=fx|0,y=fy|0,tx=fx-x,ty=fy-y,k=y*X+x,mix=q=>(q[k]*(1-tx)+q[k+1]*tx)*(1-ty)+(q[k+X]*(1-tx)+q[k+X+1]*tx)*ty;
+  const u=mix(F[0]),v=mix(F[1]),n=Math.hypot(u,v);return n>.05?[u/n,v/n]:null;}
+function flowCan(){return layer==='wind'&&!!FLOW.vel&&!!_isoV&&!nswCovered()&&!(typeof is3d!=='undefined'&&is3d);}
+function flowGrid(){stopFlow();if(!flowCan())return;
+  const s=map.getSize(),st=FLOW.st,nx=Math.ceil(s.x/st)+1,ny=Math.ceil(s.y/st)+1,dpr=Math.min(2,window.devicePixelRatio||1);
+  FLOW.nx=nx;FLOW.ny=ny;FLOW.w=s.x;FLOW.h=s.y;const U=FLOW.U=new Float32Array(nx*ny).fill(NaN),V=FLOW.V=new Float32Array(nx*ny),S=FLOW.S=new Float32Array(nx*ny);
+  let live=0;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const ll=map.containerPointToLatLng([i*st,j*st]),v=windAt(ll.lat,ll.lng);
+    if(!(v===v)||v<2||thrHides('wind',v))continue;const d=flowDir(ll.lat,ll.lng);if(!d)continue;
+    const q=j*nx+i,px=10+v*1.15;U[q]=d[0]*px;V[q]=d[1]*px;S[q]=v;live++;}
+  flow.width=Math.round(s.x*dpr);flow.height=Math.round(s.y*dpr);windPane(flow);fx.setTransform(dpr,0,0,dpr,0,0);fx.lineCap='round';
+  if(!live)return;const n=Math.min(1100,Math.round(live*st*st/520));FLOW.parts=[];for(let i=0;i<n;i++){const p=flowSpawn({});p.age=Math.random()*p.max;FLOW.parts.push(p);}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){for(let i=0;i<26;i++)flowStep(.04);return;}   // still lines
+  FLOW.last=performance.now();FLOW.req=requestAnimationFrame(flowLoop);}
+function flowSpawn(p){for(let k=0;k<12;k++){const x=Math.random()*FLOW.w,y=Math.random()*FLOW.h,q=((y/FLOW.st)|0)*FLOW.nx+((x/FLOW.st)|0);
+    if(FLOW.U[q]===FLOW.U[q]){p.x=x;p.y=y;break;}p.x=-1;}
+  p.age=0;p.max=1.6+Math.random()*2.2;return p;}
+function flowStep(dt){const {U,V,S,nx,st,w,h}=FLOW,B=[[],[],[],[]];
+  for(const p of FLOW.parts){p.age+=dt;if(p.x<0||p.age>p.max){flowSpawn(p);continue;}
+    const gx=p.x/st,gy=p.y/st,x=gx|0,y=gy|0,tx=gx-x,ty=gy-y,q=y*nx+x,mix=F=>(F[q]*(1-tx)+F[q+1]*tx)*(1-ty)+(F[q+nx]*(1-tx)+F[q+nx+1]*tx)*ty;
+    const u=mix(U),v=mix(V);if(!(u===u)){flowSpawn(p);continue;}
+    const X=p.x+u*dt,Y=p.y+v*dt,sp=mix(S);B[sp<15?0:sp<30?1:sp<50?2:3].push(p.x,p.y,X,Y);
+    if(X<0||Y<0||X>=w||Y>=h)flowSpawn(p);else{p.x=X;p.y=Y;}}
+  B.forEach((L_,k)=>{if(!L_.length)return;fx.beginPath();for(let i=0;i<L_.length;i+=4){fx.moveTo(L_[i],L_[i+1]);fx.lineTo(L_[i+2],L_[i+3]);}
+    fx.strokeStyle='rgba(16,32,62,'+[.42,.55,.68,.8][k]+')';fx.lineWidth=[1,1.25,1.55,1.9][k];fx.stroke();});}
+function flowLoop(ts){FLOW.req=0;if(!flowCan()){stopFlow();return;}
+  const dt=Math.min(.05,(ts-FLOW.last)/1000);
+  if(dt>=.015){FLOW.last=ts;fx.globalCompositeOperation='destination-out';fx.fillStyle='rgba(0,0,0,'+(1-Math.exp(-dt/.38)).toFixed(3)+')';fx.fillRect(0,0,FLOW.w,FLOW.h);
+    fx.globalCompositeOperation='source-over';flowStep(dt);}
+  FLOW.req=requestAnimationFrame(flowLoop);}
+function stopFlow(){if(FLOW.req)cancelAnimationFrame(FLOW.req);FLOW.req=0;fx.clearRect(0,0,FLOW.w||flow.width,FLOW.h||flow.height);}
+map.on('movestart zoomstart',()=>{if(layer==='wind')stopFlow();});
+map.on('moveend resize',()=>{if(layer==='wind')try{flowGrid();}catch(e){}});
 drawTimeline();
 // The wind canvases live inside the map, above the colours and below the
 // names, the stations and the popups; placed back over the view after a move.
@@ -23251,7 +23448,7 @@ function nswToggle(){NSW.on=!NSW.on;try{localStorage.setItem('ssm_nswind',NSW.on
 map.on('movestart zoomstart',()=>{nswStop();NSW.key='';});
 map.on('moveend zoomend resize',()=>{try{nswSync();}catch(e){}});
 // the home and area screens lie over the map: stop there, start on the way back
-new MutationObserver(()=>{const c=nswCovered();if(c!==NSW.cov){NSW.cov=c;try{nswSync();}catch(e){}}}).observe(document.body,{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>{const c=nswCovered();if(c!==NSW.cov){NSW.cov=c;try{nswSync();}catch(e){}if(layer==='wind')try{flowGrid();}catch(e){}}}).observe(document.body,{attributes:true,attributeFilter:['class']});
 // --- Point Inspector (universal click popup) ---
 map.setMaxBounds([[laMinW-1.0,loMinW-1.5],[laMaxW+1.0,loMaxW+1.5]]);
 const _mz2=map.getBoundsZoom([[laMinW,loMinW],[laMaxW,loMaxW]])+0.3;if(map.getZoom()<_mz2)map.setZoom(_mz2,{animate:false});map.setMinZoom(_mz2);
