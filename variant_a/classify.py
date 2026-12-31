@@ -1293,16 +1293,20 @@ def classify_pquality(hs, powder, rho, slw, scour=None):
 
 
 # ── Triebschnee: wind effect on the surface, a view of its own ─────────────
-WIND_LABELS = ["none", "scoured", "drift_light", "drift"]
-WIND_DE = ["–", "abgeblasen / windgepresst", "leichte Triebschnee-Ablagerung", "Triebschnee"]
+# 4-7: what the wind did at the spot, from the 50 m maps (wind_engine.py).
+# 1-3: the plain indices of wind.py, for exports without those maps.
+WIND_LABELS = ["none", "scoured", "drift_light", "drift", "blown", "stripped", "pressed", "drifted"]
+WIND_DE = ["–", "abgeblasen / windgepresst", "leichte Triebschnee-Ablagerung", "Triebschnee",
+           "verblasen", "abgetragen", "windgepresst", "Triebschnee abgelagert"]
 WIND_RGBA = {0: (0, 0, 0, 0), 1: (156, 168, 184, 190), 2: (186, 170, 236, 205),
-             3: (112, 72, 200, 230)}
+             3: (112, 72, 200, 230),
+             4: (242, 166, 0, 215), 5: (194, 65, 12, 225), 6: (14, 154, 167, 215), 7: (112, 72, 200, 230)}
 WD_STRONG = 0.7          # drift index above which it is a real drift deposit
 
 
 def classify_wind(hs, drift, scour):
-    """Vectorised Triebschnee class (uint8): 0 nothing, 1 scoured,
-    2 light deposit, 3 drift deposit. Thin cover -> 0."""
+    """Vectorised Triebschnee class from the two indices (uint8): 0 nothing,
+    1 scoured, 2 light deposit, 3 drift deposit. Thin cover -> 0."""
     hs = np.asarray(hs, float); dr = np.asarray(drift, float); sc = np.asarray(scour, float)
     lab = np.zeros(hs.shape, np.uint8)
     lab[sc >= WIND_MIN] = 1

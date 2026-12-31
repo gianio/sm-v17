@@ -29,7 +29,10 @@ METS = ["powder_depth_cm", "crust_thick_cm", "powder_dd", "powder_lw",
         "dens_0_20", "dens_20_40", "dens_40_60",
         # surface correction (surface_rf.py): calibrated probability of each surface
         # class an observer would report (0 when the correction is off)
-        "rf_powder", "rf_crust", "rf_wet", "rf_hard", "rf_faceted", "rf_thin", "rf_none"]
+        "rf_powder", "rf_crust", "rf_wet", "rf_hard", "rf_faceted", "rf_thin", "rf_none",
+        # wind layer (wind_engine.py): snow moved off a free ridge in cm, share of
+        # the new snow that was (0..1), where the wind came from (east, north; 0..1)
+        "wind_moved", "wind_trace", "wind_dx", "wind_dy"]
 
 
 def _point_en(grid: NationalGrid, p):

@@ -22,17 +22,27 @@ const sh = { w: fx.shade.w, h: fx.shade.h, data: Uint8Array.from(fx.shade.data) 
 E.init(fx.pack, sh, null);
 E.setFrame(Float32Array.from(fx.vals), Uint8Array.from(fx.ok));
 const m = new Float64Array(E.nm), mm6 = new Float64Array(E.nm), mets6 = E.metsFor('ski6');
-let nOk = 0, ski = 0, sim = 0, s6 = 0, wd = 0, drawn = 0, miss = [], miss6 = [];
+let nOk = 0, ski = 0, sim = 0, s6 = 0, wd = 0, wdOld = 0, drawn = 0, drawnW = 0, miss = [], miss6 = [], missW = [];
+const mmW = new Float64Array(E.nm), metsW = E.metsFor('wind'), wCount = {};
+const windBytes = {}; for (const k in fx.wind_tiles) windBytes[k] = Uint8Array.from(Buffer.from(fx.wind_tiles[k], 'base64'));
+// what the fixed wind maps say at a place: {ex, ca} (vaPointWind does the same)
+const ground = (lat, lon, slope, aspect) => {
+  const n2 = 2 ** E.win.zmax, sn = Math.sin(lat * Math.PI / 180), gx = (lon + 180) / 360, gy = 0.5 - Math.log((1 + sn) / (1 - sn)) / (4 * Math.PI);
+  const q = E.windQ(E.win.zmax, Math.floor(gx * n2), Math.floor(gy * n2)), t = q && E.windTile(q.wkey, windBytes[q.wkey]);
+  return E.windAt({ sl: slope, as: aspect }, t, q && q.wz, q && q.wx, q && q.wy, gx, gy); };
 const t0 = Date.now();
 for (const s of fx.samples) {
-  const [e, n, elev, slope, aspect, shade, pySki, pySim, pySk6, pyWind] = s;
+  const [e, n, elev, slope, aspect, shade, pySki, pySim, pySk6, pyWind, pyWindOld, lat, lon] = s;
   const cand = E.candidates(e, n, 60000);
   if (!E.evalAt(e, n, elev, slope, aspect, shade, cand, m)) continue;
   nOk++;
   const a = E.clsSki(m), b = E.clsSimple(m);
   if (a === pySki) ski++; else if (miss.length < 5) miss.push(`ski ${a} vs py ${pySki}`);
   if (b === pySim) sim++;
-  let c6 = E.clsSki6(m); const cw = E.clsWind(m);
+  const sp = ground(lat, lon, slope, aspect), win = E.win;
+  let c6 = E.clsSki6(m); const cw = E.clsWind(m, sp);
+  E.win = null; if (E.clsWind(m) === pyWindOld) wdOld++; E.win = win;      // an export without the maps
+  if (E.evalAt(e, n, elev, slope, aspect, shade, cand, mmW, metsW) && E.clsWind(mmW, sp) === cw) drawnW++;
   // a map tile evaluates only metsFor('ski6') per pixel
   if (E.evalAt(e, n, elev, slope, aspect, shade, cand, mm6, mets6) && E.clsSki6(mm6) === c6) drawn++;
   // Altpulver (11): the app keeps the class (powder colour, sparkle), the
@@ -40,7 +50,8 @@ for (const s of fx.samples) {
   if (c6 === 11) { const T = E.pk.thresholds, p = m[E.mi.powder_depth_cm];
     c6 = p < T.SK_P1 ? 3 : p < T.SK_P2 ? 4 : (T.SK_P3 == null || p < T.SK_P3) ? 5 : (T.SK_P4 == null || p < T.SK_P4) ? 8 : 9; }
   if (c6 === pySk6) s6++; else if (miss6.length < 5) miss6.push(`ski6 ${c6} vs py ${pySk6}`);
-  if (cw === pyWind) wd++;
+  if (cw === pyWind) wd++; else if (missW.length < 5) missW.push(`wind ${cw} vs py ${pyWind}`);
+  wCount[pyWind] = (wCount[pyWind] || 0) + 1;
 }
 const N = fx.samples.length;
 console.log('engine parity (' + N + ' cells, ' + (Date.now() - t0) + ' ms)');
@@ -49,7 +60,21 @@ check('ski18 class agrees with the pipeline', ski / N >= 0.985, (100 * ski / N).
 check('simple class agrees with the pipeline', sim / N >= 0.985, (100 * sim / N).toFixed(1) + '%');
 check('ski6 (Skiqualität) agrees with the pipeline', s6 / N >= 0.985, (100 * s6 / N).toFixed(1) + '% ' + miss6.join('; '));
 check('a map tile gets every metric its ski6 class needs (metsFor)', drawn === nOk, drawn + '/' + nOk);
-check('wind (Triebschnee) agrees with the pipeline', wd / N >= 0.985, (100 * wd / N).toFixed(1) + '%');
+check('wind (Triebschnee) agrees with the pipeline', wd / N >= 0.985, (100 * wd / N).toFixed(1) + '% ' + missW.join('; '));
+check('every wind class occurs in the test', [0, 4, 5, 6, 7].every((k) => wCount[k] >= 20), JSON.stringify(wCount));
+check('a map tile gets every metric its wind class needs (metsFor)', drawnW === nOk, drawnW + '/' + nOk);
+check('without the wind maps: the plain indices, as in the pipeline', wdOld / N >= 0.985, (100 * wdOld / N).toFixed(1) + '%');
+{
+  let same = 0, cm = 0;
+  for (const [mv, tr, ex, ca, sl, as, dx, dy, bo, st, c] of fx.spots) {
+    if (E.windSpot(mv, tr, ex, ca == null ? NaN : ca, sl, as, dx, dy, bo) === st) same++;
+    cm = Math.max(cm, Math.abs(E.wcm - c)); }
+  check('windSpot() = wind_engine.spot, number by number', same === fx.spots.length && cm < 1e-9, same + '/' + fx.spots.length + ', cm off by ' + cm.toExponential(0));
+  check('windQ(): the tile under a map tile, none where there is none', (() => {
+    const [x, y] = fx.pack.wind.tiles[0], a = E.windQ(14, x * 8 + 5, y * 8 + 2), b = E.windQ(9, x >> 2, y >> 2);
+    return a.wkey === `11/${x}/${y}` && b.wkey === `9/${x >> 2}/${y >> 2}` && E.windQ(11, x + 50, y) === null
+      && [a, b].every((q) => windBytes[q.wkey].length === 131072); })());
+}
 
 // render(): one tile over the fixture grid, flat 2000 m terrain
 {
@@ -72,6 +97,21 @@ check('wind (Triebschnee) agrees with the pipeline', wd / N >= 0.985, (100 * wd 
   const ms = Date.now() - t1;
   let painted = 0; for (let i = 3; i < px.length; i += 4) if (px[i]) painted++;
   check('render() paints a tile inside the model area', painted > 1000, painted + ' px in ' + ms + ' ms');
+  // the wind layer: every pixel has the class of its spot on the wind maps
+  const qw = { z, x, y, size: 256, layer: 'wind', tkey: 'k', tz: z, tx: x, ty: y, tbytes: tb, track: true }, wq = E.windQ(z, x, y);
+  const pw = E.render(Object.assign({}, qw, wq, { wbytes: windBytes[wq.wkey] })), kinds = new Set(pw.trk.c);
+  const again = E.render(Object.assign({}, qw, wq)), bare = E.render(qw);
+  check('render() draws the wind layer from its maps', [4, 5, 6, 7].every((k) => kinds.has(k)), [...kinds].sort().join(','));
+  check('render() keeps the wind tile: the next frame needs no bytes', again.every((v, i) => v === pw[i]));
+  check('render() without the wind tile still draws', !bare.every((v, i) => v === pw[i]) && bare.some((v) => v));
+  { let hit = 0, n0 = 0; const mw = new Float64Array(E.nm);
+    for (let k = 0; k < 400; k++) {
+      const px = (k * 61) % 256, py = (k * 97) % 256, gx = (x + (px + 0.5) / 256) / nn, gy = (y + (py + 0.5) / 256) / nn;
+      const la = Math.atan(Math.sinh(Math.PI * (1 - 2 * gy))) * 180 / Math.PI, lo = gx * 360 - 180, [e, n] = E.wgs2lv03(la, lo);
+      const sb = E.gridBil(E.shade, e, n); if (sb < 0 || E.gridAt(E.shade, e, n) === 255) continue;
+      if (!E.evalAt(e, n, 2000, 0, 0, sb / 254, E.candidates(e, n, 60000), mw)) continue;
+      n0++; if (E.clsWind(mw, ground(la, lo, 0, 0)) === pw.trk.c[py * 256 + px]) hit++; }
+    check('render(): the class at a pixel is the class of that place', n0 > 200 && hit === n0, hit + '/' + n0); }
   const px2 = E.render({ z, x, y, size: 256, layer: 'density', tkey: 'k', tz: z, tx: x, ty: y, tbytes: tb });
   let p2 = 0; for (let i = 3; i < px2.length; i += 4) if (px2[i]) p2++;
   check('density layer renders too', p2 > 1000, p2 + ' px');
@@ -212,6 +252,23 @@ check('wind (Triebschnee) agrees with the pipeline', wd / N >= 0.985, (100 * wd 
   check('render() without reports is as before', a2.every((v, i) => v === a[i]) && E.force6 === 0);
   const w0 = E.render(Object.assign({}, q, { layer: 'wind' })), w1 = E.render(Object.assign({}, q, { layer: 'wind', reps: [rp] }));
   check('other layers ignore reports', w1.every((v, i) => v === w0[i]));
+}
+// vaHiRun() sends a worker the bytes of a tile once and then relies on it
+// still having them. The worst order: a tile is sent, every one known before it
+// is used again, as many new ones are sent -- it must be there all the same.
+{
+  const cap = (n) => +(src.match(new RegExp('W\\.' + n + '\\.size>(\\d+)')) || [])[1];
+  const lasts = (n, use) => {
+    if (!(n > 1)) return false;
+    for (let i = 0; i < n - 1; i++) use('a' + i, true);
+    use('k', true);
+    for (let i = 0; i < n - 1; i++) use('a' + i, false);
+    for (let i = 0; i < n - 1; i++) use('b' + i, true);
+    try { return !!use('k', false); } catch (e) { return false; }
+  };
+  const flat = new Uint8Array(256 * 256 * 4).fill(128), grey = new Uint8Array(256 * 512);
+  check('a worker still has every terrain tile it was sent', lasts(cap('sent'), (k, b) => E.terrain(k, b ? flat : null, 11, 720)), cap('sent') + ' sent last');
+  check('... and every tile of the wind maps', lasts(cap('wsent'), (k, b) => E.windTile(k, b ? grey : null)), cap('wsent') + ' sent last');
 }
 // terrPin(): the slope a report's pin stands on
 {
