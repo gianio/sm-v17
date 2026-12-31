@@ -1,4 +1,4 @@
-"""Blocking: who sees, writes and learns what across a block.
+"""Blocking: who sees, writes and learns what across a block; which votes are announced.
 
 Runs the repo's own migrations on a throwaway PostgreSQL (the one GitHub's
 runners bring along) and asks as different people. Skipped where no
@@ -43,9 +43,10 @@ create table storage.objects(id uuid default gen_random_uuid(), bucket_id text, 
 create function storage.foldername(name text) returns text[] language sql as
   $$ select string_to_array(name, '/') $$;
 create extension pgcrypto with schema extensions;
+create table net.calls(id bigserial, body jsonb);
 create function net.http_post(url text, body jsonb default '{}', params jsonb default '{}',
   headers jsonb default '{}', timeout_milliseconds int default 1000)
-  returns bigint language sql as $$ select 1::bigint $$;
+  returns bigint language sql as $$ insert into net.calls(body) values (body) returning id $$;
 create table vault.secrets(name text, secret text);
 create view vault.decrypted_secrets as select name, secret as decrypted_secret from vault.secrets;
 create function vault.create_secret(s text, n text) returns uuid language sql as
@@ -169,6 +170,14 @@ def run(pg):
     def can(uid, text):
         ok, rows, _ = pg.as_(uid, text)
         return ok
+
+    print("which votes push-notify hears of")
+    pg.must("delete from net.calls")
+    for kind, n in (("stale", 0), ("like", 1), ("helpful", 2)):
+        ok = can(DORA, f"insert into report_reactions(report_id, user_id, type) values ('{PC}', '{DORA}', '{kind}')")
+        check(f"{kind}: stored, announced{'' if n else ' to nobody'}",
+              ok and pg.must("select count(*) from net.calls") == [[str(n)]])
+    pg.must(f"delete from report_reactions where user_id = '{DORA}'")
 
     print("before the block")
     check("everyone sees every post", [authors(u) for u in (ANNA, BEA, None)] == ["abcd"] * 3)

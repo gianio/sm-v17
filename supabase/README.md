@@ -140,6 +140,7 @@ client.
 | `20260902000000_messaging.sql` | `dm_threads` + `dm_messages` with RLS. Until applied, the app hides its messaging UI behind `dmAvailable()`. |
 | `20260914000000_harden_functions.sql` | Pins `search_path` on `handle_new_user()` and revokes `EXECUTE` on both trigger functions from `anon`/`authenticated`. Closes the two actionable security advisories below. |
 | `20261231103730_user_blocks.sql` | **Applied in production, 31 Dec 2026.** `user_blocks`: neither side sees the other's posts and comments, writes to them or follows them; only the person who blocked can read the row. `tools/test_user_blocks.py` checks the rules on a throwaway PostgreSQL. |
+| `20261231110949_push_not_for_stale_votes.sql` | **Applied in production, 31 Dec 2026.** The `push_reaction` trigger skips «Stimmt nicht mehr» (`stale`): the deployed `push-notify` words every reaction as a like, so the author would have read «gefällt dein Beitrag» for a vote against the report. |
 
 ## Known advisories
 
