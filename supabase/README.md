@@ -139,6 +139,7 @@ client.
 | `20260901000000_privacy_moderation_ratings.sql` | **Verified applied in production, 14 Sep 2026.** §5 stops exposing `profiles.email` and `webauthn_credentials`; plus storage policies and size/mime limits, `bio`/`push_enabled`/`visibility` columns, moderation (`report_flags` + auto-hide at 3 flags), a 20-reports-per-24 h rate limit, per-post condition ratings, own-profile and own-report deletion. |
 | `20260902000000_messaging.sql` | `dm_threads` + `dm_messages` with RLS. Until applied, the app hides its messaging UI behind `dmAvailable()`. |
 | `20260914000000_harden_functions.sql` | Pins `search_path` on `handle_new_user()` and revokes `EXECUTE` on both trigger functions from `anon`/`authenticated`. Closes the two actionable security advisories below. |
+| `20261231103730_user_blocks.sql` | **Applied in production, 31 Dec 2026.** `user_blocks`: neither side sees the other's posts and comments, writes to them or follows them; only the person who blocked can read the row. `tools/test_user_blocks.py` checks the rules on a throwaway PostgreSQL. |
 
 ## Known advisories
 

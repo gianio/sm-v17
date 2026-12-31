@@ -10349,6 +10349,7 @@ const I18N_DICT={
 "Suche Webcams in der Nähe …":["Looking for webcams nearby …","Recherche de webcams à proximité …","Ricerca webcam nelle vicinanze …"],
 "Keine Webcams gefunden.":["No webcams found.","Aucune webcam trouvée.","Nessuna webcam trovata."],
 "Aktuelles Bild":["Latest picture","Image actuelle","Immagine attuale"],"▶ Zeitraffer 24 h":["▶ 24 h timelapse","▶ Accéléré 24 h","▶ Timelapse 24 h"],
+"Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.":["That didn’t work. Check your connection and try again.","Ça n’a pas marché. Vérifie la connexion et réessaie.","Non ha funzionato. Controlla la connessione e riprova."],
 "Tief":["Low","Bas","Basso"],
 "Nur wo kälter als":["Only where colder than","Seulement où plus froid que","Solo dove più freddo di"],
 "Max. Wind":["Max. wind","Vent max.","Vento max."],
@@ -29295,34 +29296,39 @@ async function uvReportUser(){if(!sb||!sbUser){authShow();return;}if(!uvUid)retu
   const reason=prompt('Warum möchtest du diesen Nutzer melden?');if(reason===null)return;
   try{await sb.from('user_flags').insert({user_id:uvUid,reporter_id:sbUser.id,reason:(reason||'').slice(0,300)});toast('Danke — wir prüfen das.','ok');}
   catch(e){toast('Meldung fehlgeschlagen'+(e.message?': '+e.message:''),'err');}}
-// Blocking (App Store 1.2). The database does the real work once
-// user_blocks exists (supabase/migrations/20261031000000_user_blocks.sql):
-// both sides stop seeing each other's posts and comments, messages and
-// follows end. The app hides the person at once as well, so the block shows
-// before the next reload -- and without the table the menu still hides them
-// on this device.
+// Blocking (App Store 1.2). The database does the real work (user_blocks,
+// supabase/migrations/20261231103730_user_blocks.sql): both sides stop seeing
+// each other's posts and comments, messages and follows end. The app also
+// keeps the list, to hide the person at once and before the first answer.
 let myBlocked=new Set();
 function blocksLocal(){try{return JSON.parse(localStorage.getItem('ssm_blocked')||'[]');}catch(e){return [];}}
 function blocksSaveLocal(){try{localStorage.setItem('ssm_blocked',JSON.stringify([...myBlocked]));}catch(e){}}
 async function blocksLoad(){myBlocked=new Set(blocksLocal());if(!sb||!sbUser)return;
-  try{const{data,error}=await sb.from('user_blocks').select('blocked').eq('blocker',sbUser.id);
-    if(!error){myBlocked=new Set((data||[]).map(x=>x.blocked));blocksSaveLocal();}}catch(e){}}
+  try{const{data,error}=await sb.from('user_blocks').select('blocked').eq('blocker',sbUser.id);if(error)return;
+    const srv=new Set((data||[]).map(x=>x.blocked));
+    // blocks from before the table existed live on this device only: they go up
+    // once. Until that worked the device list stays, so nobody comes back.
+    if(!localStorage.getItem('ssm_blocked_up')){
+      for(const u of myBlocked){if(srv.has(u)||u===sbUser.id)continue;
+        const{error:e}=await sb.from('user_blocks').insert({blocker:sbUser.id,blocked:u});
+        if(e&&!/^23(505|503)$/.test(e.code||''))return;          // 23503: that account is gone
+        if(!e||e.code==='23505')srv.add(u);}
+      localStorage.setItem('ssm_blocked_up','1');}
+    myBlocked=srv;blocksSaveLocal();}catch(e){}}
 function isBlocked(uid){return !!uid&&myBlocked.has(uid);}
 async function uvBlockToggle(){if(!sb||!sbUser){authShow();return;}const uid=uvUid;if(!uid||uid===sbUser.id)return;
   document.querySelectorAll('.fc-more-wrap.open').forEach(x=>x.classList.remove('open'));
-  const name=(document.getElementById('uvName')||{}).textContent||'diese Person';
-  if(myBlocked.has(uid)){
-    if(!confirm(name+' nicht mehr blockieren?'))return;
-    myBlocked.delete(uid);blocksSaveLocal();
-    try{await sb.from('user_blocks').delete().eq('blocker',sbUser.id).eq('blocked',uid);}catch(e){}
-    toast(name+' ist nicht mehr blockiert.','ok');
-  }else{
-    if(!confirm(name+' blockieren?\n\nIhr seht gegenseitig keine Beiträge und Kommentare mehr und könnt euch keine Nachrichten schreiben. '+name+' erfährt nichts davon. Du kannst das jederzeit rückgängig machen.'))return;
-    myBlocked.add(uid);blocksSaveLocal();myFollowing.delete(uid);myFollowers.delete(uid);
-    try{const{error}=await sb.from('user_blocks').insert({blocker:sbUser.id,blocked:uid});if(error&&!/duplicate/i.test(error.message||''))throw error;}
-    catch(e){console.warn('block',e);}
-    toast(name+' ist blockiert.','ok');
-  }
+  const name=(document.getElementById('uvName')||{}).textContent||'diese Person',on=!myBlocked.has(uid);
+  if(!confirm(on?name+' blockieren?\n\nIhr seht gegenseitig keine Beiträge und Kommentare mehr und könnt euch keine Nachrichten schreiben. '+name+' erfährt nichts davon. Du kannst das jederzeit rückgängig machen.'
+    :name+' nicht mehr blockieren?'))return;
+  try{const{error}=await(on?sb.from('user_blocks').insert({blocker:sbUser.id,blocked:uid})
+      :sb.from('user_blocks').delete().eq('blocker',sbUser.id).eq('blocked',uid));
+    if(error&&error.code!=='23505')throw error;}   // 23505: blocked already, from another device
+  catch(e){toast('Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.','err');return;}
+  if(on){myBlocked.add(uid);myFollowing.delete(uid);myFollowers.delete(uid);
+    allReports=(allReports||[]).filter(r=>r.userId!==uid);try{loadReportMarkers();vaRepRefresh();}catch(e){}}
+  else myBlocked.delete(uid);
+  blocksSaveLocal();toast(name+(on?' ist blockiert.':' ist nicht mehr blockiert.'),'ok');
   userViewClose();
   try{feedRender();}catch(e){}
   try{loadDbReports();}catch(e){}}

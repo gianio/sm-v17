@@ -1,5 +1,5 @@
 -- Datenschutz nach dem Schweizer DSG (needs 20261030000000_invites.sql,
--- 20261031000000_user_blocks.sql and 20261031020000_profile_private.sql first).
+-- 20261231103730_user_blocks.sql and 20261031020000_profile_private.sql first).
 --
 -- 1. my_data_export(): everything stored about the signed-in person, as one
 --    JSON document -- the right of access and the right to receive one's data

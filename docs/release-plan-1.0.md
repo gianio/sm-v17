@@ -358,7 +358,7 @@ Ziel: **einfach, aber viel Detail**. Wenige Layer, dafür scharf.
 - [ ] **P0** **Nutzungsbedingungen** als eigene Seite inkl. Null-Toleranz für anstössige Inhalte (Apple 1.2 verlangt das bei nutzergenerierten Inhalten)
 - [ ] **P0** Alle drei Seiten verlinkt aus: App (Einstellungen + Registrierung), App Store Connect (Datenschutz-URL, Support-URL), Website
 - [ ] **P0** Registrierung: Checkbox/Hinweis «Ich akzeptiere Nutzungsbedingungen und Datenschutz» mit Links
-- [ ] **P0** **Nutzer blockieren** (Apple 1.2): Tabelle `user_blocks` + RLS, Feed/Kommentare blendet blockierte Nutzer aus, Menü «Blockieren» auf Profil und Meldung
+- [x] **P0** **Nutzer blockieren** (Apple 1.2): Tabelle `user_blocks` + RLS (in der Datenbank seit 31. Dezember 2026), Feed/Kommentare blendet blockierte Nutzer aus, Menü «Blockieren» auf Profil und Meldung
 - [ ] **P0** Moderation: gemeldete Inhalte innerhalb 24 h prüfen (Prozess + Admin-Ansicht oder SQL-View), Kontakt für Meldungen
 - [ ] **P1** Disclaimer als Jurist gegenlesen: Positionierung «Schneebedingungen», **keine** Lawinenrisiko-Bewertung
 - [ ] **P1** Datenlizenzen prüfen (Open-Meteo kommerziell?, swisstopo, SLF/IMIS) — siehe `docs/APP-UEBERSICHT.md` §7
