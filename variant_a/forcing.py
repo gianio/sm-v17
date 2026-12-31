@@ -681,7 +681,7 @@ def build_forcing_matrix(wps, runs, target_date, win, meteo_dir: Path | None = N
           f"models {', '.join(config.FORCING_MODELS)} then archive")
 
     _OM["closed"], _OM["deadline"] = None, time.time() + FORCING_OM_BUDGET_S
-    from variant_a import obs as obs_mod
+    from variant_a import obs as obs_mod, sun
     obs = obs or {}
     pscale = pscale or {}
     meas_t, meas_p, obs_n = {}, {}, {}
@@ -769,6 +769,7 @@ def build_forcing_matrix(wps, runs, target_date, win, meteo_dir: Path | None = N
     for r in runs:
         by_wp.setdefault(r["wp"], []).append(r)
     ref = {w["id"]: w["ref_elev"] for w in wps}
+    at = {w["id"]: (w["lat"], w["lon"]) for w in wps}
     workers = workers or FORCING_WORKERS
 
     band_temps = band_temps or {}
@@ -784,6 +785,10 @@ def build_forcing_matrix(wps, runs, target_date, win, meteo_dir: Path | None = N
             # no calibration for this point: the forecast's known shortfall,
             # forecast hours only (config.PRECIP_BASE_FACTOR)
             h = apply_pscale(h, meas_p.get(wid) or set(), 1.0, config.PRECIP_BASE_FACTOR)
+        sw = {}                        # {band: sunshine at its height} (sun.py)
+        for z in {float(r["elev"]) for r in by_wp.get(wid, [])} if config.SUN_FROM_CLEARNESS else ():
+            sw[z] = [None if v is None else float(v * f) for v, f in
+                     zip(h.get("shortwave_radiation") or [], sun.band_factor(h["time"], *at[wid], ref[wid], z))]
         for r in by_wp.get(wid, []):
             bt = bt_wp.get(int(r["elev"]))
             mt = meas_t.get(wid)
@@ -792,6 +797,7 @@ def build_forcing_matrix(wps, runs, target_date, win, meteo_dir: Path | None = N
                 bt = {t: v for t, v in bt.items() if t not in mt}
             hh = _lapsed(h, r["elev"] - ref[wid], pf,
                          z_ref=ref[wid], band_t=bt)
+            hh["shortwave_radiation"] = sw.get(float(r["elev"]), hh.get("shortwave_radiation"))
             stats["hours"] += sum(1 for v in hh["temperature_2m"] if v is not None)
             stats["profile"] += hh.get("_profile_hours", 0)
             stats["cell"] += len(bt or {})

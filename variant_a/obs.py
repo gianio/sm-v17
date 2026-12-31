@@ -13,7 +13,9 @@ measured, and the forecast continues from that measured state:
   stations (measurement-api.slf.ch, CC BY 4.0, 30 min), interpolated to the
   weather point's reference height: inverse distance, weighted down by the
   height difference, temperature carried along the standard lapse rate.
-* Shortwave: SwissMetNet global radiation (IMIS measures only the reflected).
+* Shortwave: SwissMetNet global radiation (IMIS measures only the reflected),
+  handed on as the clearness of the sky, so that a station in the shadow of a
+  mountain does not darken the slopes around it (sun.py).
 
 Timestamps: hourly values are stamped at the END of their hour, as Open-Meteo
 and the forcing expect (checked against the 10-min series: the hourly 12:00
@@ -40,6 +42,8 @@ from pathlib import Path
 import numpy as np
 import requests
 
+from . import config, sun
+
 ENABLED = os.environ.get("OBS_FORCING", "1") != "0"
 
 CPC_ITEM = ("https://data.geo.admin.ch/api/stac/v1/collections/"
@@ -56,8 +60,8 @@ SMN_COLS = {"ta": "tre200h0", "rh": "ure200h0", "vw": "fkl010h0", "dw": "dkl010h
 LAPSE = -0.0065               # K/m, station -> weather point
 R_KM = 40.0                   # stations farther away do not count
 D0_KM = 3.0                   # distance softening
-DZ_SCALE = {"ta": 400.0, "rh": 400.0, "vw": 300.0, "dw": 300.0, "sw": 700.0}
-DZ_MAX = {"ta": 700.0, "rh": 700.0, "vw": 500.0, "dw": 500.0, "sw": 1200.0}
+DZ_SCALE = {"ta": 400.0, "rh": 400.0, "vw": 300.0, "dw": 300.0, "sw": 700.0, "kc": 700.0}
+DZ_MAX = {"ta": 700.0, "rh": 700.0, "vw": 500.0, "dw": 500.0, "sw": 1200.0, "kc": 1200.0}
 K_NEAR = 6
 
 # forcing variable <- station quantity
@@ -365,6 +369,8 @@ def build(wps, t0: datetime, t1: datetime | None = None, cache_dir: Path | None 
     stations = fetch_smn(t0) + fetch_imis(t0)
     if keep is not None:                 # the calibration reuses the series (calib.py)
         keep["stations"] = stations
+    n_sun = sun.add_clearness(stations, hours) if config.SUN_FROM_CLEARNESS else 0
+    own_sun = {f"{s.net}:{s.code}" for s in stations if s.s.get("sw")}
     out = {}
     n_cpc = n_ta = 0
     for w in wps:
@@ -375,13 +381,21 @@ def build(wps, t0: datetime, t1: datetime | None = None, cache_dir: Path | None 
         n_cpc += sum(1 for v in h["precipitation"] if v is not None)
         for var, q in VARMAP.items():
             h[var] = [interp_hour(nb, q, k) for k in hours]
+        # a calibration point is a station: it keeps the sun it measures
+        # itself, or is shaded by its own skyline
+        me = f"{w.get('net')}:{w.get('code')}"
+        if n_sun and me not in own_sun:
+            h["shortwave_radiation"] = sun.at_point(hours, [interp_hour(nb, "kc", k) for k in hours],
+                                                    h["shortwave_radiation"], w["lat"], w["lon"],
+                                                    w["ref_elev"], sun.horizons().get(me))
         n_ta += sum(1 for v in h["temperature_2m"] if v is not None)
         out[w["id"]] = h
     n = len(hours) * len(wps)
     summ = {"used": True, "hours": len(hours), "from": hours[0] if hours else None,
             "to": hours[-1] if hours else None,
             "stations": {"SMN": sum(1 for s in stations if s.net == "SMN"),
-                         "IMIS": sum(1 for s in stations if s.net == "IMIS")},
+                         "IMIS": sum(1 for s in stations if s.net == "IMIS"),
+                         "sun": n_sun},
             "cpc_share": round(n_cpc / n, 3) if n else 0.0,
             "ta_share": round(n_ta / n, 3) if n else 0.0}
     return out, summ
