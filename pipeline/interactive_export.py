@@ -8613,6 +8613,10 @@ html body.ui-simple:not(.desk) #simChips .sim-i{position:static;flex:none;box-sh
 #simChips .sim-sc::-webkit-scrollbar{display:none}
 html body.ui-simple:not(.desk) #simChips button:last-child{margin-right:0!important}
 html body.ui-simple:not(.desk) #simChips button:first-child{margin-left:0!important}
+/* narrow windows: the row scrolls instead of covering the round buttons on the right */
+@media(max-width:1200px){html body.ui-simple.desk #simChips{right:62px;padding-right:0}}
+/* ... and the legend opens below the row, not under it */
+html body.ui-simple.desk .leg-info{top:calc(env(safe-area-inset-top,0px) + 116px)!important}
 html body.ui-simple:not(.desk) #tabBar{left:50%!important;right:auto!important;width:min(300px,calc(100vw - 48px))!important;transform:translateX(-50%)!important;
   height:56px!important;padding:3px 6px!important;background:rgba(255,255,255,.93)!important;border:1px solid rgba(20,32,48,.06)!important;
   box-shadow:0 8px 24px rgba(20,32,48,.16),0 1px 3px rgba(20,32,48,.08)!important}
@@ -10889,6 +10893,29 @@ const I18N_DICT={
 "Touren finden":["Find tours","Trouver des itinéraires","Trova gite"],
 "Transparenz":["Transparency","Transparence","Trasparenza"],
 "Triebschnee":["Wind slab","Neige soufflée","Neve ventata"],
+"Was der Wind mit dem Schnee gemacht hat, Fleck für Fleck auf rund 50 m: abgelagert (violett), gepresst (türkis), verblasen (gelb) oder abgetragen (rot). Aus dem gemessenen Wind der Bergstationen und der Form des Geländes. Es ist das übliche Muster, nicht jeder einzelne Sturm. Triebschnee ist das typische Lawinenproblem – Lawinenbulletin des SLF beachten.":["What the wind did to the snow, spot by spot at about 50 m: deposited (violet), pressed (teal), blown about (yellow) or stripped (red). From the wind measured at mountain stations and the shape of the terrain. It is the usual pattern, not every single storm. Wind slab is the typical avalanche problem – check the SLF avalanche bulletin.","Ce que le vent a fait de la neige, endroit par endroit à environ 50 m : déposée (violet), tassée (turquoise), remaniée (jaune) ou emportée (rouge). D'après le vent mesuré aux stations de montagne et la forme du terrain. C'est le schéma habituel, pas chaque tempête. La neige soufflée est le problème avalancheux typique – consulte le bulletin du SLF.","Cosa ha fatto il vento alla neve, punto per punto a circa 50 m: depositata (viola), compressa (turchese), rimaneggiata (giallo) o asportata (rosso). Dal vento misurato alle stazioni di montagna e dalla forma del terreno. È lo schema abituale, non ogni singola tempesta. La neve ventata è il tipico problema valanghivo – consulta il bollettino SLF."],
+"Wo der Wind Schnee abgelagert, gepresst, verblasen oder abgetragen hat.":["Where the wind deposited, pressed, blew about or stripped the snow.","Où le vent a déposé, tassé, remanié ou emporté la neige.","Dove il vento ha depositato, compresso, rimaneggiato o asportato la neve."],
+"abgelagert":["deposited","déposée","depositata"],
+"gepresst":["pressed","tassée","compressa"],
+"verblasen":["blown about","remaniée","rimaneggiata"],
+"abgetragen":["stripped","emportée","asportata"],
+"Triebschnee abgelagert – mindestens # cm eingeweht":["Wind slab deposited – at least # cm blown in","Neige soufflée déposée – au moins # cm","Neve ventata depositata – almeno # cm"],
+"windgepresst – fest, kaum loser Schnee":["Wind-pressed – firm, hardly any loose snow","Tassée par le vent – ferme, presque pas de neige meuble","Compressa dal vento – compatta, quasi niente neve sciolta"],
+"verblasen – ein Teil ist weg, ungleich":["Blown about – part of it is gone, uneven","Remaniée – une partie est partie, irrégulière","Rimaneggiata – una parte è sparita, irregolare"],
+"abgetragen – das meiste ist weg, harte Unterlage":["Stripped – most of it is gone, hard base","Emportée – presque tout est parti, base dure","Asportata – quasi tutto sparito, fondo duro"],
+"rund # cm Triebschnee":["about # cm of wind slab","environ # cm de neige soufflée","circa # cm di neve ventata"],
+"Triebschnee abgelagert":["Wind slab deposited","Neige soufflée déposée","Neve ventata depositata"],
+"windgepresst":["wind-pressed","tassée par le vent","compressa dal vento"],
+"Verblasen":["Blown about","Remaniée","Rimaneggiata"],
+"Abgetragen":["Stripped","Emportée","Asportata"],
+"keine Windspur":["no trace of wind","pas de trace du vent","nessuna traccia di vento"],
+"rund # cm eingeweht":["about # cm blown in","environ # cm apportés par le vent","circa # cm portati dal vento"],
+"fest, kaum loser Schnee":["firm, hardly any loose snow","ferme, presque pas de neige meuble","compatta, quasi niente neve sciolta"],
+"ein Teil ist weg, ungleich":["part of it is gone, uneven","une partie est partie, irrégulière","una parte è sparita, irregolare"],
+"das meiste ist weg, harte Unterlage":["most of it is gone, hard base","presque tout est parti, base dure","quasi tutto sparito, fondo duro"],
+"vom Wind verblasen":["blown about by the wind","remaniée par le vent","rimaneggiata dal vento"],
+"vom Wind abgetragen":["stripped by the wind","emportée par le vent","asportata dal vento"],
+"vom Wind gepresst":["pressed by the wind","tassée par le vent","compressa dal vento"],
 "Triebschnee (letzte # h)":["Wind slab (last # h)","Neige soufflée (dernières # h)","Neve ventata (ultime # h)"],
 "Triebschnee-Pulver":["Wind-drifted powder","Poudreuse soufflée","Polvere ventata"],
 "Trocken":["Dry","Sèche","Asciutta"],
@@ -13013,6 +13040,9 @@ function vaV(u){const g=vaMan&&(vaMan.generated||vaMan.run_id||vaMan.date);
   if(!g||/^https?:/.test(u)||/[?&]v=/.test(u))return u;
   return u+(u.indexOf('?')<0?'?':'&')+'v='+encodeURIComponent(String(g));}
 function vaAvailable(){return !!(vaMan&&vaMan.layers&&vaMan.tags&&vaMan.tags.length);}
+// the wind layer shows what the wind did at the spot (variant_a/wind_engine.py),
+// not the plain drift and scour indices of an export without it
+function vaWindNew(){return !!(vaMan&&vaMan.wind_layer&&vaMan.wind_layer.used);}
 function vaProfAvailable(){
   return !!((vaIdx&&vaIdx.weather_points&&vaIdx.weather_points.length)
            ||(vaProf&&vaProf.points&&vaProf.points.length));}
@@ -13028,7 +13058,9 @@ const VA_PALETTE={
   // powder in the SLF snow-depth colours (the map draws it in those bands
   // zoomed in; the coarse frames, tours and pens follow)
   ski6:{1:[72,82,100,190],2:[219,39,119,220],3:[215,253,209,245],4:[173,238,183,240],5:[112,186,160,240],6:[245,166,35,225],7:[146,84,44,230],8:[80,148,177,240],9:[48,110,171,240],10:[226,220,206,235],11:[173,238,182,240],12:[186,172,96,225]},
-  wind:{1:[72,82,100,190],2:[186,170,236,205],3:[112,72,200,230]}};
+  // 4-7 what the wind did at the spot (blown, stripped, pressed, drifted);
+  // 1-3 the plain indices of an export without the 50 m wind maps
+  wind:{1:[72,82,100,190],2:[186,170,236,205],3:[112,72,200,230],4:[242,166,0,215],5:[194,65,12,225],6:[14,154,167,215],7:[112,72,200,230]}};
 // Nur Pulver on an export without its own powder layer: the three ski6 powder
 // classes, coloured like the nearest SLF snow-depth bands.
 const VA_VPAL={powder:{3:[215,253,209,245],4:[173,238,183,240],5:[112,186,160,240],8:[80,148,177,240],9:[48,110,171,240]}};
@@ -13151,7 +13183,7 @@ async function vaLoad(){
     // no-op safely when the panel has not been built yet.
     ovSyncUI();try{ovRender();}catch(e){}
     // the layer list gains its SNOWPACK entry now that there is data
-    try{renderLayerStrip();if(layer==='snowpack')renderAll();}catch(e){}
+    try{renderLayerStrip();simChipsRender();if(layer==='snowpack')renderAll();}catch(e){}
     // and once more a moment later: on a slow phone the forecast package or
     // the overview tiles can still be on their way, and the layer otherwise
     // only showed after the time was moved by hand
@@ -13270,7 +13302,8 @@ function vaOpacity(){
 // Worker (tile rendering), so it may not touch anything outside itself.
 function vaHiEngine(){
   var E={pk:null,vals:null,ok:null,nm:0,mi:{},lut:null,lutOff:null,wps:[],
-         shade:null,forest:null,terr:new Map(),rgba:null,force6:0};
+         shade:null,forest:null,terr:new Map(),rgba:null,force6:0,
+         win:null,wterr:new Map(),wsp:{ex:0,ca:NaN,sl:0,as:0},wcm:0};
   function wgs2lv03(lat,lon){
     var p=(lat*3600-169028.66)/10000,l=(lon*3600-26782.5)/10000;
     return [600072.37+211455.93*l-10938.51*l*p-0.36*l*p*p-44.54*l*l*l,
@@ -13281,7 +13314,7 @@ function vaHiEngine(){
   E.OFF=[198,202,209,72];
   E.POW=[[0,0,0,0],[215,253,209,250],[215,253,209,250],[173,238,183,235],[173,238,183,235],[112,186,160,235],[80,148,177,235],[48,110,171,235],[32,77,135,235],[88,15,49,235],[70,10,17,235]];
   E.PAL={ski6:{1:[72,82,100,190],2:[219,39,119,220],3:[215,253,209,245],4:[173,238,183,240],5:[112,186,160,240],6:[245,166,35,225],7:[146,84,44,230],8:[80,148,177,240],9:[48,110,171,240],10:[226,220,206,235],11:[173,238,182,240],12:[186,172,96,225]},
-    wind:{1:[72,82,100,190],2:[186,170,236,205],3:[112,72,200,230]}};
+    wind:{1:[72,82,100,190],2:[186,170,236,205],3:[112,72,200,230],4:[242,166,0,215],5:[194,65,12,225],6:[14,154,167,215],7:[112,72,200,230]}};
   E.init=function(pk,shade,forest,precip){
     E.pk=pk;E.nm=pk.mets.length;E.mi={};
     // packs from before these classes carry no thresholds for them: the
@@ -13290,6 +13323,11 @@ function vaHiEngine(){
     for(var dk in D)if(TH[dk]==null)TH[dk]=D[dk];
     if(TH.SK_WET_LWC==null)TH.SK_WET_LWC=TH.WET_LWC_MIN!=null?TH.WET_LWC_MIN:1;
     pk.mets.forEach(function(m,i){E.mi[m]=i;});
+    // the wind layer's constants and maps (variant_a/wind_engine.py), or null:
+    // an export without them keeps the drift and scour indices
+    E.win=pk.wind&&['wind_moved','wind_trace','wind_dx','wind_dy'].every(function(k){return E.mi[k]!=null;})?pk.wind:null;
+    // the tiles there are: the listed ones of the deepest zoom and their parents
+    E.wkeys={};if(E.win)E.win.tiles.forEach(function(t){for(var z=E.win.zmax,tx=t[0],ty=t[1];z>=E.win.zmin;z--,tx>>=1,ty>>=1)E.wkeys[z+'/'+tx+'/'+ty]=1;});
     E.wps=pk.wps.map(function(w){var en=(w.e&&w.n)?[w.e,w.n]:wgs2lv03(w.lat,w.lon);
       return {e:en[0],n:en[1],b0:w.b0,nb:w.nb};});
     var ns=pk.slopes.length,na=pk.aspects,off=new Int32Array(E.wps.length),tot=0;
@@ -13550,9 +13588,51 @@ function vaHiEngine(){
     if(k===5)return (L===2&&!(m[x.total_hs_cm]>=(T.THIN_COVER_HS!=null?T.THIN_COVER_HS:20)))?2:10;
     return 0;
   };
-  E.clsWind=function(m){
-    var T=E.pk.thresholds,x=E.mi;
+  // Line-by-line port of wind_engine.spot: 0 nothing, 4 blown, 5 stripped,
+  // 6 pressed, 7 drifted. E.wcm: the cm of wind-blown snow on top.
+  // ex, ca: how exposed the spot is and what the shape of the ground does
+  // with drifting snow (NaN: no value, taken from ex)
+  E.windSpot=function(moved,trace,ex,ca,sl,as,dx,dy,bound){
+    var W=E.win,R=Math.PI/180,X=W.catch_e,C=W.catch_c,n=X.length,i;
+    var here=1-Math.pow(Math.min(1,Math.max(1e-6,1-trace)),Math.exp(W.power*(ex-W.e0)));
+    var x=2*dx-1,y=2*dy-1,r=Math.sqrt(x*x+y*y);
+    var tw=r>0.05?(Math.sin(as*R)*x+Math.cos(as*R)*y)/r:0;
+    var lee=Math.max(-1,Math.min(1,-Math.tan(sl*R)/Math.tan(30*R)*tw)),c=ca;
+    if(!(c===c)){if(ex<=X[0])c=C[0];else if(ex>=X[n-1])c=C[n-1];
+      else{for(i=1;ex>X[i];)i++;c=C[i-1]+(C[i]-C[i-1])*(ex-X[i-1])/(X[i]-X[i-1]);}}
+    var net=Math.max(W.net[0],Math.min(W.net[1],c+W.lee*lee)),free=bound<W.bound,out=0;
+    E.wcm=Math.max(net,0)*moved;
+    if(here>=W.little&&free)out=4;
+    if(here>=W.much&&free)out=6;
+    if(here>=W.much&&-net*trace>=W.gone)out=5;
+    if(E.wcm>=W.cm)out=7;
+    return out;
+  };
+  // the tile of the fixed wind maps under a map tile; null where there is none
+  E.windQ=function(z,x,y){
+    if(!E.win)return null;
+    var wz=Math.max(E.win.zmin,Math.min(E.win.zmax,z)),f=Math.pow(2,z-wz),wx=Math.floor(x/f),wy=Math.floor(y/f),k=wz+'/'+wx+'/'+wy;
+    return E.wkeys[k]?{wkey:k,wz:wz,wx:wx,wy:wy}:null;};
+  // its bytes: grey, 256 rows of ex, then 256 rows of ca; kept like the terrain
+  E.windTile=function(key,bytes){
+    var t=E.wterr.get(key)||bytes;if(!t)return null;
+    E.wterr.delete(key);E.wterr.set(key,t);if(E.wterr.size>32)E.wterr.delete(E.wterr.keys().next().value);
+    return t;};
+  // the maps' values at a place (gx, gy: Web Mercator, 0..1) into sp
+  E.windAt=function(sp,t,z,x,y,gx,gy){
+    sp.ex=0;sp.ca=NaN;if(!t)return sp;
+    var W=E.win,N=256*Math.pow(2,z),i=Math.max(0,Math.min(255,Math.floor(gy*N)-y*256))*256+Math.max(0,Math.min(255,Math.floor(gx*N)-x*256)),
+        a=t[i],b=t[65536+i];
+    if(a)sp.ex=(a-W.e_zero)*W.step;if(b)sp.ca=(b-W.c_zero)*W.step;
+    return sp;};
+  // sp: {ex, ca, sl, as} of the spot (wind_engine.grid_states)
+  E.clsWind=function(m,sp){
+    var T=E.pk.thresholds,x=E.mi;E.wcm=0;
     if(!(m[x.total_hs_cm]>=T.THIN_COVER_HS))return 0;
+    if(E.win){sp=sp||E.wsp;
+      // wet snow or a sun crust on top hides blown and pressed snow
+      var bound=m[x.surface_lw]>T.SK_WET_LWC||(x.sun_crust!=null&&m[x.sun_crust]>=0.5&&m[x.powder_depth_cm]<T.SK_POWDER_MIN);
+      return E.windSpot(m[x.wind_moved],m[x.wind_trace],sp.ex,sp.ca,sp.sl,sp.as,m[x.wind_dx],m[x.wind_dy],bound?1:0);}
     var dr=m[x.drift_load],sc=m[x.wind_scour];
     if(dr>=T.WD_STRONG)return 3;if(dr>=T.WIND_MIN)return 2;if(sc>=T.WIND_MIN)return 1;return 0;
   };
@@ -13631,7 +13711,8 @@ function vaHiEngine(){
     var x=E.mi,names=layer==='density'?['surface_density','total_hs_cm'].concat(x[E.DENS_K[E.densBand|0]]!=null?[E.DENS_K[E.densBand|0]]:[])
       :layer==='pquality'?['total_hs_cm','powder_depth_cm','surface_density','surface_lw'].concat(x.dens_0_20!=null?['dens_0_20']:[]).concat(x.wind_scour!=null?['wind_scour']:[])
       :(layer==='ski6'||layer==='powder')?['total_hs_cm','powder_depth_cm','crust_thick_cm','surface_density','surface_lw','soft_top_cm','mf_base_cm','refrozen'].concat(x.powder_facet!=null?['powder_facet']:[]).concat(x.wind_scour!=null?['wind_scour']:[]).concat(layer==='ski6'?ski6x():[])
-      :layer==='wind'?['total_hs_cm','drift_load','wind_scour']
+      :layer==='wind'?(E.win?['total_hs_cm','powder_depth_cm','surface_lw','wind_moved','wind_trace','wind_dx','wind_dy'].concat(x.sun_crust!=null?['sun_crust']:[])
+        :['total_hs_cm','drift_load','wind_scour'])
       :layer==='simple'
       ?['total_hs_cm','powder_depth_cm','crust_thick_cm','surface_lw','sh_surface','drift_load','wind_scour']
       :['total_hs_cm','powder_depth_cm','crust_thick_cm','powder_lw','surface_density','surface_hardness',
@@ -13676,8 +13757,9 @@ function vaHiEngine(){
     m[x.total_hs_cm]=Math.max(0,m[x.total_hs_cm]+(R-1)*pd);m[x.powder_depth_cm]=pd*R;
   };
   // Terrain tile (Terrarium PNG bytes) -> elevation, slope, aspect.
+  // (used last, dropped last: vaHiRun counts on it)
   E.terrain=function(key,bytes,z,y){
-    var t=E.terr.get(key);if(t)return t;
+    var t=E.terr.get(key);if(t){E.terr.delete(key);E.terr.set(key,t);return t;}
     var N=256,el=new Float32Array(N*N),sl=new Float32Array(N*N),as=new Float32Array(N*N),i;
     for(i=0;i<N*N;i++)el[i]=bytes[i*4]*256+bytes[i*4+1]+bytes[i*4+2]/256-32768;
     // A lone pixel far off all four neighbours while they agree with each
@@ -13814,7 +13896,8 @@ function vaHiEngine(){
     var w0=Math.min.apply(null,es),w1=Math.max.apply(null,es),s0=Math.min.apply(null,ns),s1=Math.max.apply(null,ns);
     return list.filter(function(o){return o.e+o.R>w0&&o.e-o.R<w1&&o.n+o.R>s0&&o.n-o.R<s1;});
   };
-  // Render one map tile. q: {z,x,y,size,layer,tkey,tz,tx,ty,tbytes,reps}
+  // Render one map tile. q: {z,x,y,size,layer,tkey,tz,tx,ty,tbytes,reps}, for
+  // the wind layer also its map tile {wkey,wz,wx,wy,wbytes}
   E.render=function(q){
     var S=q.size,out=new Uint8ClampedArray(S*S*4);
     if(!E.vals)return out;
@@ -13839,6 +13922,7 @@ function vaHiEngine(){
     // only the reports that reach into this tile
     var rps=null;
     if(q.reps&&q.reps.length&&q.layer==='ski6'){rps=E.repIn(q.reps,q.z,q.x,q.y);if(!rps.length)rps=null;}
+    var wnd=E.win&&q.layer==='wind',wt=wnd&&q.wkey?E.windTile(q.wkey,q.wbytes):null;
     for(var py=0;py<S;py++){
       var gy=(q.y*256+(py+0.5)*256/S)/(256*n2);
       var lat=Math.atan(Math.sinh(Math.PI*(1-2*gy)))*180/Math.PI;
@@ -13854,6 +13938,7 @@ function vaHiEngine(){
         var rp=null;
         if(rps){rp=E.repPick(rps,en[0],en[1],T.el[ti],T.sl[ti],T.as[ti],E.repFo(en[0],en[1]),E.clsSki6(m),m[E.mi.total_hs_cm],m[E.mi.powder_depth_cm]);
           if(rp)E.repApply(m,rp);}
+        if(wnd){E.windAt(E.wsp,wt,q.wz,q.wx,q.wy,gx,gy);E.wsp.sl=T.sl[ti];E.wsp.as=T.as[ti];}
         E.color(q.layer,m,col);E.force6=0;
         if(!col[3])continue;
         // a class switched off on the legend is snow all the same: a faint
@@ -13871,7 +13956,8 @@ function vaHiEngine(){
     // slope system at 11-12, per valley at 9-10 -- the same classes, only the
     // small patches go (majority over a window that grows as the map zooms out)
     var gen=E.GEN(q.z),zf=Math.pow(2,Math.min(0,q.z-q.tz));
-    E.despeckle(out,S,Math.max(1,Math.round(S/256*gen*Math.pow(2,q.z-q.tz))));
+    // (drifts are narrow: as specks they would be gone, so not on the wind layer)
+    if(!wnd)E.despeckle(out,S,Math.max(1,Math.round(S/256*gen*Math.pow(2,q.z-q.tz))));
     if(lk.indexOf('ski6')===0||q.layer==='powder'||q.layer==='density'||q.layer==='pquality')E.majority(out,S,Math.max(2,Math.round(S/256*1.5*gen*Math.max(zf,1))));
     if(lk.indexOf('ski6')===0)E.marks(out,S,q);
     E.edges(out,S);
@@ -14096,7 +14182,7 @@ async function pngDecode(buf){
 // (oldest out first): terrain tiles (never change), the model's frames (per
 // run) and the finished snow tiles (per run, layer and frame) -- the last
 // area you looked at is there at once, also on a weak connection.
-const TDB_CAP={terr:220,frame:60,tile:700,stat:12};let _tdbP=null;
+const TDB_CAP={terr:220,frame:60,tile:700,stat:12,wind:90};let _tdbP=null;
 function tdb(){return _tdbP||(_tdbP=new Promise((res,rej)=>{try{const r=indexedDB.open('ssm-tiles',1);
   r.onupgradeneeded=()=>{const st=r.result.createObjectStore('b',{keyPath:'k'});st.createIndex('ga',['g','at']);};
   r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e);}}));}
@@ -14110,16 +14196,16 @@ async function tdbTrim(g){try{const db=await tdb();const st=db.transaction('b','
 async function zPack(u8){try{if(typeof CompressionStream==='undefined')return null;const s=new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate-raw'));return new Uint8Array(await new Response(s).arrayBuffer());}catch(e){return null;}}
 async function zUnpack(u8){const s=new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return new Uint8ClampedArray(await new Response(s).arrayBuffer());}
 // terrain tiles and model frames: the PNG bytes, from the store or the net
-function tdbKindOf(url){return /elevation-tiles-prod\/terrarium\//.test(url)?'terr':/\/pack\/f_[^/]+\.png/.test(url)?'frame':/\/terrain\/(shade|forest|precip)[^/]*\.png/.test(url)?'stat':null;}
+function tdbKindOf(url){return /elevation-tiles-prod\/terrarium\//.test(url)?'terr':/\/pack\/f_[^/]+\.png/.test(url)?'frame':/\/terrain\/wind\//.test(url)?'wind':/\/terrain\/(shade|forest|precip)[^/]*\.png/.test(url)?'stat':null;}
 // asked for twice at once (the frame by the map, the card and the home
 // screen; the terrain ahead of its tile): one download
 const _vaFly=new Map();
 function vaFetchBytes(url){if(_vaFly.has(url))return _vaFly.get(url);
   const p=_vaFetchBytes(url);_vaFly.set(url,p);
   p.then(()=>setTimeout(()=>_vaFly.delete(url),3000),()=>_vaFly.delete(url));return p;}
-async function _vaFetchBytes(url){const kind=tdbKindOf(url),key=kind?kind+'|'+(kind==='terr'?url:vaV(url)):null;   // terrain never changes: no run stamp
+async function _vaFetchBytes(url){const kind=tdbKindOf(url),u=kind==='terr'||kind==='wind'?url:vaV(url),key=kind?kind+'|'+u:null;   // these two never change: no run stamp
   if(key){const hit=await tdbGet(key);if(hit&&hit.d){tdbPut(kind,key,{d:hit.d});return hit.d;}}
-  const r=await fetch(vaV(url),{cache:'force-cache'});if(!r.ok)throw new Error('HTTP '+r.status+' '+String(url).replace(/^https?:\/\/[^/]+/,'').slice(-48));
+  const r=await fetch(u,{cache:'force-cache'});if(!r.ok)throw new Error('HTTP '+r.status+' '+String(url).replace(/^https?:\/\/[^/]+/,'').slice(-48));
   const ab=await r.arrayBuffer();if(key)tdbPut(kind,key,{d:ab});return ab;}
 async function vaImgBytes(url,maxW){
   const ab0=await vaFetchBytes(url);
@@ -14204,7 +14290,7 @@ function vaHiWorkerInit(pk,sh,fo,pr){
   for(let i=0;i<n;i++){
     try{
       const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
-      const W={w,busy:false,sent:new Set(),frames:[],dead:false};
+      const W={w,busy:false,sent:new Set(),wsent:new Set(),frames:[],dead:false};
       w.onmessage=ev=>{const cb=vaHiCb[ev.data.id];delete vaHiCb[ev.data.id];W.busy=false;
         if(cb)cb(ev.data.px,ev.data.err);vaHiPump();};
       // A dead worker must not leave tiles waiting forever: resolve what is
@@ -14246,6 +14332,16 @@ function vaTerrBytes(key){
     return img.rgba;}).finally(()=>vaTerrP.delete(key));
   vaTerrP.set(key,p);return p;
 }
+// the fixed wind maps (variant_a/wind_engine.py), only for the wind layer
+const vaWindC=new Map(),vaWindP=new Map();
+function vaWindQ(lk,c){return vaEng&&String(lk).indexOf('wind')===0?vaEng.windQ(c.z,c.x,c.y):null;}
+function vaWindUrl(q){return VA_BASE+'/'+vaEng.win.maps.replace('{z}',q.wz).replace('{x}',q.wx).replace('{y}',q.wy);}
+function vaWindBytes(q){
+  const k=q.wkey;if(vaWindC.has(k))return Promise.resolve(vaWindC.get(k));
+  if(vaWindP.has(k))return vaWindP.get(k);
+  const p=vaImgBytes(vaWindUrl(q)).then(img=>{const d=vaGray(img).data;vaWindC.set(k,d);
+    while(vaWindC.size>30)vaWindC.delete(vaWindC.keys().next().value);return d;}).finally(()=>vaWindP.delete(k));
+  vaWindP.set(k,p);return p;}
 // the terrain of every queued tile is fetched at once, several in parallel,
 // not one after the other as each tile's turn comes
 function vaTerrKey(c){const tz=Math.min(c.z,VA_TERR_Z),f=Math.pow(2,c.z-tz);return tz+'/'+Math.floor(c.x/f)+'/'+Math.floor(c.y/f);}
@@ -14299,6 +14395,7 @@ const PERF=(function(){const M_={},C_={};let first=0,mv=0,jank=0,jmax=0,lastF=0,
     start(){mv=performance.now();},
     idle(){if(!first){first=1;add('firstMap',performance.now());}if(mv){const d=performance.now()-mv;add('settle',d);mv=0;try{vaSrvTimed(d);}catch(e){}}}};})();
 function vaHiQueue(job){job.tq=performance.now();
+  const wq=vaWindQ(job.layer,job.c);if(wq)vaWindBytes(wq).catch(()=>{});
   return new Promise(res=>{job.res=res;vaHiQ.push(job);vaHiQSort();vaHiPump();
     clearTimeout(vaHiQueue._pf);vaHiQueue._pf=setTimeout(vaTerrPrefetch,0);});
 }
@@ -14321,14 +14418,20 @@ async function vaHiRun(W,job){
     }
     const tf=performance.now(),fr=await vaPkFrame(tag);PERF.add('frame',performance.now()-tf);
     const q={z:c.z,x:c.x,y:c.y,size:S,layer,tkey:key,tz,tx,ty,tbytes:tb,reps:job.reps};
+    const wq=vaWindQ(layer,c);if(wq){Object.assign(q,wq);if(!W||!W.wsent.has(wq.wkey))q.wbytes=await vaWindBytes(wq);}
     if(!W){vaEng.setFrame(fr.vals,fr.ok);if(!tb)q.tbytes=await vaTerrBytes(key);job.res(vaEng.render(q));return;}
     if(W.frames.indexOf(tag)<0){
       W.w.postMessage({t:'frame',tag,vals:fr.vals,ok:fr.ok});W.frames.push(tag);
       while(W.frames.length>4)W.frames.shift();
     }
-    if(tb){W.sent.delete(key);W.sent.add(key);if(W.sent.size>20)W.sent.delete(W.sent.values().next().value);}
+    // what the worker still has: it keeps the 32 tiles it used last, and since
+    // one of the 16 sent last was sent at most 30 others were used (15 sent
+    // after it, 15 known before) -- more than that and it is gone there while
+    // still marked here, and the map tile stays empty
+    if(tb){W.sent.delete(key);W.sent.add(key);if(W.sent.size>16)W.sent.delete(W.sent.values().next().value);}
+    if(q.wbytes){W.wsent.delete(wq.wkey);W.wsent.add(wq.wkey);if(W.wsent.size>16)W.wsent.delete(W.wsent.values().next().value);}
     const id=++vaHiSeq;
-    const cb=(px,err)=>{PERF.add(S>=128?'tileRender':'tilePreview',performance.now()-t0);if(px)vaHiErr.ok++;else{vaHiErr.n++;vaHiErr.last=String(err||'null').slice(0,60);}if(!px){W.sent.delete(key);if(err==='noframe')W.frames=W.frames.filter(t=>t!==tag);}job.res(px);};
+    const cb=(px,err)=>{PERF.add(S>=128?'tileRender':'tilePreview',performance.now()-t0);if(px)vaHiErr.ok++;else{vaHiErr.n++;vaHiErr.last=String(err||'null').slice(0,60);}if(!px){W.sent.delete(key);if(wq)W.wsent.delete(wq.wkey);if(err==='noframe')W.frames=W.frames.filter(t=>t!==tag);}job.res(px);};
     cb._w=W;vaHiCb[id]=cb;
     W.w.postMessage({t:'render',id,tag,q});
   }catch(e){vaHiErr.n++;vaHiErr.last='run:'+String(e&&e.message||e).slice(0,90);if(W)W.busy=false;job.res(null);vaHiPump();}
@@ -15203,6 +15306,20 @@ function vaPointFrame(){
     if(_vaPtWant!==tag)return;_vaPtWant=null;vaPointReopen();})();}
   return 'loading';
 }
+// What the wind did at that spot: {k: state or 0, cm: wind-blown snow on top}.
+// undefined while the map tile is on its way (the card is drawn again when it
+// is here); false without one, or with an export that has no wind maps.
+function vaPointWind(lat,lon,slope,aspect,m){
+  if(!vaEng.win)return false;
+  const z=vaEng.win.zmax,n=Math.pow(2,z),sn=Math.sin(lat*Math.PI/180),gx=(lon+180)/360,gy=0.5-Math.log((1+sn)/(1-sn))/(4*Math.PI);
+  const q=vaEng.windQ(z,Math.floor(gx*n),Math.floor(gy*n));if(!q)return false;
+  const t=vaWindC.get(q.wkey);
+  if(!t){if(_vaTerrFail.has('w'+q.wkey))return false;
+    vaWindBytes(q).then(vaPointReopen,()=>{_vaTerrFail.add('w'+q.wkey);vaPointReopen();});return undefined;}
+  const sp=vaEng.windAt({sl:slope||0,as:aspect||0},t,z,q.wx,q.wy,gx,gy),k=vaEng.clsWind(m,sp);
+  return {k,cm:k===7?Math.max(5,Math.round(vaEng.wcm/5)*5):0};}
+const VA_WIND_WHY={4:'vom Wind verblasen',5:'vom Wind abgetragen',6:'vom Wind gepresst'};
+const VA_WIND_TIP={4:['Verblasen','ein Teil ist weg, ungleich'],5:['Abgetragen','das meiste ist weg, harte Unterlage'],6:['Windgepresst','fest, kaum loser Schnee']};
 // What the map shows at this very pixel: the tile it sits in, drawn again
 // with exactly the map's settings (zoom, canvas size, frame, view, legend
 // filter) and the per-pixel class / numbers carried through the same
@@ -15256,8 +15373,14 @@ function vaPointHTML(lat,lon,elev,slope,aspect){vaPointHTML.hs=null;vaPointHTML.
   if(m[x.powder_depth_cm]>=1)bits.push('Pulver '+Math.round(m[x.powder_depth_cm])+' cm');
   if(m[x.crust_thick_cm]>0.2)bits.push('Harsch '+m[x.crust_thick_cm].toFixed(1)+' cm');
   if(m[x.weak_layer_depth_cm]>0)bits.push('Schwachschicht in '+Math.round(m[x.weak_layer_depth_cm])+' cm');
-  if(m[x.drift_load]>=0.2)bits.push('Triebschnee-Index '+m[x.drift_load].toFixed(2));
-  if(m[x.wind_scour]>=0.2)bits.push('Wind-Index '+m[x.wind_scour].toFixed(2));
+  const wr=vaPointWind(lat,lon,slope,aspect,m),wd=wr&&wr.k?wr:null;
+  const wdT=!vaEng.win?(m[x.drift_load]>=0.2?'eingeweht (Triebschnee)':m[x.wind_scour]>=0.2?'vom Wind verblasen':'')
+    :!wd?'':wd.k===7?'rund '+wd.cm+' cm Triebschnee':VA_WIND_WHY[wd.k];
+  // the depths above come from the snowpack model, which knows no drifting
+  if(wd)bits.push(wd.k===7?'dazu '+wdT:wd.k===5?wdT+' (weniger Schnee als angegeben)':wdT);
+  else if(!vaEng.win){
+    if(m[x.drift_load]>=0.2)bits.push('Triebschnee-Index '+m[x.drift_load].toFixed(2));
+    if(m[x.wind_scour]>=0.2)bits.push('Wind-Index '+m[x.wind_scour].toFixed(2));}
   if(sb>12)bits.push('Horizontschatten '+Math.round(sb/2.54)+'%');
   if(fo>0)bits.push('Wald '+Math.round(fo/2.55)+'%');
   // surface correction (variant_a/surface_rf.py): what an SLF observer would most likely
@@ -15293,8 +15416,8 @@ function vaPointHTML(lat,lon,elev,slope,aspect){vaPointHTML.hs=null;vaPointHTML.
     :isPow?(thinC?'Pulver auf dünner Unterlage – Steine möglich':'Pulver, trocken'):(VA_SKI6_DE[k6]||nm('simple',sim)||'');
   if(!c6[3]){c6[0]=150;c6[1]=160;c6[2]=175;}
   // why, in a few words (the point chip and the quick report use it too)
-  const why=rep?'laut Meldung':k6===0?'':m[x.crust_thick_cm]>0.2&&!isPow?'Harschdeckel '+m[x.crust_thick_cm].toFixed(1)+' cm'
-    :m[x.drift_load]>=0.2?'eingeweht (Triebschnee)':m[x.wind_scour]>=0.2?'vom Wind verblasen'
+  const why=rep?'laut Meldung':k6===0?'':wdT&&vaKey==='wind'?wdT:m[x.crust_thick_cm]>0.2&&!isPow?'Harschdeckel '+m[x.crust_thick_cm].toFixed(1)+' cm'
+    :wdT?wdT
     :thinC?'dünne Unterlage – Steine möglich':isPow?(pw>=1?'trocken, locker':''):'';
   // how likely the shown snow type is: the calibrated probability of its
   // observer class (surface_rf.py, trained on SLF observer profiles), else none
@@ -15303,7 +15426,7 @@ function vaPointHTML(lat,lon,elev,slope,aspect){vaPointHTML.hs=null;vaPointHTML.
   // density of the three depth bands (density map), surface density as fallback
   const dens=vaEng.DENS_K.map(k=>x[k]!=null?m[x[k]]:null),dsf=m[x.surface_density];
   if(dens[0]!=null&&dens[0]>0)bits.push('Dichte '+['0–20','20–40','40–60'].map((t,i)=>dens[i]>0?t+' cm '+Math.round(dens[i]):'').filter(Boolean).join(' · ')+' kg/m³');
-  vaPointHTML.st={k6,pw,opw:k6===11?Math.round(pwRaw||0):0,hs:hsRaw,thin:thinC,lbl,c:'rgb('+c6.slice(0,3).join(',')+')',why,p:prob,dens,dsf,pqc,pqcol,
+  vaPointHTML.st={k6,pw,opw:k6===11?Math.round(pwRaw||0):0,hs:hsRaw,thin:thinC,lbl,c:'rgb('+c6.slice(0,3).join(',')+')',why,p:prob,dens,dsf,pqc,pqcol,wind:wr,
     rep:!!rep,mk6,mpw:mk6===10||mk6===11||mk6===0?0:Math.round(mpw)};
   if(tr){const AS=['N','NO','O','SO','S','SW','W','NW'];bits.splice(1,0,'Modellgelände '+Math.round(tr.el)+' m · '+Math.round(tr.sl)+'° '+AS[Math.round(tr.as/45)%8]);}
   const kpi='<div class="va-kpi"><div class="vk-cls"><i style="background:rgb('+c6.slice(0,3).join(',')+')"></i><span>Schnee hier</span><b>'+escapeHtml(lbl)+'</b></div>'
@@ -20680,9 +20803,10 @@ function legSpec(l){
     const leg=L.legend||{};
     const realPow=vaKey==='powder'&&!L._virt;
     const ORD=realPow?Object.keys(leg).map(Number).filter(k=>k>0).sort((a,b)=>b-a)
-      :({ski6:[9,8,5,4,3,11,6,7,2,1,10],powder:[9,8,5,4,3],wind:[3,2,1]}[vaKey]||Object.keys(leg).map(Number).filter(k=>k>0));
+      :({ski6:[9,8,5,4,3,11,6,7,2,1,10],powder:[9,8,5,4,3],wind:vaWindNew()?[7,6,4,5]:[3,2,1]}[vaKey]||Object.keys(leg).map(Number).filter(k=>k>0));
     const SH=realPow?Object.fromEntries(ORD.map(k=>[k,String((leg[k]&&leg[k][2])||'').replace(/^Pulver\s*/,'').replace(/\s*cm$/,'').replace(/^>\s*/,'>')]))
-      :({ski6:{9:'>40',8:'30–40',5:leg[8]?'20–30':'>20',4:'10–20',3:'0–10',11:'Altpulver',1:'hart',2:'Kruste',6:'Sulz',7:'faul',10:'dünn'},powder:{9:'>40',8:'30–40',5:leg[8]?'20–30':'>20',4:'10–20',3:'0–10'},wind:{3:'stark',2:'leicht',1:'gepresst'}}[vaKey]||{});
+      :({ski6:{9:'>40',8:'30–40',5:leg[8]?'20–30':'>20',4:'10–20',3:'0–10',11:'Altpulver',1:'hart',2:'Kruste',6:'Sulz',7:'faul',10:'dünn'},powder:{9:'>40',8:'30–40',5:leg[8]?'20–30':'>20',4:'10–20',3:'0–10'},wind:{3:'stark',2:'leicht',1:'gepresst',7:'abgelagert',6:'gepresst',4:'verblasen',5:'abgetragen'}}[vaKey]||{});
+    const WHAT=vaKey==='wind'?{7:' – mindestens 5 cm eingeweht',6:' – fest, kaum loser Schnee',4:' – ein Teil ist weg, ungleich',5:' – das meiste ist weg, harte Unterlage'}:{};
     // Skiqualität: the powder depths, then the other surfaces by name --
     // never shares of the view. Zoomed in the map draws powder in the SLF
     // bands (device engine); the coarse frames in the five powder classes.
@@ -20711,7 +20835,7 @@ function legSpec(l){
       const up=pw.slice().reverse(),ticks=[];
       up.forEach((r,i)=>{const lo=parseInt(String(r.s),10);if(lo===lo)ticks.push([i,String(lo)]);});
       return {t:name,u:'Pulver cm',va:true,noShare:true,rows,steps:{cols:up.map(r=>r.c),ticks},more:sf,moreT:'Andere Schneearten'};}
-    const rows=ORD.filter(k=>leg[k]&&leg[k][1]).map(k=>{const e=leg[k],nm=e[2]||String(e[0]).replace(/_/g,' ');
+    const rows=ORD.filter(k=>leg[k]&&leg[k][1]).map(k=>{const e=leg[k],nm=(e[2]||String(e[0]).replace(/_/g,' '))+(WHAT[k]||'');
       return {k,c:rgb(e[1]),s:SH[k]||nm.split(/[\s/(]/)[0].slice(0,7),n:nm};});
     return {t:name,u:(vaKey==='ski6'||vaKey==='powder')?'Pulver cm':vaKey==='wind'?'Wind':'Klasse',va:true,rows};
   }
@@ -21275,7 +21399,9 @@ const LY_TEXT={
     d:'Simulierte Schneedecke an 135 Wetterpunkten in jeder Höhe, Exposition und Neigung, auf das Gelände übertragen. Hell- bis dunkelblau = Pulver nach Tiefe, grau = hart, korall = Kruste, honiggelb = nass / Sulz. Ein Modell, keine Messung – kein Lawinenbulletin.',
     u:'Klasse'},
   vadrift:{t:'Triebschnee aus dem Modell',
-    d:'Wo der Wind Schnee abgelagert (violett) oder gepresst hat, aus der simulierten Schneedecke. Triebschnee fährt sich oft gut, ist aber das typische Lawinenproblem – Lawinenbulletin des SLF beachten.',
+    d:'Was der Wind mit dem Schnee gemacht hat, Fleck für Fleck auf rund 50 m: abgelagert (violett), gepresst (türkis), verblasen (gelb) oder abgetragen (rot). Aus dem gemessenen Wind der Bergstationen und der Form des Geländes. Es ist das übliche Muster, nicht jeder einzelne Sturm. Triebschnee ist das typische Lawinenproblem – Lawinenbulletin des SLF beachten.',
+    // an export without the wind maps
+    d0:'Wo der Wind Schnee abgelagert (violett) oder gepresst hat, aus der simulierten Schneedecke. Triebschnee fährt sich oft gut, ist aber das typische Lawinenproblem – Lawinenbulletin des SLF beachten.',
     u:'Klasse'},
   vadens:{t:'Schneedichte aus dem Modell',
     d:'Mittlere Dichte der Schneedecke in 0–20, 20–40 oder 40–60 cm Tiefe (Schalter rechts). Unter 180 kg/m³ pulvrig, 180–300 gesetzt, über 300 hart oder windgepresst. Weit herausgezoomt: Dichte an der Oberfläche.',
@@ -21301,7 +21427,7 @@ const LY_VAR_TEXT={
   'snowpack|Nur Pulver':'Nur Hänge mit lockerem Pulver, nach Tiefe – alles andere bleibt frei.',
   'snowpack|Einfache Schneearten':'Pulver nach Tiefe, hart, Kruste, Sulz (aufgefirnt auf tragender Basis) und nass / faul.',
   'snowpack|Alle Schneearten':'Alle Oberflächentypen aus dem Modell im Detail.',
-  'snowpack|Triebschnee':'Wo der Wind Schnee abgelagert (violett) oder weggeblasen hat (grau).',
+  'snowpack|Triebschnee':'Wo der Wind Schnee abgelagert, gepresst, verblasen oder abgetragen hat.',
   'temp|0–5 °C':'Nur Flächen mit einem Maximum zwischen 0 und 5 °C — Sulz-Bedingungen.'
 };
 // ── «Schneetypen im Detail»: one full screen that explains every class the
@@ -21355,6 +21481,28 @@ function stTypes(){const T=stThr(),n=v=>String(Math.round(v*100)/100).replace('.
    ski:'Steine, kaum fahrbar. Schonen die Beläge nicht.'}
   ];}
 function stWindTypes(){const T=stThr(),n=v=>String(Math.round(v*100)/100).replace('.',',');
+  if(vaWindNew()){const W=vaPk&&vaPk.wind||{cm:5,little:.3,much:.6,gone:.5},pc=v=>Math.round(100*v)+' %',col=k=>'rgb('+VA_PALETTE.wind[k].slice(0,3).join(',')+')';
+  return [
+  {name:'Triebschnee, abgelagert',cols:[col(7)],
+   was:'Hier liegt Schnee, den der Wind anderswo geholt hat: in Mulden, hinter Kanten und im Lee. Weich bis fest, oft tiefer als der Neuschnee allein.',
+   wie:['Wie viel Schnee unterwegs war: aus dem Neuschnee der letzten Tage und dem Wind, gemessen an rund 100 frei stehenden Bergstationen (Vorhersage: Wettermodell). Ab etwa 5 m/s bewegt sich Schnee, mit der dritten Potenz der Geschwindigkeit.',
+        'Wo er liegen bleibt: eine feste Karte mit 50 m Auflösung, gelernt an Schneehöhen, die zehn Winter lang aus dem Flugzeug gemessen wurden. Dazu das Lee der letzten zwei Tage.',
+        'Gezeichnet ab '+n(W.cm)+' cm zusätzlichem Schnee, je nach Kälte etwa einen bis vier Tage lang. Danach hat er sich gesetzt.'],
+   ski:'Fährt sich oft gut, ist aber das typische Lawinenproblem. Immer mit dem Lawinenbulletin lesen.'},
+  {name:'Windgepresst',cols:[col(6)],
+   was:'Der Schnee ist noch da, aber festgedrückt: eine gepresste Schicht oder ein Deckel, kaum loser Schnee.',
+   wie:['Der Wind hat Neuschnee bewegt und der Fleck ist ihm stark ausgesetzt: Windspur ab '+pc(W.much)+'.',
+        'Eine Windspur hält bei Kälte fünf bis neun Tage, um null Grad zwei bis vier. 10 bis 20 cm Neuschnee decken sie zu. Auf nasser Oberfläche oder unter einem Sonnendeckel wird sie nicht gezeichnet.'],
+   ski:'Griffig bis brüchig. Bricht der Deckel, wird es anstrengend.'},
+  {name:'Verblasen',cols:[col(4)],
+   was:'Ein Teil des Neuschnees ist weg, der Rest liegt ungleich: Rillen und Dünen, mal weich, mal hart.',
+   wie:['Wie windgepresst, aber mit weniger Wind am Fleck: Windspur ab '+pc(W.little)+'.'],
+   ski:'Wechselhaft: Pulver und harte Stellen auf wenigen Metern.'},
+  {name:'Abgetragen',cols:[col(5)],
+   was:'Kuppen, Rücken und Grate, von denen der Wind das meiste geholt hat. Die alte, harte Unterlage schaut heraus.',
+   wie:['Stark ausgesetzt, und die Form des Geländes verliert Schnee: Mindestens '+pc(W.gone)+' des Neuschnees sind weg. Bei einer dünnen Decke (unter '+n(T.THIN_COVER_HS)+' cm) wird nichts gezeichnet.'],
+   ski:'Hart, mit oft nur wenig Schnee. Steine möglich.'}
+  ];}
   return [
   {name:'Triebschnee',cols:['rgb(112,72,200)'],
    was:'Vom Wind abgelagerter Schnee in den Leehängen: je nach Verlauf weich bis fest gepresst, oft tiefer als der Neuschnee allein.',
@@ -21389,7 +21537,9 @@ function stOpen(sec){stClose(true);
     +'<li>…aber zur Hälfte kantig → <b>Altpulver</b></li><li>Nass → <b>nass / faul</b>, oder wenn alle Sulz-Bedingungen stimmen → <b>Sulz</b></li>'
     +'<li>Gesamthöhe unter '+stThr().THIN_COVER_HS+' cm → <b>dünne Schneedecke</b> (ausser trockenem Pulver)</li></ol></section>'
     +'<h2 class="st-h2">Skiqualität</h2>'+stTypes().map(card).join('')
-    +'<h2 class="st-h2" id="stWind">Triebschnee (eigene Ansicht)</h2>'+stWindTypes().map(card).join('')
+    +'<h2 class="st-h2" id="stWind">Triebschnee (eigene Ansicht)</h2>'
+    +(vaWindNew()?'<p class="st-note">Die Karte zeigt das übliche Muster, nicht jeden einzelnen Sturm. Geprüft ist sie im offenen Gelände über der Waldgrenze; tiefer unten und in lichtem Wald ist sie unsicher. Geschlossener Wald bleibt leer.</p>':'')
+    +stWindTypes().map(card).join('')
     +'<p class="st-note">Die Grenzwerte stammen direkt aus dem aktuellen Modelllauf'+(vaPk?'':' (Standardwerte, bis das Modell geladen ist)')+'.</p></div>';
   document.body.appendChild(el);document.body.classList.add('cd-open');try{haptic(4);}catch(e){}
   if(sec==='wind'){setTimeout(()=>{const t=document.getElementById('stWind');if(t)t.scrollIntoView({block:'start'});},60);}}
@@ -21412,7 +21562,7 @@ function lyInfoRender(){
     +'<span><b>Schneetypen im Detail</b><small>Was sie sind, wie das Modell sie erkennt, welche Grenzwerte gelten</small></span>'
     +'<svg class="li-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>':'';
   const repNote=it.id==='snowpack'?'<p>Frische Meldungen gelten auch auf ähnlichen Hängen in der Nähe. Gestrichelte Ringe zeigen, wie weit.</p>':'';
-  el.innerHTML=lvl+'<h4>'+escapeHtml(it.id==='wind'?'Wind auf '+WIND_LVLS[windLvl][1]+(windLvl?' (freie Atmosphäre)':''):info.t)+'</h4><p>'+escapeHtml(info.d)+'</p>'+
+  el.innerHTML=lvl+'<h4>'+escapeHtml(it.id==='wind'?'Wind auf '+WIND_LVLS[windLvl][1]+(windLvl?' (freie Atmosphäre)':''):info.t)+'</h4><p>'+escapeHtml(info.d0&&!vaWindNew()?info.d0:info.d)+'</p>'+
     repNote+(info.u?('<span class="li-unit">'+escapeHtml(info.u)+'</span>'):'')+more+
     ((vars.length>1&&v)?('<div class="li-sub"><h4>'+escapeHtml(v.label)+'</h4><p>'+
       escapeHtml(vt||'Variante dieser Ebene.')+'</p></div>'):'');
@@ -22206,7 +22356,11 @@ addEventListener('pointerdown',e=>{if(!document.body.classList.contains('rep-ope
 // tours nearby), four tabs and one big «Melden», the map with one layer at a
 // time. The full app stays one switch away (profile → Einstellungen).
 const SIM_LAYERS=[['snowpack','Schneetyp','Was liegt wo'],['newsnow','Neuschnee','im gewählten Zeitraum'],
-  ['depth','Schneehöhe','gesamte Decke'],['vapq','Pulverqualität','wie gut der Pulver ist'],['vadens','Dichte','0–20 / 20–40 / 40–60 cm'],['wind','Wind','nur unter der Grenze'],['temp','Temperatur','nur unter der Grenze'],['sunh','Sonne','Sonnenstunden pro Tag'],['mess','Messpunkte','alle Stationen']];
+  ['depth','Schneehöhe','gesamte Decke'],['vapq','Pulverqualität','wie gut der Pulver ist'],['vadens','Dichte','0–20 / 20–40 / 40–60 cm'],
+  ['vadrift','Triebschnee','was der Wind mit dem Schnee gemacht hat'],['wind','Wind','nur unter der Grenze'],['temp','Temperatur','nur unter der Grenze'],['sunh','Sonne','Sonnenstunden pro Tag'],['mess','Messpunkte','alle Stationen']];
+// the ones there is data for; the wind layer only once it knows the spot (the
+// 50 m maps): an older export has two plain indices under the same name
+function simLayers(){return SIM_LAYERS.filter(l=>{try{return (l[0]!=='vadrift'||vaWindNew())&&Object.keys(GROUPS).some(g=>groupItems(g).some(it=>it.id===l[0]));}catch(e){return true;}});}
 // three previews: snow type, new snow (the next 3 days), snow depth
 const SIM_TILES=[['snowpack','Schneetyp',''],['nsn','Neuschnee',''],['depth','Schneehöhe','']];
 // a tile opens the map on its layer and, for new snow, on its time window
@@ -22244,7 +22398,7 @@ function simLayer(id){
   simChipsRender();try{if(document.body.classList.contains('leg-open'))legInfoRender();}catch(e){}}
 function simChipsRender(){const el=document.getElementById('simChips');if(!el)return;let none=false;try{none=lyNoneOn();}catch(e){}const cur=none?'none':simLayerId();
   // «Karte» first: only the map, no layer (the detailed colour map)
-  const h='<div class="sim-sc">'+[['none','Karte']].concat(SIM_LAYERS.filter(l=>{try{return Object.keys(GROUPS).some(g=>groupItems(g).some(it=>it.id===l[0]));}catch(e){return true;}}))
+  const h='<div class="sim-sc">'+[['none','Karte']].concat(simLayers())
     .map(l=>'<button type="button" role="tab" aria-selected="'+(cur===l[0])+'" onclick="simLayer(\''+l[0]+'\')">'+l[1]+'</button>').join('')+'</div>'
     +'<button type="button" class="sim-i" onclick="legInfoToggle(event)" aria-label="Legende"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.01"/></svg></button>';
   if(el._h!==h){el._h=h;el.innerHTML=h;}}
@@ -22270,6 +22424,7 @@ function simExtras(open){const el=document.getElementById('simX');if(!el)return;
 // the arc is open. «OK» or a tap on the map closes it.
 // the layer wheel's icons: duotone (a soft fill under the line)
 const LD_IC={
+  vadrift:'<path d="M2.5 20.5c3.6 0 5.4-4.6 9-4.6 4.2 0 4.8 3.4 10 4.6z" fill="currentColor" fill-opacity=".22"/><path d="M2.5 20.5c3.6 0 5.4-4.6 9-4.6 4.2 0 4.8 3.4 10 4.6z"/><path d="M3 7.4h8.6a2.3 2.3 0 1 0-2.3-2.3"/><path d="M7 11.6h10.6a2.3 2.3 0 1 1-2.3 2.3"/>',
   mess:'<path d="M12 21.5c-3.6-4.2-6-7.6-6-11a6 6 0 0 1 12 0c0 3.4-2.4 6.8-6 11z" fill="currentColor" fill-opacity=".22"/><path d="M12 21.5c-3.6-4.2-6-7.6-6-11a6 6 0 0 1 12 0c0 3.4-2.4 6.8-6 11z"/><path d="M9.6 12.2v-1.8M12 12.2V8M14.4 12.2V9.4"/>',
   none:'<path d="M3 18.5 9 6l4 7 2.5-3.5L21 18.5z" fill="currentColor" fill-opacity=".22"/><path d="M3 18.5 9 6l4 7 2.5-3.5L21 18.5z"/><path d="m7.2 9.8 1.8 1.4 1.6-1.5"/>',
   snowpack:'<path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5"/><path d="M9.6 4.2 12 6.2l2.4-2M9.6 19.8 12 17.8l2.4 2M4.6 10.4l3.1-.6-1-3M19.4 13.6l-3.1.6 1 3M4.6 13.6l3.1.6-1 3M19.4 10.4l-3.1-.6 1-3"/>',
@@ -22281,7 +22436,7 @@ const LD_IC={
   temp:'<path d="M14 14.6V5a2 2 0 0 0-4 0v9.6a4 4 0 1 0 4 0z" fill="currentColor" fill-opacity=".22"/><path d="M14 14.6V5a2 2 0 0 0-4 0v9.6a4 4 0 1 0 4 0z"/><path d="M12 9v7"/><path d="M18 4l1.5 1.5M19.5 4 18 5.5"/>',
   sunh:'<circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity=".3"/><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>'};
 let ld=null;
-function ldItems(){const L=[['none','Karte']].concat(SIM_LAYERS.filter(l=>{try{return Object.keys(GROUPS).some(g=>groupItems(g).some(it=>it.id===l[0]));}catch(e){return true;}}).map(l=>[l[0],l[1]]));return L;}
+function ldItems(){const L=[['none','Karte']].concat(simLayers().map(l=>[l[0],l[1]]));return L;}
 function ldCur(){try{return lyNoneOn()?'none':simLayerId();}catch(e){return null;}}
 function ldOpen(){ldClose(true);try{simExtras(false);}catch(e){}
   const el=document.createElement('div');el.id='ldial';el.className='ld';
@@ -22292,7 +22447,7 @@ function ldOpen(){ldClose(true);try{simExtras(false);}catch(e){}
   document.body.appendChild(el);document.body.classList.add('ld-open');ld={el,rot:0};ldRender();requestAnimationFrame(()=>el.classList.add('on'));try{haptic(5);}catch(e){}
   el.addEventListener('pointerdown',ldDown);el.addEventListener('wheel',ldWheel,{passive:false});
   addEventListener('resize',ldRender);}
-const LD_COL={mess:'#DC4C64',wind:'#4C7A78',temp:'#0EA5E9',sunh:'#F59E0B',none:'#6B7A8F',snowpack:'#4F46E5',newsnow:'#1E88E5',depth:'#0D9488',vapq:'#C026D3',vadens:'#D97706'};
+const LD_COL={mess:'#DC4C64',vadrift:'#7048C8',wind:'#4C7A78',temp:'#0EA5E9',sunh:'#F59E0B',none:'#6B7A8F',snowpack:'#4F46E5',newsnow:'#1E88E5',depth:'#0D9488',vapq:'#C026D3',vadens:'#D97706'};
 // The layers sit on a wheel around the side button: turn it (drag, scroll
 // or tap an icon) and the icon in the fixed marker is the chosen layer.
 let LD_SLOT=225,LD_STEP=16;
@@ -23892,6 +24047,12 @@ function ptLayerValue(lat,lon){const p=ptCell(lat,lon);if(p<0)return null;
         const B=vaEng.DENS_B,C=vaEng.DENS_C;let j=0;while(j<B.length&&d>=B[j])j++;
         const what=d<180?'pulvrig':d<300?'gesetzt':'hart';
         return {ic:ic(id),v:Math.round(d)+' kg/m³',s:['Dichte '+band+' · '+what,st.hs>=1?'Schneehöhe '+Math.round(st.hs)+' cm':''].filter(Boolean).join(' · '),c:'rgb('+C[j+1].slice(0,3).join(',')+')',pd:1};}}
+    // the wind layer: what the wind did right here, and how much came on top
+    if(id==='vadrift'){const st=vaSnowAt(lat,lon),w=st&&st.wind;
+      if(st==='loading'||(st&&w===undefined))return {ic:ic(id),v:'Triebschnee',s:'lädt …',c:'#C9D0DA',pd:1};
+      if(w){const t=VA_WIND_TIP[w.k],c=w.k?vaEng.PAL.wind[w.k]:null,HS=st.hs>=1?Math.round(st.hs):0;
+        return {ic:ic(id),v:w.k===7?'Triebschnee':t?t[0]:'keine Windspur',s:w.k===7?'rund '+w.cm+' cm eingeweht':t?t[1]:'Schneehöhe '+HS+' cm',
+          c:c?'rgb('+c.slice(0,3).join(',')+')':'#C9D0DA',pd:1};}}
     if(id==='snowpack'){const st=vaSnowAt(lat,lon);
       if(st==='loading')return {ic:ic(id),v:'Skiqualität',s:'lädt …',c:'#C9D0DA',pd:1};
       if(st){const pow=[3,4,5,8,9].includes(st.k6);
@@ -29065,13 +29226,15 @@ function offlineUrls(){
     if(/^https:\/\/(unpkg\.com|cdn\.jsdelivr\.net)\//.test(u)||/\/vendor\//.test(u))other.add(u);});
   return {tiles,other:[...other],bounds:[s,w,n,e]};}
 // the SNOWPACK pack and the frames of the next 24 h, loaded the app's way
-async function offlineVaUrls(){const out=[];
+async function offlineVaUrls(bb){const out=[];
   if(!(typeof vaAvailable==='function'&&vaAvailable()))return out;
   try{await vaPkLoad();}catch(e){}
   if(!vaPk)return out;
   out.push(VA_BASE+'/manifest.json',vaV(VA_BASE+'/'+vaMan.pack),vaV(VA_BASE+'/'+vaPk.shade));
   if(vaPk.forest)out.push(vaV(VA_BASE+'/'+vaPk.forest.file));
   if(vaPk.precip)out.push(vaV(VA_BASE+'/'+vaPk.precip.file));
+  if(vaEng.win&&bb)for(let z=vaHiZ();z<=vaEng.win.zmax;z++)for(let x=_offTX(bb[1],z);x<=_offTX(bb[3],z);x++)
+    for(let y=_offTY(bb[2],z);y<=_offTY(bb[0],z);y++){const q=vaEng.windQ(z,x,y);if(q)out.push(vaWindUrl(q));}
   const now=Date.now()-3600e3,ts=vaMan.timestamps||[];
   let i0=ts.findIndex(t=>Date.parse(String(t).slice(0,16)+':00Z')>=now);if(i0<0)i0=Math.max(0,ts.length-24);
   for(let i=i0;i<Math.min(ts.length,i0+25);i++)out.push(vaV(VA_BASE+'/'+vaPk.file.replace('{tag}',vaMan.tags[i])));
@@ -29085,7 +29248,7 @@ async function offlineSave(){if(!isPro()){proSheet('offline');return;}
   if(navigator.onLine===false){toast('Zum Speichern braucht es Netz','err');return;}
   _offBusy=true;_offAbort=new AbortController();const sig=_offAbort.signal;offRender();const set=t=>{const b=document.getElementById('offSaveBtn');if(b)b.querySelector('span').textContent=t;};
   try{
-    const U=offlineUrls(),va=await offlineVaUrls(),all=[...U.other,...va,...U.tiles];
+    const U=offlineUrls(),va=await offlineVaUrls(U.bounds),all=[...U.other,...va,...U.tiles];
     const cache=await caches.open(OFF_CACHE);
     // a new area replaces the old one
     for(const k of await cache.keys())await cache.delete(k);
@@ -29256,6 +29419,7 @@ const SRC_GROUPS=[
     ['bafu','BAFU','#4a7a2c','BAFU','Wildruhezonen','Open Government Data · Quelle: Bundesamt für Umwelt BAFU','https://www.geo.admin.ch/de/nutzungsbedingungen'],
     ['osm','OSM','#7ebc6f','OpenStreetMap','Pisten und Lifte, Karte ausserhalb der Schweiz (OpenTopoMap)','© OpenStreetMap-Mitwirkende · Open Database License (ODbL)','https://www.openstreetmap.org/copyright'],
     ['copernicus','C','#0b3d91','Copernicus DEM (GLO-30)','Gelände für das Schneemodell','© DLR e.V. 2010–2014 und © Airbus Defence and Space GmbH 2014–2018, bereitgestellt unter COPERNICUS von der Europäischen Union und der ESA','https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM'],
+    ['envidat','ED','#00677f','EnviDat','Schneehöhen aus dem Flugzeug, Raum Davos: Grundlage der festen Windkarten (50 m), zusammen mit swissALTI3D und Copernicus DEM. Diese Karten stehen auch unter der ODbL.','Snow depth mapping by airplane photogrammetry (WSL/SLF), doi 10.16904/envidat.418 · Open Database License (ODbL)','https://opendatacommons.org/licenses/odbl/1-0/'],
     ['worldcover','ESA','#003247','ESA WorldCover','Wald und Bodenbedeckung für das Schneemodell','© ESA WorldCover project 2021 / enthält veränderte Copernicus-Sentinel-Daten (2021) · CC BY 4.0','https://esa-worldcover.org/'],
     ['terrain','TT','#ff9900','Terrain Tiles (AWS Open Data)','Höhenkacheln auf dem Gerät (Hang antippen, 3D)','Mapzen/Tilezen und Quellen, u. a. EU-DEM (Copernicus), SRTM (NASA/USGS)','https://github.com/tilezen/joerd/blob/master/docs/attribution.md']]],
   ['Wetter & Schnee',[

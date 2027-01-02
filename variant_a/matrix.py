@@ -517,11 +517,15 @@ def advance_state(runs, carried, st_sno, st_time, to_time, out_dir: Path,
 
 # ── gridding: one sparse product per frame ─────────────────────────────────
 
-def grid_frames(grid: NationalGrid, runs, results, layer_ts, W, cell_index, precip_ratio=None):
+def grid_frames(grid: NationalGrid, runs, results, layer_ts, W, cell_index, precip_ratio=None,
+                wind_maps=None):
     """Yield (dt, {ski18, simple, density, drift, scour}) per layer frame.
 
     A generator, so frames are written as they are made -- 88 frames of three
     full national grids held at once would be over a gigabyte.
+
+    `wind_maps` (wind_engine.Maps): the wind layer shows what the wind did at
+    the spot; without them the plain drift and scour indices.
     """
     from . import classify
     from .gridding import METS
@@ -543,6 +547,15 @@ def grid_frames(grid: NationalGrid, runs, results, layer_ts, W, cell_index, prec
     gated = ("crust_thick_cm", "weak_below_cm", "weak_layer_depth_cm", "sh_surface")
     valid = np.zeros(grid.nr * grid.nc, bool); valid[cell_index] = True
     valid = valid.reshape(grid.nr, grid.nc)
+    if wind_maps is not None:
+        from . import wind_engine
+        from .subregions import lv03_to_wgs84
+        r_, c_ = np.nonzero(valid)
+        w_ground = [np.zeros(valid.shape, np.float32) for _ in range(2)]
+        for a, v in zip(w_ground, wind_maps.at(*lv03_to_wgs84(
+                grid.xll + (c_ + 0.5) * grid.cs, grid.yll + (grid.nr - 1 - r_ + 0.5) * grid.cs))):
+            a[r_, c_] = v
+        w_ground += [np.nan_to_num(grid.slope), np.nan_to_num(grid.aspect)]
     for f, dt in enumerate(layer_ts):
         T = stack[:, f, :]
         extra = np.column_stack([(T[:, ix[k]] > 0) for k in gated]).astype(np.float32)
@@ -571,7 +584,8 @@ def grid_frames(grid: NationalGrid, runs, results, layer_ts, W, cell_index, prec
                                       m.get("powder_facet"), m.get("wind_scour"), sun=m.get("sun_crust"),
                                       rf={k: v for k, v in m.items() if k.startswith("rf_")} or None)
         ski6 = classify.old_powder_as_powder(ski6, m["powder_depth_cm"])
-        windc = classify.classify_wind(m["total_hs_cm"], m["drift_load"], m["wind_scour"])
+        windc = (wind_engine.grid_states(m, *w_ground) if wind_maps is not None else
+                 classify.classify_wind(m["total_hs_cm"], m["drift_load"], m["wind_scour"]))
         powderc = classify.classify_powder(m["total_hs_cm"], m["powder_depth_cm"], m["surface_lw"])
         powderc[~valid] = 0
         ski18[~valid] = 0

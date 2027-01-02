@@ -336,8 +336,10 @@ def match(o, wps, runs_by_wp):
 
 # ── 4. compare ───────────────────────────────────────────────────────────
 
-def _model_hit(kind, cm, m):
-    """Does the model agree with this observation's category? None = no opinion."""
+def _model_hit(kind, cm, m, wind_state=None):
+    """Does the model agree with this observation's category? None = no opinion.
+    `wind_state`: what the wind layer draws at the spot (wind_engine), None
+    without its maps."""
     from . import classify as C
     hs, pw = m["total_hs_cm"], m["powder_depth_cm"]
     if kind == "powder":
@@ -355,6 +357,9 @@ def _model_hit(kind, cm, m):
         want = {"crust": ("crust",), "hard": ("hard", "crust"), "pressed": ("hard", "crust"),
                 "faceted": ("faceted",), "thin": ("thin", "none")}[kind]
         return SKI6_CAT.get(model_class(m), "hard") in want
+    if kind in ("drift", "scoured") and wind_state is not None:
+        from . import wind_engine as we
+        return wind_state == we.DRIFTED if kind == "drift" else wind_state in (we.BLOWN, we.STRIPPED, we.PRESSED)
     if kind in ("drift", "scoured"):
         wc = int(C.classify_wind(np.array([hs]), np.array([m["drift_load"]]), np.array([m["wind_scour"]]))[0])
         return wc >= 2 if kind == "drift" else wc == 1
@@ -385,7 +390,16 @@ def _uid_hash(uid):
     return hashlib.sha1(str(uid).encode()).hexdigest()[:10] if uid else ""
 
 
-def compare(obs, wps, runs, results, layer_ts, mets, now=None):
+def _wind_state(o, run, m, wind_maps):
+    """What the wind layer draws at a report (its slope, else the run's)."""
+    from . import wind_engine
+    e, c = wind_maps.at(o.lat, o.lon)
+    slope, aspect = ((run["slope"], run["aspect"]) if o.slope is None or o.aspect is None
+                     else (o.slope, o.aspect))
+    return int(wind_engine.grid_states({k: np.array([v]) for k, v in m.items()}, e, c, slope, aspect)[0])
+
+
+def compare(obs, wps, runs, results, layer_ts, mets, now=None, wind_maps=None):
     """Per observation: model vs report. Returns (rows, summary)."""
     now = now or datetime.utcnow()
     by_wp = {}
@@ -406,6 +420,7 @@ def compare(obs, wps, runs, results, layer_ts, mets, now=None):
         m = {k: float(vec[i]) for i, k in enumerate(mets)}
         from .slf_profiles import model_class, SKI6_CAT
         rf = {k[3:]: round(m[k], 3) for k in m if k.startswith("rf_")}
+        ws = _wind_state(o, run, m, wind_maps) if wind_maps is not None else None
         rows.append({"rid": o.rid, "uid": o.uid, "kind": o.kind, "wp": w["id"], "run": run["id"],
                      "snow": o.extra.get("snow"),
                      "lab": label(o.kind, o.cm),
@@ -418,7 +433,7 @@ def compare(obs, wps, runs, results, layer_ts, mets, now=None):
                      "site": [run.get("elev"), run.get("slope"), run.get("aspect")],
                      "t": o.t.strftime("%Y-%m-%dT%H:%M"), "w": round(o.w, 3), "holdout": o.holdout,
                      "rep_cm": o.cm, "mod_cm": round(m["powder_depth_cm"], 1),
-                     "hit": _model_hit(o.kind, o.cm, m),
+                     "hit": _model_hit(o.kind, o.cm, m, ws), "wind": ws,
                      # for tools/calibrate_snow_type.py: re-classify with other thresholds
                      "m": {k: round(m[k], 3) for k in ("total_hs_cm", "powder_depth_cm", "crust_thick_cm",
                                                         "surface_density", "surface_lw", "soft_top_cm",
@@ -582,14 +597,15 @@ def apply_steps(factors, steps):
     return out
 
 
-def cycle(wps, runs, results, layer_ts, mets, factors, now=None, fetched=None, used=()):
+def cycle(wps, runs, results, layer_ts, mets, factors, now=None, fetched=None, used=(),
+          wind_maps=None):
     """One live cycle: fetch, compare, suggest, check, maybe apply.
 
     Returns (new_factors, rows, summary); summary["used_now"] holds the report
     ids that moved a factor in this cycle (pass them in `used` from then on)."""
     rows_db, likes, stale, trust = fetched if fetched is not None else fetch(now=now)
     obs = observations(rows_db, likes, stale, trust)
-    rows, summ = compare(obs, wps, runs, results, layer_ts, mets, now=now)
+    rows, summ = compare(obs, wps, runs, results, layer_ts, mets, now=now, wind_maps=wind_maps)
     took = set()
     steps = suggest_steps(rows, used=used, took=took)
     hold = holdout_check(rows, steps)

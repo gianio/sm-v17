@@ -55,6 +55,8 @@ the app renders on the device as before.
 ```
 runs/<run>/pack/index.json, pack/f_<tag>.png   metric packs (from the export)
 runs/<run>/terrain/shade.png, forest.png, precip.png
+runs/<run>/terrain/wind/v1/<z>/<x>/<y>.png      the two fixed 50 m maps of the wind layer
+                                                (variant_a/wind_engine.py), zoom 5-11
 runs/<run>/overview/<view>/<tag>.pmtiles        zoom 5-9
 runs/<run>/cache/<view>/<tag>/<z>/<x>/<y>.png   rendered tiles (Worker)
 ```

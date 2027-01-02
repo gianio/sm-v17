@@ -61,7 +61,7 @@ class LRU {
 export function createRenderer({ getObject, fetchTerrain }) {
   // Per instance (a Worker isolate lives for many requests): one engine per
   // export run, a few decoded frames and terrain tiles.
-  const runs = new LRU(2), frames = new LRU(6), terr = new LRU(24);
+  const runs = new LRU(2), frames = new LRU(6), terr = new LRU(24), wind = new LRU(24);
 
   async function need(key) {
     const b = await getObject(key);
@@ -98,6 +98,14 @@ export function createRenderer({ getObject, fetchTerrain }) {
     try { return await t; } catch (e) { terr.m.delete(key); throw e; }
   }
 
+  // a tile of the wind layer's fixed maps (the version is in its path)
+  async function windMap(run, pk, q) {
+    const path = pk.wind.maps.replace('{z}', q.wz).replace('{x}', q.wx).replace('{y}', q.wy);
+    let t = wind.get(path);
+    if (!t) { t = need(`runs/${run}/${path}`).then(b => gray(png(b)).data); wind.set(path, t); }
+    try { return await t; } catch (e) { wind.m.delete(path); throw e; }
+  }
+
   // -> {png: Uint8Array, painted: n} or throws ({status} on bad input)
   async function renderTile(run, view, tag, z, x, y) {
     if (!VIEWS.includes(view)) throw Object.assign(new Error('view'), { status: 400 });
@@ -106,9 +114,11 @@ export function createRenderer({ getObject, fetchTerrain }) {
     const { pk, E } = await runCtx(run);
     const tz = Math.min(z, TERR_Z), f = 2 ** (z - tz), tx = Math.floor(x / f), ty = Math.floor(y / f);
     const tkey = `${tz}/${tx}/${ty}`;
-    const [fr, tb] = await Promise.all([frame(run, pk, tag), terrain(tkey)]);
+    const wq = view === 'wind' ? E.windQ(z, x, y) : null;
+    const [fr, tb, wb] = await Promise.all([frame(run, pk, tag), terrain(tkey), wq ? windMap(run, pk, wq) : null]);
     E.setFrame(fr.vals, fr.ok);
-    const px = E.render({ z, x, y, size: SIZE, layer: VIEW_LAYER[view] || view, tkey, tz, tx, ty, tbytes: tb });
+    const px = E.render({ z, x, y, size: SIZE, layer: VIEW_LAYER[view] || view, tkey, tz, tx, ty, tbytes: tb,
+      ...wq, wbytes: wb });
     let painted = 0;
     for (let i = 3; i < px.length; i += 4) if (px[i]) painted++;
     const out = encode({ width: SIZE, height: SIZE, data: px, channels: 4, depth: 8 });

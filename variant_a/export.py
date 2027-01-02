@@ -124,6 +124,8 @@ PACK_METS = [  # (metric, byte = clip(round(value * mul), 0, 255))
     # surface correction: probability per class, 1 byte each (0.4 % steps)
     ("rf_powder", 255.0), ("rf_crust", 255.0), ("rf_wet", 255.0), ("rf_hard", 255.0),
     ("rf_faceted", 255.0), ("rf_thin", 255.0), ("rf_none", 255.0),
+    # wind layer (wind_engine.py): cm moved, share moved, wind direction
+    ("wind_moved", 4.0), ("wind_trace", 250.0), ("wind_dx", 250.0), ("wind_dy", 250.0),
 ]
 PACK_RUNS_PER_ROW = 256
 
@@ -144,7 +146,8 @@ def _pack_frame(stack_f, ok, mets):
     return img, per
 
 
-def export_pack(out_dir: Path, runs, results, layer_ts, wps, grid, shade, mets, precip=None):
+def export_pack(out_dir: Path, runs, results, layer_ts, wps, grid, shade, mets, precip=None,
+                wind_maps=None):
     """pack/index.json + pack/f_<tag>.png per frame + terrain/shade.png."""
     (out_dir / "pack").mkdir(parents=True, exist_ok=True)
     (out_dir / "terrain").mkdir(parents=True, exist_ok=True)
@@ -222,6 +225,12 @@ def export_pack(out_dir: Path, runs, results, layer_ts, wps, grid, shade, mets, 
         pb[np.isclose(precip, 1.0)] = 255
         Image.fromarray(pb, "L").save(out_dir / "terrain" / "precip.png", optimize=True)
         index["precip"] = {"file": "terrain/precip.png", "cs": grid.cs}
+    # terrain/wind/<version>/: the two fixed maps of the wind layer. Without
+    # this entry the app draws the plain drift and scour indices.
+    if wind_maps is not None:
+        from . import wind_engine
+        wind_maps.unpack(out_dir / wind_engine.MAPS_DIR)
+        index["wind"] = wind_engine.pack_info(wind_maps)
     with open(out_dir / "pack" / "index.json", "w") as f:
         json.dump(index, f, separators=(",", ":"), default=_jsonable)
     return index
@@ -571,6 +580,7 @@ def export_matrix(grid: NationalGrid, frames, wps, runs, results, prof_ts,
     with open(out_dir / "profiles" / "index.json", "w") as f:
         json.dump(index, f, separators=(",", ":"), default=_jsonable)
 
+    wind_new = bool(((extra or {}).get("wind_layer") or {}).get("used"))
     manifest = {
         "product": "variant_a_ski_quality",
         "mode": "matrix",
@@ -585,8 +595,9 @@ def export_matrix(grid: NationalGrid, frames, wps, runs, results, prof_ts,
             # simplified ski quality (the app's default view) and Triebschnee
             "ski6": {"file": "layers/ski6_{tag}.png",
                      "legend": _legend(classify.SKI6_LABELS, classify.SKI6_RGBA, classify.SKI6_DE)},
-            "wind": {"file": "layers/wind_{tag}.png",
-                     "legend": _legend(classify.WIND_LABELS, classify.WIND_RGBA, classify.WIND_DE)},
+            "wind": {"file": "layers/wind_{tag}.png",      # 4-7: with the wind maps, 1-3: without
+                     "legend": {k: v for k, v in _legend(classify.WIND_LABELS, classify.WIND_RGBA,
+                                                         classify.WIND_DE).items() if (k >= 4) == wind_new}},
             # dry powder depth in the SLF snow-depth classes ("Nur Pulver")
             "powder": {"file": "layers/powder_{tag}.png",
                        "legend": _legend(classify.POWDER_LABELS, classify.POWDER_RGBA, classify.POWDER_DE)},

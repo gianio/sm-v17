@@ -419,6 +419,7 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
     from variant_a import obs as obs_mod
     from variant_a import calib as calib_mod
     pscale, calib_summ, calib_rows, calib_files = {}, {"used": False}, [], []
+    keep_obs = {}
     now = datetime.utcnow().replace(minute=0, second=0, microsecond=0)
     f_end = adv_to if args.advance_only else win[1]
     # only when the forcing reaches into the days the measurements cover
@@ -426,7 +427,6 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
     if args.live and obs_mod.ENABLED and f_end >= now - timedelta(days=obs_mod.CPC_DAYS):
         _ts = _time.time()
         cal_pts = calib_mod.points() if calib_mod.ENABLED else []
-        keep_obs = {}
         try:
             obs_blocks, obs_summ = obs_mod.build(wps + cal_pts, now - timedelta(days=obs_mod.CPC_DAYS),
                                                  now, cache_dir=config.WORK_DIR / "obs", keep=keep_obs)
@@ -514,6 +514,23 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
             pass
     wind.apply(runs, results, layer_ts, wp_hourly, METS)
 
+    # The wind layer: what the wind did spot by spot, from the wind measured
+    # on the free ridges (wind_engine.py). Without it the layer keeps the
+    # indices above.
+    from variant_a import wind_engine
+    wind_maps, wind_summ = wind_engine.load_maps() if wind_engine.ENABLED else None, {"used": False}
+    if wind_maps is not None:
+        _ts = _time.time()
+        try:
+            wind_summ = wind_engine.apply(runs, results, layer_ts, wp_hourly, METS, wps,
+                                          keep_obs.get("stations"), obs_blocks, pscale, factors)
+        except Exception as e:                          # noqa: BLE001
+            print(f"wind engine unavailable, drift index kept: {type(e).__name__}: {e}")
+        if not wind_summ["used"]:
+            wind_maps = None
+        _t["wind"] = _time.time() - _ts
+    print(f"WIND: {wind_summ}")
+
     # IMIS: validation always when the window is recent enough for the API
     # (7 days back), correction only in live mode.
     rows, summary, new_factors = [], {"stations": 0}, factors
@@ -564,7 +581,8 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
             # the season's history also remembers which reports already moved a factor
             ch = community.load_hist(args.state_dir, config.season_label(win[0]))
             new_factors, comm_rows, comm_summary = community.cycle(
-                wps, runs, results, layer_ts, METS, new_factors, used=set(ch.get("used") or {}))
+                wps, runs, results, layer_ts, METS, new_factors, used=set(ch.get("used") or {}),
+                wind_maps=wind_maps)
             took = comm_summary.pop("used_now", [])
             print(f"COMMUNITY: {comm_summary}")
             if args.live:
@@ -665,7 +683,7 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
     _ts = _time.time()
     W, cell_index = matrix.build_weights(grid, wps, runs, shade=shade)
     frames = matrix.grid_frames(grid, runs, results, layer_ts, W, cell_index,
-                                precip_ratio=p_ratio)
+                                precip_ratio=p_ratio, wind_maps=wind_maps)
     extra = {
         "live": bool(args.live),
         "terrain": {"shade": shade is not None, "forest": bool(forest.any())},
@@ -680,6 +698,7 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
         "temperature_at_height": band_summ,
         "measured_forcing": obs_summ,
         "precip_calibration": {**calib_summ, "stations": calib_rows[:300]},
+        "wind_layer": wind_summ,
         "assimilation": assim_summ,
     }
     if drift_res is not None:
@@ -698,7 +717,7 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
                                              forcing_models=used, forest=forest,
                                              extra=extra)
     export.export_pack(out_dir, runs, results, layer_ts, wps, grid, shade, METS,
-                       precip=p_ratio)
+                       precip=p_ratio, wind_maps=wind_maps)
     manifest["pack"] = "pack/index.json"
     gate = gates.check(len(runs), results, runs, wps, len(layer_ts), len(manifest["tags"]),
                        manifest.get("_frame_stats", []), summary,
