@@ -437,7 +437,11 @@ def fetch_weather(lat, lon, elev, start, end, models=None):
     temperature to the weather point's reference height; the per-run lapse is
     applied on top of that.
 
-    Returns (hourly, model_label, notes). The label names the model that
+    Returns (hourly, model_label, notes). The hours may have gaps: the caller
+    lays its own weather over them and judges the whole (build_forcing_matrix).
+    On 2 January 2027 the far model ended half a day before the last day asked
+    for, and throwing its hours away stopped two live runs. None when no source
+    gave anything. The label names the model that
     supplied most hours, with a "+" when others filled gaps.
     """
     models = config.FORCING_MODELS if models is None else models
@@ -480,11 +484,12 @@ def fetch_weather(lat, lon, elev, start, end, models=None):
             notes.append(f"archive: {why or 'no data'}")
     if _coverage(h) < config.FORCING_MIN_COVERAGE:
         notes.append(f"coverage {_coverage(h)*100:.0f}% after all sources")
-        return None, None, notes
+        if not used:
+            return None, None, notes
     # The vertical profile: if the surface models did not bring it (not every
     # model publishes pressure levels), one extra request for the profile
     # alone from ICON seamless (ICON-D2/EU/global), which always has it.
-    n = len(h.get("time") or [])
+    n = _coverage(h) * len(h.get("time") or [])
     have = min(sum(1 for v in (h.get("temperature_850hPa") or []) if v is not None),
                sum(1 for v in (h.get("wind_speed_700hPa") or []) if v is not None))
     if n and have < 0.9 * n:
@@ -757,6 +762,15 @@ def build_forcing_matrix(wps, runs, target_date, win, meteo_dir: Path | None = N
         if _coverage(h) < config.FORCING_MIN_COVERAGE:
             notes.append(f"coverage {_coverage(h)*100:.0f}% with archive, OGD and Open-Meteo")
             h = None
+        elif hom and _coverage(hom) < config.FORCING_MIN_COVERAGE:
+            # Open-Meteo filled the gaps only in part: what is still missing
+            # may lie in the day of margin after the window, not inside it
+            last = win[1].strftime("%Y-%m-%dT%H:%M")
+            hole = [t for i, t in enumerate(h["time"]) if t <= last
+                    and any((h.get(v) or [None] * len(h["time"]))[i] is None for v in _NEED)]
+            if hole:
+                notes.append(f"{len(hole)} h missing inside the window, first {hole[0]}")
+                h = None
         if h:
             cache.write_text(json.dumps({"start": start, "end": end, "model": m,
                                          "hourly": h, "meas_t": sorted(tm),

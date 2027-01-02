@@ -521,6 +521,11 @@ def test_forcing_fallback():
         forcing._fetch_json = fake(["x", "y", "z", "w"])
         h, m, notes = forcing.fetch_weather(46.8, 9.8, 2000, "2026-03-01", "2026-03-02")
         check("nothing usable -> None, with every reason", h is None and len(notes) >= 4, str(notes))
+        half = {**full, **{v: [1.0] * 12 + [None] * 12 for v in forcing._NEED}}
+        forcing._fetch_json = fake(["x", "y", half, "w"])
+        h, m, notes = forcing.fetch_weather(46.8, 9.8, 2000, "2026-03-01", "2026-03-02")
+        check("half an answer is handed on, with its coverage in the notes",
+              h is not None and m == config.FORCING_MODELS[2] and "coverage 50%" in str(notes), str(notes))
     finally:
         forcing._fetch_json = real
     # a live window: CH1 covers the first hours only, the far model the rest
@@ -1591,6 +1596,22 @@ def test_own_weather_first():
             s0, e0 = asked[0]
             check("Open-Meteo asked only up to a day past the gap", e0 == "2026-03-20", str(asked))
             check("forcing built with OGD on top", "icon-ch1" in used.get("w000", ""), str(used))
+            # 2 January 2027: own hours end inside the window's last day, the far
+            # model before the end of the day of margin (85 % of what was asked)
+            def cut(h_, a, b):
+                return {k: (v if k == "time" else [x if a <= t < b else None for x, t in zip(v, h_["time"])])
+                        for k, v in h_.items()}
+            (od / "w000.json").write_text(json.dumps({"model": "icon-ch1", "hourly": cut(
+                span("2026-01-01", "2026-03-31", -3.0), "2026-01-01", "2026-03-30T09:00")}))
+            for name, a, b, ok in (("a far model that ends in the day of margin is enough", "", "2026-03-31T13:00", True),
+                                   ("one that ends inside the window is not", "", "2026-03-29T20:00", False),
+                                   ("nor is one with a hole inside the window", "2026-03-30T12:00", "2026-03-31T13:00", False)):
+                forcing.fetch_weather = lambda lat, lon, e, s_, en, models=None: (
+                    cut(span(s_, en, -1.0), a, b), "icon_seamless", ["coverage 85% after all sources"])
+                u = forcing.build_forcing_matrix(wps, runs, "2026-03-30", (win[0], datetime(2026, 3, 30, 23)),
+                                                 Path(td) / name[:12].replace(" ", "_"), workers=1, ogd_dir=str(od))
+                check(name, ("w000" in u) == ok, str(u))
+            (od / "w000.json").write_text(json.dumps({"model": "icon-ch1", "hourly": ogd}))
             # Open-Meteo closed: the gap stays, nothing is made up
             forcing.fetch_weather = lambda *a, **k: (None, None, ["closed"])
             used2 = forcing.build_forcing_matrix(wps, runs, "2026-03-30", win, Path(td) / "m2",
