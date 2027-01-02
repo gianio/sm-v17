@@ -79,6 +79,8 @@ jobs:
         run: python tools/test_snow_type_calib.py
       - name: MeteoSwiss cloud fields on the map grid
         run: python tools/test_ogd_clouds.py
+      - name: MeteoSwiss fields for the Alps (packing, archive, new snow)
+        run: python tools/test_alps_fields.py
       - name: OpenStreetMap pistes (packing)
         run: python tools/test_osm_pistes.py
       - name: Weather archive (MeteoSwiss hours, overlay)

@@ -172,14 +172,24 @@ jobs:
           python tools/validate_newsnow.py --model outputs/model_daily.npz --hist outputs/validation_hist.json \
             --out dist/data/validation.json --r2
 
-      # Neuschnee for the whole Alps (AT, IT, FR, DE, SI) outside the Swiss
-      # rectangle: the same new-snow model, coarse (~3 km, 6-h steps), into
-      # dist/data/alps_ns.json. Optional: when Open-Meteo or the DEM is not
-      # reachable the app simply shows the Swiss rectangle alone.
-      - name: Neuschnee Alpenraum
+      # The Alps (AT, IT, FR, DE, SI) outside the Swiss rectangle: Neuschnee
+      # from the same new-snow model (~3 km, 6-h steps, data/alps_ns.json) and
+      # temperature, wind and clouds (data/alps_*.json). Weather: MeteoSwiss
+      # ICON-CH2 from the workflow "Alps"; without it Open-Meteo, for the
+      # Neuschnee alone. Optional: without either the app shows Switzerland.
+      - name: MeteoSwiss fields for the Alps (newest "Alps" run)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RID=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=alps-fields&per_page=20" \
+                --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_repository_id == .workflow_run.repository_id)] | sort_by(.created_at) | last | .workflow_run.id // empty')
+          if [ -n "$RID" ]; then gh run download "$RID" -n alps-fields -D alps_fields && du -sh alps_fields; else echo "none yet"; fi
+
+      - name: Alpenraum (Neuschnee, Temperatur, Wind, Wolken)
         continue-on-error: true
         timeout-minutes: 20
-        run: python -u -m pipeline.alps_newsnow --out-dir dist
+        run: python -u -m pipeline.alps_newsnow --out-dir dist --fields alps_fields
 
       - name: Save the Open-Meteo answer
         if: always() && hashFiles('om_cache/openmeteo.json.gz') != ''

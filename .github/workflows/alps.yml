@@ -1,0 +1,81 @@
+# The Alps outside Switzerland: weather from MeteoSwiss ICON-CH2, whose domain
+# covers the whole range from Nice to Vienna. On its own, so that whatever
+# goes wrong here never holds up the Swiss map: the deploy takes the newest
+# result if there is one (pipeline/alps_newsnow.py), else Open-Meteo.
+#
+#   alps-fields  fc.npz (the newest run, 3-hourly, 0.03 deg) and arch/ (the
+#                past 7 days, from the first hours of each run: MeteoSwiss
+#                keeps only the last day). Each run starts from the one before.
+name: Alps
+
+on:
+  # together with each Swiss cycle, so it is done before that cycle's deploy
+  workflow_run:
+    workflows: ["Variant A live"]
+    types: [requested]
+  schedule:
+    - cron: "25 3,15 * * *"      # in case the cycle itself did not start
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: alps
+  cancel-in-progress: false
+
+jobs:
+  fields:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      # a cycle is started twice (Cloudflare and GitHub cron) and the cron
+      # above makes three: one extraction per half day is enough
+      - name: Done already?
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OLD=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=alps-fields&per_page=20" \
+                --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_repository_id == .workflow_run.repository_id)] | sort_by(.created_at) | last | "\(.workflow_run.id // "") \(.created_at // "")"')
+          read -r RID AT <<< "$OLD" || true
+          [ "$RID" = "null" ] && RID=""
+          echo "last: run ${RID:-none} ${AT:-}"
+          echo "rid=$RID" >> "$GITHUB_OUTPUT"
+          GO=yes
+          if [ -n "$RID" ] && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            AGE=$(( $(date +%s) - $(date -d "$AT" +%s) ))
+            [ "$AGE" -lt 18000 ] && GO=no && echo "filed $((AGE / 60)) min ago -- nothing to do"
+          fi
+          echo "go=$GO" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v5
+        if: steps.guard.outputs.go == 'yes'
+
+      - uses: actions/setup-python@v6
+        if: steps.guard.outputs.go == 'yes'
+        with:
+          python-version: "3.12"
+
+      - name: The past days so far
+        if: steps.guard.outputs.go == 'yes' && steps.guard.outputs.rid != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "${{ steps.guard.outputs.rid }}" -n alps-fields -D alps_fields && ls alps_fields/arch | wc -l
+
+      - name: ICON-CH2 over the Alps
+        if: steps.guard.outputs.go == 'yes'
+        run: |
+          python -m venv .ogd && .ogd/bin/pip install -q meteodata-lab scipy
+          TQDM_DISABLE=1 .ogd/bin/python -u tools/ogd_alps.py alps_fields
+
+      - name: Upload the fields
+        if: steps.guard.outputs.go == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: alps-fields
+          path: alps_fields/
+          retention-days: 8
+          compression-level: 0
