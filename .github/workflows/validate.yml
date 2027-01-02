@@ -81,6 +81,9 @@ jobs:
         run: python tools/test_ogd_clouds.py
       - name: MeteoSwiss fields for the Alps (packing, archive, new snow)
         run: python tools/test_alps_fields.py
+
+      - name: Snow type pilot outside Switzerland (grid, weather points, manifest)
+        run: python tools/test_region_pilot.py
       - name: OpenStreetMap pistes (packing)
         run: python tools/test_osm_pistes.py
       - name: Weather archive (MeteoSwiss hours, overlay)

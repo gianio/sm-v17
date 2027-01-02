@@ -330,6 +330,9 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
     from variant_a import matrix, terrain, wind, gates, imis, state as state_mod
     from variant_a.gridding import METS
     _ts = _time.time()
+    # outside Switzerland (config.REGION) there is nothing measured to lean on:
+    # no stations, CombiPrecip, profiles or reports, and no ICON-CH1 fields
+    swiss = not config.REGION
     wps = matrix.weather_points(grid, spacing_km=args.spacing_km)
     if args.only_tile:
         wps = [w for w in wps if w["tile"] == args.only_tile]
@@ -410,7 +413,7 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
     # Live: ICON-CH1 2 m temperature from cells at each band's own height
     # (forecast hours); the other hours use the model's vertical profile.
     from variant_a import elevtemp
-    band_t, band_summ = elevtemp.build(grid, wps, args.ogd_dir) if args.ogd_dir else (None, {"used": False})
+    band_t, band_summ = elevtemp.build(grid, wps, args.ogd_dir) if args.ogd_dir and swiss else (None, {"used": False})
 
     # Live: what was MEASURED in the hours already past (CombiPrecip,
     # SwissMetNet, IMIS) replaces the archived forecast there; the forecast
@@ -423,7 +426,7 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
     f_end = adv_to if args.advance_only else win[1]
     # only when the forcing reaches into the days the measurements cover
     # (a season replay of old dates has none)
-    if args.live and obs_mod.ENABLED and f_end >= now - timedelta(days=obs_mod.CPC_DAYS):
+    if args.live and swiss and obs_mod.ENABLED and f_end >= now - timedelta(days=obs_mod.CPC_DAYS):
         _ts = _time.time()
         cal_pts = calib_mod.points() if calib_mod.ENABLED else []
         keep_obs = {}
@@ -529,7 +532,7 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
     rows, summary, new_factors = [], {"stations": 0}, factors
     collected = {}
     stations = []
-    recent = (datetime.utcnow() - win[0]).days <= 7 and win[0] <= datetime.utcnow()
+    recent = swiss and (datetime.utcnow() - win[0]).days <= 7 and win[0] <= datetime.utcnow()
     if (args.live or args.imis) and recent:
         _ts = _time.time()
         try:
@@ -595,7 +598,7 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
     # and the history is judged (drift.py; drift.html is published with
     # the export, the workflow puts the verdict into the job summary).
     drift_res, drift_hist_path = None, None
-    if args.live:
+    if args.live and swiss:
         from variant_a import drift
         dh = drift.load(args.state_dir, config.season_label(win[0]))
         n_new = drift.update(dh, collected)
@@ -613,9 +616,9 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
     spikes = assim.mask_band_outliers(runs, results, METS)
     for rid in spikes:
         results.pop(rid, None)
-    assim_summ = assim.apply(rows, runs, results, METS) if args.live else {"used": False}
+    assim_summ = assim.apply(rows, runs, results, METS) if args.live and swiss else {"used": False}
     assim_summ["spikes_removed"] = len(spikes)
-    if args.live:
+    if args.live and swiss:
         try:
             assim_summ["orphans"] = assim.orphans(stations, wps, rows, runs, results, METS, layer_ts)
         except Exception as e:
@@ -668,14 +671,16 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
     # 1 km precipitation pattern (ICON-CH1 via OGD): new snow per cell
     # scaled by how much more/less fell there than at its weather points.
     from variant_a import precip as precip_mod
-    p_ratio, p_hist, p_summ = precip_mod.build(grid, wps, args.ogd_dir,
-                                               args.state_dir if args.live else None,
-                                               win, args.live)
+    p_ratio, p_hist, p_summ = (precip_mod.build(grid, wps, args.ogd_dir,
+                                                args.state_dir if args.live else None,
+                                                win, args.live)
+                               if swiss else (None, None, {"used": False}))
 
     _ts = _time.time()
-    W, cell_index = matrix.build_weights(grid, wps, runs, shade=shade)
-    frames = matrix.grid_frames(grid, runs, results, layer_ts, W, cell_index,
-                                precip_ratio=p_ratio)
+    if swiss:
+        W, cell_index = matrix.build_weights(grid, wps, runs, shade=shade)
+        frames = matrix.grid_frames(grid, runs, results, layer_ts, W, cell_index,
+                                    precip_ratio=p_ratio)
     extra = {
         "live": bool(args.live),
         "terrain": {"shade": shade is not None, "forest": bool(forest.any())},
@@ -704,9 +709,14 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
                           "season": config.season_label(win[0]), "origin": origin,
                           "full_season": full_season(origin)}
         extra["precip_factor"] = new_factors
-    out_dir, manifest = export.export_matrix(grid, frames, wps, runs, results, prof_ts,
-                                             forcing_models=used, forest=forest,
-                                             extra=extra)
+    if swiss:
+        out_dir, manifest = export.export_matrix(grid, frames, wps, runs, results, prof_ts,
+                                                 forcing_models=used, forest=forest,
+                                                 extra=extra)
+    else:
+        # the app draws a region from the packs alone: no pictures, no profiles
+        out_dir, manifest = export.export_region(runs, results, layer_ts, METS, wps,
+                                                 forcing_models=used, extra=extra)
     export.export_pack(out_dir, runs, results, layer_ts, wps, grid, shade, METS,
                        precip=p_ratio)
     manifest["pack"] = "pack/index.json"

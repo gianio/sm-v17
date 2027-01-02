@@ -186,3 +186,34 @@ PROFILE_TOP_CM = 60
 # with "missing { precipitation }". A couple of lead-in days costs nothing
 # (same single Open-Meteo request) and removes the edge case entirely.
 FORCING_LEAD_DAYS = 2
+
+# ── Region: the same model outside Switzerland (pilot, "Variante A") ─────────
+# VA_REGION=ostalpen runs Tyrol, Vorarlberg and South Tyrol on their own grid
+# (tools/make_region_grid.py), with a smaller matrix: 4 aspects x (flat, 38
+# deg) instead of 8 x (flat, 20, 38, 45) -- a fifth of the runs. Compared in
+# Switzerland with the full matrix the map shows the same kind of snow on
+# 93-99.5 % of the area and the same class on 87-91 %. Nothing measured goes
+# in there: no stations, no CombiPrecip, no community reports.
+REGIONS = {
+    "ostalpen": {"name": "Tirol, Vorarlberg, Südtirol",
+                 # LV03 like Switzerland: the formula in the app is within 10 m up to 13 deg E
+                 "xll": 755000.0, "yll": 118000.0, "nc": 1050, "nr": 720,
+                 "box": (46.2, 9.5, 47.75, 12.95)},       # lat0, lon0, lat1, lon1
+}
+REGION = os.environ.get("VA_REGION", "")
+FOREST_FILE = DATA_DIR / "forest_250m.npz"
+FOREST_PNG = DATA_DIR / "forest_100m.png"                  # the app's copy: 100 m, 4 levels
+if REGION:
+    if REGION not in REGIONS:
+        raise SystemExit(f"VA_REGION={REGION}: unknown, one of {', '.join(REGIONS)}")
+    _dir = DATA_DIR / "regions" / REGION
+    NATIONAL_DEM = DEM_DIR / f"{REGION}_lv03_250m.dem"
+    SUBREGION_DIR = _dir
+    FOREST_FILE, FOREST_PNG = _dir / "forest_250m.npz", _dir / "forest_100m.png"
+    OUTPUT_DIR = PROJECT_ROOT / "outputs" / f"variant_a_{REGION}"
+    CACHE_DIR = PROJECT_ROOT / "data" / f"variant_a_cache_{REGION}"
+    WORK_DIR = CACHE_DIR / "work"
+    MATRIX_ASPECTS = 4
+    MATRIX_SLOPES = (38.0,)
+    # one fine model instead of two: half the Open-Meteo calls for the past
+    FORCING_MODELS = ("meteoswiss_icon_ch2", "icon_d2")

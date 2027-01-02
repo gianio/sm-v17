@@ -67,3 +67,6 @@ data/dem_cache/*_[1-9].tif
 data/vendor_cache/
 tools/cache/
 data/slf_cache/*_[0-9]d_*.json
+# snow type pilot (VA_REGION)
+data/variant_a_cache_*/
+outputs/variant_a_*/

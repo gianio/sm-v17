@@ -10427,6 +10427,8 @@ const I18N_DICT={
 "Danke! Die Meldung zählt jetzt weniger.":["Thanks! The report now counts less.","Merci ! Le signalement compte maintenant moins.","Grazie! La segnalazione ora conta di meno."],
 "Konnte nicht gespeichert werden. Versuch es nochmals.":["Could not be saved. Please try again.","Impossible d’enregistrer. Réessaie.","Impossibile salvare. Riprova."],
 "Aus einer Meldung":["From a report","D’après un signalement","Da una segnalazione"],
+"Schneetyp · Test":["Snow type · test","Type de neige · test","Tipo di neve · test"],
+"Tirol, Vorarlberg und Südtirol: Test, noch nicht an Messungen geprüft.":["Tyrol, Vorarlberg and South Tyrol: test, not yet checked against measurements.","Tyrol, Vorarlberg et Tyrol du Sud : test, pas encore comparé à des mesures.","Tirolo, Vorarlberg e Alto Adige: test, non ancora verificato con misure."],
 "Modell allein":["Model alone","Modèle seul","Solo modello"],
 "laut Meldung":["as reported","selon un signalement","secondo una segnalazione"],
 "noch nicht bestätigt":["not confirmed yet","pas encore confirmé","non ancora confermato"],
@@ -14162,13 +14164,7 @@ function vaGray(img){const n=img.w*img.h,d=new Uint8Array(n);for(let i=0;i<n;i++
 let _vaPkP=null;
 function vaPkLoad(){if(vaPk||!vaMan||!vaMan.pack)return Promise.resolve(vaPk);
   if(!_vaPkP)_vaPkP=_vaPkLoad();return _vaPkP;}
-async function _vaPkLoad(){
-  if(vaPk||vaPkTried||!vaMan||!vaMan.pack)return vaPk;
-  vaPkTried=true;
-  try{
-    vaTerrAhead();
-    const r=await fetch(vaV(VA_BASE+'/'+vaMan.pack),{cache:'force-cache'});if(!r.ok)return null;
-    const pk=await r.json();
+function vaPkPrep(pk){
     pk.rgba=pk.rgba||{};
     for(const k in VA_PALETTE){const tab=pk.rgba[k]||(pk.rgba[k]=[[0,0,0,0]]);
       for(const id in VA_PALETTE[k])tab[id]=VA_PALETTE[k][id].slice();
@@ -14177,13 +14173,21 @@ async function _vaPkLoad(){
     if(TH.SK_POWDER_MIN==null)TH.SK_POWDER_MIN=2;if(TH.SK_P1==null)TH.SK_P1=10;if(TH.SK_P2==null)TH.SK_P2=20;
     if(TH.SK_WET_LWC==null)TH.SK_WET_LWC=TH.WET_LWC_MIN!=null?TH.WET_LWC_MIN:1;
     if(TH.WD_STRONG==null)TH.WD_STRONG=0.7;
+    return pk;}
+async function _vaPkLoad(){
+  if(vaPk||vaPkTried||!vaMan||!vaMan.pack)return vaPk;
+  vaPkTried=true;
+  try{
+    vaTerrAhead();
+    const r=await fetch(vaV(VA_BASE+'/'+vaMan.pack),{cache:'force-cache'});if(!r.ok)return null;
+    const pk=vaPkPrep(await r.json());
     // the rasters, the frame on the timeline and the terrain on screen all at
     // once -- one after the other they were most of the wait at the start
     try{const tg=vaMan.tags[vaTagIndex()];if(tg)vaFetchBytes(VA_BASE+'/'+pk.file.replace('{tag}',tg)).catch(()=>{});}catch(e){}
     const opt=o=>o?vaImgBytes(VA_BASE+'/'+o.file).then(vaGray,()=>null):Promise.resolve(null);
     const [sh,fo,pr]=await Promise.all([vaImgBytes(VA_BASE+'/'+pk.shade).then(vaGray),opt(pk.forest),opt(pk.precip)]);
     const eng=vaHiEngine();eng.init(pk,sh,fo,pr);
-    vaEng=eng;vaPk=pk;eng.densBand=vaDensBand;vaHiWorkerInit(pk,sh,fo,pr);try{vaDensUi();}catch(e){}
+    vaEng=eng;vaPk=pk;eng.densBand=vaDensBand;vaHiWorkerInit(pk,sh,fo,pr);vaRgToWorkers();try{vaDensUi();}catch(e){}
   }catch(e){vaPk=null;}
   return vaPk;
 }
@@ -14198,10 +14202,10 @@ function vaHiWorkerInit(pk,sh,fo,pr){
   // one per core but one (the map and the UI keep theirs), up to 4: a
   // zoomed-in screen is 15-25 tiles of 100-500 ms each
   const n=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1));
-  const src='var E=('+vaHiEngine.toString()+')(),F={},FK=[];onmessage=function(ev){var d=ev.data;'
-    +'if(d.t==="init")E.init(d.pk,d.sh,d.fo,d.pr);'
-    +'else if(d.t==="frame"){if(!F[d.tag])FK.push(d.tag);F[d.tag]={v:d.vals,o:d.ok};while(FK.length>4)delete F[FK.shift()];}'
-    +'else if(d.t==="render"){try{var f=F[d.tag];if(!f)throw new Error("noframe");E.setFrame(f.v,f.o);'
+  const src='var M=('+vaHiEngine.toString()+'),E0=M(),E1=null,F={},FK=[];onmessage=function(ev){var d=ev.data;'
+    +'if(d.t==="init"){if(d.rg)E1=M();(d.rg?E1:E0).init(d.pk,d.sh,d.fo,d.pr);}'
+    +'else if(d.t==="frame"){if(!F[d.tag])FK.push(d.tag);F[d.tag]={v:d.vals,o:d.ok};while(FK.length>8)delete F[FK.shift()];}'
+    +'else if(d.t==="render"){try{var E=d.rg?E1:E0,f=F[d.tag];if(!f)throw new Error("noframe");E.setFrame(f.v,f.o);'
     +'var o=E.render(d.q);postMessage({id:d.id,px:o},[o.buffer]);}'
     +'catch(e){postMessage({id:d.id,px:null,err:String(e&&e.message||e)});}}};';
   for(let i=0;i<n;i++){
@@ -14225,7 +14229,11 @@ function vaPkFrame(tag){
   if(_vaPkFly.has(tag))return _vaPkFly.get(tag);
   const p=_vaPkFrame(tag).finally(()=>_vaPkFly.delete(tag));_vaPkFly.set(tag,p);return p;}
 async function _vaPkFrame(tag){
-  const pk=vaPk,img=await vaImgBytes(VA_BASE+'/'+pk.file.replace('{tag}',tag));
+  const f=vaPkDecode(vaPk,await vaImgBytes(VA_BASE+'/'+vaPk.file.replace('{tag}',tag)));vaPkFrames.set(tag,f);
+  if(vaPkFrames.size>12)vaPkFrames.delete(vaPkFrames.keys().next().value);
+  return f;
+}
+function vaPkDecode(pk,img){
   const n=pk.runs.length,nm=pk.mets.length,per=pk.px_per_run,rp=pk.runs_per_row;
   const vals=new Float32Array(n*nm),ok=new Uint8Array(n),b=new Uint8Array(per*3);
   for(let r=0;r<n;r++){
@@ -14234,10 +14242,61 @@ async function _vaPkFrame(tag){
     for(let m=0;m<nm;m++)vals[r*nm+m]=b[m]/pk.mul[m];
     ok[r]=b[nm]?1:0;
   }
-  const f={vals,ok};vaPkFrames.set(tag,f);
-  if(vaPkFrames.size>12)vaPkFrames.delete(vaPkFrames.keys().next().value);
-  return f;
+  return {vals,ok};
 }
+// ── Pilot: Schneetyp ausserhalb der Schweiz ───────────────────────────────
+// data/variant_a_ostalpen (run_variant_a.py with VA_REGION, workflow
+// alps.yml): the same snow model for Tirol, Vorarlberg and Südtirol, with its
+// own weather points, terrain grid and packs. The same engine draws it, as a
+// second instance, and its pixels are laid over the Swiss ones in one tile:
+// its mask ends at the border, while the Swiss grid runs on a few km beyond it
+// with the weather points of this side. No measurements and no check against
+// any: marked «Test» wherever a value of it is shown.
+const VA_RG='variant_a_ostalpen';
+let vaRg=null,_vaRgP=null;const _vaRgFr=new Map();
+function vaRgLoad(){
+  if(typeof demoActive==='function'&&demoActive())return Promise.resolve(null);
+  if(!_vaRgP)_vaRgP=(async()=>{
+    const R=/^https?:/.test(VA_BASE)?VA_BASE.replace(/\/variant_a_live$/,''):'data',base=R+'/'+VA_RG;
+    const r=await fetch(base+'/manifest.json',{cache:'no-cache'});if(!r.ok)return null;
+    const man=await r.json();if(!man||!man.pack||!(man.tags||[]).length)return null;
+    const u=f=>base+'/'+f+'?v='+encodeURIComponent(man.generated||'');
+    const q=await fetch(u(man.pack),{cache:'force-cache'});if(!q.ok)return null;
+    const pk=vaPkPrep(await q.json()),opt=o=>o?vaImgBytes(u(o.file)).then(vaGray,()=>null):Promise.resolve(null);
+    const [sh,fo,pr]=await Promise.all([vaImgBytes(u(pk.shade)).then(vaGray),opt(pk.forest),opt(pk.precip)]);
+    const eng=vaHiEngine();eng.init(pk,sh,fo,pr);eng.densBand=vaDensBand;
+    return {man,pk,eng,u,sh,fo,pr,hit:new Map()};
+  })().catch(()=>null).then(x=>{vaRg=x;if(x){vaRgToWorkers();try{vaHiRepaint();}catch(e){}}return x;});
+  return _vaRgP;}
+function vaRgToWorkers(){if(vaRg)vaHiWs.forEach(W=>{if(!W.rg){W.rg=true;W.w.postMessage({t:'init',rg:1,pk:vaRg.pk,sh:vaRg.sh,fo:vaRg.fo,pr:vaRg.pr});}});}
+function vaRgFrame(tag){
+  if(!vaRg||vaRg.man.tags.indexOf(tag)<0)return Promise.resolve(null);
+  if(!_vaRgFr.has(tag)){_vaRgFr.set(tag,vaImgBytes(vaRg.u(vaRg.pk.file.replace('{tag}',tag))).then(im=>vaPkDecode(vaRg.pk,im)).catch(()=>{_vaRgFr.delete(tag);return null;}));
+    if(_vaRgFr.size>8)_vaRgFr.delete(_vaRgFr.keys().next().value);}
+  return _vaRgFr.get(tag);}
+const vaTileLL=(c,fx,fy)=>{const n=Math.pow(2,c.z);return [Math.atan(Math.sinh(Math.PI*(1-2*(c.y+fy)/n)))*180/Math.PI,(c.x+fx)/n*360-180];};
+// does this tile hold any cell of the region's grid? (fetches the region the
+// first time a tile near it is on screen)
+const VA_RG_BOX=[46.2,9.5,47.75,12.95];
+function vaRgHit(c){const a0=vaTileLL(c,0,1),b0=vaTileLL(c,1,0);
+  if(b0[0]<VA_RG_BOX[0]||a0[0]>VA_RG_BOX[2]||b0[1]<VA_RG_BOX[1]||a0[1]>VA_RG_BOX[3])return false;
+  if(!vaRg){if(!_vaRgP)vaRgLoad();return false;}
+  const k=c.z+'/'+c.x+'/'+c.y;let h=vaRg.hit.get(k);if(h!==undefined)return h;h=false;
+  for(let i=0;i<=16&&!h;i++)for(let j=0;j<=16&&!h;j++){const p=vaTileLL(c,i/16,j/16),e=vaRg.eng.wgs2lv03(p[0],p[1]),v=vaRg.eng.gridAt(vaRg.eng.shade,e[0],e[1]);h=v>=0&&v!==255;}
+  vaRg.hit.set(k,h);return h;}
+// the class at a tapped place there, from the tile on screen
+function vaRgPix(lat,lon){
+  if(!vaRg||layer!=='snowpack'||!ovOn.variantA||!map)return null;const z=vaTileZ(),tag=(vaMan.tags||[])[vaTagIndex()];if(z==null||z<vaHiZ()||!tag)return null;
+  const e=vaRg.eng.wgs2lv03(lat,lon),sb=vaRg.eng.gridAt(vaRg.eng.shade,e[0],e[1]);if(sb<0||sb===255)return null;
+  const n=Math.pow(2,z),sn=Math.sin(lat*Math.PI/180),gx=(lon+180)/360*n,gy=(0.5-Math.log((1+sn)/(1-sn))/(4*Math.PI))*n,x=Math.floor(gx),y=Math.floor(gy),S=vaTileS(z),key=z+'/'+x+'/'+y;
+  const L_=vaRepTile(tag,{x,y,z}),ck=[tag,key,L_.sig].join('|');let R=vaRgPix.k===ck?vaRgPix.v:null;
+  if(!R){if(vaRgPix.w===ck)return 'loading';vaRgPix.w=ck;
+    Promise.all([vaTerrBytes(key),vaRgFrame(tag)]).then(([by,fr])=>{if(vaRgPix.w===ck)vaRgPix.w=null;if(!fr)return;
+      vaRg.eng.setFrame(fr.vals,fr.ok);const out=vaRg.eng.render({z,x,y,size:S,layer:'ski6',tkey:key,tz:z,tx:x,ty:y,tbytes:by,track:true,reps:L_.list});
+      if(!out||!out.trk)return;vaRgPix.k=ck;vaRgPix.v=out.trk;try{ptChipRefresh();}catch(e){}},()=>{if(vaRgPix.w===ck)vaRgPix.w=null;});
+    return 'loading';}
+  const i=Math.max(0,Math.min(S-1,Math.floor((gy-y)*S)))*S+Math.max(0,Math.min(S-1,Math.floor((gx-x)*S)));
+  return {k:R.c[i],pw:R.v[i],hs:R.h[i]};}
 const vaTerrP=new Map();
 function vaTerrBytes(key){
   if(vaTerrC.has(key)){const v=vaTerrC.get(key);vaTerrC.delete(key);vaTerrC.set(key,v);return Promise.resolve(v);}
@@ -14313,27 +14372,29 @@ function vaHiQSort(){let cx=0,cy=0,z=0;
   const d=j=>{if(!j.c||j.c.z!==z)return 1e6;return Math.hypot(j.c.x+.5-cx,j.c.y+.5-cy);};
   vaHiQ.sort((x,y)=>(x.prio-y.prio)||(d(x)-d(y)));}
 async function vaHiRun(W,job){
-  const {c,S,tag,layer}=job,t0=performance.now();PERF.add('tileWait',t0-(job.tq||t0));
+  const {c,S,tag,layer,rg}=job,t0=performance.now();PERF.add('tileWait',t0-(job.tq||t0));
   const tz=Math.min(c.z,VA_TERR_Z),f=Math.pow(2,c.z-tz),tx=Math.floor(c.x/f),ty=Math.floor(c.y/f);
-  const key=tz+'/'+tx+'/'+ty;
+  // the worker's two engines keep their own frames and terrain
+  const key=tz+'/'+tx+'/'+ty,sk=rg?'rg|'+key:key,ft=rg?'rg|'+tag:tag;
   try{
     let tb=null;
-    if(!W||!W.sent.has(key)){
+    if(!W||!W.sent.has(sk)){
       try{tb=await vaTerrBytes(key);}
       catch(e){await new Promise(r=>setTimeout(r,700));tb=await vaTerrBytes(key);}
     }
-    const tf=performance.now(),fr=await vaPkFrame(tag);PERF.add('frame',performance.now()-tf);
+    const tf=performance.now(),fr=await (rg?vaRgFrame(tag):vaPkFrame(tag));PERF.add('frame',performance.now()-tf);
+    if(rg&&!fr){if(W)W.busy=false;job.res(null);if(W)vaHiPump();return;}
     const q={z:c.z,x:c.x,y:c.y,size:S,layer,tkey:key,tz,tx,ty,tbytes:tb,reps:job.reps};
-    if(!W){vaEng.setFrame(fr.vals,fr.ok);if(!tb)q.tbytes=await vaTerrBytes(key);job.res(vaEng.render(q));return;}
-    if(W.frames.indexOf(tag)<0){
-      W.w.postMessage({t:'frame',tag,vals:fr.vals,ok:fr.ok});W.frames.push(tag);
-      while(W.frames.length>4)W.frames.shift();
+    if(!W){const E=rg?vaRg.eng:vaEng;if(!tb)q.tbytes=await vaTerrBytes(key);E.setFrame(fr.vals,fr.ok);job.res(E.render(q));return;}
+    if(W.frames.indexOf(ft)<0){
+      W.w.postMessage({t:'frame',tag:ft,vals:fr.vals,ok:fr.ok});W.frames.push(ft);
+      while(W.frames.length>8)W.frames.shift();
     }
-    if(tb){W.sent.delete(key);W.sent.add(key);if(W.sent.size>20)W.sent.delete(W.sent.values().next().value);}
+    if(tb){W.sent.delete(sk);W.sent.add(sk);if(W.sent.size>20)W.sent.delete(W.sent.values().next().value);}
     const id=++vaHiSeq;
-    const cb=(px,err)=>{PERF.add(S>=128?'tileRender':'tilePreview',performance.now()-t0);if(px)vaHiErr.ok++;else{vaHiErr.n++;vaHiErr.last=String(err||'null').slice(0,60);}if(!px){W.sent.delete(key);if(err==='noframe')W.frames=W.frames.filter(t=>t!==tag);}job.res(px);};
+    const cb=(px,err)=>{PERF.add(S>=128?'tileRender':'tilePreview',performance.now()-t0);if(px)vaHiErr.ok++;else{vaHiErr.n++;vaHiErr.last=String(err||'null').slice(0,60);}if(!px){W.sent.delete(sk);if(err==='noframe')W.frames=W.frames.filter(t=>t!==ft);}job.res(px);};
     cb._w=W;vaHiCb[id]=cb;
-    W.w.postMessage({t:'render',id,tag,q});
+    W.w.postMessage({t:'render',id,tag:ft,q,rg});
   }catch(e){vaHiErr.n++;vaHiErr.last='run:'+String(e&&e.message||e).slice(0,90);if(W)W.busy=false;job.res(null);vaHiPump();}
 }
 function vaHiPump(){
@@ -14352,7 +14413,7 @@ function vaHiPump(){
     // not hold a worker (three slow downloads used to stop all three)
     let job=null;
     for(let i=0;i<vaHiQ.length;){const j=vaHiQ[i];if(j.stale&&j.stale()){vaHiQ.splice(i,1);j.res(null,true);continue;}
-      const key=j.c&&vaTerrKey(j.c);if(!key||j.terr||W.sent.has(key)||vaTerrC.has(key)){vaHiQ.splice(i,1);job=j;break;}i++;}
+      const key=j.c&&vaTerrKey(j.c);if(!key||j.terr||W.sent.has(j.rg?'rg|'+key:key)||vaTerrC.has(key)){vaHiQ.splice(i,1);job=j;break;}i++;}
     if(!job){if(vaHiQ.length)vaTerrPrefetch();return;}
     W.busy=true;vaHiRun(W,job);
   }
@@ -14484,12 +14545,18 @@ function vaHiCachePut(k,px){
 }
 function vaHiTile(c,S,tag,layer,prio,stale){
   if(!vaPk||!tag||!c||!Number.isInteger(c.z))return Promise.resolve(null);
-  const k=vaHiCKey(tag,layer,c,S);
+  const ch=vaHiTile1(c,S,tag,layer,prio,stale,0);if(!vaRgHit(c))return ch;
+  return Promise.all([ch,vaHiTile1(c,S,tag,layer,prio,stale,1).catch(()=>null)]).then(([A,B])=>{
+    if(!A||!B||A.length!==B.length)return A;
+    const o=new Uint8ClampedArray(A),a4=new Uint32Array(o.buffer),b4=new Uint32Array(B.buffer,B.byteOffset,B.length/4);
+    for(let i=0;i<a4.length;i++)if(b4[i])a4[i]=b4[i];return o;});}
+function vaHiTile1(c,S,tag,layer,prio,stale,rg){
+  const k=(rg?'rg'+(vaRg.man.generated||'')+'|':'')+vaHiCKey(tag,layer,c,S);
   if(vaHiCache.has(k)){const px=vaHiCache.get(k);vaHiCache.delete(k);vaHiCache.set(k,px);PERF.cnt('tileMem');return Promise.resolve(px);}
   // the lasting store next (finished tiles of this model run), then render
   const dk=S>=128&&vaMan?'tile2|'+(vaMan.generated||'')+'|'+k:null;
   const reps=layer.indexOf('ski6')===0?vaRepTile(tag,c).list:null;
-  const render=()=>{PERF.cnt('tileNew');return vaHiQueue({c,S,tag,layer,reps,prio:prio||0,stale}).then(px=>{
+  const render=()=>{PERF.cnt('tileNew');return vaHiQueue({c,S,tag,layer,reps,rg,prio:prio||0,stale}).then(px=>{
     if(px&&px.length===S*S*4){vaHiCachePut(k,px);if(dk)zPack(px).then(z=>{if(z)tdbPut('tile',dk,{d:z});});}
     return px;});};
   if(!dk)return render();
@@ -20998,7 +21065,9 @@ function legFold(e,v){if(e)e.stopPropagation();const ml=document.getElementById(
   try{localStorage.setItem('ssm_leg_fold',f?'1':'0');}catch(_){}try{haptic(3);}catch(_){}}
 try{if(localStorage.getItem('ssm_leg_fold')==='1')legFold(null,true);}catch(e){}
 // the other surfaces (Eingeregnet, Kruste …): in the info card, not on the side legend
-function legMoreHTML(sp){if(!(sp&&sp.more&&sp.more.length))return '';const sw=legSwitchable(layer)&&!!legRows(layer),vis=sw?legVisSet(layer):null;
+const vaRgNote=()=>vaRg&&layer==='snowpack'?'<div class="li-sub">Tirol, Vorarlberg und Südtirol: Test, noch nicht an Messungen geprüft.</div>':'';
+function legMoreHTML(sp){return _legMoreHTML(sp)+vaRgNote();}
+function _legMoreHTML(sp){if(!(sp&&sp.more&&sp.more.length))return '';const sw=legSwitchable(layer)&&!!legRows(layer),vis=sw?legVisSet(layer):null;
   return '<div class="li-sub">'+escapeHtml(sp.moreT||'')+'</div><div class="li-rows">'+sp.more.map(r=>{const on=sw?vis.has(r.k):true;
     return '<div class="'+(sw?'sw ':'')+(on?'':'off')+'"'+(sw?' role="button" aria-pressed="'+on+'" onclick="legToggle('+r.k+',event)"':'')+'><i style="background:'+r.c+'"></i><span>'+escapeHtml(r.n||r.s)+'</span></div>';}).join('')+'</div>';}
 // simple view: the layer's colours only, short names, no switches
@@ -24004,6 +24073,8 @@ function ptCell(lat,lon){const x=Math.round((lon-loMin)/(loMax-loMin)*(W-1)),y=M
   return (x<0||x>=W||y<0||y>=H)?-1:y*W+x;}
 // outside the Swiss model: what the Alps layers show there. null = nothing to say
 function ptAlpsValue(lat,lon){const ic=id=>{try{return lyIconFor(id);}catch(e){return '';}};
+  if(layer==='snowpack'){const o=vaRgPix(lat,lon);if(!o)return null;if(o==='loading')return {ic:ic('ski6'),v:'…',s:'Schneetyp',c:'#94A3B8'};
+    const q=(vaRg.pk.rgba.ski6||[])[o.k];return {ic:ic('ski6'),v:o.k?VA_SKI6_DE[o.k]:'kein / wenig Schnee',s:'Schneetyp · Test',c:o.k&&q?'rgb('+q.slice(0,3).join(',')+')':'#94A3B8'};}
   if(layer==='snow'){const v=nsCmAt(lat,lon);return v===v?{ic:ic('newsnow'),v:'+'+(v<10?v.toFixed(1):Math.round(v))+' cm',s:'Neuschnee',c:fpSnowCol(v)}:null;}
   const F=ALPWX_OF[layer]?alpsWxAt(ALPWX_OF[layer],lat,lon):null;if(!F)return null;
   if(layer==='temp'){const A=ALPWX.temp,B=A.bounds,q=Math.min(A.ny-1,Math.floor((B[2]-lat)/(B[2]-B[0])*A.ny))*A.nx+Math.min(A.nx-1,Math.floor((lon-B[1])/(B[3]-B[1])*A.nx));
@@ -24059,7 +24130,7 @@ function ptLayerValue(lat,lon){const p=ptCell(lat,lon);if(p<0)return null;
   }catch(e){}
   const asp=(function(){try{const d=fineAspectDeg(lat,lon);return d!=null?asp8(d):aspectQ(maspv(p));}catch(e){return '';}})();
   return {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-11 4 6 3-4 5 9z"/></svg>',v:Math.round(z)+' m',s:asp?'Exposition '+asp:'',c:'#64748B'};}
-function ptChipOpen(lat,lon){ptChipClose();const far=ptCell(lat,lon)<0,v=far?ptAlpsValue(lat,lon):ptLayerValue(lat,lon);
+function ptChipOpen(lat,lon){ptChipClose();const far=ptCell(lat,lon)<0,v=far?ptAlpsValue(lat,lon):(layer==='snowpack'&&ptAlpsValue(lat,lon))||ptLayerValue(lat,lon);
   if(!v){if(!far)inspOpen(lat,lon);return;}
   const m=L.marker([lat,lon],{icon:L.divIcon({className:'',html:'<div class="insp-xmark"><i></i></div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false,zIndexOffset:2000}).addTo(map);
   const pop=L.marker([lat,lon],{icon:L.divIcon({className:'pt-chip-wrap',iconSize:null,iconAnchor:[0,0],

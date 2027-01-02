@@ -352,6 +352,23 @@ jobs:
             echo "Variant A live: no passing cycle yet — live mode uses the demo export."
           fi
 
+      # Pilot: the snow type map of Tirol, Vorarlberg and Südtirol (alps.yml).
+      # None, or one older than 3 days: the map simply stays empty there.
+      - name: Assemble the Eastern Alps pilot (newest passing artifact)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RID=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=va-ostalpen&per_page=20" \
+                --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_repository_id == .workflow_run.repository_id)] | sort_by(.created_at) | last | .workflow_run.id // empty')
+          if [ -n "$RID" ]; then
+            mkdir -p dist/data/variant_a_ostalpen
+            gh run download "$RID" -n va-ostalpen -D dist/data/variant_a_ostalpen
+            echo "Eastern Alps pilot: run $RID, $(du -sh dist/data/variant_a_ostalpen | cut -f1)"
+          else
+            echo "Eastern Alps pilot: none yet."
+          fi
+
       - name: Validate JS (node --check)
         run: |
           python tools/check_inline_js.py dist/index.html

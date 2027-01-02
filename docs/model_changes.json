@@ -16,5 +16,6 @@
   {"date": "2026-11-27", "pr": 214, "models": ["hs", "st"], "text": "Schneedeckenmodell: Regen/Schnee auf der Feuchtkugeltemperatur wie beim Neuschnee (vorher hart bei 1.2 °C Lufttemperatur)"},
   {"date": "2026-12-27", "pr": 292, "models": ["st"], "text": "Kruste wird wieder häufiger erkannt"},
   {"date": "2026-12-31", "pr": 295, "models": ["st"], "text": "Schneetyp: die Karte rechnet Sonnenkruste und Oberflächen-Korrektur jetzt mit; Kruste nur noch, wo weniger als 5 cm lockerer Schnee darauf liegt"},
-  {"date": "2027-01-02", "pr": 300, "models": ["ns"], "text": "Neuschnee ausserhalb der Schweiz: Wetter neu direkt von MeteoSchweiz, alle 3 statt 6 Stunden gerechnet; Karte lag dort bis 6 km daneben (in der Schweiz bis 1 km), korrigiert"}
+  {"date": "2027-01-02", "pr": 300, "models": ["ns"], "text": "Neuschnee ausserhalb der Schweiz: Wetter neu direkt von MeteoSchweiz, alle 3 statt 6 Stunden gerechnet; Karte lag dort bis 6 km daneben (in der Schweiz bis 1 km), korrigiert"},
+  {"date": "2027-01-02", "pr": 300, "models": ["st"], "text": "Test: Schneetyp für Tirol, Vorarlberg und Südtirol mit eigenen Wetterpunkten (4 Expositionen, 38° und flach), ohne Messungen"}
 ]
