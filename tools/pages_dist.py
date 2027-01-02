@@ -38,6 +38,12 @@ HEADERS = """/data/snowdata-*
   Cache-Control: public, max-age=600
 /data/variant_a_live/*
   Cache-Control: public, max-age=600
+/data/variant_a_at/*
+  Cache-Control: public, max-age=600
+/data/variant_a_it/*
+  Cache-Control: public, max-age=600
+/data/variant_a_fr/*
+  Cache-Control: public, max-age=600
 """
 NOT_FOUND = ('<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"/>'
              '<meta name="viewport" content="width=device-width, initial-scale=1"/><title>' + identity.NAME + '</title></head>'

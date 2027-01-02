@@ -149,6 +149,10 @@ HISTORICAL_FORECAST_URL = "https://historical-forecast-api.open-meteo.com/v1/for
 FORCING_FAR_MODEL = "icon_seamless"
 FORCING_MIN_COVERAGE = 0.95        # share of hours a model must actually fill
 
+# When the far end has no weather at all the live run ends earlier instead of
+# stopping -- as long as it still reaches this many hours ahead.
+FORCING_MIN_AHEAD_H = 48
+
 # Incoming longwave (forcing._ilwr): computed hour by hour from the model's total
 # cloud cover (Dilley clear sky + Unsworth cloud, as the ini's generators) instead
 # of MeteoIO's cloud guessed from shortwave, which has none at night. The cloud
@@ -182,3 +186,43 @@ PROFILE_TOP_CM = 60
 # with "missing { precipitation }". A couple of lead-in days costs nothing
 # (same single Open-Meteo request) and removes the edge case entirely.
 FORCING_LEAD_DAYS = 2
+
+# ── Region: the same model outside Switzerland (test, "Variante A") ──────────
+# VA_REGION=at|it|fr runs the Alps of that country on a grid of their own
+# (tools/make_region_grid.py), with a smaller matrix: 4 aspects x (flat, 38
+# deg) instead of 8 x (flat, 20, 38, 45) -- a fifth of the runs. Compared in
+# Switzerland with the full matrix the map shows the same kind of snow on
+# 93-99.5 % of the area and the same class on 87-91 %. The past hours are
+# measured: a free grid (regionobs.py), in France stations (mfobs.py); Swiss stations,
+# CombiPrecip and the community reports stay out. LV03 like Switzerland: the
+# app's formula is within 10 m up to 13 deg E and 60 m at 16 deg E.
+REGIONS = {
+    "at": {"name": "Österreich", "xll": 757000.0, "yll": 159000.0, "nc": 2060, "nr": 844,
+           "eaws": ("AT-02", "AT-03", "AT-04", "AT-05", "AT-06", "AT-07", "AT-08"),
+           "worldcover": ("N45E009", "N45E012", "N45E015", "N48E009", "N48E012", "N48E015")},
+    "it": {"name": "Italien", "xll": 535000.0, "yll": -123000.0, "nc": 2192, "nr": 1404,
+           "eaws": ("IT-21", "IT-23", "IT-25", "IT-32-BZ", "IT-32-TN", "IT-34", "IT-36"),
+           "worldcover": ("N42E006", "N45E006", "N45E009", "N45E012")},
+    "fr": {"name": "Frankreich", "xll": 415000.0, "yll": -143000.0, "nc": 836, "nr": 1136,
+           "eaws": ("FR",), "obs": "mfobs",
+           "worldcover": ("N42E003", "N42E006", "N45E003", "N45E006")},
+}
+REGION = os.environ.get("VA_REGION", "")
+FOREST_FILE = DATA_DIR / "forest_250m.npz"
+FOREST_PNG = DATA_DIR / "forest_100m.png"                  # the app's copy: 100 m, 4 levels
+FOREST_CS = 100.0
+if REGION:
+    if REGION not in REGIONS:
+        raise SystemExit(f"VA_REGION={REGION}: unknown, one of {', '.join(REGIONS)}")
+    _dir = DATA_DIR / "regions" / REGION
+    NATIONAL_DEM = DEM_DIR / f"{REGION}_lv03_250m.dem"
+    SUBREGION_DIR = _dir
+    # 250 m for the app too: at 100 m Italy alone would be 19 million pixels
+    FOREST_FILE, FOREST_PNG, FOREST_CS = _dir / "forest_250m.npz", _dir / "forest_250m.png", 250.0
+    OUTPUT_DIR = PROJECT_ROOT / "outputs" / f"variant_a_{REGION}"
+    CACHE_DIR = PROJECT_ROOT / "data" / f"variant_a_cache_{REGION}"
+    WORK_DIR = CACHE_DIR / "work"
+    MATRIX_ASPECTS = 4
+    MATRIX_SLOPES = (38.0,)
+    # one fine model instead of two: half the Open-Meteo calls for the past
+    FORCING_MODELS = ("meteoswiss_icon_ch2", "icon_d2")

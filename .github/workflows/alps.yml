@@ -1,0 +1,285 @@
+# The Alps outside Switzerland: weather from MeteoSwiss ICON-CH2, whose domain
+# covers the whole range from Nice to Vienna. On its own, so that whatever
+# goes wrong here never holds up the Swiss map: the deploy takes the newest
+# result if there is one (pipeline/alps_newsnow.py), else Open-Meteo.
+#
+#   alps-fields  fc.npz (the newest run, 3-hourly, 0.03 deg) and arch/ (the
+#                past 7 days, from the first hours of each run: MeteoSwiss
+#                keeps only the last day). Each run starts from the one before.
+#
+# The snow type abroad (test): the same model for the Alps of Austria, Italy
+# and France, one job per country (job "snow", run_variant_a.py with
+# VA_REGION=at|it|fr). Past hours measured: INCA (GeoSphere Austria) for Austria
+# and the Italian Alps east of Lake Maggiore, the stations of Météo-France for
+# France; north-western Italy has ICON-CH2 / Open-Meteo. The app shows a country only to those who switch it on
+# in the settings. Repository variable SNOWTYPE_COUNTRIES, a JSON list, says
+# which are calculated: ["at","fr"] leaves Italy out, [] all of them; one left
+# out goes empty in the app within 3 days.
+#   va-state-<country>  its snowpack, like va-state (35 days). Missing or too
+#                       old: rebuilt from 1 September first (hours, once).
+#   va-<country>        what the app reads (data/variant_a_<country>), 3 days.
+name: Alps
+
+on:
+  # together with each Swiss cycle, so it is done before that cycle's deploy
+  workflow_run:
+    workflows: ["Variant A live"]
+    types: [requested]
+  schedule:
+    - cron: "25 3,15 * * *"      # in case the cycle itself did not start
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: alps
+  cancel-in-progress: false
+
+jobs:
+  fields:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      go: ${{ steps.guard.outputs.go }}
+    steps:
+      # a cycle is started twice (Cloudflare and GitHub cron) and the cron
+      # above makes three: one extraction per half day is enough
+      - name: Done already?
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OLD=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=alps-fields&per_page=20" \
+                --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_repository_id == .workflow_run.repository_id)] | sort_by(.created_at) | last | "\(.workflow_run.id // "") \(.created_at // "")"')
+          read -r RID AT <<< "$OLD" || true
+          [ "$RID" = "null" ] && RID=""
+          echo "last: run ${RID:-none} ${AT:-}"
+          echo "rid=$RID" >> "$GITHUB_OUTPUT"
+          GO=yes
+          if [ -n "$RID" ] && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            AGE=$(( $(date +%s) - $(date -d "$AT" +%s) ))
+            [ "$AGE" -lt 18000 ] && GO=no && echo "filed $((AGE / 60)) min ago -- nothing to do"
+          fi
+          echo "go=$GO" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v5
+        if: steps.guard.outputs.go == 'yes'
+
+      - uses: actions/setup-python@v6
+        if: steps.guard.outputs.go == 'yes'
+        with:
+          python-version: "3.12"
+
+      - name: The past days so far
+        if: steps.guard.outputs.go == 'yes' && steps.guard.outputs.rid != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "${{ steps.guard.outputs.rid }}" -n alps-fields -D alps_fields && ls alps_fields/arch | wc -l
+
+      - name: ICON-CH2 over the Alps
+        if: steps.guard.outputs.go == 'yes'
+        run: |
+          python -m venv .ogd && .ogd/bin/pip install -q meteodata-lab scipy
+          TQDM_DISABLE=1 .ogd/bin/python -u tools/ogd_alps.py alps_fields \
+            --points variant_a/data/regions --points-out abroad_ogd
+
+      - name: Upload the fields
+        if: steps.guard.outputs.go == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: alps-fields
+          path: alps_fields/
+          retention-days: 8
+          compression-level: 0
+
+      - name: Upload the weather points abroad
+        if: steps.guard.outputs.go == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: abroad-ogd
+          path: abroad_ogd/
+          retention-days: 2
+
+  snow:
+    needs: fields
+    if: needs.fields.outputs.go == 'yes' && vars.SNOWTYPE_COUNTRIES != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        region: ${{ fromJSON(vars.SNOWTYPE_COUNTRIES || '["at","it","fr"]') }}
+    timeout-minutes: 350
+    env:
+      VA_REGION: ${{ matrix.region }}
+      SNOWPACK_REF: master
+      PREFIX: ${{ github.workspace }}/snowpack-build/install
+      SNOWPACK_BIN: ${{ github.workspace }}/snowpack-build/install/bin/snowpack
+      SNOWPACK_LIBS: ${{ github.workspace }}/snowpack-build/install/lib
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      # the same build as the Swiss cycle's, from its cache
+      - name: Restore SNOWPACK build
+        id: spcache
+        uses: actions/cache/restore@v4
+        with:
+          path: snowpack-build/install
+          key: snowpack-${{ runner.os }}${{ runner.arch != 'X64' && format('-{0}', runner.arch) || '' }}-${{ env.SNOWPACK_REF }}-v1
+
+      - name: Build MeteoIO + SNOWPACK
+        if: steps.spcache.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          git clone --depth 1 --branch "$SNOWPACK_REF" \
+            https://github.com/snowpack-model/snowpack.git snowpack-build/src
+          for m in meteoio snowpack; do
+            cmake -S "snowpack-build/src/Source/$m" -B "snowpack-build/b-$m" \
+              -DCMAKE_BUILD_TYPE=release -DCMAKE_INSTALL_PREFIX="$PREFIX" \
+              -DCMAKE_PREFIX_PATH="$PREFIX" -DMETEOIO_ROOT="$PREFIX"
+            cmake --build "snowpack-build/b-$m" -j"$(nproc)"
+            cmake --install "snowpack-build/b-$m"
+          done
+          rm -rf snowpack-build/src snowpack-build/b-*
+
+      - run: pip install -r requirements.txt
+
+      - name: Restore the region's DEM
+        id: demcache
+        uses: actions/cache/restore@v4
+        with:
+          path: variant_a/data/dem
+          key: variant-a-dem-${{ matrix.region }}-250m-v1
+      - name: Build the region's DEM from Copernicus
+        if: steps.demcache.outputs.cache-hit != 'true'
+        run: python tools/make_region_grid.py
+      - name: Save the region's DEM
+        if: steps.demcache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: variant_a/data/dem
+          key: variant-a-dem-${{ matrix.region }}-250m-v1
+
+      - name: This run's weather
+        uses: actions/download-artifact@v4
+        with:
+          name: abroad-ogd
+          path: abroad
+      - name: Do the weather points still fit the grid?
+        run: |
+          mv "abroad/$VA_REGION" ogd
+          python run_variant_a.py --live --write-points now.json
+          cmp now.json variant_a/data/regions/$VA_REGION/points.json || {
+            echo "::error::the grid gives other weather points than points.json -- write it again with --write-points"; exit 1; }
+
+      - name: Restore the weather archive
+        uses: actions/cache/restore@v4
+        with:
+          path: wx_archive
+          key: wx-archive-${{ matrix.region }}-${{ github.run_id }}
+          restore-keys: wx-archive-${{ matrix.region }}-
+      - name: File the MeteoSwiss hours in the archive
+        continue-on-error: true
+        run: |
+          python tools/wx_archive.py add wx_archive ogd
+          python tools/wx_archive.py prune wx_archive --keep 45
+      - name: Save the weather archive
+        if: hashFiles('wx_archive/ogd/**') != ''
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: wx_archive
+          key: wx-archive-${{ matrix.region }}-${{ github.run_id }}
+
+      - name: Restore the carried snowpack
+        id: state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p state
+          RID=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=va-state-$VA_REGION&per_page=20" \
+                --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_repository_id == .workflow_run.repository_id)] | sort_by(.created_at) | last | .workflow_run.id // empty')
+          [ -n "$RID" ] && gh run download "$RID" -n "va-state-$VA_REGION" -D state && echo "state of run $RID"
+          # where the replay has to start: the state's day if it stopped on
+          # the way, 1 September without one; nothing to do when it is recent
+          python - >> "$GITHUB_OUTPUT" <<'PY'
+          from datetime import datetime, timedelta
+          from pathlib import Path
+          from variant_a import config, state
+          until = datetime.utcnow() - timedelta(days=5)
+          s0, st = config.season_start(until), state.load(Path("state"))
+          start = st["time"] if st and st["time"] >= s0 else s0
+          print(f"start={start:%Y-%m-%d}")
+          print(f"until={until:%Y-%m-%d}")
+          print("replay=" + ("yes" if (until - start).days > 20 else "no"))
+          PY
+
+      # Saved after the last step that worked, so a run that is cut off goes
+      # on from there next time instead of from 1 September.
+      - name: Build the snowpack up from the season start
+        id: replay
+        if: steps.state.outputs.replay == 'yes'
+        timeout-minutes: 250
+        run: |
+          set -eo pipefail
+          CUR=state; D=${{ steps.state.outputs.start }}; UNTIL=${{ steps.state.outputs.until }}; i=0
+          while [ "$D" \< "$UNTIL" ]; do
+            D=$(date -u -d "$D + 30 days" +%F); [ "$D" \> "$UNTIL" ] && D=$UNTIL
+            i=$((i+1)); echo "::group::step $i -> $D"
+            python -u run_variant_a.py --live --advance-only --season-replay --date "$D" \
+              --state-dir "$CUR" --state-out "s$i" 2>&1 | tee -a replay.log
+            echo "::endgroup::"
+            rm -rf "$CUR"; CUR=s$i
+            mkdir -p state_new && cp "$CUR/state.tar.gz" state_new/
+          done
+          mv "$CUR" state
+          grep -E "state saved|\[timing\]" replay.log | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the rebuilt snowpack
+        if: always() && steps.state.outputs.replay == 'yes' && hashFiles('state_new/state.tar.gz') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: va-state-${{ matrix.region }}
+          path: state_new/state.tar.gz
+          retention-days: 35
+          compression-level: 0
+
+      - name: Run the cycle
+        id: cycle
+        run: |
+          set -o pipefail
+          rm -rf state_new
+          ARGS="--live --state-dir state --state-out state_new --step-h 2 --ogd-dir ogd"
+          [ -d wx_archive/ogd ] && ARGS="$ARGS --archive-dir wx_archive"
+          set +e
+          python -u run_variant_a.py $ARGS 2>&1 | tee run.log
+          RC=${PIPESTATUS[0]}
+          set -e
+          echo "rc=$RC" >> "$GITHUB_OUTPUT"
+          { echo "### Schneetyp $VA_REGION: rc $RC"; grep "\[timing\]" run.log | sed 's/^/    /'; } >> "$GITHUB_STEP_SUMMARY"
+          # 3 = ran fine, gates failed: keep the state, do not publish
+          if [ "$RC" != "0" ] && [ "$RC" != "3" ]; then exit "$RC"; fi
+
+      - name: Upload the new state
+        if: always() && hashFiles('state_new/state.tar.gz') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: va-state-${{ matrix.region }}
+          path: state_new/state.tar.gz
+          retention-days: 35
+          compression-level: 0
+          overwrite: true
+
+      - name: Upload the export (gates passed)
+        if: steps.cycle.outputs.rc == '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: va-${{ matrix.region }}
+          path: outputs/variant_a_${{ matrix.region }}/
+          retention-days: 3

@@ -165,7 +165,7 @@ def export_pack(out_dir: Path, runs, results, layer_ts, wps, grid, shade, mets, 
     b = (np.clip(sh, 0, 1) * 254).round().astype(np.uint8)
     b[~((grid.tile > 0) & np.isfinite(grid.elevation))] = 255
     Image.fromarray(b, "L").save(out_dir / "terrain" / "shade.png", optimize=True)
-    fpng = config.DATA_DIR / "forest_100m.png"
+    fpng = config.FOREST_PNG
     if fpng.exists():
         import shutil
         shutil.copy2(fpng, out_dir / "terrain" / "forest.png")
@@ -200,7 +200,7 @@ def export_pack(out_dir: Path, runs, results, layer_ts, wps, grid, shade, mets, 
         "grid": {"crs": "EPSG:21781", "xll": grid.xll, "yll": grid.yll, "cs": grid.cs,
                  "nr": grid.nr, "nc": grid.nc},
         "shade": "terrain/shade.png",
-        "forest": {"file": "terrain/forest.png", "cs": 100.0,
+        "forest": {"file": "terrain/forest.png", "cs": config.FOREST_CS,
                    "levels": 3} if fpng.exists() else None,
         "forest_dim": FOREST_DIM,
         "rgba": {"ski18": [list(classify.SKI_RGBA[i]) for i in range(len(classify.SKI_LABELS))],
@@ -611,4 +611,29 @@ def export_matrix(grid: NationalGrid, frames, wps, runs, results, prof_ts,
     with open(out_dir / "manifest.json", "w") as f:
         json.dump({k: v for k, v in manifest.items() if not k.startswith("_")}, f,
                   indent=2, default=_jsonable)
+    return out_dir, manifest
+
+
+def export_region(runs, results, layer_ts, mets, wps, forcing_models=None, out_dir: Path | None = None, extra=None):
+    """The manifest of a region outside Switzerland (config.REGION). The app
+    draws it from the packs (export_pack), so there are no layer pictures and
+    no profiles -- a few MB per run instead of several hundred."""
+    from collections import Counter
+    out_dir = out_dir or config.OUTPUT_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+    ih = mets.index("total_hs_cm")
+    stack = np.stack([results[r["id"]][0] for r in runs if r["id"] in results])
+    R = config.REGIONS[config.REGION]
+    manifest = {
+        "product": "variant_a_region", "region": config.REGION, "name": R["name"], "test": True,
+        "generated": __import__("datetime").datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"),
+        "timestamps": [f"{dt:%Y-%m-%dT%H:%M}" for dt in layer_ts],
+        "tags": [f"{dt:%Y-%m-%dT%H%M}" for dt in layer_ts],
+        "weather_points": len({r["wp"] for r in runs if r["id"] in results}),
+        "runs": sum(1 for r in runs if r["id"] in results),
+        "forcing_models": dict(Counter(v for v in (forcing_models or {}).values() if v)),
+        "_frame_stats": [{"tag": f"{dt:%Y-%m-%dT%H%M}", "finite": bool(np.isfinite(stack[:, f, ih]).all()),
+                          "hs_max": float(np.nanmax(stack[:, f, ih]))} for f, dt in enumerate(layer_ts)],
+    }
+    manifest.update({k: v for k, v in (extra or {}).items() if k in ("live", "terrain", "state")})
     return out_dir, manifest

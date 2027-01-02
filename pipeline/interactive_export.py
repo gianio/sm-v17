@@ -9700,6 +9700,8 @@ html[data-theme="dark"] #simHome .sh-arow strong{color:#7CB4FF}
       <button data-v="fr" onclick="langSet('fr')">Français</button>
       <button data-v="it" onclick="langSet('it')">Italiano</button>
     </div>
+    <span class="lbl-micro">Schneetyp im Ausland (Test)</span>
+    <div class="set-rows" id="setRg"></div>
     <span class="lbl-micro">Offline im Gelände</span>
     <div class="set-rows" id="setOffline"></div>
     <span class="lbl-micro">Favoriten · Alarme (ab 20 cm am Tag)</span>
@@ -10427,6 +10429,13 @@ const I18N_DICT={
 "Danke! Die Meldung zählt jetzt weniger.":["Thanks! The report now counts less.","Merci ! Le signalement compte maintenant moins.","Grazie! La segnalazione ora conta di meno."],
 "Konnte nicht gespeichert werden. Versuch es nochmals.":["Could not be saved. Please try again.","Impossible d’enregistrer. Réessaie.","Impossibile salvare. Riprova."],
 "Aus einer Meldung":["From a report","D’après un signalement","Da una segnalazione"],
+"Schneetyp · Test":["Snow type · test","Type de neige · test","Tipo di neve · test"],
+"Ausserhalb der Schweiz: Test, weniger genau als in der Schweiz.":["Outside Switzerland: test, less accurate than in Switzerland.","Hors de Suisse : test, moins précis qu'en Suisse.","Fuori dalla Svizzera: test, meno preciso che in Svizzera."],
+"Österreich":["Austria","Autriche","Austria"],"Italien":["Italy","Italie","Italia"],"Frankreich":["France","France","Francia"],
+"Gemessenes Wetter für den Schneetyp in Frankreich":["Measured weather for the snow type in France","Météo mesurée pour le type de neige en France","Meteo misurato per il tipo di neve in Francia"],
+"Gemessenes Wetter für den Schneetyp in Österreich und Norditalien":["Measured weather for the snow type in Austria and northern Italy","Météo mesurée pour le type de neige en Autriche et en Italie du Nord","Meteo misurato per il tipo di neve in Austria e Nord Italia"],
+"Schneetyp im Ausland (Test)":["Snow type abroad (test)","Type de neige à l'étranger (test)","Tipo di neve all'estero (test)"],
+"Für dieses Land gibt es gerade keine Karte":["No map for this country right now","Pas de carte pour ce pays en ce moment","Nessuna mappa per questo paese al momento"],
 "Modell allein":["Model alone","Modèle seul","Solo modello"],
 "laut Meldung":["as reported","selon un signalement","secondo una segnalazione"],
 "noch nicht bestätigt":["not confirmed yet","pas encore confirmé","non ancora confermato"],
@@ -12733,7 +12742,7 @@ const OVERLAYS={
   // swisstopo's slope classes from 30° (30/35/40/45°+): on top of any layer,
   // the one map a tourer reads with every other
   slope:{label:'Hangneigung ab 30°',wmts:'ch.swisstopo.hangneigung-ueber_30',op:.55,
-         attr:'Hangneigung © swisstopo'},
+         attr:'Hangneigung © swisstopo; Ausland: eigene Berechnung aus <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>'},
   // swisstopo's orthophoto (10-25 cm, summer flights) under the data layers:
   // free geodata (OGD), commercial use allowed with the source named
   aerial:{label:'Luftbild (SWISSIMAGE)',wmts:'ch.swisstopo.swissimage',ext:'jpeg',op:1,pane:'aerialPane',mz:20,
@@ -12808,7 +12817,10 @@ function ovBuild(k){
   const o=OVERLAYS[k];
   if(o.wmts){if(o.pane&&!map.getPane(o.pane)){const pn=map.createPane(o.pane);pn.style.zIndex=210;}
     ovLayer[k]=L.tileLayer(swissTile(o.wmts,o.ext||'png'),{opacity:o.op,pane:o.pane||'overlayPane',crossOrigin:true,
-      maxNativeZoom:o.mz||18,maxZoom:20,keepBuffer:KB_});}
+      maxNativeZoom:o.mz||18,maxZoom:20,keepBuffer:KB_});
+    // beyond the border swisstopo has nothing: our own classes from the terrain tiles
+    if(k==='slope')ovLayer[k]=L.layerGroup([ovLayer[k],new SlopeAlps({opacity:o.op,pane:'overlayPane',minZoom:10,maxNativeZoom:15,maxZoom:20,keepBuffer:KB_,updateWhenZooming:false,
+      bounds:[[43.6,5],[48.4,16.4]]})]);}
   else if(k==='uncert'){ovLayer[k]=L.layerGroup();setTimeout(uncRefresh,0);}
   else if(k==='avalanche'){ovLayer[k]=avBuildLayer();}
   else if(k==='skitourVec'){ovLayer[k]=tourBuildLayer();}
@@ -14159,13 +14171,7 @@ function vaGray(img){const n=img.w*img.h,d=new Uint8Array(n);for(let i=0;i<n;i++
 let _vaPkP=null;
 function vaPkLoad(){if(vaPk||!vaMan||!vaMan.pack)return Promise.resolve(vaPk);
   if(!_vaPkP)_vaPkP=_vaPkLoad();return _vaPkP;}
-async function _vaPkLoad(){
-  if(vaPk||vaPkTried||!vaMan||!vaMan.pack)return vaPk;
-  vaPkTried=true;
-  try{
-    vaTerrAhead();
-    const r=await fetch(vaV(VA_BASE+'/'+vaMan.pack),{cache:'force-cache'});if(!r.ok)return null;
-    const pk=await r.json();
+function vaPkPrep(pk){
     pk.rgba=pk.rgba||{};
     for(const k in VA_PALETTE){const tab=pk.rgba[k]||(pk.rgba[k]=[[0,0,0,0]]);
       for(const id in VA_PALETTE[k])tab[id]=VA_PALETTE[k][id].slice();
@@ -14174,13 +14180,21 @@ async function _vaPkLoad(){
     if(TH.SK_POWDER_MIN==null)TH.SK_POWDER_MIN=2;if(TH.SK_P1==null)TH.SK_P1=10;if(TH.SK_P2==null)TH.SK_P2=20;
     if(TH.SK_WET_LWC==null)TH.SK_WET_LWC=TH.WET_LWC_MIN!=null?TH.WET_LWC_MIN:1;
     if(TH.WD_STRONG==null)TH.WD_STRONG=0.7;
+    return pk;}
+async function _vaPkLoad(){
+  if(vaPk||vaPkTried||!vaMan||!vaMan.pack)return vaPk;
+  vaPkTried=true;
+  try{
+    vaTerrAhead();
+    const r=await fetch(vaV(VA_BASE+'/'+vaMan.pack),{cache:'force-cache'});if(!r.ok)return null;
+    const pk=vaPkPrep(await r.json());
     // the rasters, the frame on the timeline and the terrain on screen all at
     // once -- one after the other they were most of the wait at the start
     try{const tg=vaMan.tags[vaTagIndex()];if(tg)vaFetchBytes(VA_BASE+'/'+pk.file.replace('{tag}',tg)).catch(()=>{});}catch(e){}
     const opt=o=>o?vaImgBytes(VA_BASE+'/'+o.file).then(vaGray,()=>null):Promise.resolve(null);
     const [sh,fo,pr]=await Promise.all([vaImgBytes(VA_BASE+'/'+pk.shade).then(vaGray),opt(pk.forest),opt(pk.precip)]);
     const eng=vaHiEngine();eng.init(pk,sh,fo,pr);
-    vaEng=eng;vaPk=pk;eng.densBand=vaDensBand;vaHiWorkerInit(pk,sh,fo,pr);try{vaDensUi();}catch(e){}
+    vaEng=eng;vaPk=pk;eng.densBand=vaDensBand;vaHiWorkerInit(pk,sh,fo,pr);vaRgToWorkers();try{vaDensUi();}catch(e){}
   }catch(e){vaPk=null;}
   return vaPk;
 }
@@ -14195,16 +14209,16 @@ function vaHiWorkerInit(pk,sh,fo,pr){
   // one per core but one (the map and the UI keep theirs), up to 4: a
   // zoomed-in screen is 15-25 tiles of 100-500 ms each
   const n=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1));
-  const src='var E=('+vaHiEngine.toString()+')(),F={},FK=[];onmessage=function(ev){var d=ev.data;'
-    +'if(d.t==="init")E.init(d.pk,d.sh,d.fo,d.pr);'
-    +'else if(d.t==="frame"){if(!F[d.tag])FK.push(d.tag);F[d.tag]={v:d.vals,o:d.ok};while(FK.length>4)delete F[FK.shift()];}'
-    +'else if(d.t==="render"){try{var f=F[d.tag];if(!f)throw new Error("noframe");E.setFrame(f.v,f.o);'
-    +'var o=E.render(d.q);postMessage({id:d.id,px:o},[o.buffer]);}'
-    +'catch(e){postMessage({id:d.id,px:null,err:String(e&&e.message||e)});}}};';
+  const src='var M=('+vaHiEngine.toString()+'),E=[M()],F={},FK=[];onmessage=function(ev){var d=ev.data;'
+    +'if(d.t==="init"){var g=d.rg||0;if(!E[g])E[g]=M();E[g].init(d.pk,d.sh,d.fo,d.pr);}'
+    +'else if(d.t==="frame"){if(!F[d.tag])FK.push(d.tag);F[d.tag]={v:d.vals,o:d.ok};while(FK.length>8)delete F[FK.shift()];}'
+    +'else if(d.t==="render"){try{var e=E[d.rg||0],f=F[d.tag];if(!f)throw new Error("noframe");e.setFrame(f.v,f.o);'
+    +'var o=e.render(d.q);postMessage({id:d.id,px:o},[o.buffer]);}'
+    +'catch(x){postMessage({id:d.id,px:null,err:String(x&&x.message||x)});}}};';
   for(let i=0;i<n;i++){
     try{
       const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
-      const W={w,busy:false,sent:new Set(),frames:[],dead:false};
+      const W={w,busy:false,sent:new Set(),frames:[],dead:false,rg:{}};
       w.onmessage=ev=>{const cb=vaHiCb[ev.data.id];delete vaHiCb[ev.data.id];W.busy=false;
         if(cb)cb(ev.data.px,ev.data.err);vaHiPump();};
       // A dead worker must not leave tiles waiting forever: resolve what is
@@ -14222,7 +14236,11 @@ function vaPkFrame(tag){
   if(_vaPkFly.has(tag))return _vaPkFly.get(tag);
   const p=_vaPkFrame(tag).finally(()=>_vaPkFly.delete(tag));_vaPkFly.set(tag,p);return p;}
 async function _vaPkFrame(tag){
-  const pk=vaPk,img=await vaImgBytes(VA_BASE+'/'+pk.file.replace('{tag}',tag));
+  const f=vaPkDecode(vaPk,await vaImgBytes(VA_BASE+'/'+vaPk.file.replace('{tag}',tag)));vaPkFrames.set(tag,f);
+  if(vaPkFrames.size>12)vaPkFrames.delete(vaPkFrames.keys().next().value);
+  return f;
+}
+function vaPkDecode(pk,img){
   const n=pk.runs.length,nm=pk.mets.length,per=pk.px_per_run,rp=pk.runs_per_row;
   const vals=new Float32Array(n*nm),ok=new Uint8Array(n),b=new Uint8Array(per*3);
   for(let r=0;r<n;r++){
@@ -14231,10 +14249,80 @@ async function _vaPkFrame(tag){
     for(let m=0;m<nm;m++)vals[r*nm+m]=b[m]/pk.mul[m];
     ok[r]=b[nm]?1:0;
   }
-  const f={vals,ok};vaPkFrames.set(tag,f);
-  if(vaPkFrames.size>12)vaPkFrames.delete(vaPkFrames.keys().next().value);
-  return f;
+  return {vals,ok};
 }
+// ── Schneetyp im Ausland (Test), pro Land in den Einstellungen ───────────
+// data/variant_a_at, _it, _fr (run_variant_a.py with VA_REGION, workflow
+// alps.yml): the same snow model for the Alps of Austria, Italy and France,
+// each with its own weather points, terrain grid and packs. Off unless the
+// person switches a country on in the settings; until then nothing of it is
+// fetched. The same engine draws them, one more instance per country, and
+// their pixels are laid over the Swiss ones in one tile: their masks end at
+// the border, while the Swiss grid runs on a few km beyond it with the weather
+// points of this side. Marked «Test» wherever a value of it is shown.
+// b: lat0, lon0, lat1, lon1 around the country's mountains (checked by tools/test_region_pilot.py)
+const VA_RGS=[
+  {k:'at',n:'Österreich',b:[46.3,9.45,48.25,16.45]},
+  {k:'it',n:'Italien',b:[44.0,6.55,47.15,13.8]},
+  {k:'fr',n:'Frankreich',b:[43.8,5.0,46.5,7.8]}].map((R,i)=>Object.assign(R,{i:i+1,on:false,d:null,p:null,fr:new Map()}));
+try{const v=(localStorage.getItem('ssm_rg')||'').split(',');VA_RGS.forEach(R=>{R.on=v.indexOf(R.k)>=0;});}catch(e){}
+function vaRgSet(k,on){const R=VA_RGS.find(r=>r.k===k);if(!R)return;R.on=!!on;
+  try{localStorage.setItem('ssm_rg',VA_RGS.filter(r=>r.on).map(r=>r.k).join(','));}catch(e){}
+  vaRgSetRender();
+  if(R.on&&!demoActive())vaRgLoad(R).then(d=>{if(!d&&R.on)toast('Für dieses Land gibt es gerade keine Karte');});
+  try{vaHiRepaint();}catch(e){}}
+function vaRgSetRender(){const el=document.getElementById('setRg');if(!el)return;
+  el.innerHTML=VA_RGS.map(R=>'<button role="switch" aria-checked="'+R.on+'" class="'+(R.on?'on':'')+'" onclick="vaRgSet(\''+R.k+'\','+!R.on+')">'
+    +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6.5-12 4 7 2.5-4L21 20z"/></svg><span>'+R.n+'</span>'
+    +'<span class="st">'+(R.on?'an':'aus')+'</span></button>').join('');}
+function vaRgLoad(R){
+  if(typeof demoActive==='function'&&demoActive())return Promise.resolve(null);
+  if(!R.p)R.p=(async()=>{
+    const B=/^https?:/.test(VA_BASE)?VA_BASE.replace(/\/variant_a_live$/,''):'data',base=B+'/variant_a_'+R.k;
+    const r=await fetch(base+'/manifest.json',{cache:'no-cache'});if(!r.ok)return null;
+    const man=await r.json();if(!man||!man.pack||!(man.tags||[]).length)return null;
+    const u=f=>base+'/'+f+'?v='+encodeURIComponent(man.generated||'');
+    const q=await fetch(u(man.pack),{cache:'force-cache'});if(!q.ok)return null;
+    const pk=vaPkPrep(await q.json()),opt=o=>o?vaImgBytes(u(o.file)).then(vaGray,()=>null):Promise.resolve(null);
+    const [sh,fo,pr]=await Promise.all([vaImgBytes(u(pk.shade)).then(vaGray),opt(pk.forest),opt(pk.precip)]);
+    const eng=vaHiEngine();eng.init(pk,sh,fo,pr);eng.densBand=vaDensBand;
+    return {man,pk,eng,u,sh,fo,pr,hit:new Map()};
+  })().catch(()=>null).then(x=>{R.d=x;
+    if(x){vaRgToWorkers();try{vaHiRepaint();}catch(e){}}
+    else setTimeout(()=>{R.p=null;},60000);             // not there or no network: try again later
+    return x;});
+  return R.p;}
+function vaRgToWorkers(){for(const R of VA_RGS)if(R.d)vaHiWs.forEach(W=>{if(!W.rg[R.i]){W.rg[R.i]=true;W.w.postMessage({t:'init',rg:R.i,pk:R.d.pk,sh:R.d.sh,fo:R.d.fo,pr:R.d.pr});}});}
+const vaRgOf=i=>VA_RGS[i-1];
+function vaRgFrame(R,tag){const d=R.d;
+  if(!d||d.man.tags.indexOf(tag)<0)return Promise.resolve(null);
+  if(!R.fr.has(tag)){R.fr.set(tag,vaImgBytes(d.u(d.pk.file.replace('{tag}',tag))).then(im=>vaPkDecode(d.pk,im)).catch(()=>{R.fr.delete(tag);return null;}));
+    if(R.fr.size>8)R.fr.delete(R.fr.keys().next().value);}
+  return R.fr.get(tag);}
+const vaTileLL=(c,fx,fy)=>{const n=Math.pow(2,c.z);return [Math.atan(Math.sinh(Math.PI*(1-2*(c.y+fy)/n)))*180/Math.PI,(c.x+fx)/n*360-180];};
+// the countries switched on that have a cell in this tile (fetches a country
+// the first time a tile near it is on screen)
+function vaRgHits(c){if(!VA_RGS.some(R=>R.on))return [];
+  const a0=vaTileLL(c,0,1),b0=vaTileLL(c,1,0),k=c.z+'/'+c.x+'/'+c.y;
+  return VA_RGS.filter(R=>{if(!R.on||b0[0]<R.b[0]||a0[0]>R.b[2]||b0[1]<R.b[1]||a0[1]>R.b[3])return false;
+    const d=R.d;if(!d){if(!R.p)vaRgLoad(R);return false;}
+    let h=d.hit.get(k);if(h!==undefined)return h;h=false;
+    for(let i=0;i<=16&&!h;i++)for(let j=0;j<=16&&!h;j++){const p=vaTileLL(c,i/16,j/16),e=d.eng.wgs2lv03(p[0],p[1]),v=d.eng.gridAt(d.eng.shade,e[0],e[1]);h=v>=0&&v!==255;}
+    d.hit.set(k,h);return h;});}
+// the class at a tapped place there, from the tile on screen
+function vaRgPix(lat,lon){
+  if(layer!=='snowpack'||!ovOn.variantA||!map)return null;const z=vaTileZ(),tag=(vaMan.tags||[])[vaTagIndex()];if(z==null||z<vaHiZ()||!tag)return null;
+  const C=VA_RGS.find(q=>{if(!q.on||!q.d||lat<q.b[0]||lat>q.b[2]||lon<q.b[1]||lon>q.b[3])return false;
+    const e=q.d.eng.wgs2lv03(lat,lon),v=q.d.eng.gridAt(q.d.eng.shade,e[0],e[1]);return v>=0&&v!==255;});if(!C)return null;
+  const n=Math.pow(2,z),sn=Math.sin(lat*Math.PI/180),gx=(lon+180)/360*n,gy=(0.5-Math.log((1+sn)/(1-sn))/(4*Math.PI))*n,x=Math.floor(gx),y=Math.floor(gy),S=vaTileS(z),key=z+'/'+x+'/'+y;
+  const L_=vaRepTile(tag,{x,y,z}),ck=[C.k,tag,key,L_.sig].join('|');let R=vaRgPix.k===ck?vaRgPix.v:null;
+  if(!R){if(vaRgPix.w===ck)return 'loading';vaRgPix.w=ck;
+    Promise.all([vaTerrBytes(key),vaRgFrame(C,tag)]).then(([by,fr])=>{if(vaRgPix.w===ck)vaRgPix.w=null;if(!fr)return;
+      C.d.eng.setFrame(fr.vals,fr.ok);const out=C.d.eng.render({z,x,y,size:S,layer:'ski6',tkey:key,tz:z,tx:x,ty:y,tbytes:by,track:true,reps:L_.list});
+      if(!out||!out.trk)return;vaRgPix.k=ck;vaRgPix.v=out.trk;try{ptChipRefresh();}catch(e){}},()=>{if(vaRgPix.w===ck)vaRgPix.w=null;});
+    return 'loading';}
+  const i=Math.max(0,Math.min(S-1,Math.floor((gy-y)*S)))*S+Math.max(0,Math.min(S-1,Math.floor((gx-x)*S)));
+  return {pk:C.d.pk,k:R.c[i],pw:R.v[i],hs:R.h[i]};}
 const vaTerrP=new Map();
 function vaTerrBytes(key){
   if(vaTerrC.has(key)){const v=vaTerrC.get(key);vaTerrC.delete(key);vaTerrC.set(key,v);return Promise.resolve(v);}
@@ -14310,27 +14398,29 @@ function vaHiQSort(){let cx=0,cy=0,z=0;
   const d=j=>{if(!j.c||j.c.z!==z)return 1e6;return Math.hypot(j.c.x+.5-cx,j.c.y+.5-cy);};
   vaHiQ.sort((x,y)=>(x.prio-y.prio)||(d(x)-d(y)));}
 async function vaHiRun(W,job){
-  const {c,S,tag,layer}=job,t0=performance.now();PERF.add('tileWait',t0-(job.tq||t0));
+  const {c,S,tag,layer,rg}=job,t0=performance.now();PERF.add('tileWait',t0-(job.tq||t0));
   const tz=Math.min(c.z,VA_TERR_Z),f=Math.pow(2,c.z-tz),tx=Math.floor(c.x/f),ty=Math.floor(c.y/f);
-  const key=tz+'/'+tx+'/'+ty;
+  // the worker's engines (Switzerland, countries) keep their own frames and terrain
+  const key=tz+'/'+tx+'/'+ty,sk=rg?rg+'|'+key:key,ft=rg?rg+'|'+tag:tag;
   try{
     let tb=null;
-    if(!W||!W.sent.has(key)){
+    if(!W||!W.sent.has(sk)){
       try{tb=await vaTerrBytes(key);}
       catch(e){await new Promise(r=>setTimeout(r,700));tb=await vaTerrBytes(key);}
     }
-    const tf=performance.now(),fr=await vaPkFrame(tag);PERF.add('frame',performance.now()-tf);
+    const tf=performance.now(),fr=await (rg?vaRgFrame(vaRgOf(rg),tag):vaPkFrame(tag));PERF.add('frame',performance.now()-tf);
+    if(rg&&!fr){if(W)W.busy=false;job.res(null);if(W)vaHiPump();return;}
     const q={z:c.z,x:c.x,y:c.y,size:S,layer,tkey:key,tz,tx,ty,tbytes:tb,reps:job.reps};
-    if(!W){vaEng.setFrame(fr.vals,fr.ok);if(!tb)q.tbytes=await vaTerrBytes(key);job.res(vaEng.render(q));return;}
-    if(W.frames.indexOf(tag)<0){
-      W.w.postMessage({t:'frame',tag,vals:fr.vals,ok:fr.ok});W.frames.push(tag);
-      while(W.frames.length>4)W.frames.shift();
+    if(!W){const E=rg?vaRgOf(rg).d.eng:vaEng;if(!tb)q.tbytes=await vaTerrBytes(key);E.setFrame(fr.vals,fr.ok);job.res(E.render(q));return;}
+    if(W.frames.indexOf(ft)<0){
+      W.w.postMessage({t:'frame',tag:ft,vals:fr.vals,ok:fr.ok});W.frames.push(ft);
+      while(W.frames.length>8)W.frames.shift();
     }
-    if(tb){W.sent.delete(key);W.sent.add(key);if(W.sent.size>20)W.sent.delete(W.sent.values().next().value);}
+    if(tb){W.sent.delete(sk);W.sent.add(sk);if(W.sent.size>20)W.sent.delete(W.sent.values().next().value);}
     const id=++vaHiSeq;
-    const cb=(px,err)=>{PERF.add(S>=128?'tileRender':'tilePreview',performance.now()-t0);if(px)vaHiErr.ok++;else{vaHiErr.n++;vaHiErr.last=String(err||'null').slice(0,60);}if(!px){W.sent.delete(key);if(err==='noframe')W.frames=W.frames.filter(t=>t!==tag);}job.res(px);};
+    const cb=(px,err)=>{PERF.add(S>=128?'tileRender':'tilePreview',performance.now()-t0);if(px)vaHiErr.ok++;else{vaHiErr.n++;vaHiErr.last=String(err||'null').slice(0,60);}if(!px){W.sent.delete(sk);if(err==='noframe')W.frames=W.frames.filter(t=>t!==ft);}job.res(px);};
     cb._w=W;vaHiCb[id]=cb;
-    W.w.postMessage({t:'render',id,tag,q});
+    W.w.postMessage({t:'render',id,tag:ft,q,rg});
   }catch(e){vaHiErr.n++;vaHiErr.last='run:'+String(e&&e.message||e).slice(0,90);if(W)W.busy=false;job.res(null);vaHiPump();}
 }
 function vaHiPump(){
@@ -14349,7 +14439,7 @@ function vaHiPump(){
     // not hold a worker (three slow downloads used to stop all three)
     let job=null;
     for(let i=0;i<vaHiQ.length;){const j=vaHiQ[i];if(j.stale&&j.stale()){vaHiQ.splice(i,1);j.res(null,true);continue;}
-      const key=j.c&&vaTerrKey(j.c);if(!key||j.terr||W.sent.has(key)||vaTerrC.has(key)){vaHiQ.splice(i,1);job=j;break;}i++;}
+      const key=j.c&&vaTerrKey(j.c);if(!key||j.terr||W.sent.has(j.rg?j.rg+'|'+key:key)||vaTerrC.has(key)){vaHiQ.splice(i,1);job=j;break;}i++;}
     if(!job){if(vaHiQ.length)vaTerrPrefetch();return;}
     W.busy=true;vaHiRun(W,job);
   }
@@ -14481,12 +14571,20 @@ function vaHiCachePut(k,px){
 }
 function vaHiTile(c,S,tag,layer,prio,stale){
   if(!vaPk||!tag||!c||!Number.isInteger(c.z))return Promise.resolve(null);
-  const k=vaHiCKey(tag,layer,c,S);
+  const ch=vaHiTile1(c,S,tag,layer,prio,stale,0),rg=vaRgHits(c);if(!rg.length)return ch;
+  return Promise.all([ch].concat(rg.map(R=>vaHiTile1(c,S,tag,layer,prio,stale,R.i).catch(()=>null)))).then(([A,...Bs])=>{
+    if(!A||!Bs.some(B=>B&&B.length===A.length))return A;
+    const o=new Uint8ClampedArray(A),a4=new Uint32Array(o.buffer);
+    for(const B of Bs){if(!B||B.length!==A.length)continue;const b4=new Uint32Array(B.buffer,B.byteOffset,B.length/4);
+      for(let i=0;i<a4.length;i++)if(b4[i])a4[i]=b4[i];}
+    return o;});}
+function vaHiTile1(c,S,tag,layer,prio,stale,rg){
+  const k=(rg?vaRgOf(rg).k+(vaRgOf(rg).d.man.generated||'')+'|':'')+vaHiCKey(tag,layer,c,S);
   if(vaHiCache.has(k)){const px=vaHiCache.get(k);vaHiCache.delete(k);vaHiCache.set(k,px);PERF.cnt('tileMem');return Promise.resolve(px);}
   // the lasting store next (finished tiles of this model run), then render
   const dk=S>=128&&vaMan?'tile2|'+(vaMan.generated||'')+'|'+k:null;
   const reps=layer.indexOf('ski6')===0?vaRepTile(tag,c).list:null;
-  const render=()=>{PERF.cnt('tileNew');return vaHiQueue({c,S,tag,layer,reps,prio:prio||0,stale}).then(px=>{
+  const render=()=>{PERF.cnt('tileNew');return vaHiQueue({c,S,tag,layer,reps,rg,prio:prio||0,stale}).then(px=>{
     if(px&&px.length===S*S*4){vaHiCachePut(k,px);if(dk)zPack(px).then(z=>{if(z)tdbPut('tile',dk,{d:z});});}
     return px;});};
   if(!dk)return render();
@@ -18492,6 +18590,30 @@ function aspColor(deg,slope,out,o){
   if(slope<5){out[o]=0x9E;out[o+1]=0x9E;out[o+2]=0x9E;out[o+3]=170;return;}
   const a=ASP8DEG[Math.round(deg/45)%8];out[o]=a[0];out[o+1]=a[1];out[o+2]=a[2];out[o+3]=210;
 }
+// Slope classes outside Switzerland, drawn from the Terrarium tiles (zoom 13,
+// ~19 m over a ~30 m DEM) in the colours of swisstopo's layer. Coarser than
+// swissALTI3D: short steep steps come out too gentle.
+const SLOPE_RGB=[[30,242,227,58],[35,243,155,43],[40,224,54,44],[45,155,63,191]];
+function chPathOn(g,z,tx,ty,f){g.beginPath();CH_BORDER.forEach((q,i)=>{const [x,y]=terrXY(q[0],q[1],z);
+    if(i)g.lineTo((x-tx)*f,(y-ty)*f);else g.moveTo((x-tx)*f,(y-ty)*f);});g.closePath();}
+const SlopeAlps=L.GridLayer.extend({createTile:function(co,done){
+  const tile=document.createElement('canvas');tile.width=tile.height=256;
+  const z=Math.min(co.z,TERR_FZ),f=Math.pow(2,co.z-z),tx=Math.floor(co.x/f),ty=Math.floor(co.y/f);
+  // a tile wholly in Switzerland needs no heights
+  const g=tile.getContext('2d');chPathOn(g,co.z,co.x,co.y,256);
+  if([[0,0],[255,0],[0,255],[255,255],[128,128],[0,128],[255,128],[128,0],[128,255]].every(q=>g.isPointInPath(q[0],q[1]))){setTimeout(()=>done(null,tile),0);return tile;}
+  terrFineLoad(z+'/'+tx+'/'+ty).then(el=>{
+    const N=256,img=g.createImageData(N,N),d=img.data,ox=(co.x-tx*f)*N/f,oy=(co.y-ty*f)*N/f;
+    const lat=Math.atan(Math.sinh(Math.PI*(1-2*(ty+.5)/Math.pow(2,z)))),r8=8*156543.03392*Math.cos(lat)/Math.pow(2,z);
+    const T2=SLOPE_RGB.map(c=>Math.pow(Math.tan(c[0]*Math.PI/180)*r8,2));
+    for(let y=0;y<N;y++){const r=Math.max(1,Math.min(N-2,Math.floor(oy+(y+.5)/f)))*N;
+      for(let x=0;x<N;x++){const q=r+Math.max(1,Math.min(N-2,Math.floor(ox+(x+.5)/f)));
+        const a1=el[q-N-1],a2=el[q-N],a3=el[q-N+1],b1=el[q-1],b3=el[q+1],c1=el[q+N-1],c2=el[q+N],c3=el[q+N+1];
+        const dx=a3+2*b3+c3-a1-2*b1-c1,dy=c1+2*c2+c3-a1-2*a2-a3,s2=dx*dx+dy*dy;if(s2<T2[0])continue;
+        const c=SLOPE_RGB[s2<T2[1]?0:s2<T2[2]?1:s2<T2[3]?2:3],o=(y*N+x)*4;d[o]=c[1];d[o+1]=c[2];d[o+2]=c[3];d[o+3]=235;}}
+    g.putImageData(img,0,0);g.globalCompositeOperation='destination-out';chPathOn(g,co.z,co.x,co.y,256);g.fill();
+    done(null,tile);}).catch(()=>done(null,tile));
+  return tile;}});
 const AspectGrid=L.GridLayer.extend({createTile:function(coords,done){
   const tile=document.createElement('canvas'),ts=this.getTileSize();tile.width=ts.x;tile.height=ts.y;
   // From zoom 11: exposition from the terrain tiles themselves (~25 m).
@@ -18541,11 +18663,23 @@ const CvTiles=L.GridLayer.extend({
     const p0=this._map.project(this._bnds.getNorthWest(),co.z),p1=this._map.project(this._bnds.getSouthEast(),co.z);
     const kx=sw/(p1.x-p0.x),ky=sh/(p1.y-p0.y),tx=co.x*256,ty=co.y*256;
     // a source pixel of margin, so the smoothing does not leave seams at tile edges
+    if(this.options.geo){this._geo(g,src,co,tx,ty,S/256,p0,kx);return;}
     const x0=Math.max(0,Math.floor((tx-p0.x)*kx)-1),y0=Math.max(0,Math.floor((ty-p0.y)*ky)-1),
           x1=Math.min(sw,Math.ceil((tx+256-p0.x)*kx)+1),y1=Math.min(sh,Math.ceil((ty+256-p0.y)*ky)+1);
     if(x1<=x0||y1<=y0)return;const f=S/256;
     g.imageSmoothingEnabled=this.options.smooth!==false;
     try{g.drawImage(src,x0,y0,x1-x0,y1-y0,(p0.x+x0/kx-tx)*f,(p0.y+y0/ky-ty)*f,(x1-x0)/kx*f,(y1-y0)/ky*f);}catch(e){}},
+  // option geo: the rows of the canvas are equally spaced in LATITUDE, the map
+  // is Mercator. Stretched in one piece the picture sat up to 6 km off in the
+  // middle of the Alps grid (1 km in the Swiss one); drawn in strips, each
+  // with its own latitudes, it stays within a pixel.
+  _geo(g,src,co,tx,ty,f,p0,kx){const sw=src.width,sh=src.height,N=this._bnds.getNorth(),dS=(N-this._bnds.getSouth())/sh;
+    const x0=Math.max(0,Math.floor((tx-p0.x)*kx)-1),x1=Math.min(sw,Math.ceil((tx+256-p0.x)*kx)+1);if(x1<=x0)return;
+    const row=y=>(N-this._map.unproject([0,ty+y],co.z).lat)/dS,n=co.z<8?16:co.z<10?8:co.z<12?4:1,st=256/n;
+    g.imageSmoothingEnabled=this.options.smooth!==false;
+    for(let i=0;i<n;i++){const r0=row(i*st),r1=row((i+1)*st),ky=(r1-r0)/st,y0=Math.max(0,Math.floor(r0)-1),y1=Math.min(sh,Math.ceil(r1)+1);
+      if(y1<=y0)continue;const Y0=Math.round(i*st*f),Y1=Math.round((i+1)*st*f);g.save();g.beginPath();g.rect(0,Y0,256*f,Y1-Y0);g.clip();
+      try{g.drawImage(src,x0,y0,x1-x0,y1-y0,(p0.x+x0/kx-tx)*f,(i*st+(y0-r0)/ky)*f,(x1-x0)/kx*f,(y1-y0)/ky*f);}catch(e){}g.restore();}},
   refresh(){if(!this._map)return;for(const k in this._tiles){const t=this._tiles[k];if(t&&t.el)this._paint(t.el,t.coords);}}
 });
 // Leaflet's GridLayer.redraw() sets the tile zoom from the map's zoom WITHOUT
@@ -18555,7 +18689,7 @@ const CvTiles=L.GridLayer.extend({
 L.GridLayer.prototype.redraw=function(){if(this._map){this._removeAllTiles();this._tileZoom=undefined;this._resetView();}return this;};
 {const _uo=L.ImageOverlay.prototype._updateOpacity;L.ImageOverlay.prototype._updateOpacity=function(){_uo.call(this);
   try{if(this._image)this._image.style.display=this.options.opacity>0?'':'none';}catch(e){}};}
-let raster=new CvTiles(cv,[[laMin,loMin],[laMax,loMax]],{opacity:.94,className:'raster-smooth'}).addTo(map);
+let raster=new CvTiles(cv,[[laMin,loMin],[laMax,loMax]],{geo:true,opacity:.94,className:'raster-smooth'}).addTo(map);
 // every write into the canvas repaints the tiles once (next frame)
 let _rasterRaf=0;
 {const _pid=cx.putImageData.bind(cx);cx.putImageData=function(){_pid.apply(null,arguments);
@@ -19570,6 +19704,8 @@ function setRasterIso(val,alpha,k){try{const e=raster.getElement();if(e)e.classL
 var _isoV=null,_isoA=205,isoHi=null,isoHiCv=null,_isoRaf=0;   // var: setRaster may run before this line
 function isoHiSoon(){if(_isoRaf)return;_isoRaf=requestAnimationFrame(()=>{_isoRaf=0;isoHiRender();});}
 function isoHiHide(){if(isoHi&&map.hasLayer(isoHi))map.removeLayer(isoHi);const e=raster&&raster.getElement&&raster.getElement();if(e)e.style.visibility='';}
+// the Swiss grid's row (its rows are equally spaced in latitude) at a screen height
+function gridRow(y){return (laMax-map.containerPointToLatLng([0,y]).lat)/(laMax-laMin)*H;}
 function isoHiRender(){const V=_isoV;
   if(!V||(layer!=='snow'&&layer!=='depth'&&layer!=='wind')||!map.hasLayer(raster)){isoHiHide();return;}
   const bb=raster.getBounds(),sz=map.getSize(),p0=map.latLngToContainerPoint(bb.getNorthWest()),p1=map.latLngToContainerPoint(bb.getSouthEast());
@@ -19595,7 +19731,7 @@ function isoHiRender(){const V=_isoV;
     const lat=new Float64Array(h),lng=new Float64Array(w);
     for(let Y=0;Y<h;Y++)lat[Y]=map.containerPointToLatLng([x0,y0+(Y+.5)/q]).lat;
     for(let X=0;X<w;X++)lng[X]=map.containerPointToLatLng([x0+(X+.5)/q,y0]).lng;
-    for(let Y=0;Y<h;Y++){const fy=Math.min(H-1,Math.max(0,((y0+(Y+.5)/q)-p0.y)/sy*H-.5)),ya=fy|0,yb=Math.min(H-1,ya+1),ty=fy-ya,yn=Math.round(fy)*W;
+    for(let Y=0;Y<h;Y++){const fy=Math.min(H-1,Math.max(0,gridRow(y0+(Y+.5)/q)-.5)),ya=fy|0,yb=Math.min(H-1,ya+1),ty=fy-ya,yn=Math.round(fy)*W;
       for(let X=0;X<w;X++){const fx=Math.min(W-1,Math.max(0,((x0+(X+.5)/q)-p0.x)/sx*W-.5)),xa=fx|0,xb=Math.min(W-1,xa+1),tx=fx-xa,qq=Y*w+X;
         if(out(yn+Math.round(fx))){B[qq]=-1;continue;}
         const z=fineElev(lat[Y],lng[X]);let su=0,sw=0;
@@ -19609,14 +19745,14 @@ function isoHiRender(){const V=_isoV;
     // per cell: its depth-over-height profile, the two frames already mixed
     const prof=p=>{if(PR.has(p))return PR.get(p);const A=hsvProfile(kD[0],p),B=w2>0?hsvProfile(kD[1],p):A;let o=null;
       if(A&&B){o=new Float32Array(HSV_NZ);for(let i=0;i<HSV_NZ;i++)o[i]=A[i]*(1-w2)+B[i]*w2;}PR.set(p,o);return o;};
-    for(let Y=0;Y<h;Y++){const fy=Math.min(H-1,Math.max(0,((y0+(Y+.5)/q)-p0.y)/sy*H-.5)),ya=fy|0,yb=Math.min(H-1,ya+1),ty=fy-ya,yn=Math.round(fy)*W;
+    for(let Y=0;Y<h;Y++){const fy=Math.min(H-1,Math.max(0,gridRow(y0+(Y+.5)/q)-.5)),ya=fy|0,yb=Math.min(H-1,ya+1),ty=fy-ya,yn=Math.round(fy)*W;
       for(let X=0;X<w;X++){const fx=Math.min(W-1,Math.max(0,((x0+(X+.5)/q)-p0.x)/sx*W-.5)),xa=fx|0,xb=Math.min(W-1,xa+1),tx=fx-xa,qq=Y*w+X;
         if(out(yn+Math.round(fx))||isNaN(V[yn+Math.round(fx)])){B[qq]=-1;continue;}
         const z=fineElev(lat[Y],lng[X]);let su=0,sw=0;
         const add=(p,wt)=>{if(!(wt>0)||out(p))return;let v=z==null?null:_hsvProfAt(prof(p),z);if(v==null)v=V[p];if(v===v){su+=wt*v;sw+=wt;}};
         add(ya*W+xa,(1-tx)*(1-ty));add(ya*W+xb,tx*(1-ty));add(yb*W+xa,(1-tx)*ty);add(yb*W+xb,tx*ty);
         B[qq]=sw?_bandOf(su/sw):-1;}}}
-  else for(let Y=0;Y<h;Y++){const fy=Math.min(H-1,Math.max(0,((y0+(Y+.5)/q)-p0.y)/sy*H-.5)),ya=fy|0,yb=Math.min(H-1,ya+1),ty=fy-ya,yn=Math.round(fy)*W;
+  else for(let Y=0;Y<h;Y++){const fy=Math.min(H-1,Math.max(0,gridRow(y0+(Y+.5)/q)-.5)),ya=fy|0,yb=Math.min(H-1,ya+1),ty=fy-ya,yn=Math.round(fy)*W;
     for(let X=0;X<w;X++){const fx=Math.min(W-1,Math.max(0,((x0+(X+.5)/q)-p0.x)/sx*W-.5)),xa=fx|0,xb=Math.min(W-1,xa+1),tx=fx-xa,qq=Y*w+X;
       if(isNaN(V[yn+Math.round(fx)])){B[qq]=-1;continue;}
       let su=0,sw=0,v,wt;
@@ -19627,14 +19763,16 @@ function isoHiRender(){const V=_isoV;
       B[qq]=sw?_bandOf(su/sw):-1;}}
   const al=_isoA,fe=(typeof ALPS!=='undefined'&&ALPS&&layer==='snow')?SEAM_CELLS:0;
   const dep=layer==='depth',PAL=dep?DEP_RGB:layer==='wind'?WIND_RGB:RGB;
+  const CY=new Float32Array(fe?h:0);for(let Y=0;Y<CY.length;Y++)CY[Y]=gridRow(y0+(Y+.5)/q);
   for(let qq=0;qq<w*h;qq++){const bq=B[qq];if(bq<0)continue;const o=qq*4,c=PAL[bq],X=qq%w;
     if(dep&&bq<DEP_NH){if(depthHatch(bq,X,(qq/w)|0)){d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=235;}continue;}
     const edge=!(dep&&bq<DEP_NH)&&((X<w-1&&B[qq+1]!==bq)||(qq+w<w*h&&B[qq+w]!==bq));
     // the same cross-fade towards the Alps layer as the coarse picture
-    let fa=1;if(fe){const cx=((x0+(X+.5)/q)-p0.x)/sx*W,cy=((y0+(((qq/w)|0)+.5)/q)-p0.y)/sy*H;
+    let fa=1;if(fe){const cx=((x0+(X+.5)/q)-p0.x)/sx*W,cy=CY[(qq/w)|0];
       fa=Math.max(0,Math.min(1,Math.min(cx-EDGE_COLS,W-EDGE_COLS-cx,cy-EDGE_ROWS,H-EDGE_ROWS-cy)/fe));}
     const f=edge?.72:1,ab=bq<2?Math.min(255,al+30):al;d[o]=c[0]*f;d[o+1]=c[1]*f;d[o+2]=c[2]*f;d[o+3]=(edge?Math.min(255,ab+40):ab)*fa;}
   g.putImageData(img,0,0);
+  if(layer==='wind')chClip(g,x0,y0,w/(x1-x0),h/(y1-y0));
   const bounds=L.latLngBounds(map.containerPointToLatLng([x0,y1]),map.containerPointToLatLng([x1,y0]));
   // tiles, like the coarse layer: a single canvas element stretched over the
   // view was never drawn by Safari on iOS (the layer flashed while the slider
@@ -19656,6 +19794,11 @@ map.on('moveend',()=>{if(_isoV&&(layer==='snow'||layer==='depth'||layer==='wind'
 var _tmpV=null,tempHi=null,tempHiCv=null,_tmpRaf=0,_tmpME=null;
 function tempHiSoon(){if(_tmpRaf)return;_tmpRaf=requestAnimationFrame(()=>{_tmpRaf=0;tempHiRender();});}
 function tempHiHide(){if(tempHi&&map.hasLayer(tempHi))map.removeLayer(tempHi);if(!_isoV){const e=raster&&raster.getElement&&raster.getElement();if(e)e.style.visibility='';}}
+// a picture of the view, cut exactly at the border: the mask above is made of
+// 1 km cells, and the Alps layers go on right behind the line
+function chClip(g,x0,y0,kx,ky){g.save();g.globalCompositeOperation='destination-in';g.beginPath();
+  CH_BORDER.forEach((q,i)=>{const p=map.latLngToContainerPoint(q),x=(p.x-x0)*kx,y=(p.y-y0)*ky;if(i)g.lineTo(x,y);else g.moveTo(x,y);});
+  g.closePath();g.fillStyle='#000';g.fill();g.restore();}
 function tempHiRender(){const V=_tmpV;
   if(!V||layer!=='temp'||!map.hasLayer(raster)||!elevData){tempHiHide();return;}
   const bb=raster.getBounds(),sz=map.getSize(),p0=map.latLngToContainerPoint(bb.getNorthWest()),p1=map.latLngToContainerPoint(bb.getSouthEast());
@@ -19672,7 +19815,7 @@ function tempHiRender(){const V=_tmpV;
   const lat=new Float64Array(h),lng=new Float64Array(w);
   for(let Y=0;Y<h;Y++)lat[Y]=map.containerPointToLatLng([x0,y0+(Y+.5)/q]).lat;
   for(let X=0;X<w;X++)lng[X]=map.containerPointToLatLng([x0+(X+.5)/q,y0]).lng;
-  for(let Y=0;Y<h;Y++){const fy=Math.min(H-1,Math.max(0,((y0+(Y+.5)/q)-p0.y)/sy*H-.5)),ya=fy|0,yb=Math.min(H-1,ya+1),ty=fy-ya,yn=Math.round(fy)*W;
+  for(let Y=0;Y<h;Y++){const fy=Math.min(H-1,Math.max(0,gridRow(y0+(Y+.5)/q)-.5)),ya=fy|0,yb=Math.min(H-1,ya+1),ty=fy-ya,yn=Math.round(fy)*W;
     for(let X=0;X<w;X++){const fx=Math.min(W-1,Math.max(0,((x0+(X+.5)/q)-p0.x)/sx*W-.5)),xa=fx|0,xb=Math.min(W-1,xa+1),tx=fx-xa;
       if(isNaN(V[yn+Math.round(fx)]))continue;
       let su=0,se=0,sw=0;const add=(p,wt)=>{const v=V[p];if(v===v&&wt>0){su+=v*wt;se+=ME[p]*wt;sw+=wt;}};
@@ -19682,6 +19825,7 @@ function tempHiRender(){const V=_tmpV;
       if(thrHides('temp',t))continue;
       const c=tempCol(t),o=(Y*w+X)*4;d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=205;}}
   g.putImageData(img,0,0);
+  chClip(g,x0,y0,w/(x1-x0),h/(y1-y0));
   const bounds=L.latLngBounds(map.containerPointToLatLng([x0,y1]),map.containerPointToLatLng([x1,y0]));
   if(!tempHi)tempHi=new CvTiles(tempHiCv,bounds,{opacity:raster.options.opacity,className:'raster-smooth',bounds:undefined});
   else tempHi.setSource(tempHiCv,bounds);
@@ -19808,10 +19952,97 @@ function alpsRender(){
   g.putImageData(img,0,0);
   alpsRender._V=V;
   const bb=[[B[0],B[1]],[B[2],B[3]]];
-  if(!alpsOv)alpsOv=new CvTiles(alpsCv,bb,{opacity:.94*layerOpacityMul(),className:'raster-smooth'});else{alpsOv.setSource(alpsCv,bb);alpsOv.setOpacity(.94*layerOpacityMul());}
+  if(!alpsOv)alpsOv=new CvTiles(alpsCv,bb,{geo:true,opacity:.94*layerOpacityMul(),className:'raster-smooth'});else{alpsOv.setSource(alpsCv,bb);alpsOv.setOpacity(.94*layerOpacityMul());}
   if(!map.hasLayer(alpsOv))alpsOv.addTo(map);
 }
-function renderRaster(){const _t=performance.now();_renderRaster();try{PERF.add('raster',performance.now()-_t);}catch(e){}try{ptChipRefresh();}catch(e){}try{if(ovOn.uncert)uncRefreshSoon();}catch(e){}try{alpsRender();}catch(e){}try{if(ovOn.snowline)snowlineRefresh();}catch(e){}try{nsLabRefresh();}catch(e){}}
+// ── Alpenraum: Temperatur, Wind und Wolken ausserhalb der Schweiz ───────────
+// data/alps_{temp,wind,cloud}.json (pipeline/alps_fields.py): MeteoSwiss
+// ICON-CH2 on a ~3 km grid, every 3 hours. One file per layer, fetched when
+// the layer is first looked at. The Swiss layers end at the border, so this
+// picture carries on from there in the same colours.
+const ALPWX={},_alpWxP={};let alpsWxCv=null,alpsWxOv=null;
+async function gzB64(x){const bin=Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+  return new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());}
+// each step was packed as the difference to the one before (mod 256)
+function alpsWxOpen(j,d){const NN=j.nx*j.ny;if(d.length<j.n*NN)return null;
+  if(j.delta)for(let q=NN;q<j.n*NN;q++)d[q]=(d[q]+d[q-NN])&255;
+  const ok=new Uint8Array(j.n);for(let k=0;k<j.n;k++)ok[k]=d[k*NN]!==j.nodata?1:0;
+  return Object.assign(j,{d,ok,t0ms:Date.parse(j.t0+'Z'),gz:null});}
+function alpsWxLoad(name){if(ALPWX[name])return Promise.resolve(ALPWX[name]);
+  if(_alpWxP[name])return _alpWxP[name];if(!window.DecompressionStream)return Promise.resolve(null);
+  return (_alpWxP[name]=dataFetch('data/alps_'+name+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null)
+    .then(async j=>{if(!j||!j.gz)return null;const A=alpsWxOpen(j,await gzB64(j.gz));if(A){if(j.hs_gz){A.hs=await gzB64(j.hs_gz);A.hs_gz=null;}
+      if(j.uv_gz){const q=await gzB64(j.uv_gz),U=j.uv,N2=U.nx*U.ny,L2=j.n*N2;
+        for(let m=0;m<2;m++)for(let i=N2;i<L2;i++)q[m*L2+i]=(q[m*L2+i]+q[m*L2+i-N2])&255;A.uvd=q;A.uv_gz=null;}
+      ALPWX[name]=A;}return A;}).catch(()=>null));}
+// mean wind vector of the window on the coarse grid -> where it blows to
+function alpsWxUV(A,ta,tb){const U=A.uv,N2=U.nx*U.ny,L2=A.n*N2,sh=A.step_h*36e5,u=new Float32Array(N2),v=new Float32Array(N2);
+  for(let k=0;k<A.n;k++){const s0=A.t0ms+k*sh,f=Math.min(s0+sh,tb)-Math.max(s0,ta);if(!(f>0)||!A.ok[k])continue;
+    for(let p=0;p<N2;p++){u[p]+=(A.uvd[k*N2+p]/U.mul-U.off)*f;v[p]+=(A.uvd[L2+k*N2+p]/U.mul-U.off)*f;}}
+  return [u,v];}
+function alpsWxDir(lat,lon){const A=ALPWX.wind,D=alpsWxRender._uv;if(!A||!D||!A.uv)return null;const B=A.bounds,U=A.uv;
+  const fx=Math.min(U.nx-1.001,Math.max(0,(lon-B[1])/(B[3]-B[1])*A.nx/U.step-.5)),fy=Math.min(U.ny-1.001,Math.max(0,(B[2]-lat)/(B[2]-B[0])*A.ny/U.step-.5));
+  const x=fx|0,y=fy|0,tx=fx-x,ty=fy-y,q=y*U.nx+x,mix=V=>(V[q]*(1-tx)+V[q+1]*tx)*(1-ty)+(V[q+U.nx]*(1-tx)+V[q+U.nx+1]*tx)*ty;
+  const u=mix(D[0]),v=-mix(D[1]),n=Math.hypot(u,v);return n>0?[u/n,v/n]:null;}
+// wind beyond the Swiss layer: [km/h, direction] of the picture on screen
+function alpsWindAt(lat,lon){const w=alpsWxAt('wind',lat,lon);return w?[w[0]*3.6,alpsWxDir(lat,lon)]:null;}
+// The window [ta,tb) of a cube, cell by cell: mean, min, max in the cube's own
+// unit -- each 3 h step counts with the hours it shares with the window. Null
+// when less than 60 % of the window is there (the past fills up run by run).
+function alpsWxWin(A,ta,tb){const NN=A.nx*A.ny,sh=A.step_h*36e5,mn=new Float32Array(NN).fill(1e9),mx=new Float32Array(NN).fill(-1e9),su=new Float32Array(NN);let w=0;
+  for(let k=0;k<A.n;k++){const s0=A.t0ms+k*sh,f=(Math.min(s0+sh,tb)-Math.max(s0,ta))/36e5;if(!(f>0)||!A.ok[k])continue;w+=f;
+    for(let p=0,o=k*NN;p<NN;p++,o++){const v=A.d[o]/A.mul-A.off;if(v<mn[p])mn[p]=v;if(v>mx[p])mx[p]=v;su[p]+=v*f;}}
+  if(w<.6*(tb-ta)/36e5||!w)return null;for(let p=0;p<NN;p++)su[p]/=w;return {mean:su,min:mn,max:mx};}
+const ALPWX_OF={temp:'temp',wind:'wind',cloud:'cloud'};
+function alpsWxRender(){
+  const name=ALPWX_OF[layer],off=()=>{if(alpsWxOv&&map.hasLayer(alpsWxOv))map.removeLayer(alpsWxOv);};
+  if(!name||!map.hasLayer(raster)||(name==='wind'&&windLvl!==0)){off();return;}   // the free-air winds are Swiss only
+  const A=ALPWX[name];if(!A){off();alpsWxLoad(name).then(x=>{if(x&&ALPWX_OF[layer]===name)alpsWxRender();});return;}
+  const key=name+'|'+a+'|'+b+'|'+stat+'|'+JSON.stringify(thrVal);
+  if(key===alpsWxRender._k&&alpsWxOv){if(!map.hasLayer(alpsWxOv))alpsWxOv.addTo(map);return;}
+  const nx=A.nx,ny=A.ny,NN=nx*ny,k=3,w=nx*k,h=ny*k,at=t=>Date.parse(M.times[Math.max(0,Math.min(T-1,t))]+'Z');
+  let F=[],col=null,band=null;
+  if(name==='cloud'){const q=Math.floor((at(b-1)-A.t0ms)/(A.step_h*36e5)),N=A.cloud_lv;if(q<0||q>=A.n||!A.ok[q]){off();return;}
+    F=[0,1,2].map(()=>new Float32Array(NN));const m2=N[1]*N[2];
+    for(let p=0;p<NN;p++){const v=A.d[q*NN+p];F[0][p]=Math.floor(v/m2)/(N[0]-1);F[1][p]=Math.floor((v%m2)/N[2])/(N[1]-1);F[2][p]=(v%N[2])/(N[2]-1);}
+    col=v=>clvCol(v[0],v[1],v[2]);}
+  else{const R=alpsWxWin(A,at(a),at(a)+Math.max(1,b-a)*36e5);if(!R){off();return;}
+    if(name==='wind'){alpsWxRender._uv=A.uvd?alpsWxUV(A,at(a),at(a)+Math.max(1,b-a)*36e5):null;F=[stat==='max'?R.max:stat==='min'?R.min:R.mean];band=v=>thrHides('wind',v*3.6)?WIND_HID:windBand(v*3.6);}
+    else if(stat==='sub0'){F=[R.max];col=v=>{if(v[0]>=0)return null;const x=Math.min(1,-v[0]/20);return[40,120-(x*60|0),255,215];};}
+    else if(stat==='max05'){F=[R.max];col=v=>{if(v[0]<0||v[0]>5)return null;const x=v[0]/5;return[255,200-(x*110|0),60,235];};}
+    else{F=[stat==='max'?R.max:stat==='min'?R.min:R.mean];col=v=>{if(thrHides('temp',v[0]))return null;const c=tempCol(v[0]);return[c[0],c[1],c[2],205];};}}
+  if(!alpsWxCv)alpsWxCv=document.createElement('canvas');
+  if(alpsWxCv.width!==w||alpsWxCv.height!==h){alpsWxCv.width=w;alpsWxCv.height=h;}
+  const g=alpsWxCv.getContext('2d'),img=g.createImageData(w,h),d=img.data,Bd=band?new Int8Array(w*h):null,v=F.map(()=>0);
+  for(let Y=0;Y<h;Y++){const fy=Math.min(ny-1,Math.max(0,(Y+.5)/k-.5)),y0=fy|0,y1=Math.min(ny-1,y0+1),ty=fy-y0;
+    for(let X=0;X<w;X++){const fx=Math.min(nx-1,Math.max(0,(X+.5)/k-.5)),x0=fx|0,x1=Math.min(nx-1,x0+1),tx=fx-x0,q=Y*w+X;
+      for(let i=0;i<F.length;i++){const V=F[i];v[i]=V[y0*nx+x0]*(1-tx)*(1-ty)+V[y0*nx+x1]*tx*(1-ty)+V[y1*nx+x0]*(1-tx)*ty+V[y1*nx+x1]*tx*ty;}
+      if(band){Bd[q]=band(v[0]);continue;}
+      const c=col(v);if(!c)continue;const o=q*4;d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=c[3];}}
+  if(band)for(let q=0;q<w*h;q++){const bq=Bd[q];if(bq<0)continue;const c=WIND_RGB[bq],o=q*4,X=q%w,
+      e=(X<w-1&&Bd[q+1]!==bq)||(q+w<w*h&&Bd[q+w]!==bq),f=e?.8:1,al=bq<2?245:215;   // as setRasterIso
+    d[o]=c[0]*f;d[o+1]=c[1]*f;d[o+2]=c[2]*f;d[o+3]=e?Math.min(255,al+30):al;}
+  g.putImageData(img,0,0);
+  // Switzerland has its own, finer layer
+  // (as far as its rectangle goes: at Müstair the last 3 km are its fading edge)
+  const B=A.bounds,eX=EDGE_COLS*(loMax-loMin)/W,eY=EDGE_ROWS*(laMax-laMin)/H,cX=lo=>(lo-B[1])/(B[3]-B[1])*w,cY=la=>(B[2]-la)/(B[2]-B[0])*h;
+  g.save();g.beginPath();g.rect(cX(loMin+eX),cY(laMax-eY),cX(loMax-eX)-cX(loMin+eX),cY(laMin+eY)-cY(laMax-eY));g.clip();
+  g.globalCompositeOperation='destination-out';g.beginPath();
+  CH_BORDER.forEach((q,i)=>{if(i)g.lineTo(cX(q[1]),cY(q[0]));else g.moveTo(cX(q[1]),cY(q[0]));});
+  g.closePath();g.fillStyle='#000';g.fill();g.restore();
+  const bb=[[B[0],B[1]],[B[2],B[3]]];
+  if(!alpsWxOv)alpsWxOv=new CvTiles(alpsWxCv,bb,{geo:true,opacity:.94*layerOpacityMul(),className:'raster-smooth'});
+  else{alpsWxOv.setSource(alpsWxCv,bb);alpsWxOv.setOpacity(.94*layerOpacityMul());}
+  alpsWxRender._k=key;alpsWxRender._F=F;alpsWxRender._n=name;if(!map.hasLayer(alpsWxOv))alpsWxOv.addTo(map);
+  if(name==='wind')try{_nsBandK='';flowGrid();nsBandRefresh();}catch(e){}
+}
+// the field on screen at a place (bilinear): [value] or [low, mid, high] cloud
+function alpsWxAt(name,lat,lon){const A=ALPWX[name],F=alpsWxRender._F;if(!A||!F||alpsWxRender._n!==name||!alpsWxOv||!map.hasLayer(alpsWxOv))return null;
+  const B=A.bounds,nx=A.nx,ny=A.ny;if(lat<B[0]||lat>B[2]||lon<B[1]||lon>B[3])return null;
+  const fx=Math.min(nx-1.001,Math.max(0,(lon-B[1])/(B[3]-B[1])*nx-.5)),fy=Math.min(ny-1.001,Math.max(0,(B[2]-lat)/(B[2]-B[0])*ny-.5));
+  const x=fx|0,y=fy|0,tx=fx-x,ty=fy-y,q=y*nx+x;
+  return F.map(V=>V[q]*(1-tx)*(1-ty)+V[q+1]*tx*(1-ty)+V[q+nx]*(1-tx)*ty+V[q+nx+1]*tx*ty);}
+function renderRaster(){const _t=performance.now();_renderRaster();try{PERF.add('raster',performance.now()-_t);}catch(e){}try{ptChipRefresh();}catch(e){}try{if(ovOn.uncert)uncRefreshSoon();}catch(e){}try{alpsRender();}catch(e){}try{alpsWxRender();}catch(e){}try{if(ovOn.snowline)snowlineRefresh();}catch(e){}try{nsLabRefresh();}catch(e){}}
 // ── Neuschnee: place names with the window's centimetres ──────────────────
 // Like a TV snow map: well-known resorts and valleys across the Alps carry
 // a chip with the new snow of the chosen window (same colours as the layer).
@@ -19912,13 +20143,15 @@ function windNumRefresh(){
   let F=null;try{const f=document.getElementById('thrFloat'),r=f&&!f.hidden&&f.getBoundingClientRect(),m=map.getContainer().getBoundingClientRect();if(r&&r.width)F=[r.left-m.left-26,r.top-m.top-12,r.right-m.left+26,r.bottom-m.top+12];}catch(e){}
   for(let y0=0;y0<sz.y;y0+=Q)for(let x0=0;x0<sz.x;x0+=Q){let m=null;
     for(let y=y0+st/2;y<y0+Q;y+=st)for(let x=x0+st/2;x<x0+Q;x+=st){if(x<22||y<16||x>sz.x-22||y>sz.y-16||(F&&x>F[0]&&x<F[2]&&y>F[1]&&y<F[3]))continue;
-      const ll=map.containerPointToLatLng([x,y]),v=windAt(ll.lat,ll.lng);if(!(v===v)||thrHides('wind',v))continue;
-      const s=v-Math.hypot(x-x0-Q/2,y-y0-Q/2)*.05;if(!m||s>m.s)m={x,y,v,s,ll};}
+      const ll=map.containerPointToLatLng([x,y]);let v=windAt(ll.lat,ll.lng);
+      let o=null;if(!(v===v)){o=alpsWindAt(ll.lat,ll.lng);if(o)v=o[0];}
+      if(!(v===v)||thrHides('wind',v))continue;
+      const s=v-Math.hypot(x-x0-Q/2,y-y0-Q/2)*.05;if(!m||s>m.s)m={x,y,v,s,ll,o};}
     if(m&&m.v>=5)put.push(m);}
   put.sort((p,q)=>q.v-p.v);const done=[],names=[];resortGroup.eachLayer(l=>{try{names.push(map.latLngToContainerPoint(l.getLatLng()));}catch(e){}});
   for(const m of put){if(names.some(q=>Math.abs(q.x-m.x)<62&&Math.abs(q.y-m.y)<20))continue;
     if(done.some(q=>Math.abs(q.x-m.x)<58&&Math.abs(q.y-m.y)<34))continue;done.push(m);
-    const d=flowDir(m.ll.lat,m.ll.lng),deg=d?Math.atan2(d[0],-d[1])*180/Math.PI:0;
+    const d=m.o?m.o[1]:flowDir(m.ll.lat,m.ll.lng),deg=d?Math.atan2(d[0],-d[1])*180/Math.PI:0;
     nsBandG.addLayer(L.marker(m.ll,{interactive:false,keyboard:false,zIndexOffset:-200,
       icon:L.divIcon({className:'w-num',iconSize:null,html:'<span>'+WARROW(deg)+Math.round(m.v)+'</span>'})}));}}
 const WARROW=deg=>'<svg viewBox="0 0 20 20" style="transform:rotate('+Math.round(deg)+'deg)" aria-hidden="true"><path d="M10 1.5 16.5 18 10 14.2 3.5 18z" fill="currentColor"/></svg>';
@@ -20860,7 +21093,9 @@ function legFold(e,v){if(e)e.stopPropagation();const ml=document.getElementById(
   try{localStorage.setItem('ssm_leg_fold',f?'1':'0');}catch(_){}try{haptic(3);}catch(_){}}
 try{if(localStorage.getItem('ssm_leg_fold')==='1')legFold(null,true);}catch(e){}
 // the other surfaces (Eingeregnet, Kruste …): in the info card, not on the side legend
-function legMoreHTML(sp){if(!(sp&&sp.more&&sp.more.length))return '';const sw=legSwitchable(layer)&&!!legRows(layer),vis=sw?legVisSet(layer):null;
+const vaRgNote=()=>layer==='snowpack'&&VA_RGS.some(R=>R.on&&R.d)?'<div class="li-sub">Ausserhalb der Schweiz: Test, weniger genau als in der Schweiz.</div>':'';
+function legMoreHTML(sp){return _legMoreHTML(sp)+vaRgNote();}
+function _legMoreHTML(sp){if(!(sp&&sp.more&&sp.more.length))return '';const sw=legSwitchable(layer)&&!!legRows(layer),vis=sw?legVisSet(layer):null;
   return '<div class="li-sub">'+escapeHtml(sp.moreT||'')+'</div><div class="li-rows">'+sp.more.map(r=>{const on=sw?vis.has(r.k):true;
     return '<div class="'+(sw?'sw ':'')+(on?'':'off')+'"'+(sw?' role="button" aria-pressed="'+on+'" onclick="legToggle('+r.k+',event)"':'')+'><i style="background:'+r.c+'"></i><span>'+escapeHtml(r.n||r.s)+'</span></div>';}).join('')+'</div>';}
 // simple view: the layer's colours only, short names, no switches
@@ -20950,6 +21185,7 @@ function showOverlay(){
   const om=vaUp?0:layerOpacityMul();
   raster.setOpacity(grid?0.94*om:0);if(isoHi)isoHi.setOpacity(grid?0.94*om:0);isoHiSoon();
   if(typeof alpsOv!=='undefined'&&alpsOv)alpsOv.setOpacity(0.94*om);
+  if(typeof alpsWxOv!=='undefined'&&alpsWxOv)alpsWxOv.setOpacity(0.94*om);
   if(tempHi)tempHi.setOpacity(grid?0.94*om:0);tempHiSoon();
   if(radg){radOverlay.setOpacity(0.9*om);map.addLayer(radOverlay);}
   if(layer=="slope"){slopeWMTS.setOpacity(0.7*om);map.addLayer(slopeWMTS);}
@@ -22040,6 +22276,7 @@ function setRender(){
   try{setSimSync();}catch(e){}
   const sv=document.getElementById('setSrv');
   if(sv){const on=!!vaSrvTest;sv.classList.toggle('on',on);sv.setAttribute('aria-checked',String(on));const q=sv.querySelector('.st');if(q)q.textContent=on?'an':'aus';}
+  try{vaRgSetRender();}catch(e){}
   const dm=document.getElementById('setDemo');
   if(dm){const liveOn=!demoActive();dm.classList.toggle('on',liveOn);
     const q=dm.querySelector('.st');if(q)q.textContent=liveOn?'an':'aus';}
@@ -23729,8 +23966,8 @@ function flowGrid(){stopFlow();if(!flowCan())return;
   const s=map.getSize(),st=FLOW.st,nx=Math.ceil(s.x/st)+1,ny=Math.ceil(s.y/st)+1,dpr=Math.min(2,window.devicePixelRatio||1);
   FLOW.nx=nx;FLOW.ny=ny;FLOW.w=s.x;FLOW.h=s.y;const U=FLOW.U=new Float32Array(nx*ny).fill(NaN),V=FLOW.V=new Float32Array(nx*ny),S=FLOW.S=new Float32Array(nx*ny);
   let live=0;
-  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const ll=map.containerPointToLatLng([i*st,j*st]),v=windAt(ll.lat,ll.lng);
-    if(!(v===v)||v<2||thrHides('wind',v))continue;const d=flowDir(ll.lat,ll.lng);if(!d)continue;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const ll=map.containerPointToLatLng([i*st,j*st]),w=windAt(ll.lat,ll.lng),o=w===w?null:alpsWindAt(ll.lat,ll.lng),v=o?o[0]:w;
+    if(!(v===v)||v<2||thrHides('wind',v))continue;const d=o?o[1]:flowDir(ll.lat,ll.lng);if(!d)continue;
     const q=j*nx+i,px=10+v*1.15;U[q]=d[0]*px;V[q]=d[1]*px;S[q]=v;live++;}
   flow.width=Math.round(s.x*dpr);flow.height=Math.round(s.y*dpr);windPane(flow);fx.setTransform(dpr,0,0,dpr,0,0);fx.lineCap='round';
   if(!live)return;const n=Math.min(1100,Math.round(live*st*st/520));FLOW.parts=[];for(let i=0;i<n;i++){const p=flowSpawn({});p.age=Math.random()*p.max;FLOW.parts.push(p);}
@@ -23863,6 +24100,18 @@ map.on('click',function(e){
 let _ptChip=null;
 function ptCell(lat,lon){const x=Math.round((lon-loMin)/(loMax-loMin)*(W-1)),y=Math.round((laMax-lat)/(laMax-laMin)*(H-1));
   return (x<0||x>=W||y<0||y>=H)?-1:y*W+x;}
+// outside the Swiss model: what the Alps layers show there. null = nothing to say
+function ptAlpsValue(lat,lon){const ic=id=>{try{return lyIconFor(id);}catch(e){return '';}};
+  if(layer==='snowpack'){const o=vaRgPix(lat,lon);if(!o)return null;if(o==='loading')return {ic:ic('ski6'),v:'…',s:'Schneetyp',c:'#94A3B8'};
+    const q=(o.pk.rgba.ski6||[])[o.k];return {ic:ic('ski6'),v:o.k?VA_SKI6_DE[o.k]:'kein / wenig Schnee',s:'Schneetyp · Test',c:o.k&&q?'rgb('+q.slice(0,3).join(',')+')':'#94A3B8'};}
+  if(layer==='snow'){const v=nsCmAt(lat,lon);return v===v?{ic:ic('newsnow'),v:'+'+(v<10?v.toFixed(1):Math.round(v))+' cm',s:'Neuschnee',c:fpSnowCol(v)}:null;}
+  const F=ALPWX_OF[layer]?alpsWxAt(ALPWX_OF[layer],lat,lon):null;if(!F)return null;
+  if(layer==='temp'){const A=ALPWX.temp,B=A.bounds,q=Math.min(A.ny-1,Math.floor((B[2]-lat)/(B[2]-B[0])*A.ny))*A.nx+Math.min(A.nx-1,Math.floor((lon-B[1])/(B[3]-B[1])*A.nx));
+    const ft=fineTerrain(lat,lon,()=>{try{if(_ptChip&&_ptChip.lat===lat&&_ptChip.lon===lon)ptChipRefresh();}catch(e){}});
+    const v=F[0]+(ft&&A.hs?Math.max(-8,Math.min(8,TEMP_LAPSE*(ft.elev-A.hs[q]*20))):0);
+    return {ic:ic('temp'),v:(v>0?'+':'')+v.toFixed(1)+' °C',s:'Temperatur',c:v>0?'#E5484D':'#3B82F6'};}
+  if(layer==='wind')return {ic:ic('wind'),v:Math.round(F[0]*3.6)+' km/h',s:'Wind',c:'#64748B'};
+  const t=100*(1-(1-F[0])*(1-F[1])*(1-F[2]));return {ic:ic('cloud'),v:Math.round(t/5)*5+' %',s:'Bewölkung',c:'#3E80CE'};}
 function ptLayerValue(lat,lon){const p=ptCell(lat,lon);if(p<0)return null;
   let fz=null;try{fz=fineElev(lat,lon);}catch(e){}
   const z=fz!=null?fz:melevv(p),ic=id=>{try{return lyIconFor(id);}catch(e){return '';}};
@@ -23910,7 +24159,8 @@ function ptLayerValue(lat,lon){const p=ptCell(lat,lon);if(p<0)return null;
   }catch(e){}
   const asp=(function(){try{const d=fineAspectDeg(lat,lon);return d!=null?asp8(d):aspectQ(maspv(p));}catch(e){return '';}})();
   return {ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-11 4 6 3-4 5 9z"/></svg>',v:Math.round(z)+' m',s:asp?'Exposition '+asp:'',c:'#64748B'};}
-function ptChipOpen(lat,lon){ptChipClose();const v=ptLayerValue(lat,lon);if(!v){inspOpen(lat,lon);return;}
+function ptChipOpen(lat,lon){ptChipClose();const far=ptCell(lat,lon)<0,v=far?ptAlpsValue(lat,lon):(layer==='snowpack'&&ptAlpsValue(lat,lon))||ptLayerValue(lat,lon);
+  if(!v){if(!far)inspOpen(lat,lon);return;}
   const m=L.marker([lat,lon],{icon:L.divIcon({className:'',html:'<div class="insp-xmark"><i></i></div>',iconSize:[30,30],iconAnchor:[15,15]}),interactive:false,zIndexOffset:2000}).addTo(map);
   const pop=L.marker([lat,lon],{icon:L.divIcon({className:'pt-chip-wrap',iconSize:null,iconAnchor:[0,0],
     html:'<div class="pt-chip pm" role="group" aria-label="Wert hier"><button type="button" class="pt-v pt2" onclick="ptChipMore()"><span class="pt-sw" style="background:'+v.c+'">'+v.ic+'</span><span class="pt-tx"><b>'+escapeHtml(v.v)+'</b>'+(v.s?'<small>'+escapeHtml(v.s)+'</small>':'')
@@ -23922,6 +24172,8 @@ function ptChipOpen(lat,lon){ptChipClose();const v=ptLayerValue(lat,lon);if(!v){
       +'<button type="button" class="pt-x" onclick="ptChipClose()" aria-label="Schliessen">×</button></div>'}),zIndexOffset:2100,keyboard:false}).addTo(map);
   _ptChip={lat,lon,m,pop};try{haptic(3);}catch(e){}
   try{L.DomEvent.disableClickPropagation(pop.getElement());}catch(e){}
+  // the point page (profiles, charts) is made from the Swiss model
+  if(far)try{const E=pop.getElement();E.querySelectorAll('.pt-more').forEach(x=>x.remove());E.querySelector('.pt-v').removeAttribute('onclick');}catch(e){}
   ptChipFit();}
 // The chip always fits the window: shifted sideways (the arrow stays on the
 // point) and never under the side buttons or past the screen edge; a long
@@ -29260,6 +29512,8 @@ const SRC_GROUPS=[
     ['terrain','TT','#ff9900','Terrain Tiles (AWS Open Data)','Höhenkacheln auf dem Gerät (Hang antippen, 3D)','Mapzen/Tilezen und Quellen, u. a. EU-DEM (Copernicus), SRTM (NASA/USGS)','https://github.com/tilezen/joerd/blob/master/docs/attribution.md']]],
   ['Wetter & Schnee',[
     ['meteoswiss','MS','#d52b1e','MeteoSchweiz','Wetterprognose und eigenes Wetterarchiv aus dem Modell ICON-CH (Temperatur, Wind, Niederschlag, Neuschnee, Sonne, Bewölkung), Messstationen','Open Government Data · Quelle: MeteoSchweiz','https://opendata.swiss/de/organization/bundesamt-fur-meteorologie-und-klimatologie-meteoschweiz'],
+    ['geosphere','GA','#00778b','GeoSphere Austria','Gemessenes Wetter für den Schneetyp in Österreich und Norditalien','Datenquelle: GeoSphere Austria (INCA), https://data.hub.geosphere.at · CC BY 4.0','https://data.hub.geosphere.at/dataset/inca-v1-1h-1km'],
+    ['meteofrance','MF','#00507a','Météo-France','Gemessenes Wetter für den Schneetyp in Frankreich','Données climatologiques de base horaires, Météo-France · Licence Ouverte 2.0','https://www.data.gouv.fr/datasets/donnees-climatologiques-de-base-horaires'],
     ['openmeteo','OM','#ff8800','Open-Meteo','Höhenwind und Lücken, die MeteoSchweiz noch nicht abdeckt','Weather data by Open-Meteo.com · CC BY 4.0','https://open-meteo.com/en/license'],
     ['slf','SLF','#0067b1','SLF','Lawinenbulletin, IMIS-Messstationen','WSL-Institut für Schnee- und Lawinenforschung SLF · CC BY 4.0','https://www.slf.ch/']]],
   ['Orte & Webcams',[

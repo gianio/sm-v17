@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-FIELD_FILE = "t2m_ch1.npz"
+FIELD_FILES = ("t2m_ch1.npz", "t2m_ch2.npz")      # CH2: abroad (tools/ogd_alps.py)
 RADIUS_KM = 10.0
 MAX_DZ = 150.0
 N_CELLS = 3
@@ -32,8 +32,8 @@ ISO = "%Y-%m-%dT%H:%M"
 def load_field(ogd_dir):
     if not ogd_dir:
         return None
-    f = Path(ogd_dir) / FIELD_FILE
-    if not f.exists():
+    f = next((p for p in (Path(ogd_dir) / n for n in FIELD_FILES) if p.exists()), None)
+    if f is None:
         return None
     try:
         z = np.load(f, allow_pickle=False)
@@ -102,7 +102,7 @@ def build(grid, wps, ogd_dir):
     try:
         fld = load_field(ogd_dir)
         if fld is None:
-            return None, {"used": False, "why": "no ICON-CH1 temperature field"}
+            return None, {"used": False, "why": "no ICON temperature field"}
         from .precip import _to_lv03
         ce, cn = _to_lv03(fld["lat"], fld["lon"])
         h = fld["hsurf"] if fld["hsurf"] is not None else dem_heights(grid, ce, cn)
