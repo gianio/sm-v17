@@ -7092,7 +7092,7 @@ body.desk #tsRadBar{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
  .qs-wheel-sel{position:absolute;left:8px;right:8px;top:44px;height:44px;border-radius:10px;border:1.5px solid var(--accent);pointer-events:none}
  .qs-dep{margin-top:12px;transition:opacity .2s}
  .qs-dep[hidden]{display:none}
- .qs-crust,.qs-trk,.qs-qual{margin-top:12px}
+ .qs-crust,.qs-trk,.qs-qual,.qs-lf{margin-top:12px}.qs-lf.np-lf{margin-top:0}.qs-lf small{font-weight:500;opacity:.7}
  .qs-crust[hidden],.qs-qual[hidden],.qs-trk[hidden]{display:none}
  #qsQualV.unset{color:var(--mut);font-weight:600}
  #qsQualTk span{font-size:11px;line-height:1.2}
@@ -10421,8 +10421,11 @@ const I18N_DICT={
 "Meldungen einrechnen":["Include reports","Intégrer les signalements","Includi le segnalazioni"],
 "Einrechnen":["Use reports","Intégrer","Includi"],
 "Stationen":["Stations","Stations","Stazioni"],"Wildruhe":["Wildlife","Faune","Fauna"],"Neigung":["Slope","Pente","Pendenza"],"Bulletin":["Bulletin","Bulletin","Bollettino"],
-"Reichweite einer Meldung":["Reach of a report","Portée d’un signalement","Raggio di una segnalazione"],
-"Frische Meldungen gelten auch auf ähnlichen Hängen in der Nähe. Gestrichelte Ringe zeigen, wie weit.":["Fresh reports also apply to similar slopes nearby. Dashed rings show how far.","Les signalements récents valent aussi pour les pentes semblables à proximité. Les cercles en tirets montrent jusqu’où.","Le segnalazioni recenti valgono anche per pendii simili nelle vicinanze. I cerchi tratteggiati mostrano fin dove."],
+"Hier gilt eine Meldung":["A report counts here","Un signalement vaut ici","Qui vale una segnalazione"],
+"Geländeform":["Landform","Forme du terrain","Forma del terreno"],"(freiwillig)":["(optional)","(facultatif)","(facoltativo)"],
+"Rinne, Mulde":["Gully, hollow","Couloir, combe","Canale, conca"],"offener Hang":["Open slope","Pente ouverte","Pendio aperto"],"Rücken, Grat":["Ridge","Croupe, arête","Dorsale, cresta"],
+"# km entfernt":["# km away","à # km","a # km"],
+"Frische Meldungen gelten auch auf ähnlichem Gelände in der Nähe: gleiche Exposition, Höhe und Steilheit, und Rinnen nur für Rinnen. Die gestrichelte Linie zeigt, wo.":["Fresh reports also apply to similar terrain nearby: same aspect, elevation and steepness, and gullies only for gullies. The dashed line shows where.","Les signalements récents valent aussi pour un terrain semblable à proximité : même exposition, altitude et pente, et les couloirs seulement pour les couloirs. La ligne en tirets montre où.","Le segnalazioni recenti valgono anche per terreno simile nelle vicinanze: stessa esposizione, quota e pendenza, e i canali solo per i canali. La linea tratteggiata mostra dove."],
 "Das hat nicht geklappt. Prüfe die Verbindung und versuch es nochmals.":["That didn’t work. Check your connection and try again.","Ça n’a pas marché. Vérifie la connexion et réessaie.","Non ha funzionato. Controlla la connessione e riprova."],
 "Stimmt":["Correct","Exact","Corretto"],
 "Stimmt nicht mehr":["No longer true","Plus d’actualité","Non è più così"],
@@ -13327,6 +13330,7 @@ function vaHiEngine(){
     // an export without them keeps the drift and scour indices
     E.win=pk.wind&&['wind_moved','wind_trace','wind_dx','wind_dy'].every(function(k){return E.mi[k]!=null;})?pk.wind:null;
     // the tiles there are: the listed ones of the deepest zoom and their parents
+    E.lf=pk.landform||null;E.fkeys=null;
     E.wkeys={};if(E.win)E.win.tiles.forEach(function(t){for(var z=E.win.zmax,tx=t[0],ty=t[1];z>=E.win.zmin;z--,tx>>=1,ty>>=1)E.wkeys[z+'/'+tx+'/'+ty]=1;});
     E.wps=pk.wps.map(function(w){var en=(w.e&&w.n)?[w.e,w.n]:wgs2lv03(w.lat,w.lon);
       return {e:en[0],n:en[1],b0:w.b0,nb:w.nb};});
@@ -13618,6 +13622,14 @@ function vaHiEngine(){
     var t=E.wterr.get(key)||bytes;if(!t)return null;
     E.wterr.delete(key);E.wterr.set(key,t);if(E.wterr.size>32)E.wterr.delete(E.wterr.keys().next().value);
     return t;};
+  // The landform map (variant_a/landform.py), only read where reports count.
+  // Its tiles are those of the terrain, pixel by pixel. The one under a
+  // terrain tile, or null where there is none:
+  E.formQ=function(tkey){
+    var L=E.lf;if(!L)return null;
+    if(!E.fkeys){E.fkeys={};L.tiles.forEach(function(t){for(var z=L.zmax,x=t[0],y=t[1];z>=L.zmin;z--,x>>=1,y>>=1)E.fkeys[z+'/'+x+'/'+y]=1;});}
+    return E.fkeys[tkey]?tkey:null;};
+  E.formOf=function(b){return b?(b-E.lf.zero)*E.lf.step:null;};
   // the maps' values at a place (gx, gy: Web Mercator, 0..1) into sp
   E.windAt=function(sp,t,z,x,y,gx,gy){
     sp.ex=0;sp.ca=NaN;if(!t)return sp;
@@ -13781,11 +13793,23 @@ function vaHiEngine(){
     return t;
   };
   // ── Meldungen auf der Karte ───────────────────────────────────────────
-  // A fresh report also holds on similar slopes nearby: same exposure, close
-  // in height and steepness. How far and how strongly depends on how credible
-  // it is (confirmations, who reported) and how old it is; new snow since, or
-  // the model seeing the slope wet by now, ends it. Plain sums only, so the
-  // tile workers run them too (tools/test_va_engine.js).
+  // A fresh report also holds on similar ground nearby: same exposure, height
+  // and steepness, and the same landform -- a report from a couloir counts in
+  // other couloirs, not on the open slope beside it. How far depends on the
+  // kind of snow (E.REP_KM) and how credible the report is (confirmations, who
+  // reported), how strongly also on its age; new snow since, or the model
+  // seeing something else there than at the report, ends it. Plain sums only,
+  // so the tile workers run them too (tools/test_va_engine.js).
+  //
+  // How far: [full up to, ends at] in km, for a well confirmed report on
+  // perfectly similar ground. From 124'526 field reports, pairs of one day:
+  // agreement beyond chance holds to about 5 km and is half of that or less at
+  // 5 to 10 km. Sun crusts go further than that on purpose: one sun makes them
+  // on all slopes of an exposure.
+  E.REP_KM={pow:[3,6],alt:[3,6],crust:[3,10],sulz:[3,6],wet:[3,6],hard:[1.5,4],set:[2,5],thin:[0.5,1]};
+  E.REP_GULLY=[2,5];      // never further out of a gully
+  E.REP_GROUP={1:'hard',12:'hard',2:'crust',3:'pow',4:'pow',5:'pow',8:'pow',9:'pow',11:'pow',6:'wet',7:'wet',10:'thin'};
+  E.REP_FORM={gully:0.8,slope:0,ridge:-0.8};    // what people say about the spot, as on the landform map
   E.REP_T=0.35;   // the score from which a report overrides the model
   E.REP_QS={pulver:'pow',kantig:'alt',nass:'wet',regen:'wet',sulz:'sulz',kruste:'crust',
     hart:'hard',duenn:'thin',aper:'none'};
@@ -13799,29 +13823,29 @@ function vaHiEngine(){
     var cd=r&&r.condition_data,out=[];if(!cd)return out;
     var qv=cd.qual&&cd.qual.v!=null?+cd.qual.v:null;
     function item(g,o){if(!g)return;
-      if(g==='none'){o.hsMax=40;o.small=true;g='thin';}
-      else if(g==='thin'){o.hsMax=60;o.small=true;}
+      if(g==='none'){o.hsMax=40;g='thin';}
+      else if(g==='thin')o.hsMax=60;
       o.g=g;if(g!=='pow'&&g!=='alt')o.cm=null;out.push(o);}
     if(cd.zones&&cd.zones.length){
       cd.zones.forEach(function(z){if(!z)return;var c=z.centroid||[r.lat,r.lng];if(c[0]==null)return;
         var e0=z.elevMin!=null?+z.elevMin:null,e1=z.elevMax!=null?+z.elevMax:null;
         // a snow point on a recorded track has no exposure of its own: a pin,
         // it takes the slope it stands on
-        item(E.REP_ZONE[z.type],{lat:+c[0],lon:+c[1],cm:z.cm>0?+z.cm:null,zone:z.aspectDeg!=null||z.aspectConc!=null,small:z.type==='scoured',
+        item(E.REP_ZONE[z.type],{lat:+c[0],lon:+c[1],cm:z.cm>0?+z.cm:null,zone:z.aspectDeg!=null||z.aspectConc!=null,
           e0:e0,e1:e1,alt:e0!=null&&e1!=null?(e0+e1)/2:null,slp:z.slope!=null?+z.slope:null,
           asp:z.aspectDeg!=null?+z.aspectDeg:null,conc:z.aspectConc!=null?+z.aspectConc:null});});
       return out;}
-    var k=cd.snow,g=null,small=false,sum=false;
+    var k=cd.snow,g=null,sum=false;
     if(k==='nasspulver')g=qv===0?'pow':'wet';
     else if(k==='windgepresst')g=qv===0?'set':qv===2?'crust':'hard';
-    else if(k==='abgeblasen'){g=qv===2?'thin':'hard';small=true;}
+    else if(k==='abgeblasen')g=qv===2?'thin':'hard';
     else if(k==='kantig'&&qv===1)g='set';
     else if(k)g=E.REP_QS[k]||null;
     // a recorded tour's overall answer: less precise than a spot report
     else if(cd.details&&cd.details.snow){g=E.REP_SUM[cd.details.snow]||null;sum=true;}
     if(!g||r.lat==null)return out;
     var a=cd.aspect||cd.exposition;
-    item(g,{lat:+r.lat,lon:+r.lng,cm:cd.powderAmountCm>0?+cd.powderAmountCm:null,small:small,sum:sum,
+    item(g,{lat:+r.lat,lon:+r.lng,cm:cd.powderAmountCm>0?+cd.powderAmountCm:null,sum:sum,form:E.REP_FORM[cd.landform]!=null?E.REP_FORM[cd.landform]:null,
       alt:cd.altitudeM!=null?+cd.altitudeM:null,asp:E.REP_ASP[a]!=null?E.REP_ASP[a]:null,slp:null});
     return out;
   };
@@ -13834,42 +13858,96 @@ function vaHiEngine(){
   E.repCred=function(likes,trust,guide,photo,stale){
     var n=Math.max(0,likes||0),t=Math.max(0,trust||0),v=Math.max(0,stale||0),G={bergfuehrer:0.1,sac2:0.08,sac1:0.06};
     return Math.min(1,0.55+0.25*n/(n+2)+0.1*t/(t+8)+(G[guide]||0)+(photo?0.05:0))*(n+1)/(n+1+v);};
-  E.repReach=function(c,small){return (600+2900*c*c)*(small?0.5:1);};   // metres
+  // metres: [full up to, ends at]. f: landform at the report, null = unknown;
+  // vague: no exact spot (a tour's overall answer) or an export without the
+  // landform map
+  E.repReach=function(g,c,f,vague){
+    var k=E.REP_KM[g]||E.REP_KM.hard,a=k[0],b=k[1],s=Math.max(0.6,Math.min(1,0.6+0.4*(c-0.55)/0.35));
+    if(f!=null&&f>=0.5){a=Math.min(a,E.REP_GULLY[0]);b=Math.min(b,E.REP_GULLY[1]);}
+    a*=1000*s;b*=1000*s;
+    if(vague){a=Math.min(a,1500);b=Math.min(b,3500);}
+    return [a,b];};
   // 0..1 over its age (h: frame minus report) and the new snow since (cm)
   E.repAge=function(g,age,ns){
     if(g==='wet'||g==='sulz'){if(age<-1||age>4||ns>=3)return 0;return age<=2?1:0.8;}
     if(age<-3||age>(g==='thin'?72:48)||ns>=8)return 0;
     var k=age<0?0.9:age<=12?1:1-0.5*Math.min(1,(age-12)/36);
     return ns>=3?k*0.7:k;};
-  // one report at one spot: distance x height x steepness x exposure x forest
-  E.repKern=function(o,e,n,el,sl,as,fo){
+  // the landform: 1 on the same, 0 on another. Out of a gully or off a ridge
+  // nothing spreads to an open slope, and wind-pressed or thin snow stays on
+  // its own kind of ground. What fell or melted on an open slope lies in the
+  // hollows beside it too, only less surely.
+  E.repForm=function(o,f){
+    if(o.f==null)return 1;
+    var open=Math.abs(o.f)<0.5,soft=open&&o.g!=='hard'&&o.g!=='set'&&o.g!=='thin';
+    if(f==null)return open?1:0;
+    var d=Math.abs(f-o.f),k=d<=0.3?1:d>=0.7?0:(0.7-d)/0.4;
+    return soft&&(f>0||(o.g!=='pow'&&o.g!=='alt'))?Math.max(k,0.75):k;};
+  // one report at one spot: distance x height x steepness x exposure x
+  // landform x forest. f: the landform there, null = unknown
+  E.repKern=function(o,e,n,el,sl,as,fo,f){
     var dx=e-o.e,dy=n-o.n,d2=dx*dx+dy*dy;if(d2>=o.R*o.R)return 0;
-    var d=Math.sqrt(d2),kd=d<=o.R/2?1:2*(1-d/o.R);
     var dz=el<o.e0?o.e0-el:el>o.e1?el-o.e1:0;if(dz>=300)return 0;
-    var ke=dz<=100?1:(300-dz)/200,ks=1,ka=1;
+    var ke=dz<=150?1:(300-dz)/150,ks=1,ka=1;
     if(o.slp==null||o.slp<10){
       // reported on flat ground: its exposure says nothing, very steep is out
       if(sl>=40)return 0;if(sl>25)ks=(40-sl)/15;if(sl>15)ka=0.85;}
     else{var ds=Math.abs(sl-o.slp);if(ds>=25)return 0;if(ds>10)ks=(25-ds)/15;
-      if(o.asp!=null&&sl>=10){var da=Math.abs((as-o.asp+540)%360-180);
-        if(da>=o.at+45)return 0;if(da>o.at)ka=(o.at+45-da)/45;}}
-    return o.w*kd*ke*ks*ka*(o.fo!=null&&fo!=null&&o.fo!==fo?0.6:1);
+      if(o.asp!=null&&sl>=10){var da=Math.abs((as-o.asp+540)%360-180),at=o.at,end=o.at+35,R=Math.PI/180,
+          sun=Math.cos(o.asp*R)-Math.cos(as*R);
+        // a crust or wet snow here means the sunnier side has it too, powder
+        // here that the shadier side has it (the reverse is not so)
+        if((o.g==='crust'||o.g==='wet'||o.g==='sulz')?sun>0:(o.g==='pow'||o.g==='alt')&&sun<0){at+=20;end+=20;}
+        // the walls of a gully turn the exposure of its pixels a little
+        if(o.f!=null&&o.f>=0.5){at+=10;end+=10;}
+        if(da>=end)return 0;if(da>at)ka=(end-da)/(end-at);}}
+    var kf=E.repForm(o,f);if(!kf)return 0;
+    // a nearer report counts a little more; at the end of its reach a report
+    // is down to the score it needs, so the reach is what the map shows
+    // (it falls slowly first: less alike slopes drop out before the far ones)
+    var d=Math.sqrt(d2),q=Math.min(0.9,E.REP_T/o.w),t=(d-o.R0)/(o.R-o.R0),kd=t<=0?1-0.1*d/o.R0:0.9-(0.9-q)*t*t;
+    return o.w*kd*ke*ks*ka*kf*(o.fo!=null&&fo!=null&&o.fo!==fo?0.6:1);
   };
+  // the reports with what the model says at their own spots, in the frame that
+  // is set: mg the group of its class, mp its powder (cm)
+  E.repPrep=function(list){
+    if(!E.vals)return list;
+    if(E._rpL===list&&E._rpV===E.vals)return E._rpR;
+    var m=new Float64Array(E.nm),mets=E.metsFor('ski6');E._rpL=list;E._rpV=E.vals;
+    return E._rpR=list.map(function(r){var o=Object.assign({},r),sb=E.gridAt(E.shade,o.e,o.n);
+      if(sb<0||sb===255||!E.evalAt(o.e,o.n,(o.e0+o.e1)/2,o.slp||0,o.asp||0,sb/254,E.candidates(o.e,o.n,60000),m,mets))return o;
+      E.adjPrecip(m,o.e,o.n);o.mg=E.REP_GROUP[E.clsSki6(m)]||null;o.mp=m[E.mi.powder_depth_cm];return o;});};
+  // the model as a brake: where it has more fresh powder than at the report,
+  // the surface reported there is buried here (half as much again is no
+  // difference: where the report found a crust under modelled powder, the model
+  // is off on all such slopes); where it sees another kind of snow than at the
+  // report, the two places are less alike
+  E.repBrake=function(o,m6,pw){
+    if(o.mp==null||o.g==='thin')return 1;
+    var g=E.REP_GROUP[m6],own=o.g==='alt'?'pow':o.g==='sulz'?'wet':o.g==='set'?'hard':o.g,k=1,x=(pw||0)-1.5*o.mp;
+    if(g===own)return 1;
+    if(own!=='pow'&&x>5)k=x>=15?0:(15-x)/10;
+    return g!==o.mg?k*0.8:k;};
   // What the reports make of one spot, or null: the model stands. A second
   // person saying the same counts on top; the list comes newest first, so the
   // newer report wins a tie. m6/hs/pw: the model's class and depths there.
-  E.repPick=function(list,e,n,el,sl,as,fo,m6,hs,pw){
+  E.repPick=function(list,e,n,el,sl,as,fo,m6,hs,pw,f){
     if(!list||!m6)return null;
     var G=null,wet=m6===6||m6===7;
     for(var i=0;i<list.length;i++){var o=list[i];
       if(o.hsMax!=null&&hs>o.hsMax)continue;
       if(m6===10&&o.g!=='thin')continue;                        // stones: the warning stays
       if(wet&&o.g!=='wet'&&o.g!=='sulz'&&o.g!=='thin')continue; // the model saw it go wet
-      var s=E.repKern(o,e,n,el,sl,as,fo);if(!(s>0))continue;
+      var s=E.repKern(o,e,n,el,sl,as,fo,f);if(s>0)s*=E.repBrake(o,m6,pw);if(!(s>0))continue;
       G=G||{};var g=G[o.g]||(G[o.g]={s1:0,s2:0,u:null,o:null,cw:0,cs:0});
       if(s>g.s1){if(o.u!==g.u)g.s2=g.s1;g.s1=s;g.u=o.u;g.o=o;}
       else if(o.u!==g.u&&s>g.s2)g.s2=s;
-      if(o.cm!=null){g.cw+=s*o.cm;g.cs+=s;}
+      // the depth carries over as its difference to the model at the report,
+      // fading like the report itself: 10 cm more there is a little less here
+      // (ns: new snow since the report, which the model has in by now)
+      if(o.cm!=null){var c=o.cm+(o.ns||0);
+        if(o.mp!=null)c=Math.max(Math.min(c,8),(pw||0)+(c-o.mp)*Math.min(1,s/o.w/0.9));
+        g.cw+=s*c;g.cs+=s;}
     }
     if(!G)return null;
     var best=null,bc=0;
@@ -13885,8 +13963,7 @@ function vaHiEngine(){
   E.repApply=function(m,rp){var x=E.mi,p=rp.pw||0;E.force6=rp.cls;
     m[x.powder_depth_cm]=p;if(p>m[x.total_hs_cm])m[x.total_hs_cm]=p;};
   E.repFo=function(e,n){return E.forest?(E.gridBil(E.forest,e,n,E.pk.forest?E.pk.forest.cs:0,true)>127?1:0):null;};
-  // how far one report reaches on a perfectly similar slope (0: too weak)
-  E.repRadius=function(o){var q=E.REP_T/o.w;return q>1?0:o.R*(1-q/2);};
+  E.repNear=function(list,e,n){return list.some(function(o){return Math.abs(e-o.e)<o.R&&Math.abs(n-o.n)<o.R;});};
   // the reports that reach into one map tile
   E.repIn=function(list,z,x,y){
     if(!list||!list.length)return [];
@@ -13896,7 +13973,8 @@ function vaHiEngine(){
     var w0=Math.min.apply(null,es),w1=Math.max.apply(null,es),s0=Math.min.apply(null,ns),s1=Math.max.apply(null,ns);
     return list.filter(function(o){return o.e+o.R>w0&&o.e-o.R<w1&&o.n+o.R>s0&&o.n-o.R<s1;});
   };
-  // Render one map tile. q: {z,x,y,size,layer,tkey,tz,tx,ty,tbytes,reps}, for
+  // Render one map tile. q: {z,x,y,size,layer,tkey,tz,tx,ty,tbytes,reps,fbytes}
+  // (fbytes: the landform under the terrain tile, null where there is none), for
   // the wind layer also its map tile {wkey,wz,wx,wy,wbytes}
   E.render=function(q){
     var S=q.size,out=new Uint8ClampedArray(S*S*4);
@@ -13921,7 +13999,8 @@ function vaHiEngine(){
     var cand=E.prune(ce[0],ce[1],half,E.candidates(ce[0],ce[1],half+3*E.pk.d0_m*2));
     // only the reports that reach into this tile
     var rps=null;
-    if(q.reps&&q.reps.length&&q.layer==='ski6'){rps=E.repIn(q.reps,q.z,q.x,q.y);if(!rps.length)rps=null;}
+    if(q.reps&&q.reps.length&&q.layer==='ski6'){rps=E.repIn(q.reps,q.z,q.x,q.y);rps=rps.length?E.repPrep(rps):null;}
+    var inR=rps?new Uint8Array(S*S):null,fb=E.lf&&q.fbytes||null;
     var wnd=E.win&&q.layer==='wind',wt=wnd&&q.wkey?E.windTile(q.wkey,q.wbytes):null;
     for(var py=0;py<S;py++){
       var gy=(q.y*256+(py+0.5)*256/S)/(256*n2);
@@ -13936,8 +14015,8 @@ function vaHiEngine(){
         if(!E.evalAt(en[0],en[1],T.el[ti],T.sl[ti],T.as[ti],sb/254,cand,m,mets))continue;
         E.adjPrecip(m,en[0],en[1]);
         var rp=null;
-        if(rps){rp=E.repPick(rps,en[0],en[1],T.el[ti],T.sl[ti],T.as[ti],E.repFo(en[0],en[1]),E.clsSki6(m),m[E.mi.total_hs_cm],m[E.mi.powder_depth_cm]);
-          if(rp)E.repApply(m,rp);}
+        if(rps){rp=E.repPick(rps,en[0],en[1],T.el[ti],T.sl[ti],T.as[ti],E.repFo(en[0],en[1]),E.clsSki6(m),m[E.mi.total_hs_cm],m[E.mi.powder_depth_cm],fb?E.formOf(fb[ti]):null);
+          if(rp){E.repApply(m,rp);inR[py*S+px]=rp.o.f!=null&&Math.abs(rp.o.f)>=0.5?2:1;}}
         if(wnd){E.windAt(E.wsp,wt,q.wz,q.wx,q.wy,gx,gy);E.wsp.sl=T.sl[ti];E.wsp.as=T.as[ti];}
         E.color(q.layer,m,col);E.force6=0;
         if(!col[3])continue;
@@ -13958,9 +14037,10 @@ function vaHiEngine(){
     var gen=E.GEN(q.z),zf=Math.pow(2,Math.min(0,q.z-q.tz));
     // (drifts are narrow: as specks they would be gone, so not on the wind layer)
     if(!wnd)E.despeckle(out,S,Math.max(1,Math.round(S/256*gen*Math.pow(2,q.z-q.tz))));
-    if(lk.indexOf('ski6')===0||q.layer==='powder'||q.layer==='density'||q.layer==='pquality')E.majority(out,S,Math.max(2,Math.round(S/256*1.5*gen*Math.max(zf,1))));
+    if(lk.indexOf('ski6')===0||q.layer==='powder'||q.layer==='density'||q.layer==='pquality')E.majority(out,S,Math.max(2,Math.round(S/256*1.5*gen*Math.max(zf,1))),inR?E.repKeep(inR,S):null);
     if(lk.indexOf('ski6')===0)E.marks(out,S,q);
     E.edges(out,S);
+    if(inR&&S>=128)E.repLine(out,S,inR,q);
     E._trk=null;if(trk)out.trk=trk;
     return out;
   };
@@ -13983,12 +14063,13 @@ function vaHiEngine(){
   // takes the class most of its neighbours have -- a stray old-snow speck in
   // a powder slope (or the reverse) goes, real changes of class (a ridge, a
   // height band) stay because there the other class is not the majority.
-  E.majority=function(out,S,R){
+  // keep: pixels left as they are (1)
+  E.majority=function(out,S,R,keep){
     var N=S*S,K=new Int32Array(N),y,x,o;
     var DASH=((214<<16)|(40<<8)|40)+1;
     for(o=0;o<N;o++){var p=o*4;K[o]=out[p+3]?((out[p]<<16)|(out[p+1]<<8)|out[p+2])+1:0;}
     var src=out.slice(0),ts=E._tsnap(),ks=[],cs=[];
-    for(y=0;y<S;y++)for(x=0;x<S;x++){o=y*S+x;var me=K[o];if(!me||me===DASH)continue;
+    for(y=0;y<S;y++)for(x=0;x<S;x++){o=y*S+x;var me=K[o];if(!me||me===DASH||(keep&&keep[o]))continue;
       ks.length=0;cs.length=0;var tot=0,mine=0;
       for(var dy=-R;dy<=R;dy++){var yy=y+dy;if(yy<0||yy>=S)continue;
         for(var dx=-R;dx<=R;dx++){var xx=x+dx;if(xx<0||xx>=S)continue;var k=K[yy*S+xx];if(!k||k===DASH)continue;tot++;
@@ -14010,6 +14091,30 @@ function vaHiEngine(){
     for(y=0;y<S;y++)for(x=0;x<S;x++){o=(y*S+x)*4;if(!out[o+3])continue;
       if((x<S-1&&!same(o,o+4))||(y<S-1&&!same(o,o+S*4))||(x>0&&!out[o-4+3])||(y>0&&!out[o-S*4+3]))mark[y*S+x]=1;}
     for(y=0;y<S*S;y++)if(mark[y]){o2=y*4;out[o2]=out[o2]*0.74;out[o2+1]=out[o2+1]*0.74;out[o2+2]=out[o2+2]*0.74;out[o2+3]=Math.min(255,out[o2+3]+30);}
+  };
+  // how many pixels around one (R to each side) are set in a mask
+  E.repSum=function(a,S,R,v){
+    var W1=S+1,sat=new Int32Array(W1*W1),n=new Int32Array(S*S),x,y;
+    for(y=0;y<S;y++){var row=0;for(x=0;x<S;x++){row+=a[y*S+x]===v?1:0;sat[(y+1)*W1+x+1]=sat[y*W1+x+1]+row;}}
+    for(y=0;y<S;y++)for(x=0;x<S;x++){var y0=Math.max(0,y-R),y1=Math.min(S,y+R+1),x0=Math.max(0,x-R),x1=Math.min(S,x+R+1);
+      n[y*S+x]=sat[y1*W1+x1]-sat[y0*W1+x1]-sat[y1*W1+x0]+sat[y0*W1+x0];}
+    return n;};
+  // A couloir or a ridge is a strip of one to three pixels: the majority
+  // filter would take it for a speck. Kept where it is more than one.
+  E.repKeep=function(inR,S){
+    var n=E.repSum(inR,S,3,2),k=new Uint8Array(S*S);
+    for(var i=0;i<k.length;i++)k[i]=inR[i]===2&&n[i]>=5?1:0;
+    return k;};
+  // Where a report counts: a dashed line around the ground it speaks for,
+  // smoothed like the classes; around a strip it runs just outside.
+  E.repLine=function(out,S,inR,q){
+    var R=Math.max(2,Math.round(S/256*4)),n1=E.repSum(inR,S,R,1),k=E.repKeep(inR,S),n2=E.repSum(k,S,3,1),x,y,a=new Uint8Array(S*S),full=(2*R+1)*(2*R+1);
+    for(x=0;x<a.length;x++)a[x]=2*n1[x]>full||n2[x]?1:0;
+    for(y=0;y<S;y++)for(x=0;x<S;x++){var i=y*S+x,o=i*4;if(!a[i]||k[i]||!out[o+3])continue;
+      // two pixels wide: the layer is half transparent, a thinner line is lost
+      if(!((x<S-2&&(!a[i+1]||!a[i+2]))||(y<S-2&&(!a[i+S]||!a[i+2*S]))||(x>1&&(!a[i-1]||!a[i-2]))||(y>1&&(!a[i-S]||!a[i-2*S]))))continue;
+      if((q.x*S+x+q.y*S+y)%11>7)continue;
+      out[o]=15;out[o+1]=23;out[o+2]=42;out[o+3]=255;}
   };
   // Lone specks off: where the cover sits right at a threshold (flat land,
   // a thin layer) single terrain pixels -- a gentle slope, an odd aspect --
@@ -14090,7 +14195,7 @@ function vaTileS(z){return z>=VA_TERR_Z?192:z>=10?128:192;}
 let vaHiWant=null,vaHiBusy=false,vaPk=null,vaEng=null,vaHi=null,vaHiW=null,vaHiSeq=0,vaHiTag=null,vaGrp=null,vaPkTried=false;
 // reports on the map: the switch, the reports per frame, what is painted now
 let vaRepOn=true;try{vaRepOn=localStorage.getItem('ssm_repov')!=='0';}catch(e){}
-const _vaRepC=new Map();let _vaRepLast='',vaRepLG=null;
+const _vaRepC=new Map();let _vaRepLast='';
 const vaHiCb={},vaPkFrames=new Map(),vaTerrC=new Map();
 // ONE scratch canvas for every decode, emptied right after. A fresh canvas
 // per image (terrain tiles, pack frames, legend frames) piled up faster than
@@ -14196,7 +14301,7 @@ async function tdbTrim(g){try{const db=await tdb();const st=db.transaction('b','
 async function zPack(u8){try{if(typeof CompressionStream==='undefined')return null;const s=new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate-raw'));return new Uint8Array(await new Response(s).arrayBuffer());}catch(e){return null;}}
 async function zUnpack(u8){const s=new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return new Uint8ClampedArray(await new Response(s).arrayBuffer());}
 // terrain tiles and model frames: the PNG bytes, from the store or the net
-function tdbKindOf(url){return /elevation-tiles-prod\/terrarium\//.test(url)?'terr':/\/pack\/f_[^/]+\.png/.test(url)?'frame':/\/terrain\/wind\//.test(url)?'wind':/\/terrain\/(shade|forest|precip)[^/]*\.png/.test(url)?'stat':null;}
+function tdbKindOf(url){return /elevation-tiles-prod\/terrarium\//.test(url)?'terr':/\/pack\/f_[^/]+\.png/.test(url)?'frame':/\/terrain\/(wind|landform)\//.test(url)?'wind':/\/terrain\/(shade|forest|precip)[^/]*\.png/.test(url)?'stat':null;}
 // asked for twice at once (the frame by the map, the card and the home
 // screen; the terrain ahead of its tile): one download
 const _vaFly=new Map();
@@ -14335,6 +14440,25 @@ function vaTerrBytes(key){
 // the fixed wind maps (variant_a/wind_engine.py), only for the wind layer
 const vaWindC=new Map(),vaWindP=new Map();
 function vaWindQ(lk,c){return vaEng&&String(lk).indexOf('wind')===0?vaEng.windQ(c.z,c.x,c.y):null;}
+// the landform map (variant_a/landform.py), only where reports reach
+const vaFormC=new Map(),vaFormP=new Map(),_vaFormBad=new Map();
+function vaFormUrl(k){const p=k.split('/');return VA_BASE+'/'+vaEng.lf.maps.replace('{z}',p[0]).replace('{x}',p[1]).replace('{y}',p[2]);}
+function vaFormBytes(k){
+  if(vaFormC.has(k))return Promise.resolve(vaFormC.get(k));
+  if(vaFormP.has(k))return vaFormP.get(k);
+  const p=vaImgBytes(vaFormUrl(k)).then(img=>{const d=vaGray(img).data;vaFormC.set(k,d);
+    while(vaFormC.size>60)vaFormC.delete(vaFormC.keys().next().value);return d;}).finally(()=>vaFormP.delete(k));
+  vaFormP.set(k,p);return p;}
+// The landform at a place: a number, null where the map has none, undefined
+// while its tile is on the way (then() runs when it is here).
+function vaFormAt(lat,lon,then){
+  if(!vaEng||!vaEng.lf)return null;
+  const z=vaEng.lf.zmax,n=Math.pow(2,z),sn=Math.sin(lat*Math.PI/180),gx=(lon+180)/360*n,gy=(0.5-Math.log((1+sn)/(1-sn))/(4*Math.PI))*n,
+    k=vaEng.formQ(z+'/'+Math.floor(gx)+'/'+Math.floor(gy));if(!k)return null;
+  const t=vaFormC.get(k);
+  if(t)return vaEng.formOf(t[Math.floor((gy%1)*256)*256+Math.floor((gx%1)*256)]);
+  if(Date.now()-(_vaFormBad.get(k)||0)<6e4)return null;
+  vaFormBytes(k).then(()=>{if(then)then();},()=>{_vaFormBad.set(k,Date.now());});return undefined;}
 function vaWindUrl(q){return VA_BASE+'/'+vaEng.win.maps.replace('{z}',q.wz).replace('{x}',q.wx).replace('{y}',q.wy);}
 function vaWindBytes(q){
   const k=q.wkey;if(vaWindC.has(k))return Promise.resolve(vaWindC.get(k));
@@ -14419,6 +14543,9 @@ async function vaHiRun(W,job){
     const tf=performance.now(),fr=await vaPkFrame(tag);PERF.add('frame',performance.now()-tf);
     const q={z:c.z,x:c.x,y:c.y,size:S,layer,tkey:key,tz,tx,ty,tbytes:tb,reps:job.reps};
     const wq=vaWindQ(layer,c);if(wq){Object.assign(q,wq);if(!W||!W.wsent.has(wq.wkey))q.wbytes=await vaWindBytes(wq);}
+    if(job.reps&&job.reps.length){const fk=vaEng.formQ(key);
+      // without it the tile is still drawn, but not kept: gullies may be missing
+      if(fk)try{q.fbytes=await vaFormBytes(fk);}catch(e){job.partial=true;}}
     if(!W){vaEng.setFrame(fr.vals,fr.ok);if(!tb)q.tbytes=await vaTerrBytes(key);job.res(vaEng.render(q));return;}
     if(W.frames.indexOf(tag)<0){
       W.w.postMessage({t:'frame',tag,vals:fr.vals,ok:fr.ok});W.frames.push(tag);
@@ -14486,6 +14613,7 @@ function vaRepTile(tag,c){
 // in eight missed its own slope. Loaded for the pins in view; until then the
 // stored values count.
 const _vaRepT=new Map();let _vaRepTT=0;   // pin -> terrain, or when it was asked for
+function vaRepSoon(){clearTimeout(_vaRepTT);_vaRepTT=setTimeout(vaRepRefresh,150);}
 function vaRepTerrLoad(){
   if(!vaRepOn||!vaHiTag||vaKey!=='ski6'||map.getZoom()<10)return;
   const b=map.getBounds(),now=Date.now();
@@ -14495,7 +14623,7 @@ function vaRepTerrLoad(){
     if(!b.intersects(L.latLng(o.lat,o.lon).toBounds(2*o.R)))continue;
     _vaRepT.set(o.pin,now);const p=pinTile(o.lat,o.lon);
     terrFineLoad(p.key).then(el=>{_vaRepT.set(o.pin,p.of(el));
-      clearTimeout(_vaRepTT);_vaRepTT=setTimeout(vaRepRefresh,150);}).catch(()=>{});
+      vaRepSoon();}).catch(()=>{});
   }
 }
 function vaRepNewSnow(lat,lon,alt,t0,t1){
@@ -14514,15 +14642,19 @@ function vaRepCollect(tf){
       const pin=o.zone?null:o.lat.toFixed(5)+','+o.lon.toFixed(5),ft=pin?_vaRepT.get(pin):null,fine=!!(ft&&ft.elev!=null);
       const d=fine?{elev:ft.elev,slope:ft.slope,aspectDeg:ft.slope<5?null:ft.aspect}:drawDemFull(o.lat,o.lon)||{};
       const alt=o.alt!=null&&!fine?o.alt:d.elev;if(alt==null)continue;
-      const w=cred*E.repAge(o.g,age,vaRepNewSnow(o.lat,o.lon,alt,t,tf))*(o.sum?0.7:1);if(!(w>0.2))continue;
+      const ns=vaRepNewSnow(o.lat,o.lon,alt,t,tf),w=cred*E.repAge(o.g,age,ns)*(o.sum?0.7:1);if(!(w>0.2))continue;
       // a drawn zone: its own exposure, wider when it was spread around
-      let asp=o.asp,at=35;
+      let asp=o.asp,at=25;
       if(o.zone){at=o.conc!=null&&o.conc>=0.8?30:50;if(o.conc!=null&&o.conc<0.35)asp=null;}
       else if(fine||asp==null)asp=d.aspectDeg!=null?d.aspectDeg:null;
       const en=E.wgs2lv03(o.lat,o.lon);
+      // gully, slope or ridge: what the person said, else the map at the pin
+      // (a drawn zone covers all of them)
+      let f=o.form!=null?o.form:pin&&!o.sum?vaFormAt(o.lat,o.lon,vaRepSoon):null;if(f===undefined)f=null;
+      const R=E.repReach(o.g,cred,f,o.sum||!E.lf);
       list.push({e:en[0],n:en[1],lat:o.lat,lon:o.lon,e0:o.e0!=null?o.e0:alt,e1:o.e1!=null?o.e1:alt,
-        slp:o.slp!=null?o.slp:(d.slope!=null?d.slope:null),asp,at,g:o.g,cm:o.cm,hsMax:o.hsMax,
-        w,R:E.repReach(cred,o.small),fo:E.repFo(en[0],en[1]),u:r.userId||('#'+r.id),rid:r.id,pin,t});
+        slp:o.slp!=null?o.slp:(d.slope!=null?d.slope:null),asp,at,g:o.g,cm:o.cm,ns,hsMax:o.hsMax,
+        w,R0:R[0],R:R[1],f,fo:E.repFo(en[0],en[1]),u:r.userId||('#'+r.id),rid:r.id,pin,t});
     }
   }
   // newest first (a tie goes to the newer report); k = its number on the pixels
@@ -14530,7 +14662,7 @@ function vaRepCollect(tf){
   return list;}
 // changes when what gets painted changes: part of every ski6 tile's cache key
 function vaRepSig(list){if(!list.length)return '';
-  const s=list.map(o=>[o.rid,o.g,o.cm,Math.round(o.e),Math.round(o.n),Math.round(o.w*50),Math.round(o.R),
+  const s=list.map(o=>[o.rid,o.g,o.cm,o.cm==null?'':Math.round(o.ns),Math.round(o.e),Math.round(o.n),Math.round(o.w*50),Math.round(o.R),o.f==null?'':Math.round(o.f*100),
     Math.round(o.e0),Math.round(o.e1),o.slp==null?'':Math.round(o.slp),o.asp==null?'':Math.round(o.asp)].join(',')).join(';');
   let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
   return '!r'+(h>>>0).toString(36);}
@@ -14538,39 +14670,25 @@ function vaRepSig(list){if(!list.length)return '';
 function vaRepRefresh(){
   _vaRepC.clear();
   try{_vaPix.k=null;}catch(e){}
-  try{if(vaHi&&vaHiTag&&vaRepObs(vaHiTag).sig!==_vaRepLast)vaHiRepaint();else vaRepCircles();}catch(e){}
+  try{if(vaHi&&vaHiTag&&vaRepObs(vaHiTag).sig!==_vaRepLast)vaHiRepaint();else vaRepTerrLoad();}catch(e){}
   try{vaPointReopen();}catch(e){}
   try{if(ovOn.skitourVec&&tourList().length)tourRecolor();}catch(e){}
 }
 function vaRepSet(v){vaRepOn=!!v;try{localStorage.setItem('ssm_repov',vaRepOn?'1':'0');}catch(e){}
   vaRepRefresh();}
-// how far the reports reach, as dashed rings (zoomed in): a track with ten
-// snow points gives one or two rings, not ten
-function vaRepCircles(){
-  const on=vaRepOn&&vaGrp&&vaHiTag&&vaKey==='ski6'&&map.getZoom()>=10;
-  if(!vaRepLG){if(!on)return;vaRepLG=L.layerGroup();}
-  vaRepLG.clearLayers();
-  if(!on)return;
-  if(!map.getPane('vaRepPane')){map.createPane('vaRepPane');const p=map.getPane('vaRepPane');p.style.zIndex=450;p.style.pointerEvents='none';}
-  if(!vaGrp.hasLayer(vaRepLG))vaGrp.addLayer(vaRepLG);
-  try{vaRepTerrLoad();}catch(e){}
-  const done=[];
-  vaRepObs(vaHiTag).list.slice().sort((a,b)=>b.w-a.w).forEach(o=>{
-    const rr=vaEng.repRadius(o);if(!rr)return;
-    if(done.some(d=>d.g===o.g&&Math.hypot(d.e-o.e,d.n-o.n)<0.6*d.rr))return;
-    done.push({g:o.g,e:o.e,n:o.n,rr});
-    L.circle([o.lat,o.lon],{pane:'vaRepPane',radius:rr,color:'#0f172a',weight:1.4,opacity:.55,dashArray:'5 6',fill:false,interactive:false}).addTo(vaRepLG);
-  });
-}
-// a ring in view: the legend explains it
-function vaRepInView(){try{return !!(vaRepLG&&map.hasLayer(vaGrp)&&vaRepLG.getLayers().some(c=>map.getBounds().intersects(c.getBounds())));}catch(e){return false;}}
-function vaRepLegHTML(){return vaRepInView()?'<div class="li-rows li-s li-rep"><div><i></i><span>Reichweite einer Meldung</span></div></div>':'';}
+// The dashed line around the ground a report speaks for is part of the map
+// tiles (E.repLine). Here: is one in view, so the legend explains it?
+function vaRepInView(){
+  try{if(!vaRepOn||!vaGrp||!map.hasLayer(vaGrp)||!vaHiTag||vaKey!=='ski6'||map.getZoom()<10)return false;
+    const b=map.getBounds();return vaRepObs(vaHiTag).list.some(o=>o.w>=vaEng.REP_T&&b.intersects(L.latLng(o.lat,o.lon).toBounds(o.R)));}catch(e){return false;}}
+function vaRepLegHTML(){return vaRepInView()?'<div class="li-rows li-s li-rep"><div><i></i><span>Hier gilt eine Meldung</span></div></div>':'';}
 // the point card says when a report, not the model, decided what is shown
 const VA_REP_L={pow:'Pulver',alt:'Altpulver',crust:'Kruste',hard:'Hart',sulz:'Sulz',wet:'Nass',thin:'Wenig Schnee',set:'gesetzt'};
-function vaRepNoteHTML(o,mk6){
+function vaRepNoteHTML(o,mk6,en){
   const r=(allReports||[]).find(x=>String(x.id)===String(o.rid));if(!r)return '';
   const sp=t=>'<span>'+escapeHtml(t)+'</span>',g=GUIDES[GUIDE_OF[r.userId]];
-  const bits=[sp(VA_REP_L[o.g]+(o.g==='pow'&&o.cm!=null?' '+Math.round(o.cm)+' cm':'')),sp(timeAgo(o.t)),sp(r.user||'User')];
+  const bits=[sp(VA_REP_L[o.g]+(o.g==='pow'&&o.cm!=null?' '+Math.round(o.cm)+' cm':'')),sp(timeAgo(o.t)),sp(r.user||'User')],km=en?Math.hypot(en[0]-o.e,en[1]-o.n)/1000:0;
+  if(km>=0.3)bits.splice(1,0,sp(km.toFixed(1)+' km entfernt'));
   if(g)bits.push(sp(g.s));
   bits.push(sp(r.likes?r.likes+'× bestätigt':'noch nicht bestätigt'));
   if(r.stale)bits.push(sp(r.stale+'× stimmt nicht mehr'));
@@ -14589,8 +14707,8 @@ function vaHiTile(c,S,tag,layer,prio,stale){
   // the lasting store next (finished tiles of this model run), then render
   const dk=S>=128&&vaMan?'tile2|'+(vaMan.generated||'')+'|'+k:null;
   const reps=layer.indexOf('ski6')===0?vaRepTile(tag,c).list:null;
-  const render=()=>{PERF.cnt('tileNew');return vaHiQueue({c,S,tag,layer,reps,prio:prio||0,stale}).then(px=>{
-    if(px&&px.length===S*S*4){vaHiCachePut(k,px);if(dk)zPack(px).then(z=>{if(z)tdbPut('tile',dk,{d:z});});}
+  const render=()=>{PERF.cnt('tileNew');const job={c,S,tag,layer,reps,prio:prio||0,stale};return vaHiQueue(job).then(px=>{
+    if(px&&px.length===S*S*4&&!job.partial){vaHiCachePut(k,px);if(dk)zPack(px).then(z=>{if(z)tdbPut('tile',dk,{d:z});});}
     return px;});};
   if(!dk)return render();
   return tdbGet(dk).then(hit=>{if(!hit||!hit.d)return render();
@@ -14669,7 +14787,7 @@ let vaHiPrevCv=null;
 // New frame or sub-layer: repaint the tiles in place. redraw() threw every
 // tile away first, which is what made the layer blink out on each step.
 function vaHiRepaint(){
-  _vaRepLast=vaRepObs(vaHiTag).sig;try{vaRepCircles();}catch(e){}
+  _vaRepLast=vaRepObs(vaHiTag).sig;try{vaRepTerrLoad();}catch(e){}
   if(!vaHi||!vaHi._tiles)return;
   for(const k in vaHi._tiles){const e=vaHi._tiles[k].el;if(e&&e._vaC)vaHiPaint(e);}
 }
@@ -14732,7 +14850,7 @@ async function vaHiSync(){
     // Leaflet 1.9 it takes the UNROUNDED map zoom as tile zoom, so at zoom
     // 11.5 it asked for terrain tile 11.5/x/y, which does not exist -- the
     // sharp layer then stayed empty until the next zoom step.
-    if(vaGrp&&!vaGrp.hasLayer(vaHiMake())){vaGrp.addLayer(vaHi);_vaRepLast=vaRepObs(tag).sig;try{vaRepCircles();}catch(e){}}
+    if(vaGrp&&!vaGrp.hasLayer(vaHiMake())){vaGrp.addLayer(vaHi);_vaRepLast=vaRepObs(tag).sig;try{vaRepTerrLoad();}catch(e){}}
     else vaHiRepaint();
   }catch(e){}
   vaSyncOpacity();
@@ -15338,8 +15456,10 @@ function vaPointPix(lat,lon){
   const RO=vaRepObs(tag),ck=[tag,lk,z,x,y,RO.sig].join('|');let R=_vaPix.k===ck?_vaPix.v:null;
   if(!R){const by=vaTerrC.get(key);
     if(!by){vaTerrBytes(key).then(()=>vaPointReopen(),()=>{});return 'loading';}
+    const fk=RO.list.length?vaEng.formQ(key):null,fb=fk?vaFormC.get(fk):null;
+    if(fk&&!fb&&!(Date.now()-(_vaFormBad.get(fk)||0)<6e4)){vaFormBytes(fk).then(vaPointReopen,()=>{_vaFormBad.set(fk,Date.now());vaPointReopen();});return 'loading';}
     vaEng.setFrame(fr.vals,fr.ok);
-    const out=vaEng.render({z,x,y,size:S,layer:lk,tkey:key,tz,tx,ty,tbytes:by,track:true,reps:RO.list});
+    const out=vaEng.render({z,x,y,size:S,layer:lk,tkey:key,tz,tx,ty,tbytes:by,track:true,reps:RO.list,fbytes:fb});
     R=out.trk;if(!R)return null;_vaPix.k=ck;_vaPix.v=R;}
   const px=Math.max(0,Math.min(S-1,Math.floor((gx-x)*S))),py=Math.max(0,Math.min(S-1,Math.floor((gy-y)*S))),i=py*S+px;
   const o={k:R.c[i],pw:R.v[i],hs:R.h[i],rep:R.r&&R.r[i]?RO.list[R.r[i]-1]||null:null};
@@ -15403,7 +15523,7 @@ function vaPointHTML(lat,lon,elev,slope,aspect){vaPointHTML.hs=null;vaPointHTML.
   const mk6=k6,mpw=pwRaw;let rep=null;
   if(pix){k6=pix.k;if(k6){pwRaw=pix.pw;hsRaw=pix.hs;rep=pix.rep;}else{pwRaw=0;}
     m[x.powder_depth_cm]=pwRaw;m[x.total_hs_cm]=hsRaw;}
-  else{const RO=vaRepObs(st),rp=RO.list.length?vaEng.repPick(RO.list,en[0],en[1],elev,slope||0,aspect||0,vaEng.repFo(en[0],en[1]),k6,hsRaw,pwRaw):null;
+  else{const RO=vaRepObs(st),rp=RO.list.length?vaEng.repPick(vaEng.repPrep(RO.list),en[0],en[1],elev,slope||0,aspect||0,vaEng.repFo(en[0],en[1]),k6,hsRaw,pwRaw,vaFormAt(lat,lon,vaPointReopen)):null;
     if(rp){rep=rp.o;k6=rp.cls;pwRaw=rp.pw;hsRaw=Math.max(hsRaw,rp.pw);m[x.powder_depth_cm]=pwRaw;m[x.total_hs_cm]=hsRaw;}}
   if(rep)vaEng.force6=k6;vaEng.color('ski6',m,c6);vaEng.force6=0;if(pix&&!k6)c6[3]=0;
   let pqc=0,pqcol=null;try{const c7=[0,0,0,0];vaEng.cls=0;vaEng.color('pquality',m,c7);if(c7[3]){pqc=vaEng.cls||0;pqcol='rgb('+c7.slice(0,3).join(',')+')';}}catch(e){}
@@ -15445,7 +15565,7 @@ function vaPointHTML(lat,lon,elev,slope,aspect){vaPointHTML.hs=null;vaPointHTML.
       +rows.map(r=>'<div class="vpb-r'+(r[2]===rk?' on':'')+'"><span>'+escapeHtml(r[0])+'</span><i><u style="width:'+Math.max(2,r[1])+'%;background:'+(RFC[r[2]]||'#94A3B8')+'"></u></i><b>'+r[1]+' %</b></div>').join('')
       +'</div>';}
   return '<div class="insp-sec va-pt"><h4>Schneequalität <em>'+escapeHtml(dn?dn.label:nm('ski18',ski))+'</em></h4>'
-    +(rep?vaRepNoteHTML(rep,mk6):'')+probH+'<div class="va-pt-v">'+bits.slice(1).map(escapeHtml).join(' · ')+'</div></div>';
+    +(rep?vaRepNoteHTML(rep,mk6,en):'')+probH+'<div class="va-pt-v">'+bits.slice(1).map(escapeHtml).join(' · ')+'</div></div>';
 }
 
 function vaPointFromProfile(pf){if(!pf||!pf.hs)return '';
@@ -16036,18 +16156,20 @@ function tourGeo(t){
   if(known>=n*0.7)t._g=g;
   return g;
 }
+// the landform under a route came in: score again
+let _tourFT=0;function tourFormSoon(){clearTimeout(_tourFT);_tourFT=setTimeout(()=>{tourRecolor();},400);}
 function tourVaScoreOne(t,E0){
   const E=E0||tourVa.eng;if(!E||!t.coords||t.coords.length<2)return null;
   const g=tourGeo(t),segs=g.segs,n=segs.length;if(!n)return null;
   if(!g.cand){const mid=segs[Math.floor(n/2)];g.cand=E.candidates(mid.e,mid.n,60000);}
   const m=new Float64Array(E.nm),x=E.mi,cls=new Int8Array(n),hs=new Float32Array(n).fill(NaN),pw=new Float32Array(n).fill(NaN);let pwS=0,pwW=0;
-  const reps=E0?[]:vaRepObs(tourVa.tag).list;   // reports count as on the map
+  const reps=E0?[]:E.repPrep(vaRepObs(tourVa.tag).list);   // reports count as on the map
   for(let i=0;i<n;i++){const s=segs[i];cls[i]=-1;
     if(s.el==null)continue;
     const sb=E.gridAt(E.shade,s.e,s.n);if(sb<0||sb===255)continue;
     if(!E.evalAt(s.e,s.n,s.el,s.sl||0,s.as==null?0:s.as,sb/254,g.cand,m))continue;
     E.adjPrecip(m,s.e,s.n);cls[i]=E.clsSki6(m);hs[i]=m[x.total_hs_cm];pw[i]=m[x.powder_depth_cm];
-    const rp=reps.length?E.repPick(reps,s.e,s.n,s.el,s.sl||0,s.as==null?0:s.as,E.repFo(s.e,s.n),cls[i],hs[i],pw[i]):null;
+    const rp=reps.length?E.repPick(reps,s.e,s.n,s.el,s.sl||0,s.as==null?0:s.as,E.repFo(s.e,s.n),cls[i],hs[i],pw[i],E.repNear(reps,s.e,s.n)?vaFormAt(s.lat,s.lon,tourFormSoon):null):null;
     if(rp){cls[i]=rp.cls;pw[i]=rp.pw;hs[i]=Math.max(hs[i],rp.pw);}}
   return tourAgg(t,g,cls,hs,pw);}
 // shares, powder %, depth and notes of a route from its classes per stretch
@@ -16364,8 +16486,10 @@ async function tourMapR(t,r){if(!r||!r.cls||!vaPk||!vaEng)return null;const w=to
   const cls=Int8Array.from(r.cls),hs=Float32Array.from(r.hs),pw=Float32Array.from(r.pw);let got=0;
   for(let i=0;i<n;i++){const s1=segs[i],sn=Math.sin(s1.lat*Math.PI/180),gx=(s1.lon+180)/360*N2,gy=(0.5-Math.log((1+sn)/(1-sn))/(4*Math.PI))*N2,x=Math.floor(gx),y=Math.floor(gy);
     const key=z+'/'+x+'/'+y,RO=vaRepTile(w.tag,{z,x,y}),ck=w.tag+RO.sig+'|'+key;let R=_tmTile.get(ck);
-    if(!R){let tb=null;try{tb=await vaTerrBytes(key);}catch(e){continue;}vaEng.setFrame(fr.vals,fr.ok);
-      const out=vaEng.render({z,x,y,size:S,layer:'ski6',tkey:key,tz:z,tx:x,ty:y,tbytes:tb,track:true,reps:RO.list});R=out&&out.trk;if(!R)continue;
+    if(!R){let tb=null;try{tb=await vaTerrBytes(key);}catch(e){continue;}
+      const fk=RO.list.length?vaEng.formQ(key):null;let fb=null;if(fk)try{fb=await vaFormBytes(fk);}catch(e){}
+      vaEng.setFrame(fr.vals,fr.ok);
+      const out=vaEng.render({z,x,y,size:S,layer:'ski6',tkey:key,tz:z,tx:x,ty:y,tbytes:tb,track:true,reps:RO.list,fbytes:fb});R=out&&out.trk;if(!R)continue;
       _tmTile.set(ck,R);if(_tmTile.size>48)_tmTile.delete(_tmTile.keys().next().value);}
     const px=Math.max(0,Math.min(S-1,Math.floor((gx-x)*S))),py=Math.max(0,Math.min(S-1,Math.floor((gy-y)*S))),pi=py*S+px;
     cls[i]=R.c[pi];if(R.h[pi]===R.h[pi])hs[i]=R.h[pi];pw[i]=R.v[pi];got++;}
@@ -21561,7 +21685,7 @@ function lyInfoRender(){
     +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h16M4 19h10"/></svg>'
     +'<span><b>Schneetypen im Detail</b><small>Was sie sind, wie das Modell sie erkennt, welche Grenzwerte gelten</small></span>'
     +'<svg class="li-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>':'';
-  const repNote=it.id==='snowpack'?'<p>Frische Meldungen gelten auch auf ähnlichen Hängen in der Nähe. Gestrichelte Ringe zeigen, wie weit.</p>':'';
+  const repNote=it.id==='snowpack'?'<p>Frische Meldungen gelten auch auf ähnlichem Gelände in der Nähe: gleiche Exposition, Höhe und Steilheit, und Rinnen nur für Rinnen. Die gestrichelte Linie zeigt, wo.</p>':'';
   el.innerHTML=lvl+'<h4>'+escapeHtml(it.id==='wind'?'Wind auf '+WIND_LVLS[windLvl][1]+(windLvl?' (freie Atmosphäre)':''):info.t)+'</h4><p>'+escapeHtml(info.d0&&!vaWindNew()?info.d0:info.d)+'</p>'+
     repNote+(info.u?('<span class="li-unit">'+escapeHtml(info.u)+'</span>'):'')+more+
     ((vars.length>1&&v)?('<div class="li-sub"><h4>'+escapeHtml(v.label)+'</h4><p>'+
@@ -23993,7 +24117,7 @@ function inspKeepPointVisible(lat,lon){const k=lat+','+lon;if(_inspPanKey===k)re
 // Tapping the sliver of map that stays visible beside an open feed is a
 // dismiss, not a probe -- the point inspector would fight the panel for
 // the same screen space, so it is skipped while the feed is open.
-map.on('zoomend',function(){vaSyncOpacity();if(ovOn.variantA)vaHiSyncSoon();try{vaRepCircles();}catch(e){}});
+map.on('zoomend',function(){vaSyncOpacity();if(ovOn.variantA)vaHiSyncSoon();try{vaRepTerrLoad();}catch(e){}});
 map.on('moveend',function(){try{vaRepTerrLoad();}catch(e){}});
 // The legend lists what is in view, so it follows the view.
 map.on('moveend',function(){if(vaLegendUp()){try{miniLegendRender();}catch(e){}}});
@@ -26815,7 +26939,7 @@ function peLocApply(cd,upd){const m=peLocMoved();if(!m)return;const d=obsDEM(m[0
   if(d.aspect)cd.aspect=d.aspect;else delete cd.aspect;
   if(cd.exposition){if(d.aspect)cd.exposition=d.aspect;else delete cd.exposition;}
   if(cd.source)cd.source='manual';
-  cd.moved=true;delete cd.gpsAcc;delete cd.model;delete cd.peak;delete cd.dest;}
+  cd.moved=true;delete cd.gpsAcc;delete cd.model;delete cd.landform;delete cd.peak;delete cd.dest;}
 // the type's state (Pulver: Race Pow … super fluffig; Kruste: Deckel …) and the tracks
 function peQualRender(){const box=document.getElementById('peQual');if(!box||!_pe)return;const ty=QS_TYPES[_pe.type],Q=ty&&QS_QUAL[ty.k];
   box.hidden=!Q;if(!Q){box.innerHTML='';return;}
@@ -28569,6 +28693,7 @@ function qsOpen(o){o=o||{};
     +'<div class="qs-tour" id="qsTour"></div>'
     +'<div class="qs-trk" id="qsTrk"><div class="qs-lbl">Spuren</div><div class="qs-seg">'
     +TRK_TRACKS.map(([k,l])=>'<button type="button" data-k="'+k+'" onclick="qsSet(\'tracks\',\''+k+'\',this)">'+escapeHtml(l)+'</button>').join('')+'</div></div>'
+    +lfRow('')
     // a comment, if there is more to say
     +'<div class="qs-cmt" id="qsCmtBox" hidden></div>'
     // danger signs and avalanches have their own, fuller report
@@ -28809,6 +28934,7 @@ async function qsPost(){if(!qs||qs.busy||!qs.ll)return;
     if(Q&&Q.snow&&qv!=null)cd.snow=Q.snow[qv];
     if(qs.tracks&&t.depth){cd.tracks=qs.tracks;cd.measurement+=' · '+lbOf(TRK_TRACKS,qs.tracks);}
     const tour=tourPickTake();if(tour)cd.tour=tour;
+    if(qs.landform)cd.landform=qs.landform;
     if(qs.extra)Object.assign(cd,qs.extra);
     // what feeds the reported-powder model (thin cover says nothing about the surface)
     if(t.q!=null){cd.quick=true;cd.powderQuality=(qv!=null&&Q.q)?Q.q[qv]:t.q;cd.powderAmountCm=cm;cd.powder=t.k==='pulver'&&cd.snow==='pulver';}
@@ -29042,6 +29168,13 @@ function qdToObs(type){if(!qd)return;const ll=qd.ll.slice();qdClose();_obsPendLL
 // a caption with #hashtags and @people, and the snow from the dial as a tag
 const NP_TAGS=['pulver','powder','firn','sulz','skitour','freeride','splitboard','neuschnee','bruchharsch','lawinengefahr','sonnenaufgang','gipfel','wald','spuren','frühling'];
 let np=null;
+// Gully, slope or ridge: where the report then counts (E.repForm). Optional,
+// the map finds it on its own, but a couloir can be missed by a few metres.
+const LF_FORMS=[['gully','Rinne, Mulde'],['slope','offener Hang'],['ridge','Rücken, Grat']];
+function lfRow(cls){return '<div class="qs-lf '+cls+'"><div class="qs-lbl">Geländeform <small>(freiwillig)</small></div><div class="qs-seg">'
+  +LF_FORMS.map(([k,l])=>'<button type="button" onclick="lfSet(\''+k+'\',this)">'+escapeHtml(l)+'</button>').join('')+'</div></div>';}
+function lfSet(k,b){const o=np||qs;if(!o)return;o.landform=o.landform===k?null:k;
+  b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b&&!!o.landform));try{haptic(3);}catch(e){}}
 function npOpen(){if(!qd)return;const it=QD_T[qdIdx()];
   np={type:it.i,cm:qd.cm,ll:qd.ll.slice(),acc:qd.acc,src:qd.src,whenMs:(qd.day||qd.hm!=null)?qdWhenMs():null,qual:Object.assign({},qd.qual),qualSet:Object.assign({},qd.qualSet),model:qd.model,photos:[],text:'',ment:{},busy:false};
   qdClose();
@@ -29049,7 +29182,7 @@ function npOpen(){if(!qd)return;const it=QD_T[qdIdx()];
   el=document.createElement('div');el.id='npSheet';el.className='np';el.setAttribute('role','dialog');el.setAttribute('aria-label','Neuer Post');
   el.innerHTML='<div class="np-hd"><button type="button" class="np-x" onclick="npClose()" aria-label="Verwerfen">×</button><b>Neuer Post</b><button type="button" class="np-go" id="npGo" onclick="npPost()">Teilen</button></div>'
     +'<div class="np-body"><div class="np-media" id="npMedia"></div>'
-    +'<div class="np-snow" id="npSnow"></div>'
+    +'<div class="np-snow" id="npSnow"></div>'+lfRow('np-lf')
     +'<div class="np-cap"><textarea id="npText" rows="4" maxlength="1000" placeholder="Schreib etwas … #pulver @freund" oninput="npInput()" onkeyup="npInput()" onclick="npInput()"></textarea><div class="np-cnt" id="npCnt">0 / 1000</div></div>'
     +'<div class="np-sug" id="npSug"></div><div class="np-tags" id="npTags"></div></div>'
     +'<input type="file" id="npFile" accept="image/*" multiple hidden onchange="npPhoto(this)">';
@@ -29099,7 +29232,7 @@ function npParse(){const txt=np?np.text:'',tags=[...new Set((txt.match(/#[\wÀ-�
 function npTagsRender(){const el=document.getElementById('npTags');if(!el||!np)return;const{tags,ment}=npParse();
   el.innerHTML=(tags.length||ment.length)?tags.map(x=>'<span class="np-t">#'+escapeHtml(x)+'</span>').join('')+ment.map(m=>'<span class="np-t np-tu">@'+escapeHtml(m.u)+'</span>').join(''):'';}
 async function npPost(){if(!np||np.busy)return;np.busy=true;const go=document.getElementById('npGo');if(go){go.disabled=true;go.textContent='Teilt…';}
-  const{tags,ment}=npParse(),extra={};if(tags.length)extra.tags=tags;if(ment.length)extra.mentions=ment;
+  const{tags,ment}=npParse(),extra={};if(tags.length)extra.tags=tags;if(ment.length)extra.mentions=ment;if(np.landform)extra.landform=np.landform;
   qs={type:np.type,cm:np.cm,ll:np.ll.slice(),acc:np.acc,moved:false,noGps:np.src!=='gps',photos:np.photos.slice(),comment:np.text,busy:false,tracks:null,whenMs:np.whenMs,
       qual:Object.assign({},np.qual),qualSet:Object.assign({},np.qualSet),model:np.model,extra};
   try{await qsPost();}catch(e){}
@@ -32122,6 +32255,7 @@ function feedDetailsHTML(r){const cd=r.condition_data||{},rows=[];
       if(c.avalancheType&&c.avalancheType!=='unknown')rows.push(['Lawinenart',obsLbl(OBS_AVTYPE,c.avalancheType)]);
       if(av.triggerType&&av.triggerType!=='unknown')rows.push(['Auslösung',obsLbl(OBS_TRIGGER,av.triggerType)]);}
     if(cd.altitudeM)rows.push(['Höhe',cd.altitudeM+' m']);
+    if(cd.landform)rows.push(['Geländeform',lbOf(LF_FORMS,cd.landform)]);
     if(r.stars)rows.push(['Bewertung','★'.repeat(r.stars)+'☆'.repeat(Math.max(0,5-r.stars))]);
     if(cd.tour&&cd.tour.name)rows.push(['Tour',cd.tour.name]);
     if(!rows.length&&r.measurement)rows.push(['Gemeldet',r.measurement]);
