@@ -96,4 +96,29 @@ check("full sun: no cloud; a quarter of it: full cloud, night included",
       max(ro.cloud(hh, gl, 47, 11.5, 1500)) < 1 and min(ro.cloud(hh, gl * .25, 47, 11.5, 1500)) > 99)
 j = ro.join_bands({"w": {1500: {"a": 1}}}, {"w": {1500: {"a": 2, "b": 3}, 1800: {"b": 4}}})
 check("bands: measured hours first, the forecast after", j == {"w": {1500: {"a": 1, "b": 3}, 1800: {"b": 4}}})
+
+# ── stations of Météo-France, without the network ──
+import gzip
+from variant_a import forcing, mfobs as mf
+rng, H = np.random.default_rng(1), [datetime(2027, 1, 1) + timedelta(hours=k) for k in range(24)]
+sla, slo, sz = 45.5 + rng.uniform(-.15, .15, 12), 6.5 + rng.uniform(-.2, .2, 12), np.linspace(600, 2600, 12)
+V = np.full((24, 12, 6), np.nan, np.float32)
+V[:, :, 0], V[:, :, 1], V[:, :, 2], V[:, :, 3], V[:, :, 4] = 5 - .006 * sz, 80, 1.0, 3, 270
+V[:, 4, 0] += 30                                            # a broken thermometer
+for s in (0, 11):
+    V[:, s, 5] = [ro.clear_sky(h, sla[s], slo[s], sz[s]) * .36 for h in H]          # J/cm2 in the hour
+wp = {"lat": 45.5, "lon": 6.5, "ref_elev": 1500., "bands": [1500., 2100.]}
+ta, rh, rr, ff, dd, sw, cc = mf.block(wp, sla, slo, sz, V, H, mf.clearness(sla, slo, sz, V, H))
+check("stations: temperature follows the height, a broken one is left out",
+      np.allclose(ta[:, 0], -4, atol=.5) and np.allclose(ta[:, 2], -7.6, atol=.5), f"{ta[0, 0]:.1f} {ta[0, 2]:.1f}")
+check("stations: humidity, wind, precipitation, clear sky", abs(rh.mean() - 80) < 5 and np.allclose(ff, 3, atol=.01)
+      and np.allclose(dd, 270, atol=1) and .8 < rr.mean() < 1.3 and max(cc) < 20 and sw.max() > 300)
+raw = gzip.compress(("NUM_POSTE;NOM_USUEL;LAT;LON;ALTI;AAAAMMJJHH;RR1;QRR1;FF;QFF;DD;QDD;T;QT;U;QU;GLO;QGLO\n"
+                     "1;A;45.1;6.1;1800;2027010105;0.4;1;2;1;180;1;-3.5;1;90;2;;\n1;A;45.1;6.1;1800;2026123105;9;1;;;;;;;;;;\n").encode())
+p = mf.parse(raw, H[0], H[-1])
+check("stations: the file is read, doubtful values and other days left out",
+      list(p) == ["1"] and list(p["1"][3]) == ["2027010105"] and p["1"][3]["2027010105"][0] == -3.5 and np.isnan(p["1"][3]["2027010105"][1]))
+g = {"time": list("abcde"), "temperature_2m": [0., None, None, 3., None], "precipitation": [0.] * 5}
+check("a gap between measurement and forecast is bridged, the open end is not",
+      forcing._bridge_short(g) == 2 and np.allclose(g["temperature_2m"][:4], [0, 1, 2, 3]) and g["temperature_2m"][4] is None)
 print("FAILED: " + ", ".join(fails) if fails else f"{C}: all good"); sys.exit(bool(fails))

@@ -17,5 +17,5 @@
   {"date": "2026-12-27", "pr": 292, "models": ["st"], "text": "Kruste wird wieder häufiger erkannt"},
   {"date": "2026-12-31", "pr": 295, "models": ["st"], "text": "Schneetyp: die Karte rechnet Sonnenkruste und Oberflächen-Korrektur jetzt mit; Kruste nur noch, wo weniger als 5 cm lockerer Schnee darauf liegt"},
   {"date": "2027-01-02", "pr": 300, "models": ["ns"], "text": "Neuschnee ausserhalb der Schweiz: Wetter neu direkt von MeteoSchweiz, alle 3 statt 6 Stunden gerechnet; Karte lag dort bis 6 km daneben (in der Schweiz bis 1 km), korrigiert"},
-  {"date": "2027-01-02", "pr": 300, "models": ["st"], "text": "Test, in den Einstellungen pro Land einblendbar: Schneetyp für die Alpen von Österreich, Italien und Frankreich (4 Expositionen, 38° und flach); in Österreich und in Italien östlich des Lago Maggiore mit gemessenem Wetter (INCA)"}
+  {"date": "2027-01-02", "pr": 300, "models": ["st"], "text": "Test, in den Einstellungen pro Land einblendbar: Schneetyp für die Alpen von Österreich, Italien und Frankreich (4 Expositionen, 38° und flach); mit gemessenem Wetter in Österreich und Italien östlich des Lago Maggiore (INCA) und in Frankreich (Stationen von Météo-France)"}
 ]

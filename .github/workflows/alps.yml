@@ -9,9 +9,9 @@
 #
 # The snow type abroad (test): the same model for the Alps of Austria, Italy
 # and France, one job per country (job "snow", run_variant_a.py with
-# VA_REGION=at|it|fr). Past hours measured where there is a grid of it (INCA,
-# GeoSphere Austria: Austria and the Italian Alps east of Lake Maggiore), else
-# ICON-CH2 / Open-Meteo. The app shows a country only to those who switch it on
+# VA_REGION=at|it|fr). Past hours measured: INCA (GeoSphere Austria) for Austria
+# and the Italian Alps east of Lake Maggiore, the stations of Météo-France for
+# France; north-western Italy has ICON-CH2 / Open-Meteo. The app shows a country only to those who switch it on
 # in the settings. Repository variable SNOWTYPE_COUNTRIES, a JSON list, says
 # which are calculated: ["at","fr"] leaves Italy out, [] all of them; one left
 # out goes empty in the app within 3 days.

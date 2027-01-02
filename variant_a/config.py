@@ -193,7 +193,7 @@ FORCING_LEAD_DAYS = 2
 # deg) instead of 8 x (flat, 20, 38, 45) -- a fifth of the runs. Compared in
 # Switzerland with the full matrix the map shows the same kind of snow on
 # 93-99.5 % of the area and the same class on 87-91 %. The past hours are
-# measured where there is a free grid of it (regionobs.py); Swiss stations,
+# measured: a free grid (regionobs.py), in France stations (mfobs.py); Swiss stations,
 # CombiPrecip and the community reports stay out. LV03 like Switzerland: the
 # app's formula is within 10 m up to 13 deg E and 60 m at 16 deg E.
 REGIONS = {
@@ -204,7 +204,7 @@ REGIONS = {
            "eaws": ("IT-21", "IT-23", "IT-25", "IT-32-BZ", "IT-32-TN", "IT-34", "IT-36"),
            "worldcover": ("N42E006", "N45E006", "N45E009", "N45E012")},
     "fr": {"name": "Frankreich", "xll": 415000.0, "yll": -143000.0, "nc": 836, "nr": 1136,
-           "eaws": ("FR",),
+           "eaws": ("FR",), "obs": "mfobs",
            "worldcover": ("N42E003", "N42E006", "N45E003", "N45E006")},
 }
 REGION = os.environ.get("VA_REGION", "")

@@ -10432,6 +10432,7 @@ const I18N_DICT={
 "Schneetyp · Test":["Snow type · test","Type de neige · test","Tipo di neve · test"],
 "Ausserhalb der Schweiz: Test, weniger genau als in der Schweiz.":["Outside Switzerland: test, less accurate than in Switzerland.","Hors de Suisse : test, moins précis qu'en Suisse.","Fuori dalla Svizzera: test, meno preciso che in Svizzera."],
 "Österreich":["Austria","Autriche","Austria"],"Italien":["Italy","Italie","Italia"],"Frankreich":["France","France","Francia"],
+"Gemessenes Wetter für den Schneetyp in Frankreich":["Measured weather for the snow type in France","Météo mesurée pour le type de neige en France","Meteo misurato per il tipo di neve in Francia"],
 "Gemessenes Wetter für den Schneetyp in Österreich und Norditalien":["Measured weather for the snow type in Austria and northern Italy","Météo mesurée pour le type de neige en Autriche et en Italie du Nord","Meteo misurato per il tipo di neve in Austria e Nord Italia"],
 "Schneetyp im Ausland (Test)":["Snow type abroad (test)","Type de neige à l'étranger (test)","Tipo di neve all'estero (test)"],
 "Für dieses Land gibt es gerade keine Karte":["No map for this country right now","Pas de carte pour ce pays en ce moment","Nessuna mappa per questo paese al momento"],
@@ -29512,6 +29513,7 @@ const SRC_GROUPS=[
   ['Wetter & Schnee',[
     ['meteoswiss','MS','#d52b1e','MeteoSchweiz','Wetterprognose und eigenes Wetterarchiv aus dem Modell ICON-CH (Temperatur, Wind, Niederschlag, Neuschnee, Sonne, Bewölkung), Messstationen','Open Government Data · Quelle: MeteoSchweiz','https://opendata.swiss/de/organization/bundesamt-fur-meteorologie-und-klimatologie-meteoschweiz'],
     ['geosphere','GA','#00778b','GeoSphere Austria','Gemessenes Wetter für den Schneetyp in Österreich und Norditalien','Datenquelle: GeoSphere Austria (INCA), https://data.hub.geosphere.at · CC BY 4.0','https://data.hub.geosphere.at/dataset/inca-v1-1h-1km'],
+    ['meteofrance','MF','#00507a','Météo-France','Gemessenes Wetter für den Schneetyp in Frankreich','Données climatologiques de base horaires, Météo-France · Licence Ouverte 2.0','https://www.data.gouv.fr/datasets/donnees-climatologiques-de-base-horaires'],
     ['openmeteo','OM','#ff8800','Open-Meteo','Höhenwind und Lücken, die MeteoSchweiz noch nicht abdeckt','Weather data by Open-Meteo.com · CC BY 4.0','https://open-meteo.com/en/license'],
     ['slf','SLF','#0067b1','SLF','Lawinenbulletin, IMIS-Messstationen','WSL-Institut für Schnee- und Lawinenforschung SLF · CC BY 4.0','https://www.slf.ch/']]],
   ['Orte & Webcams',[

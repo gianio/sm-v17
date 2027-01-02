@@ -426,6 +426,30 @@ def _gap_days(h):
     return t[bad[0]][:10], t[bad[-1]][:10]
 
 
+def _bridge_short(h, most=14):
+    """Fill gaps of up to `most` hours in `h` in a straight line, in place;
+    the direction of the wind stays as it was. Returns the longest one."""
+    worst = 0
+    for v in _VARS:
+        x = h.get(v)
+        if not isinstance(x, list):
+            continue
+        i = 0
+        while i < len(x):
+            if x[i] is not None:
+                i += 1; continue
+            j = i
+            while j < len(x) and x[j] is None:
+                j += 1
+            if 0 < i and j < len(x) and j - i <= most:
+                a, b = x[i - 1], x[j]
+                for k in range(i, j):
+                    x[k] = a if v == "wind_direction_10m" else a + (b - a) * (k - i + 1) / (j - i + 1)
+                worst = max(worst, j - i)
+            i = j
+    return worst
+
+
 def fetch_weather(lat, lon, elev, start, end, models=None):
     """Hourly forcing for one weather point, finest model first, spliced.
 
@@ -808,6 +832,12 @@ def build_forcing_matrix(wps, runs, target_date, win, meteo_dir: Path | None = N
                     obs_n[k] = obs_n.get(k, 0) + v
             if ob.get("own_bands"):                     # regionobs.py measured at each band
                 tm = set()
+        if config.REGION and ob and h:
+            # between the last measured hour and the start of the forecast,
+            # when neither the archive nor Open-Meteo had them
+            n_b = _bridge_short(h)
+            if n_b:
+                notes.append(f"{n_b} h in between in a straight line")
         meas_t[w["id"]] = tm
         meas_p[w["id"]] = measured_precip_hours(ob)
         partial[w["id"]] = (h, m)

@@ -425,11 +425,13 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
     now = datetime.utcnow().replace(minute=0, second=0, microsecond=0)
     f_end = adv_to if args.advance_only else win[1]
     if args.live and not swiss:
-        # abroad: INCA for every past hour of the run, the season replay too
-        from variant_a import regionobs
+        # abroad: measured weather for every past hour of the run, the season
+        # replay too -- INCA, in France the stations
+        from variant_a import mfobs, regionobs
+        src = mfobs if config.REGIONS[config.REGION].get("obs") == "mfobs" else regionobs
         _ts = _time.time()
         try:
-            obs_blocks, bt_obs, obs_summ = regionobs.build(
+            obs_blocks, bt_obs, obs_summ = src.build(
                 grid, wps, since - timedelta(days=config.FORCING_LEAD_DAYS + 1),
                 min(now, f_end + timedelta(days=2)))
             band_t = regionobs.join_bands(bt_obs, band_t)
