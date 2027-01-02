@@ -1,37 +1,52 @@
-"""The snow type pilot outside Switzerland (config.REGIONS, VA_REGION=ostalpen):
-its committed files fit each other and the two halves of the app agree.
+"""The snow type outside Switzerland (config.REGIONS, VA_REGION=at|it|fr): each
+country's committed files fit each other, the halves of the app agree, and the
+measured weather (INCA) is read right.
 
-Run:  python tools/test_region_pilot.py
+Run:  python tools/test_region_pilot.py [at|it|fr]     (all three without one)
 """
-import json, os, re, sys, tempfile
+import json, os, re, subprocess, sys, tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+if len(sys.argv) < 2:                        # the region is read once, at import: a process each
+    ps = [subprocess.Popen([sys.executable, __file__, c]) for c in ("at", "it", "fr")]
+    sys.exit(max(p.wait() for p in ps))
+C = sys.argv[1]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "tools"))
-os.environ["VA_REGION"] = "ostalpen"
+os.environ["VA_REGION"] = C
 import numpy as np
 from PIL import Image
-from variant_a import config, export
+from pyproj import Transformer
+from variant_a import config, export, regionobs as ro
 import make_region_grid as mg
 
 fails = []
 def check(name, ok, detail=""):
-    print(("ok   " if ok else "FAIL ") + name + (f"  {detail}" if detail else ""))
+    print(("ok   " if ok else "FAIL ") + f"{C}: {name}" + (f"  {detail}" if detail else ""), flush=True)
     if not ok: fails.append(name)
 
-R, D = config.REGIONS["ostalpen"], ROOT / "variant_a" / "data" / "regions" / "ostalpen"
+# ── the committed files ──
+R, D = config.REGIONS[C], ROOT / "variant_a" / "data" / "regions" / C
+js = (ROOT / "pipeline" / "interactive_export.py").read_text()
 lab, meta = np.load(D / "tile_labels.npy"), json.loads((D / "tile_meta.json").read_text())
 check("the mask has the region's grid", lab.shape == (R["nr"], R["nc"]), str(lab.shape))
-check("part of the grid is masked, part is not", 0.3 < (lab > 0).mean() < 0.9, f"{(lab > 0).mean():.2f}")
+check("part of the grid is masked, part is not", 0.15 < (lab > 0).mean() < 0.9, f"{(lab > 0).mean():.2f}")
 fo = np.load(D / "forest_250m.npz")
 check("the forest lies on the same grid", all(fo[k].shape == lab.shape for k in fo.files if fo[k].ndim == 2))
-check("the app's forest picture covers it at 100 m", Image.open(config.FOREST_PNG).size == (R["nc"] * 5 // 2, R["nr"] * 5 // 2),
-      str(Image.open(config.FOREST_PNG).size))
+check("the app's forest picture covers it", Image.open(config.FOREST_PNG).size == (R["nc"], R["nr"])
+      and config.FOREST_CS == meta["cs"], str(Image.open(config.FOREST_PNG).size))
 
+la0, lo0, la1, lo1 = [float(x) for x in
+                      re.search(r"\{k:'%s',n:'%s',b:\[([^\]]+)\]" % (C, R["name"]), js).group(1).split(",")]
+rr, cc = np.nonzero(lab > 0)
+lon, lat = Transformer.from_crs(21781, 4326, always_xy=True).transform(
+    R["xll"] + (cc + .5) * 250, R["yll"] + (R["nr"] - rr - .5) * 250)
+check("every masked cell lies in the app's box",
+      lat.min() > la0 and lat.max() < la1 and lon.min() > lo0 and lon.max() < lo1,
+      f"{lat.min():.2f} {lon.min():.2f} {lat.max():.2f} {lon.max():.2f}")
 pts = json.loads((D / "points.json").read_text())
-la0, lo0, la1, lo1 = R["box"]
-check("weather points: inside the box, ids in order", len(pts) > 100 and all(
+check("weather points: in the box, ids in order", len(pts) > 80 and all(
     la0 <= p["lat"] <= la1 and lo0 <= p["lon"] <= lo1 and p["id"] == f"w{i:03d}" for i, p in enumerate(pts)), str(len(pts)))
 B = mg.swiss_border()
 def inside(la, lo):
@@ -45,16 +60,40 @@ deep = [p["id"] for p in pts if inside(p["lat"], p["lon"])
         and np.hypot((B[:, 0] - p["lat"]) * 111, (B[:, 1] - p["lon"]) * 76).min() > 5]
 check("no weather point deep inside Switzerland", not deep, str(deep))
 
+# ── export, deploy, app ──
 ts = [datetime(2027, 1, 2) + timedelta(hours=2 * k) for k in range(4)]
 runs = [{"id": f"r{i}", "wp": f"w00{i}"} for i in range(3)]
-mets = ["total_hs_cm", "powder_depth_cm"]
 res = {r["id"]: (np.ones((4, 2)),) for r in runs}
 with tempfile.TemporaryDirectory() as td:
-    _, m = export.export_region(runs, res, ts, mets, None, out_dir=Path(td) / "o")
-js = (ROOT / "pipeline" / "interactive_export.py").read_text()
+    _, m = export.export_region(runs, res, ts, ["total_hs_cm", "powder_depth_cm"], None, out_dir=Path(td) / "o")
 check("manifest: marked as a test, every frame tagged", m["test"] and m["tags"][1] == "2027-01-02T0200" and len(m["tags"]) == 4)
-check("the app looks for it where it is written", f"const VA_RG='{config.OUTPUT_DIR.name}'" in js
-      and f"dist/data/{config.OUTPUT_DIR.name}" in (ROOT / ".github/workflows/deploy.yml").read_text())
-box = [float(x) for x in re.search(r"const VA_RG_BOX=\[([^\]]+)\]", js).group(1).split(",")]
-check("the app's box is the region's", box == list(R["box"]), str(box))
-print("FAILED: " + ", ".join(fails) if fails else "all good"); sys.exit(bool(fails))
+check("the deploy puts it where the app looks", "'/variant_a_'+R.k" in js and config.OUTPUT_DIR.name == f"variant_a_{C}"
+      and "for C in at it fr" in (ROOT / ".github/workflows/deploy.yml").read_text())
+check("off until somebody switches it on", "on:false" in js and "localStorage.getItem('ssm_rg')||''" in js)
+
+# ── measured weather (INCA), without the network ──
+hh = [f"2027-01-01T{h:02d}:00" for h in range(24)]
+txt = "time,T2M [degree_Celsius],RR [kg m-2],lat,lon\n" + "".join(
+    f"{t}+00:00,{k + i / 100},{'' if (k, i) == (1, 5) else 0.1},{47 + (k > 1) * .1},11.0\n"
+    for k in range(3) for i, t in enumerate(hh))
+A = ro.parse(txt, ("T2M", "RR"), 3, hh)
+check("the service's table: three points, two in the same cell",
+      np.allclose(A[:, 2, 0], 2 + np.arange(24) / 100) and A[3, 1, 0] == np.float32(1.03)
+      and np.isnan(A[5, 1, 1]) and np.isfinite(A).sum() == 24 * 6 - 1)
+try:
+    ro.parse(txt, ("T2M", "RR"), 4, hh); short = False
+except RuntimeError:
+    short = True
+check("a point missing in the answer is an error, not a shift", short)
+b = ro.bridge(np.array([1., np.nan, np.nan, 4.] + [np.nan] * 30 + [5.]))
+check("short gaps are bridged, long ones stay open", np.allclose(b[:4], [1, 2, 3, 4]) and np.isnan(b[10]))
+noon = [ro.clear_sky(datetime(2027, m, 21, 12), 47, 11.5, 1500) for m in (1, 3, 6)]
+check("clear sky at noon in January, March, June; none at night",
+      350 < noon[0] < 520 and 650 < noon[1] < 850 and 900 < noon[2] < 1100
+      and ro.clear_sky(datetime(2027, 1, 21, 22), 47, 11.5, 1500) == 0, str([round(x) for x in noon]))
+gl = np.array([ro.clear_sky(datetime.strptime(x, ro.ISO) + timedelta(minutes=30), 47, 11.5, 1500) for x in hh])
+check("full sun: no cloud; a quarter of it: full cloud, night included",
+      max(ro.cloud(hh, gl, 47, 11.5, 1500)) < 1 and min(ro.cloud(hh, gl * .25, 47, 11.5, 1500)) > 99)
+j = ro.join_bands({"w": {1500: {"a": 1}}}, {"w": {1500: {"a": 2, "b": 3}, 1800: {"b": 4}}})
+check("bands: measured hours first, the forecast after", j == {"w": {1500: {"a": 1, "b": 3}, 1800: {"b": 4}}})
+print("FAILED: " + ", ".join(fails) if fails else f"{C}: all good"); sys.exit(bool(fails))

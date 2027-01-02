@@ -187,29 +187,38 @@ PROFILE_TOP_CM = 60
 # (same single Open-Meteo request) and removes the edge case entirely.
 FORCING_LEAD_DAYS = 2
 
-# ── Region: the same model outside Switzerland (pilot, "Variante A") ─────────
-# VA_REGION=ostalpen runs Tyrol, Vorarlberg and South Tyrol on their own grid
+# ── Region: the same model outside Switzerland (test, "Variante A") ──────────
+# VA_REGION=at|it|fr runs the Alps of that country on a grid of their own
 # (tools/make_region_grid.py), with a smaller matrix: 4 aspects x (flat, 38
 # deg) instead of 8 x (flat, 20, 38, 45) -- a fifth of the runs. Compared in
 # Switzerland with the full matrix the map shows the same kind of snow on
-# 93-99.5 % of the area and the same class on 87-91 %. Nothing measured goes
-# in there: no stations, no CombiPrecip, no community reports.
+# 93-99.5 % of the area and the same class on 87-91 %. The past hours are
+# measured where there is a free grid of it (regionobs.py); Swiss stations,
+# CombiPrecip and the community reports stay out. LV03 like Switzerland: the
+# app's formula is within 10 m up to 13 deg E and 60 m at 16 deg E.
 REGIONS = {
-    "ostalpen": {"name": "Tirol, Vorarlberg, Südtirol",
-                 # LV03 like Switzerland: the formula in the app is within 10 m up to 13 deg E
-                 "xll": 755000.0, "yll": 118000.0, "nc": 1050, "nr": 720,
-                 "box": (46.2, 9.5, 47.75, 12.95)},       # lat0, lon0, lat1, lon1
+    "at": {"name": "Österreich", "xll": 757000.0, "yll": 159000.0, "nc": 2060, "nr": 844,
+           "eaws": ("AT-02", "AT-03", "AT-04", "AT-05", "AT-06", "AT-07", "AT-08"),
+           "worldcover": ("N45E009", "N45E012", "N45E015", "N48E009", "N48E012", "N48E015")},
+    "it": {"name": "Italien", "xll": 535000.0, "yll": -123000.0, "nc": 2192, "nr": 1404,
+           "eaws": ("IT-21", "IT-23", "IT-25", "IT-32-BZ", "IT-32-TN", "IT-34", "IT-36"),
+           "worldcover": ("N42E006", "N45E006", "N45E009", "N45E012")},
+    "fr": {"name": "Frankreich", "xll": 415000.0, "yll": -143000.0, "nc": 836, "nr": 1136,
+           "eaws": ("FR",),
+           "worldcover": ("N42E003", "N42E006", "N45E003", "N45E006")},
 }
 REGION = os.environ.get("VA_REGION", "")
 FOREST_FILE = DATA_DIR / "forest_250m.npz"
 FOREST_PNG = DATA_DIR / "forest_100m.png"                  # the app's copy: 100 m, 4 levels
+FOREST_CS = 100.0
 if REGION:
     if REGION not in REGIONS:
         raise SystemExit(f"VA_REGION={REGION}: unknown, one of {', '.join(REGIONS)}")
     _dir = DATA_DIR / "regions" / REGION
     NATIONAL_DEM = DEM_DIR / f"{REGION}_lv03_250m.dem"
     SUBREGION_DIR = _dir
-    FOREST_FILE, FOREST_PNG = _dir / "forest_250m.npz", _dir / "forest_100m.png"
+    # 250 m for the app too: at 100 m Italy alone would be 19 million pixels
+    FOREST_FILE, FOREST_PNG, FOREST_CS = _dir / "forest_250m.npz", _dir / "forest_250m.png", 250.0
     OUTPUT_DIR = PROJECT_ROOT / "outputs" / f"variant_a_{REGION}"
     CACHE_DIR = PROJECT_ROOT / "data" / f"variant_a_cache_{REGION}"
     WORK_DIR = CACHE_DIR / "work"

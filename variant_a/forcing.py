@@ -762,14 +762,27 @@ def build_forcing_matrix(wps, runs, target_date, win, meteo_dir: Path | None = N
             own, _, _ = _overlay_ogd(own, ah)
         if od and od.get("hourly"):
             own, _, _ = _overlay_ogd(own, od.get("hourly"))
-        gap = _gap_days(own)
+        ob = obs.get(w["id"])
+        if config.REGION:
+            # Abroad: measured hours and ICON-CH2 are enough wherever both
+            # exist, and the run ends with the MeteoSwiss forecast instead of
+            # asking Open-Meteo for the last day of hundreds of points.
+            if ob:
+                own, _, _ = obs_mod.overlay(own, ob)
+            last = ((od or {}).get("hourly") or {}).get("time")
+            gap = _gap_days(_cut_after(own, datetime.strptime(last[-1][:16], "%Y-%m-%dT%H:%M")) if last else own)
+        else:
+            gap = _gap_days(own)
         if gap is None:                                  # all ours: two days for dT
             s2 = start
             e2 = min(end, (datetime.strptime(start, "%Y-%m-%d") + timedelta(days=1)).date().isoformat())
         else:
             s2 = max(start, (datetime.strptime(gap[0], "%Y-%m-%d") - timedelta(days=1)).date().isoformat())
             e2 = min(end, (datetime.strptime(gap[1], "%Y-%m-%d") + timedelta(days=1)).date().isoformat())
-        hom, m, notes = fetch_weather(w["lat"], w["lon"], w["ref_elev"], s2, e2)
+        if config.REGION and gap is None:
+            hom, m, notes = None, None, []
+        else:
+            hom, m, notes = fetch_weather(w["lat"], w["lon"], w["ref_elev"], s2, e2)
         h = _skeleton(start, end)
         if hom:
             h, _ = _splice(h, hom)
@@ -785,7 +798,6 @@ def build_forcing_matrix(wps, runs, target_date, win, meteo_dir: Path | None = N
             if n_ogd:
                 notes.append(f"OGD {od.get('model')} {n_ogd} h, dT {dT:+.1f} K")
                 m = f"{od.get('model')}+{m}" if m else str(od.get("model"))
-        ob = obs.get(w["id"])
         tm = set()
         if ob:
             h, n_obs, tm = obs_mod.overlay(h, ob)
@@ -794,6 +806,8 @@ def build_forcing_matrix(wps, runs, target_date, win, meteo_dir: Path | None = N
                 m = f"obs+{m}" if m else "obs"
                 for k, v in n_obs.items():
                     obs_n[k] = obs_n.get(k, 0) + v
+            if ob.get("own_bands"):                     # regionobs.py measured at each band
+                tm = set()
         meas_t[w["id"]] = tm
         meas_p[w["id"]] = measured_precip_hours(ob)
         partial[w["id"]] = (h, m)

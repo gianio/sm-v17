@@ -7,12 +7,17 @@
 #                past 7 days, from the first hours of each run: MeteoSwiss
 #                keeps only the last day). Each run starts from the one before.
 #
-# Pilot: the snow type model for Tirol, Vorarlberg and Suedtirol (job "pilot",
-# run_variant_a.py with VA_REGION=ostalpen). Repository variable PILOT_OSTALPEN
-# = 0 switches it off; the map there then goes empty with the next deploys.
-#   va-state-ostalpen  its snowpack, like va-state (35 days). Missing or too
-#                      old: rebuilt from 1 September first (hours, once).
-#   va-ostalpen        what the app reads (data/variant_a_ostalpen), 3 days.
+# The snow type abroad (test): the same model for the Alps of Austria, Italy
+# and France, one job per country (job "snow", run_variant_a.py with
+# VA_REGION=at|it|fr). Past hours measured where there is a grid of it (INCA,
+# GeoSphere Austria: Austria and the Italian Alps east of Lake Maggiore), else
+# ICON-CH2 / Open-Meteo. The app shows a country only to those who switch it on
+# in the settings. Repository variable SNOWTYPE_COUNTRIES, a JSON list, says
+# which are calculated: ["at","fr"] leaves Italy out, [] all of them; one left
+# out goes empty in the app within 3 days.
+#   va-state-<country>  its snowpack, like va-state (35 days). Missing or too
+#                       old: rebuilt from 1 September first (hours, once).
+#   va-<country>        what the app reads (data/variant_a_<country>), 3 days.
 name: Alps
 
 on:
@@ -79,7 +84,7 @@ jobs:
         run: |
           python -m venv .ogd && .ogd/bin/pip install -q meteodata-lab scipy
           TQDM_DISABLE=1 .ogd/bin/python -u tools/ogd_alps.py alps_fields \
-            --points variant_a/data/regions/ostalpen/points.json --points-out ostalpen_ogd
+            --points variant_a/data/regions --points-out abroad_ogd
 
       - name: Upload the fields
         if: steps.guard.outputs.go == 'yes'
@@ -90,21 +95,25 @@ jobs:
           retention-days: 8
           compression-level: 0
 
-      - name: Upload the pilot's weather points
+      - name: Upload the weather points abroad
         if: steps.guard.outputs.go == 'yes'
         uses: actions/upload-artifact@v4
         with:
-          name: ostalpen-ogd
-          path: ostalpen_ogd/
+          name: abroad-ogd
+          path: abroad_ogd/
           retention-days: 2
 
-  pilot:
+  snow:
     needs: fields
-    if: needs.fields.outputs.go == 'yes' && vars.PILOT_OSTALPEN != '0'
+    if: needs.fields.outputs.go == 'yes' && vars.SNOWTYPE_COUNTRIES != '[]'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        region: ${{ fromJSON(vars.SNOWTYPE_COUNTRIES || '["at","it","fr"]') }}
     timeout-minutes: 350
     env:
-      VA_REGION: ostalpen
+      VA_REGION: ${{ matrix.region }}
       SNOWPACK_REF: master
       PREFIX: ${{ github.workspace }}/snowpack-build/install
       SNOWPACK_BIN: ${{ github.workspace }}/snowpack-build/install/bin/snowpack
@@ -147,7 +156,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: variant_a/data/dem
-          key: variant-a-dem-ostalpen-250m-v1
+          key: variant-a-dem-${{ matrix.region }}-250m-v1
       - name: Build the region's DEM from Copernicus
         if: steps.demcache.outputs.cache-hit != 'true'
         run: python tools/make_region_grid.py
@@ -156,25 +165,26 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: variant_a/data/dem
-          key: variant-a-dem-ostalpen-250m-v1
+          key: variant-a-dem-${{ matrix.region }}-250m-v1
 
       - name: This run's weather
         uses: actions/download-artifact@v4
         with:
-          name: ostalpen-ogd
-          path: ogd
+          name: abroad-ogd
+          path: abroad
       - name: Do the weather points still fit the grid?
         run: |
+          mv "abroad/$VA_REGION" ogd
           python run_variant_a.py --live --write-points now.json
-          cmp now.json variant_a/data/regions/ostalpen/points.json || {
+          cmp now.json variant_a/data/regions/$VA_REGION/points.json || {
             echo "::error::the grid gives other weather points than points.json -- write it again with --write-points"; exit 1; }
 
       - name: Restore the weather archive
         uses: actions/cache/restore@v4
         with:
           path: wx_archive
-          key: wx-archive-ostalpen-${{ github.run_id }}
-          restore-keys: wx-archive-ostalpen-
+          key: wx-archive-${{ matrix.region }}-${{ github.run_id }}
+          restore-keys: wx-archive-${{ matrix.region }}-
       - name: File the MeteoSwiss hours in the archive
         continue-on-error: true
         run: |
@@ -186,7 +196,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: wx_archive
-          key: wx-archive-ostalpen-${{ github.run_id }}
+          key: wx-archive-${{ matrix.region }}-${{ github.run_id }}
 
       - name: Restore the carried snowpack
         id: state
@@ -194,9 +204,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p state
-          RID=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=va-state-ostalpen&per_page=20" \
+          RID=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=va-state-$VA_REGION&per_page=20" \
                 --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_repository_id == .workflow_run.repository_id)] | sort_by(.created_at) | last | .workflow_run.id // empty')
-          [ -n "$RID" ] && gh run download "$RID" -n va-state-ostalpen -D state && echo "state of run $RID"
+          [ -n "$RID" ] && gh run download "$RID" -n "va-state-$VA_REGION" -D state && echo "state of run $RID"
           # where the replay has to start: the state's day if it stopped on
           # the way, 1 September without one; nothing to do when it is recent
           python - >> "$GITHUB_OUTPUT" <<'PY'
@@ -235,7 +245,7 @@ jobs:
         if: always() && steps.state.outputs.replay == 'yes' && hashFiles('state_new/state.tar.gz') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: va-state-ostalpen
+          name: va-state-${{ matrix.region }}
           path: state_new/state.tar.gz
           retention-days: 35
           compression-level: 0
@@ -252,7 +262,7 @@ jobs:
           RC=${PIPESTATUS[0]}
           set -e
           echo "rc=$RC" >> "$GITHUB_OUTPUT"
-          { echo "### Pilot Tirol, Vorarlberg, Südtirol: rc $RC"; grep "\[timing\]" run.log | sed 's/^/    /'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "### Schneetyp $VA_REGION: rc $RC"; grep "\[timing\]" run.log | sed 's/^/    /'; } >> "$GITHUB_STEP_SUMMARY"
           # 3 = ran fine, gates failed: keep the state, do not publish
           if [ "$RC" != "0" ] && [ "$RC" != "3" ]; then exit "$RC"; fi
 
@@ -260,7 +270,7 @@ jobs:
         if: always() && hashFiles('state_new/state.tar.gz') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: va-state-ostalpen
+          name: va-state-${{ matrix.region }}
           path: state_new/state.tar.gz
           retention-days: 35
           compression-level: 0
@@ -270,6 +280,6 @@ jobs:
         if: steps.cycle.outputs.rc == '0'
         uses: actions/upload-artifact@v4
         with:
-          name: va-ostalpen
-          path: outputs/variant_a_ostalpen/
+          name: va-${{ matrix.region }}
+          path: outputs/variant_a_${{ matrix.region }}/
           retention-days: 3

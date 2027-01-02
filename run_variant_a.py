@@ -413,7 +413,7 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
     # Live: ICON-CH1 2 m temperature from cells at each band's own height
     # (forecast hours); the other hours use the model's vertical profile.
     from variant_a import elevtemp
-    band_t, band_summ = elevtemp.build(grid, wps, args.ogd_dir) if args.ogd_dir and swiss else (None, {"used": False})
+    band_t, band_summ = elevtemp.build(grid, wps, args.ogd_dir) if args.ogd_dir else (None, {"used": False})
 
     # Live: what was MEASURED in the hours already past (CombiPrecip,
     # SwissMetNet, IMIS) replaces the archived forecast there; the forecast
@@ -424,6 +424,20 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
     pscale, calib_summ, calib_rows, calib_files = {}, {"used": False}, [], []
     now = datetime.utcnow().replace(minute=0, second=0, microsecond=0)
     f_end = adv_to if args.advance_only else win[1]
+    if args.live and not swiss:
+        # abroad: INCA for every past hour of the run, the season replay too
+        from variant_a import regionobs
+        _ts = _time.time()
+        try:
+            obs_blocks, bt_obs, obs_summ = regionobs.build(
+                grid, wps, since - timedelta(days=config.FORCING_LEAD_DAYS + 1),
+                min(now, f_end + timedelta(days=2)))
+            band_t = regionobs.join_bands(bt_obs, band_t)
+            print(f"OBS: {obs_summ}")
+        except Exception as e:                          # noqa: BLE001
+            obs_blocks = {}
+            print(f"OBS unavailable, forecast hours kept: {type(e).__name__}: {e}")
+        _t["obs"] = _time.time() - _ts
     # only when the forcing reaches into the days the measurements cover
     # (a season replay of old dates has none)
     if args.live and swiss and obs_mod.ENABLED and f_end >= now - timedelta(days=obs_mod.CPC_DAYS):

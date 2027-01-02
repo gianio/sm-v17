@@ -146,7 +146,7 @@ FOREST_FILE = config.FOREST_FILE
 FOREST_PNG = config.FOREST_PNG           # client copy: 100 m, 4 levels
 WORLDCOVER = ("https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/"
               "ESA_WorldCover_10m_2021_v200_{tile}_Map.tif")
-WC_TILES = ("N45E003", "N45E006", "N45E009") if not config.REGION else ("N45E006", "N45E009", "N45E012")
+WC_TILES = config.REGIONS[config.REGION]["worldcover"] if config.REGION else ("N45E003", "N45E006", "N45E009")
 
 
 def build_forest(grid: NationalGrid, res_m=None, oversample=5):

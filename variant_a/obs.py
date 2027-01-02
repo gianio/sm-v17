@@ -401,7 +401,7 @@ def overlay(h, ob):
         i = pos.get(t)
         if i is None:
             continue
-        for var in ("precipitation",) + tuple(VARMAP):
+        for var in ("precipitation", "cloud_cover") + tuple(VARMAP):      # cloud cover: regionobs.py only
             v = (ob.get(var) or [None] * len(ob["time"]))[j]
             if v is None:
                 continue

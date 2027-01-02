@@ -132,10 +132,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
     ap.add_argument("--hours", type=int, default=120)
-    ap.add_argument("--points")
+    ap.add_argument("--points", help="folder with <country>/points.json")
     ap.add_argument("--points-out")
     a = ap.parse_args()
-    coll, pts = ogd.COLL["ch2"], json.loads(Path(a.points).read_text()) if a.points else []
+    coll, pts = ogd.COLL["ch2"], {f.parent.name: json.loads(f.read_text()) for f in sorted(Path(a.points).glob("*/points.json"))} if a.points else {}
     want = ["T_2M", "TD_2M", "U_10M", "V_10M", "TOT_PREC"] + [v for _, v in CLOUDS] + (["ASWDIR_S", "ASWDIFD_S", "CLCT"] if pts else [])
     hrs = list(range(0, a.hours + 1, 1 if pts else STEP_H))
     t0 = time.time()
@@ -160,14 +160,23 @@ def main():
     save(a.out, times, {k: to_grid(B, v) for k, v in f.items()}, to_grid(B, hs), ref)
     if pts:
         import math
-        po = Path(a.points_out); po.mkdir(parents=True, exist_ok=True)
-        for p in pts:
+        t2 = vals["T_2M"] - (273.15 if np.nanmean(vals["T_2M"]) > 150 else 0.0)
+    for reg, plist in pts.items():
+        po = Path(a.points_out) / reg; po.mkdir(parents=True, exist_ok=True)
+        near = np.zeros(len(lat), bool)
+        for p in plist:
+            near |= np.hypot(lat - p["lat"], (lon - p["lon"]) * math.cos(math.radians(p["lat"]))) * 111.2 < 11
             i = int(np.nanargmin((lat - p["lat"]) ** 2 + ((lon - p["lon"]) * math.cos(math.radians(p["lat"]))) ** 2))
             h = ogd.to_hourly({v: vals[v][:, i] for v in want}, lead, ref)
             (po / f"{p['id']}.json").write_text(json.dumps({
                 "model": "ogd-icon-ch2", "ref_time": f"{ref:%Y-%m-%dT%H:%M}", "cell_elev": round(float(hs[i]), 1),
                 "hourly": h}))
-        print(f"alps: {len(pts)} points -> {po}")
+        # 2 m temperature of the cells around the points: what each elevation
+        # band gets in the forecast hours (variant_a/elevtemp.py)
+        np.savez_compressed(po / "t2m_ch2.npz", lat=lat[near].astype(np.float32), lon=lon[near].astype(np.float32),
+                            lead=np.asarray(lead, np.float32), t=t2[:, near].astype(np.float16),
+                            hsurf=hs[near].astype(np.float32), ref=np.array(f"{ref:%Y-%m-%dT%H:%M}"))
+        print(f"alps: {len(plist)} points, {int(near.sum())} cells -> {po}")
     return 0
 
 

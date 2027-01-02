@@ -9700,6 +9700,8 @@ html[data-theme="dark"] #simHome .sh-arow strong{color:#7CB4FF}
       <button data-v="fr" onclick="langSet('fr')">Français</button>
       <button data-v="it" onclick="langSet('it')">Italiano</button>
     </div>
+    <span class="lbl-micro">Schneetyp im Ausland (Test)</span>
+    <div class="set-rows" id="setRg"></div>
     <span class="lbl-micro">Offline im Gelände</span>
     <div class="set-rows" id="setOffline"></div>
     <span class="lbl-micro">Favoriten · Alarme (ab 20 cm am Tag)</span>
@@ -10428,7 +10430,11 @@ const I18N_DICT={
 "Konnte nicht gespeichert werden. Versuch es nochmals.":["Could not be saved. Please try again.","Impossible d’enregistrer. Réessaie.","Impossibile salvare. Riprova."],
 "Aus einer Meldung":["From a report","D’après un signalement","Da una segnalazione"],
 "Schneetyp · Test":["Snow type · test","Type de neige · test","Tipo di neve · test"],
-"Tirol, Vorarlberg und Südtirol: Test, noch nicht an Messungen geprüft.":["Tyrol, Vorarlberg and South Tyrol: test, not yet checked against measurements.","Tyrol, Vorarlberg et Tyrol du Sud : test, pas encore comparé à des mesures.","Tirolo, Vorarlberg e Alto Adige: test, non ancora verificato con misure."],
+"Ausserhalb der Schweiz: Test, weniger genau als in der Schweiz.":["Outside Switzerland: test, less accurate than in Switzerland.","Hors de Suisse : test, moins précis qu'en Suisse.","Fuori dalla Svizzera: test, meno preciso che in Svizzera."],
+"Österreich":["Austria","Autriche","Austria"],"Italien":["Italy","Italie","Italia"],"Frankreich":["France","France","Francia"],
+"Gemessenes Wetter für den Schneetyp in Österreich und Norditalien":["Measured weather for the snow type in Austria and northern Italy","Météo mesurée pour le type de neige en Autriche et en Italie du Nord","Meteo misurato per il tipo di neve in Austria e Nord Italia"],
+"Schneetyp im Ausland (Test)":["Snow type abroad (test)","Type de neige à l'étranger (test)","Tipo di neve all'estero (test)"],
+"Für dieses Land gibt es gerade keine Karte":["No map for this country right now","Pas de carte pour ce pays en ce moment","Nessuna mappa per questo paese al momento"],
 "Modell allein":["Model alone","Modèle seul","Solo modello"],
 "laut Meldung":["as reported","selon un signalement","secondo una segnalazione"],
 "noch nicht bestätigt":["not confirmed yet","pas encore confirmé","non ancora confermato"],
@@ -14202,16 +14208,16 @@ function vaHiWorkerInit(pk,sh,fo,pr){
   // one per core but one (the map and the UI keep theirs), up to 4: a
   // zoomed-in screen is 15-25 tiles of 100-500 ms each
   const n=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1));
-  const src='var M=('+vaHiEngine.toString()+'),E0=M(),E1=null,F={},FK=[];onmessage=function(ev){var d=ev.data;'
-    +'if(d.t==="init"){if(d.rg)E1=M();(d.rg?E1:E0).init(d.pk,d.sh,d.fo,d.pr);}'
+  const src='var M=('+vaHiEngine.toString()+'),E=[M()],F={},FK=[];onmessage=function(ev){var d=ev.data;'
+    +'if(d.t==="init"){var g=d.rg||0;if(!E[g])E[g]=M();E[g].init(d.pk,d.sh,d.fo,d.pr);}'
     +'else if(d.t==="frame"){if(!F[d.tag])FK.push(d.tag);F[d.tag]={v:d.vals,o:d.ok};while(FK.length>8)delete F[FK.shift()];}'
-    +'else if(d.t==="render"){try{var E=d.rg?E1:E0,f=F[d.tag];if(!f)throw new Error("noframe");E.setFrame(f.v,f.o);'
-    +'var o=E.render(d.q);postMessage({id:d.id,px:o},[o.buffer]);}'
-    +'catch(e){postMessage({id:d.id,px:null,err:String(e&&e.message||e)});}}};';
+    +'else if(d.t==="render"){try{var e=E[d.rg||0],f=F[d.tag];if(!f)throw new Error("noframe");e.setFrame(f.v,f.o);'
+    +'var o=e.render(d.q);postMessage({id:d.id,px:o},[o.buffer]);}'
+    +'catch(x){postMessage({id:d.id,px:null,err:String(x&&x.message||x)});}}};';
   for(let i=0;i<n;i++){
     try{
       const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
-      const W={w,busy:false,sent:new Set(),frames:[],dead:false};
+      const W={w,busy:false,sent:new Set(),frames:[],dead:false,rg:{}};
       w.onmessage=ev=>{const cb=vaHiCb[ev.data.id];delete vaHiCb[ev.data.id];W.busy=false;
         if(cb)cb(ev.data.px,ev.data.err);vaHiPump();};
       // A dead worker must not leave tiles waiting forever: resolve what is
@@ -14244,20 +14250,34 @@ function vaPkDecode(pk,img){
   }
   return {vals,ok};
 }
-// ── Pilot: Schneetyp ausserhalb der Schweiz ───────────────────────────────
-// data/variant_a_ostalpen (run_variant_a.py with VA_REGION, workflow
-// alps.yml): the same snow model for Tirol, Vorarlberg and Südtirol, with its
-// own weather points, terrain grid and packs. The same engine draws it, as a
-// second instance, and its pixels are laid over the Swiss ones in one tile:
-// its mask ends at the border, while the Swiss grid runs on a few km beyond it
-// with the weather points of this side. No measurements and no check against
-// any: marked «Test» wherever a value of it is shown.
-const VA_RG='variant_a_ostalpen';
-let vaRg=null,_vaRgP=null;const _vaRgFr=new Map();
-function vaRgLoad(){
+// ── Schneetyp im Ausland (Test), pro Land in den Einstellungen ───────────
+// data/variant_a_at, _it, _fr (run_variant_a.py with VA_REGION, workflow
+// alps.yml): the same snow model for the Alps of Austria, Italy and France,
+// each with its own weather points, terrain grid and packs. Off unless the
+// person switches a country on in the settings; until then nothing of it is
+// fetched. The same engine draws them, one more instance per country, and
+// their pixels are laid over the Swiss ones in one tile: their masks end at
+// the border, while the Swiss grid runs on a few km beyond it with the weather
+// points of this side. Marked «Test» wherever a value of it is shown.
+// b: lat0, lon0, lat1, lon1 around the country's mountains (checked by tools/test_region_pilot.py)
+const VA_RGS=[
+  {k:'at',n:'Österreich',b:[46.3,9.45,48.25,16.45]},
+  {k:'it',n:'Italien',b:[44.0,6.55,47.15,13.8]},
+  {k:'fr',n:'Frankreich',b:[43.8,5.0,46.5,7.8]}].map((R,i)=>Object.assign(R,{i:i+1,on:false,d:null,p:null,fr:new Map()}));
+try{const v=(localStorage.getItem('ssm_rg')||'').split(',');VA_RGS.forEach(R=>{R.on=v.indexOf(R.k)>=0;});}catch(e){}
+function vaRgSet(k,on){const R=VA_RGS.find(r=>r.k===k);if(!R)return;R.on=!!on;
+  try{localStorage.setItem('ssm_rg',VA_RGS.filter(r=>r.on).map(r=>r.k).join(','));}catch(e){}
+  vaRgSetRender();
+  if(R.on&&!demoActive())vaRgLoad(R).then(d=>{if(!d&&R.on)toast('Für dieses Land gibt es gerade keine Karte');});
+  try{vaHiRepaint();}catch(e){}}
+function vaRgSetRender(){const el=document.getElementById('setRg');if(!el)return;
+  el.innerHTML=VA_RGS.map(R=>'<button role="switch" aria-checked="'+R.on+'" class="'+(R.on?'on':'')+'" onclick="vaRgSet(\''+R.k+'\','+!R.on+')">'
+    +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6.5-12 4 7 2.5-4L21 20z"/></svg><span>'+R.n+'</span>'
+    +'<span class="st">'+(R.on?'an':'aus')+'</span></button>').join('');}
+function vaRgLoad(R){
   if(typeof demoActive==='function'&&demoActive())return Promise.resolve(null);
-  if(!_vaRgP)_vaRgP=(async()=>{
-    const R=/^https?:/.test(VA_BASE)?VA_BASE.replace(/\/variant_a_live$/,''):'data',base=R+'/'+VA_RG;
+  if(!R.p)R.p=(async()=>{
+    const B=/^https?:/.test(VA_BASE)?VA_BASE.replace(/\/variant_a_live$/,''):'data',base=B+'/variant_a_'+R.k;
     const r=await fetch(base+'/manifest.json',{cache:'no-cache'});if(!r.ok)return null;
     const man=await r.json();if(!man||!man.pack||!(man.tags||[]).length)return null;
     const u=f=>base+'/'+f+'?v='+encodeURIComponent(man.generated||'');
@@ -14266,37 +14286,42 @@ function vaRgLoad(){
     const [sh,fo,pr]=await Promise.all([vaImgBytes(u(pk.shade)).then(vaGray),opt(pk.forest),opt(pk.precip)]);
     const eng=vaHiEngine();eng.init(pk,sh,fo,pr);eng.densBand=vaDensBand;
     return {man,pk,eng,u,sh,fo,pr,hit:new Map()};
-  })().catch(()=>null).then(x=>{vaRg=x;if(x){vaRgToWorkers();try{vaHiRepaint();}catch(e){}}return x;});
-  return _vaRgP;}
-function vaRgToWorkers(){if(vaRg)vaHiWs.forEach(W=>{if(!W.rg){W.rg=true;W.w.postMessage({t:'init',rg:1,pk:vaRg.pk,sh:vaRg.sh,fo:vaRg.fo,pr:vaRg.pr});}});}
-function vaRgFrame(tag){
-  if(!vaRg||vaRg.man.tags.indexOf(tag)<0)return Promise.resolve(null);
-  if(!_vaRgFr.has(tag)){_vaRgFr.set(tag,vaImgBytes(vaRg.u(vaRg.pk.file.replace('{tag}',tag))).then(im=>vaPkDecode(vaRg.pk,im)).catch(()=>{_vaRgFr.delete(tag);return null;}));
-    if(_vaRgFr.size>8)_vaRgFr.delete(_vaRgFr.keys().next().value);}
-  return _vaRgFr.get(tag);}
+  })().catch(()=>null).then(x=>{R.d=x;
+    if(x){vaRgToWorkers();try{vaHiRepaint();}catch(e){}}
+    else setTimeout(()=>{R.p=null;},60000);             // not there or no network: try again later
+    return x;});
+  return R.p;}
+function vaRgToWorkers(){for(const R of VA_RGS)if(R.d)vaHiWs.forEach(W=>{if(!W.rg[R.i]){W.rg[R.i]=true;W.w.postMessage({t:'init',rg:R.i,pk:R.d.pk,sh:R.d.sh,fo:R.d.fo,pr:R.d.pr});}});}
+const vaRgOf=i=>VA_RGS[i-1];
+function vaRgFrame(R,tag){const d=R.d;
+  if(!d||d.man.tags.indexOf(tag)<0)return Promise.resolve(null);
+  if(!R.fr.has(tag)){R.fr.set(tag,vaImgBytes(d.u(d.pk.file.replace('{tag}',tag))).then(im=>vaPkDecode(d.pk,im)).catch(()=>{R.fr.delete(tag);return null;}));
+    if(R.fr.size>8)R.fr.delete(R.fr.keys().next().value);}
+  return R.fr.get(tag);}
 const vaTileLL=(c,fx,fy)=>{const n=Math.pow(2,c.z);return [Math.atan(Math.sinh(Math.PI*(1-2*(c.y+fy)/n)))*180/Math.PI,(c.x+fx)/n*360-180];};
-// does this tile hold any cell of the region's grid? (fetches the region the
-// first time a tile near it is on screen)
-const VA_RG_BOX=[46.2,9.5,47.75,12.95];
-function vaRgHit(c){const a0=vaTileLL(c,0,1),b0=vaTileLL(c,1,0);
-  if(b0[0]<VA_RG_BOX[0]||a0[0]>VA_RG_BOX[2]||b0[1]<VA_RG_BOX[1]||a0[1]>VA_RG_BOX[3])return false;
-  if(!vaRg){if(!_vaRgP)vaRgLoad();return false;}
-  const k=c.z+'/'+c.x+'/'+c.y;let h=vaRg.hit.get(k);if(h!==undefined)return h;h=false;
-  for(let i=0;i<=16&&!h;i++)for(let j=0;j<=16&&!h;j++){const p=vaTileLL(c,i/16,j/16),e=vaRg.eng.wgs2lv03(p[0],p[1]),v=vaRg.eng.gridAt(vaRg.eng.shade,e[0],e[1]);h=v>=0&&v!==255;}
-  vaRg.hit.set(k,h);return h;}
+// the countries switched on that have a cell in this tile (fetches a country
+// the first time a tile near it is on screen)
+function vaRgHits(c){if(!VA_RGS.some(R=>R.on))return [];
+  const a0=vaTileLL(c,0,1),b0=vaTileLL(c,1,0),k=c.z+'/'+c.x+'/'+c.y;
+  return VA_RGS.filter(R=>{if(!R.on||b0[0]<R.b[0]||a0[0]>R.b[2]||b0[1]<R.b[1]||a0[1]>R.b[3])return false;
+    const d=R.d;if(!d){if(!R.p)vaRgLoad(R);return false;}
+    let h=d.hit.get(k);if(h!==undefined)return h;h=false;
+    for(let i=0;i<=16&&!h;i++)for(let j=0;j<=16&&!h;j++){const p=vaTileLL(c,i/16,j/16),e=d.eng.wgs2lv03(p[0],p[1]),v=d.eng.gridAt(d.eng.shade,e[0],e[1]);h=v>=0&&v!==255;}
+    d.hit.set(k,h);return h;});}
 // the class at a tapped place there, from the tile on screen
 function vaRgPix(lat,lon){
-  if(!vaRg||layer!=='snowpack'||!ovOn.variantA||!map)return null;const z=vaTileZ(),tag=(vaMan.tags||[])[vaTagIndex()];if(z==null||z<vaHiZ()||!tag)return null;
-  const e=vaRg.eng.wgs2lv03(lat,lon),sb=vaRg.eng.gridAt(vaRg.eng.shade,e[0],e[1]);if(sb<0||sb===255)return null;
+  if(layer!=='snowpack'||!ovOn.variantA||!map)return null;const z=vaTileZ(),tag=(vaMan.tags||[])[vaTagIndex()];if(z==null||z<vaHiZ()||!tag)return null;
+  const C=VA_RGS.find(q=>{if(!q.on||!q.d||lat<q.b[0]||lat>q.b[2]||lon<q.b[1]||lon>q.b[3])return false;
+    const e=q.d.eng.wgs2lv03(lat,lon),v=q.d.eng.gridAt(q.d.eng.shade,e[0],e[1]);return v>=0&&v!==255;});if(!C)return null;
   const n=Math.pow(2,z),sn=Math.sin(lat*Math.PI/180),gx=(lon+180)/360*n,gy=(0.5-Math.log((1+sn)/(1-sn))/(4*Math.PI))*n,x=Math.floor(gx),y=Math.floor(gy),S=vaTileS(z),key=z+'/'+x+'/'+y;
-  const L_=vaRepTile(tag,{x,y,z}),ck=[tag,key,L_.sig].join('|');let R=vaRgPix.k===ck?vaRgPix.v:null;
+  const L_=vaRepTile(tag,{x,y,z}),ck=[C.k,tag,key,L_.sig].join('|');let R=vaRgPix.k===ck?vaRgPix.v:null;
   if(!R){if(vaRgPix.w===ck)return 'loading';vaRgPix.w=ck;
-    Promise.all([vaTerrBytes(key),vaRgFrame(tag)]).then(([by,fr])=>{if(vaRgPix.w===ck)vaRgPix.w=null;if(!fr)return;
-      vaRg.eng.setFrame(fr.vals,fr.ok);const out=vaRg.eng.render({z,x,y,size:S,layer:'ski6',tkey:key,tz:z,tx:x,ty:y,tbytes:by,track:true,reps:L_.list});
+    Promise.all([vaTerrBytes(key),vaRgFrame(C,tag)]).then(([by,fr])=>{if(vaRgPix.w===ck)vaRgPix.w=null;if(!fr)return;
+      C.d.eng.setFrame(fr.vals,fr.ok);const out=C.d.eng.render({z,x,y,size:S,layer:'ski6',tkey:key,tz:z,tx:x,ty:y,tbytes:by,track:true,reps:L_.list});
       if(!out||!out.trk)return;vaRgPix.k=ck;vaRgPix.v=out.trk;try{ptChipRefresh();}catch(e){}},()=>{if(vaRgPix.w===ck)vaRgPix.w=null;});
     return 'loading';}
   const i=Math.max(0,Math.min(S-1,Math.floor((gy-y)*S)))*S+Math.max(0,Math.min(S-1,Math.floor((gx-x)*S)));
-  return {k:R.c[i],pw:R.v[i],hs:R.h[i]};}
+  return {pk:C.d.pk,k:R.c[i],pw:R.v[i],hs:R.h[i]};}
 const vaTerrP=new Map();
 function vaTerrBytes(key){
   if(vaTerrC.has(key)){const v=vaTerrC.get(key);vaTerrC.delete(key);vaTerrC.set(key,v);return Promise.resolve(v);}
@@ -14374,18 +14399,18 @@ function vaHiQSort(){let cx=0,cy=0,z=0;
 async function vaHiRun(W,job){
   const {c,S,tag,layer,rg}=job,t0=performance.now();PERF.add('tileWait',t0-(job.tq||t0));
   const tz=Math.min(c.z,VA_TERR_Z),f=Math.pow(2,c.z-tz),tx=Math.floor(c.x/f),ty=Math.floor(c.y/f);
-  // the worker's two engines keep their own frames and terrain
-  const key=tz+'/'+tx+'/'+ty,sk=rg?'rg|'+key:key,ft=rg?'rg|'+tag:tag;
+  // the worker's engines (Switzerland, countries) keep their own frames and terrain
+  const key=tz+'/'+tx+'/'+ty,sk=rg?rg+'|'+key:key,ft=rg?rg+'|'+tag:tag;
   try{
     let tb=null;
     if(!W||!W.sent.has(sk)){
       try{tb=await vaTerrBytes(key);}
       catch(e){await new Promise(r=>setTimeout(r,700));tb=await vaTerrBytes(key);}
     }
-    const tf=performance.now(),fr=await (rg?vaRgFrame(tag):vaPkFrame(tag));PERF.add('frame',performance.now()-tf);
+    const tf=performance.now(),fr=await (rg?vaRgFrame(vaRgOf(rg),tag):vaPkFrame(tag));PERF.add('frame',performance.now()-tf);
     if(rg&&!fr){if(W)W.busy=false;job.res(null);if(W)vaHiPump();return;}
     const q={z:c.z,x:c.x,y:c.y,size:S,layer,tkey:key,tz,tx,ty,tbytes:tb,reps:job.reps};
-    if(!W){const E=rg?vaRg.eng:vaEng;if(!tb)q.tbytes=await vaTerrBytes(key);E.setFrame(fr.vals,fr.ok);job.res(E.render(q));return;}
+    if(!W){const E=rg?vaRgOf(rg).d.eng:vaEng;if(!tb)q.tbytes=await vaTerrBytes(key);E.setFrame(fr.vals,fr.ok);job.res(E.render(q));return;}
     if(W.frames.indexOf(ft)<0){
       W.w.postMessage({t:'frame',tag:ft,vals:fr.vals,ok:fr.ok});W.frames.push(ft);
       while(W.frames.length>8)W.frames.shift();
@@ -14413,7 +14438,7 @@ function vaHiPump(){
     // not hold a worker (three slow downloads used to stop all three)
     let job=null;
     for(let i=0;i<vaHiQ.length;){const j=vaHiQ[i];if(j.stale&&j.stale()){vaHiQ.splice(i,1);j.res(null,true);continue;}
-      const key=j.c&&vaTerrKey(j.c);if(!key||j.terr||W.sent.has(j.rg?'rg|'+key:key)||vaTerrC.has(key)){vaHiQ.splice(i,1);job=j;break;}i++;}
+      const key=j.c&&vaTerrKey(j.c);if(!key||j.terr||W.sent.has(j.rg?j.rg+'|'+key:key)||vaTerrC.has(key)){vaHiQ.splice(i,1);job=j;break;}i++;}
     if(!job){if(vaHiQ.length)vaTerrPrefetch();return;}
     W.busy=true;vaHiRun(W,job);
   }
@@ -14545,13 +14570,15 @@ function vaHiCachePut(k,px){
 }
 function vaHiTile(c,S,tag,layer,prio,stale){
   if(!vaPk||!tag||!c||!Number.isInteger(c.z))return Promise.resolve(null);
-  const ch=vaHiTile1(c,S,tag,layer,prio,stale,0);if(!vaRgHit(c))return ch;
-  return Promise.all([ch,vaHiTile1(c,S,tag,layer,prio,stale,1).catch(()=>null)]).then(([A,B])=>{
-    if(!A||!B||A.length!==B.length)return A;
-    const o=new Uint8ClampedArray(A),a4=new Uint32Array(o.buffer),b4=new Uint32Array(B.buffer,B.byteOffset,B.length/4);
-    for(let i=0;i<a4.length;i++)if(b4[i])a4[i]=b4[i];return o;});}
+  const ch=vaHiTile1(c,S,tag,layer,prio,stale,0),rg=vaRgHits(c);if(!rg.length)return ch;
+  return Promise.all([ch].concat(rg.map(R=>vaHiTile1(c,S,tag,layer,prio,stale,R.i).catch(()=>null)))).then(([A,...Bs])=>{
+    if(!A||!Bs.some(B=>B&&B.length===A.length))return A;
+    const o=new Uint8ClampedArray(A),a4=new Uint32Array(o.buffer);
+    for(const B of Bs){if(!B||B.length!==A.length)continue;const b4=new Uint32Array(B.buffer,B.byteOffset,B.length/4);
+      for(let i=0;i<a4.length;i++)if(b4[i])a4[i]=b4[i];}
+    return o;});}
 function vaHiTile1(c,S,tag,layer,prio,stale,rg){
-  const k=(rg?'rg'+(vaRg.man.generated||'')+'|':'')+vaHiCKey(tag,layer,c,S);
+  const k=(rg?vaRgOf(rg).k+(vaRgOf(rg).d.man.generated||'')+'|':'')+vaHiCKey(tag,layer,c,S);
   if(vaHiCache.has(k)){const px=vaHiCache.get(k);vaHiCache.delete(k);vaHiCache.set(k,px);PERF.cnt('tileMem');return Promise.resolve(px);}
   // the lasting store next (finished tiles of this model run), then render
   const dk=S>=128&&vaMan?'tile2|'+(vaMan.generated||'')+'|'+k:null;
@@ -21065,7 +21092,7 @@ function legFold(e,v){if(e)e.stopPropagation();const ml=document.getElementById(
   try{localStorage.setItem('ssm_leg_fold',f?'1':'0');}catch(_){}try{haptic(3);}catch(_){}}
 try{if(localStorage.getItem('ssm_leg_fold')==='1')legFold(null,true);}catch(e){}
 // the other surfaces (Eingeregnet, Kruste …): in the info card, not on the side legend
-const vaRgNote=()=>vaRg&&layer==='snowpack'?'<div class="li-sub">Tirol, Vorarlberg und Südtirol: Test, noch nicht an Messungen geprüft.</div>':'';
+const vaRgNote=()=>layer==='snowpack'&&VA_RGS.some(R=>R.on&&R.d)?'<div class="li-sub">Ausserhalb der Schweiz: Test, weniger genau als in der Schweiz.</div>':'';
 function legMoreHTML(sp){return _legMoreHTML(sp)+vaRgNote();}
 function _legMoreHTML(sp){if(!(sp&&sp.more&&sp.more.length))return '';const sw=legSwitchable(layer)&&!!legRows(layer),vis=sw?legVisSet(layer):null;
   return '<div class="li-sub">'+escapeHtml(sp.moreT||'')+'</div><div class="li-rows">'+sp.more.map(r=>{const on=sw?vis.has(r.k):true;
@@ -22248,6 +22275,7 @@ function setRender(){
   try{setSimSync();}catch(e){}
   const sv=document.getElementById('setSrv');
   if(sv){const on=!!vaSrvTest;sv.classList.toggle('on',on);sv.setAttribute('aria-checked',String(on));const q=sv.querySelector('.st');if(q)q.textContent=on?'an':'aus';}
+  try{vaRgSetRender();}catch(e){}
   const dm=document.getElementById('setDemo');
   if(dm){const liveOn=!demoActive();dm.classList.toggle('on',liveOn);
     const q=dm.querySelector('.st');if(q)q.textContent=liveOn?'an':'aus';}
@@ -24074,7 +24102,7 @@ function ptCell(lat,lon){const x=Math.round((lon-loMin)/(loMax-loMin)*(W-1)),y=M
 // outside the Swiss model: what the Alps layers show there. null = nothing to say
 function ptAlpsValue(lat,lon){const ic=id=>{try{return lyIconFor(id);}catch(e){return '';}};
   if(layer==='snowpack'){const o=vaRgPix(lat,lon);if(!o)return null;if(o==='loading')return {ic:ic('ski6'),v:'…',s:'Schneetyp',c:'#94A3B8'};
-    const q=(vaRg.pk.rgba.ski6||[])[o.k];return {ic:ic('ski6'),v:o.k?VA_SKI6_DE[o.k]:'kein / wenig Schnee',s:'Schneetyp · Test',c:o.k&&q?'rgb('+q.slice(0,3).join(',')+')':'#94A3B8'};}
+    const q=(o.pk.rgba.ski6||[])[o.k];return {ic:ic('ski6'),v:o.k?VA_SKI6_DE[o.k]:'kein / wenig Schnee',s:'Schneetyp · Test',c:o.k&&q?'rgb('+q.slice(0,3).join(',')+')':'#94A3B8'};}
   if(layer==='snow'){const v=nsCmAt(lat,lon);return v===v?{ic:ic('newsnow'),v:'+'+(v<10?v.toFixed(1):Math.round(v))+' cm',s:'Neuschnee',c:fpSnowCol(v)}:null;}
   const F=ALPWX_OF[layer]?alpsWxAt(ALPWX_OF[layer],lat,lon):null;if(!F)return null;
   if(layer==='temp'){const A=ALPWX.temp,B=A.bounds,q=Math.min(A.ny-1,Math.floor((B[2]-lat)/(B[2]-B[0])*A.ny))*A.nx+Math.min(A.nx-1,Math.floor((lon-B[1])/(B[3]-B[1])*A.nx));
@@ -29483,6 +29511,7 @@ const SRC_GROUPS=[
     ['terrain','TT','#ff9900','Terrain Tiles (AWS Open Data)','Höhenkacheln auf dem Gerät (Hang antippen, 3D)','Mapzen/Tilezen und Quellen, u. a. EU-DEM (Copernicus), SRTM (NASA/USGS)','https://github.com/tilezen/joerd/blob/master/docs/attribution.md']]],
   ['Wetter & Schnee',[
     ['meteoswiss','MS','#d52b1e','MeteoSchweiz','Wetterprognose und eigenes Wetterarchiv aus dem Modell ICON-CH (Temperatur, Wind, Niederschlag, Neuschnee, Sonne, Bewölkung), Messstationen','Open Government Data · Quelle: MeteoSchweiz','https://opendata.swiss/de/organization/bundesamt-fur-meteorologie-und-klimatologie-meteoschweiz'],
+    ['geosphere','GA','#00778b','GeoSphere Austria','Gemessenes Wetter für den Schneetyp in Österreich und Norditalien','Datenquelle: GeoSphere Austria (INCA), https://data.hub.geosphere.at · CC BY 4.0','https://data.hub.geosphere.at/dataset/inca-v1-1h-1km'],
     ['openmeteo','OM','#ff8800','Open-Meteo','Höhenwind und Lücken, die MeteoSchweiz noch nicht abdeckt','Weather data by Open-Meteo.com · CC BY 4.0','https://open-meteo.com/en/license'],
     ['slf','SLF','#0067b1','SLF','Lawinenbulletin, IMIS-Messstationen','WSL-Institut für Schnee- und Lawinenforschung SLF · CC BY 4.0','https://www.slf.ch/']]],
   ['Orte & Webcams',[
