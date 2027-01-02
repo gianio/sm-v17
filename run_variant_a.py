@@ -327,7 +327,7 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
     (gates.py)."""
     import json as _json
     from pathlib import Path as _P
-    from variant_a import matrix, terrain, wind, gates, imis, state as state_mod
+    from variant_a import matrix, terrain, wind, gates, imis, state as state_mod, landform
     from variant_a.gridding import METS
     _ts = _time.time()
     wps = matrix.weather_points(grid, spacing_km=args.spacing_km)
@@ -717,7 +717,7 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
                                              forcing_models=used, forest=forest,
                                              extra=extra)
     export.export_pack(out_dir, runs, results, layer_ts, wps, grid, shade, METS,
-                       precip=p_ratio, wind_maps=wind_maps)
+                       precip=p_ratio, wind_maps=wind_maps, landform=landform.load_map())
     manifest["pack"] = "pack/index.json"
     gate = gates.check(len(runs), results, runs, wps, len(layer_ts), len(manifest["tags"]),
                        manifest.get("_frame_stats", []), summary,

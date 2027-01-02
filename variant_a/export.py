@@ -147,7 +147,7 @@ def _pack_frame(stack_f, ok, mets):
 
 
 def export_pack(out_dir: Path, runs, results, layer_ts, wps, grid, shade, mets, precip=None,
-                wind_maps=None):
+                wind_maps=None, landform=None):
     """pack/index.json + pack/f_<tag>.png per frame + terrain/shade.png."""
     (out_dir / "pack").mkdir(parents=True, exist_ok=True)
     (out_dir / "terrain").mkdir(parents=True, exist_ok=True)
@@ -231,6 +231,12 @@ def export_pack(out_dir: Path, runs, results, layer_ts, wps, grid, shade, mets, 
         from . import wind_engine
         wind_maps.unpack(out_dir / wind_engine.MAPS_DIR)
         index["wind"] = wind_engine.pack_info(wind_maps)
+    # terrain/landform/<version>/: gully, slope or ridge, for the reach of the
+    # reports (vaHiEngine, E.rep*)
+    if landform is not None:
+        from . import landform as lf
+        landform.unpack(out_dir / lf.MAP_DIR)
+        index["landform"] = lf.pack_info(landform)
     with open(out_dir / "pack" / "index.json", "w") as f:
         json.dump(index, f, separators=(",", ":"), default=_jsonable)
     return index

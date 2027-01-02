@@ -164,7 +164,7 @@ check('without the wind maps: the plain indices, as in the pipeline', wdOld / N 
     && one({ snow: 'nasspulver', qual: { v: 0 } }).g === 'pow' && one({ snow: 'nasspulver', qual: { v: 2 } }).g === 'wet'
     && one({ snow: 'sulz' }).g === 'sulz' && one({ snow: 'kantig', qual: { v: 1 } }).g === 'set');
   check('no snow stays a local, thin-cover report', (() => { const o = one({ snow: 'aper' });
-    return o.g === 'thin' && o.hsMax === 40 && o.small === true; })());
+    return o.g === 'thin' && o.hsMax === 40; })());
   const drawn = E.repParse(quick({ zones: [{ type: 'drift', centroid: [46.8, 9.0] },
     { type: 'powder', centroid: [46.81, 9.01], elevMin: 2000, elevMax: 2200, cm: 30, aspectDeg: 10, slope: 30 }] }));
   check('drawn zones: drift says nothing on this map, powder keeps its height band',
@@ -187,30 +187,74 @@ check('without the wind maps: the plain indices, as in the pipeline', wdOld / N 
   check('a vote against takes weight away, less from a confirmed report',
     v(0, 0) === c0 && v(0, 1) === c0 / 2 && v(3, 1) < v(3, 0) && v(3, 1) / v(3, 0) > 0.7 && v(3, 3) < v(3, 1), [v(0, 1), v(3, 1), v(3, 3)].join(' '));
   check('one against an unconfirmed report: too little left to override the model', v(0, 1) < E.REP_T && v(1, 1) > E.REP_T, [v(0, 1), v(1, 1)].join(' '));
-  check('a more credible report reaches further', E.repReach(1) > E.repReach(c0) && E.repReach(c0, true) === E.repReach(c0) / 2,
-    Math.round(E.repReach(c0)) + ' m / ' + Math.round(E.repReach(1)) + ' m');
+  const reach = (g, c, f, v) => E.repReach(g, c, f == null ? null : f, v);
+  check('a more credible report reaches further: 60 % of the way unconfirmed, all of it from 0.9 on',
+    Math.abs(reach('crust', c0)[1] - 6000) < 1 && Math.abs(reach('crust', 0.9)[1] - 10000) < 1 && reach('crust', 1)[1] === reach('crust', 0.9)[1]
+    && reach('crust', 0.7)[1] > reach('crust', c0)[1], [reach('crust', c0), reach('crust', 1)].join(' / '));
+  check('how far depends on the kind of snow, and a gully report stays closer',
+    reach('crust', 1)[1] > reach('pow', 1)[1] && reach('pow', 1)[1] > reach('hard', 1)[1] && reach('hard', 1)[1] > reach('thin', 1)[1]
+    && reach('crust', 1, 0.75)[1] === 5000 && reach('crust', 1, 0)[1] === 10000 && reach('thin', 1, 1)[1] === 1000);
+  check('no exact spot, or an export without the landform map: not beyond 3.5 km', reach('crust', 1, null, true)[1] === 3500);
   check('fades with age, ends with new snow; wet snow only for a few hours',
     E.repAge('pow', 6, 0) === 1 && E.repAge('pow', 30, 0) < 1 && E.repAge('pow', 49, 0) === 0 && E.repAge('pow', 6, 10) === 0
     && E.repAge('pow', -5, 0) === 0 && E.repAge('sulz', 2, 0) === 1 && E.repAge('sulz', 6, 0) === 0);
 
   // a report on a 30 degree north slope at 2000 m
-  const ob = (over) => Object.assign({ e: 700000, n: 200000, e0: 2000, e1: 2000, slp: 30, asp: 0, at: 35,
-    g: 'crust', cm: null, w: 0.55, R: E.repReach(0.55), fo: null, u: 'a' }, over);
-  const k = (dx, el, sl, as, o) => E.repKern(o || ob(), 700000 + dx, 200000, el, sl, as, null);
+  const ob = (over) => { const o = Object.assign({ e: 700000, n: 200000, e0: 2000, e1: 2000, slp: 30, asp: 0, at: 25,
+    g: 'crust', cm: null, w: 0.55, f: null, fo: null, u: 'a' }, over);
+    if (!o.R) [o.R0, o.R] = E.repReach(o.g, o.w, o.f); return o; };
+  const k = (dx, el, sl, as, o, f) => E.repKern(o || ob(), 700000 + dx, 200000, el, sl, as, null, f == null ? null : f);
   check('same slope next door matches', k(300, 2050, 32, 10) >= E.REP_T, k(300, 2050, 32, 10).toFixed(2));
   check('not on the other side of the mountain, not 400 m higher, not on flat ground, not far away',
-    k(300, 2000, 30, 180) === 0 && k(300, 2400, 30, 0) === 0 && k(300, 2000, 2, 0) === 0 && k(5000, 2000, 30, 0) === 0);
+    k(300, 2000, 30, 180) === 0 && k(300, 2400, 30, 0) === 0 && k(300, 2000, 2, 0) === 0 && k(7000, 2000, 30, 0) === 0);
+  // the reach is what the map shows: up to there the report overrides the model, not beyond
+  for (const w of [0.55, 0.75, 1]) for (const g of ['pow', 'crust', 'hard', 'thin']) { const o = ob({ g, w });
+    check('reaches as far as it says: ' + g + ' ' + w, k(o.R - 20, 2000, 30, 0, o) >= E.REP_T && k(o.R + 1, 2000, 30, 0, o) === 0
+      && k(o.R0 * 0.9, 2000, 30, 0, o) > k(o.R - 20, 2000, 30, 0, o)); }
+  // exposure: full to 25 degrees off, nothing from 60 on; only the sunnier side
+  // of a crust and the shadier side of powder go further
+  const sure = (g, asp) => ob({ g, asp, w: 1 }), on = (o, as) => k(300, 2000, 30, as, o) >= E.REP_T;
+  check('a north-west report says nothing about east or south', ['pow', 'hard'].every((g) => !on(sure(g, 315), 90) && !on(sure(g, 315), 180)) && !on(sure('crust', 315), 180));
+  check('a crust in the west holds in the south-west, not in the north-west', on(sure('crust', 270), 210) && !on(sure('crust', 270), 330));
+  check('powder in the west holds in the north-west, not in the south-west', on(sure('pow', 270), 330) && !on(sure('pow', 270), 210));
+  check('wind-pressed snow goes neither way', !on(sure('hard', 270), 330) && !on(sure('hard', 270), 210));
+  // landform: 1 gully, 0 open slope, -1 ridge
+  const fm = (g, from, to) => on2(ob({ g, w: 1, f: from }), to), on2 = (o, f) => k(300, 2000, 30, 0, o, f) >= E.REP_T;
+  check('out of a couloir only other gullies, not the slope beside it, not a ridge',
+    ['pow', 'crust', 'hard', 'wet', 'thin'].every((g) => fm(g, 0.8, 1) && fm(g, 0.8, 0.5) && !fm(g, 0.8, 0) && !fm(g, 0.8, -0.8)));
+  check('... and a report from a ridge only holds on ridges', fm('hard', -0.8, -1) && !fm('hard', -0.8, 0) && !fm('hard', -0.8, 0.8));
+  check('a gully report says nothing where the landform is unknown', E.repForm({ g: 'pow', f: 0.8 }, null) === 0 && E.repForm({ g: 'pow', f: 0 }, null) === 1);
+  check('from an open slope: melt and powder count in hollows too, powder not on ridges, wind crust on neither',
+    fm('crust', 0, 1) && fm('crust', 0, -1) && fm('pow', 0, 1) && !fm('pow', 0, -1) && !fm('hard', 0, 1) && !fm('hard', 0, -1));
+  check('without a landform at the report it counts on all of them', fm('hard', null, 1) && fm('hard', null, -1));
+  // the two cases the rules were made for
+  const cou = ob({ g: 'pow', cm: 30, w: 1, asp: 315, slp: 38, f: 0.8 }), cr = ob({ g: 'crust', w: 1, asp: 180, f: 0 });
+  check('north-west couloir: other north-west gullies 4 km off, not 5.5 km off, never the open slope 50 m away',
+    k(4000, 2000, 36, 320, cou, 0.75) >= E.REP_T && k(5500, 2000, 36, 320, cou, 0.75) === 0 && k(50, 2000, 38, 315, cou, 0) < E.REP_T);
+  check('crust on a 30 degree south slope: south slopes 8 km off, not the west slope next door',
+    k(8000, 2000, 32, 185, cr, 0) >= E.REP_T && k(300, 2000, 30, 270, cr, 0) === 0);
+  // the model as a brake (mg, mp: what it says at the report itself)
+  const br = (o, m6, pw) => E.repBrake(Object.assign({ mg: 'crust', mp: 0 }, o), m6, pw);
+  check('model: 15 cm more powder than at the report buries its crust, the same snow does not hold it back',
+    br({ g: 'crust' }, 4, 15) === 0 && br({ g: 'crust' }, 4, 10) < 0.5 && br({ g: 'crust' }, 2, 0) === 1 && br({ g: 'crust', mg: 'pow', mp: 30 }, 4, 45) === 1 && br({ g: 'crust', mg: 'pow', mp: 30 }, 4, 62) === 0
+    && br({ g: 'pow' }, 4, 40) === 1 && br({ g: 'thin' }, 4, 40) === 1 && E.repBrake({ g: 'crust', mp: null }, 4, 40) === 1);
   const pick = (list, m6, dx, hs) => E.repPick(list, 700000 + (dx || 300), 200000, 2000, 30, 0, null, m6, hs == null ? 80 : hs, 0);
   check('crust report overrides model powder', (pick([ob()], 4) || {}).cls === 2);
   check('the model seeing it wet now ends a crust report', pick([ob()], 7) === null);
   check('thin cover keeps its warning', pick([ob({ g: 'pow', cm: 30 })], 10) === null);
   const pw = pick([ob({ g: 'pow', cm: 25 })], 2);
   check('powder gets the class of its depth', pw && pw.cls === (25 < T.SK_P1 ? 3 : 25 < T.SK_P2 ? 4 : 5) && pw.pw === 25, JSON.stringify(pw && [pw.cls, pw.pw]));
+  // depth: the difference to the model carries over, less with the distance
+  const dp = (o, pwm, dx) => E.repPick([o], 700000 + dx, 200000, 2000, 30, 0, null, 4, 80, pwm, 0), d10 = ob({ g: 'pow', cm: 25, w: 1, mg: 'pow', mp: 15, f: 0 });
+  check('10 cm more than the model at the report: about 10 more next door, fewer far away',
+    Math.abs(dp(d10, 20, 100).pw - 30) < 0.5 && dp(d10, 20, 5500).pw < 26 && dp(d10, 20, 5500).pw > 22, [dp(d10, 20, 100).pw, dp(d10, 20, 5500).pw].map((v) => v.toFixed(1)).join(' '));
+  check('new snow since the report is not taken for an error of the model',
+    Math.abs(dp(ob({ g: 'pow', cm: 20, ns: 5, w: 1, mg: 'pow', mp: 25, f: 0 }), 25, 100).pw - 25) < 0.1);
   // too weak alone 1 km away, enough when a second person says the same
-  const weak = ob({ w: 0.45, R: 2000 }), far = 1250;
+  const weak = ob({ w: 0.36 }), far = 1150;
   check('a second person saying the same adds up',
-    pick([weak], 4, far) === null && (pick([weak, ob({ w: 0.45, R: 2000, u: 'b' })], 4, far) || {}).cls === 2);
-  check('the same person twice does not', pick([weak, ob({ w: 0.45, R: 2000 })], 4, far) === null);
+    pick([weak], 4, far) === null && (pick([weak, ob({ w: 0.36, u: 'b' })], 4, far) || {}).cls === 2);
+  check('the same person twice does not', pick([weak, ob({ w: 0.36 })], 4, far) === null);
   check('the more credible report wins', (pick([ob({ g: 'pow', cm: 20, w: 0.5, u: 'b' }), ob({ w: 0.95 })], 4) || {}).cls === 2);
   check('a tie goes to the newer one (first in the list)', (pick([ob({ g: 'pow', cm: 15, u: 'b' }), ob()], 1) || {}).cls === 4
     && (pick([ob(), ob({ g: 'pow', cm: 15, u: 'b' })], 1) || {}).cls === 2);
@@ -229,7 +273,7 @@ check('without the wind maps: the plain indices, as in the pipeline', wdOld / N 
   const q = { z, x, y, size: S, layer: 'ski6', tkey: 'flat', tz: z, tx: x, ty: y, tbytes: tb, track: true };
   const a = E.render(q);
   // thin cover: never vetoed by wet snow, so the fixture's weather cannot hide it
-  const rp = { e: me, n: mn, e0: 2000, e1: 2000, slp: 0, asp: null, at: 35, g: 'thin', cm: null, w: 1, R: 900, fo: null, u: 'a', k: 7 };
+  const rp = { e: me, n: mn, e0: 2000, e1: 2000, slp: 0, asp: null, at: 35, g: 'thin', cm: null, w: 1, R0: 450, R: 900, f: null, fo: null, u: 'a', k: 7 };
   const b = E.render(Object.assign({}, q, { reps: [rp] }));
   const at = (t, dx) => t.trk.c[(S / 2) * S + S / 2 + dx];
   check('render(): the report decides the class around it, and says which report',
@@ -248,6 +292,17 @@ check('without the wind maps: the plain indices, as in the pipeline', wdOld / N 
     some.length === 2 && some[0] === near && some[1] === rp && E.repIn([away], z, x, y).length === 0 && E.repIn([away], z, x + 1, y).length === 1);
   const all = E.render(Object.assign({}, q, { reps: [near, away, rp] })), cut = E.render(Object.assign({}, q, { reps: some }));
   check('render() draws the same from that short list', all.every((v, i) => v === cut[i]));
+  // landform: the left half of the tile a gully, the right half an open slope
+  E.lf = { zmin: 8, zmax: 12, tiles: [[x, y]], zero: 128, step: 0.01 }; E.fkeys = null;
+  check('formQ(): the tile of the map under a terrain tile, and its parents', E.formQ(z + '/' + x + '/' + y) && E.formQ('11/' + (x >> 1) + '/' + (y >> 1)) && !E.formQ(z + '/' + (x + 1) + '/' + y) && E.formOf(0) === null);
+  const fb = new Uint8Array(65536).map((_, i) => (i % 256 < 128 ? 228 : 128));
+  const gl = E.render(Object.assign({}, q, { reps: [Object.assign({}, rp, { f: 0.8 })], fbytes: fb }));
+  let inG = 0, inS = 0;
+  for (let i = 0; i < S * S; i++) if (gl.trk.r[i]) { if (i % S < S / 2 - 3) inG++; else if (i % S > S / 2 + 3) inS++; }
+  check('render(): a gully report stays in the gully', inG > 500 && inS === 0, inG + ' / ' + inS);
+  let dark = 0; for (let i = 0; i < S * S; i++) if (b[i * 4] === 15 && b[i * 4 + 1] === 23 && b[i * 4 + 2] === 42) dark++;
+  check('render(): a dashed line marks where the report counts', dark > 100 && dark < 800 && !a.some((v, i) => i % 4 === 0 && v === 15 && a[i + 1] === 23 && a[i + 2] === 42), dark + ' px');
+  E.lf = null; E.fkeys = null;
   const a2 = E.render(q);
   check('render() without reports is as before', a2.every((v, i) => v === a[i]) && E.force6 === 0);
   const w0 = E.render(Object.assign({}, q, { layer: 'wind' })), w1 = E.render(Object.assign({}, q, { layer: 'wind', reps: [rp] }));
