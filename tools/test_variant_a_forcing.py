@@ -1626,6 +1626,74 @@ def test_own_weather_first():
         forcing._OM["closed"], forcing._OM["deadline"] = None, None
 
 
+def test_shorter_forecast():
+    """31 Dec / 2 Jan: nothing beyond the five MeteoSwiss days -- the live run
+    ends earlier instead of stopping, and does not ask 135 points twice."""
+    print("a shorter forecast instead of no run")
+    from datetime import datetime
+    f = forcing
+    win = (datetime(2026, 12, 28), datetime(2027, 1, 7, 23))
+    now = datetime(2027, 1, 2, 9)
+    wps = [{"id": f"w{i:03d}", "lat": 46.8, "lon": 9.8, "ref_elev": 2000.0} for i in range(12)]
+    runs = [{"id": f"{w['id']}_2000_F", "wp": w["id"], "lat": 46.8, "lon": 9.8, "elev": 2000.0} for w in wps]
+
+    def own(until, hole=None):
+        sk = f._skeleton("2026-12-20", "2027-01-10")
+        keep = [t for t in sk["time"] if t <= until and not (hole and hole[0] <= t < hole[1])]
+        return {"time": keep, **{v: [-3.0 if v == "temperature_2m" else 1.0] * len(keep) for v in f._VARS}}
+
+    asked = []
+    real, pause = f.fetch_weather, f._RETRY_PAUSE_S
+    f._RETRY_PAUSE_S = 0.0
+    f.fetch_weather = lambda *a, **k: (asked.append(1), (None, None, ["rate limit"]))[1]
+    need = now + timedelta(hours=config.FORCING_MIN_AHEAD_H)
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            od = Path(td) / "ogd"; od.mkdir()
+
+            def put(i, until, hole=None):
+                (od / f"w{i:03d}.json").write_text(json.dumps(
+                    {"model": "ogd-icon-ch1+ch2", "cell_elev": 1800.0, "hourly": own(until, hole)}))
+            for i in range(12):
+                put(i, "2027-01-07T00:00" if i else "2027-01-06T18:00")
+            info, md = {}, Path(td) / "m1"
+            used = f.build_forcing_matrix(wps, runs, "2027-01-02", win, md, workers=2, since=win[0], ogd_dir=str(od),
+                                          min_until=need, info=info)
+            check("every point runs without Open-Meteo", len(used) == 12, str(used)[:120])
+            check("... to the last hour all of them have", info.get("until") == datetime(2027, 1, 6, 18), str(info))
+            check("... and only a few are asked for twice", len(asked) == 12 + f.SHORT_TRIES, str(len(asked)))
+            rows = [l for l in (md / "w005_2000_F.smet").read_text().splitlines() if l.startswith("20")]
+            check("the weather file ends there", rows[-1].startswith("2027-01-06T18:00"), rows[-1][:20])
+            check("without Open-Meteo the cell height corrects the temperature",
+                  abs(float(rows[-1].split()[1]) - 273.15 - (-3.0 - 0.0065 * 200)) < 0.02, rows[-1])
+            check("what is kept for the wind step ends there too",
+                  json.loads((md / "w005.json").read_text())["hourly"]["time"][-1] == "2027-01-06T18:00")
+            info = {}
+            u = f.build_forcing_matrix(wps, runs, "2027-01-02", win, Path(td) / "m2", workers=2,
+                                       since=win[0], ogd_dir=str(od), info=info)
+            check("only the live run may end earlier", not u and not info, str(info))
+            for i in range(12):
+                put(i, "2027-01-03T12:00")
+            info = {}
+            u = f.build_forcing_matrix(wps, runs, "2027-01-02", win, Path(td) / "m3", workers=2,
+                                       since=win[0], ogd_dir=str(od), min_until=need, info=info)
+            check("less than two days ahead is no forecast: no run", not u and not info, str(info))
+            for i in range(12):
+                put(i, "2027-01-07T00:00", ("2026-12-29T00:00", "2026-12-31T00:00"))
+            info = {}
+            u = f.build_forcing_matrix(wps, runs, "2027-01-02", win, Path(td) / "m4", workers=2,
+                                       since=win[0], ogd_dir=str(od), min_until=need, info=info)
+            check("a hole of two days inside is not bridged", not u and not info, str(info))
+            for i in range(12):
+                put(i, "2027-01-10T23:00")
+            info = {}
+            u = f.build_forcing_matrix(wps, runs, "2027-01-02", win, Path(td) / "m5", workers=2,
+                                       since=win[0], ogd_dir=str(od), min_until=need, info=info)
+            check("complete weather: the whole window, as before", len(u) == 12 and not info, str(info))
+    finally:
+        f.fetch_weather, f._RETRY_PAUSE_S = real, pause
+
+
 def test_orphan_points():
     """A weather point without a station of its own, far above the stations
     around it (the Säntis case), is scaled down to what they measure."""
@@ -1955,7 +2023,7 @@ if __name__ == "__main__":
               test_state_roundtrip, test_wind_indices, test_terrain_shading,
               test_imis_correction, test_season_state, test_advance_only, test_drift, test_gates, test_classifier_fixes, test_pack_roundtrip,
               test_rate_limit_backoff, test_precip_pattern, test_ski6_and_wind_classes,
-              test_temperature_by_height, test_own_weather_first, test_orphan_points,
+              test_temperature_by_height, test_own_weather_first, test_shorter_forecast, test_orphan_points,
               test_measured_forcing, test_station_runs, test_precip_calibration,
               test_imis_archive, test_ilwr_from_cloud, test_pquality_and_old_powder):
         t()

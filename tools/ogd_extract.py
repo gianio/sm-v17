@@ -13,7 +13,8 @@ points.json: [{"id": "w000", "lat": 46.5, "lon": 9.8}, ...]
 out_dir/<id>.json: {"model": ..., "ref_time": ..., "cell_elev": m|null,
                     "hourly": {time, temperature_2m, relative_humidity_2m,
                                precipitation, wind_speed_10m,
-                               wind_direction_10m, shortwave_radiation}}
+                               wind_direction_10m, shortwave_radiation,
+                               cloud_cover}}
 """
 from __future__ import annotations
 import argparse, datetime as dt, json, math, sys, time
@@ -24,7 +25,7 @@ import numpy as np
 COLL = {"ch1": "ogd-forecasting-icon-ch1", "ch2": "ogd-forecasting-icon-ch2"}
 # DWD/ICON short names. TOT_PREC is accumulated since the run start, the
 # radiation terms are averaged since the run start.
-VARS = ["T_2M", "RELHUM_2M", "U_10M", "V_10M", "TOT_PREC", "ASWDIR_S", "ASWDIFD_S"]
+VARS = ["T_2M", "RELHUM_2M", "U_10M", "V_10M", "TOT_PREC", "ASWDIR_S", "ASWDIFD_S", "CLCT"]
 
 
 def _get(coll, var, hours):
@@ -124,8 +125,17 @@ def _terrain_from_hhl(hhl):
     return np.nanmin(a, axis=0)
 
 
+_HS = {}
+
+
 def _hsurf(coll):
-    """ICON terrain height per cell, in the order of the forecast fields."""
+    """ICON terrain height per cell, in the order of the forecast fields (read once)."""
+    if coll not in _HS:
+        _HS[coll] = _read_hsurf(coll)
+    return _HS[coll]
+
+
+def _read_hsurf(coll):
     from meteodatalab import data_source, grib_decoder, ogd_api
     cid, suf, errs = f"ch.meteoschweiz.{coll}", _CONST_SUFFIX[coll], []
     for prefix, param in (("horizontal", "HSURF"), ("vertical", "HHL")):
@@ -324,6 +334,17 @@ def extract(points, model, hours, field_dir=None):
     return out, geo[0], geo[1], geo[2]
 
 
+def cell_heights(model, idx):
+    """{point id: terrain height of its ICON cell}, or {} -- what the 2 m
+    temperature stands for when there is nothing to measure the shift against."""
+    try:
+        hs = np.asarray(_hsurf(COLL[model]), float)
+        return {pid: round(float(hs[i]), 1) for pid, i in idx.items() if np.isfinite(hs[i])}
+    except Exception as e:
+        print(f"  {model}: cell heights not available ({e})", flush=True)
+        return {}
+
+
 def to_hourly(v, lead, ref):
     """ICON conventions -> Open-Meteo style hourly block."""
     n = len(lead)
@@ -360,12 +381,16 @@ def to_hourly(v, lead, ref):
         rh = np.clip(100 * es(td) / es(t), 0, 100)
     else:
         rh = nanv
+    cc = np.asarray(v.get("CLCT", nanv), float)
+    if np.isfinite(cc).any() and np.nanmax(cc) <= 1.01:    # some encodings give a fraction
+        cc = cc * 100.0
     def L(a):
         return [None if not np.isfinite(x) else round(float(x), 3) for x in a]
     # hour 0 has no accumulation / average interval: drop it
     return {"time": times[1:], "temperature_2m": L(t[1:]), "relative_humidity_2m": L(rh[1:]),
             "precipitation": L(prec[1:]), "wind_speed_10m": L(spd[1:]),
-            "wind_direction_10m": L(dirn[1:]), "shortwave_radiation": L(sw[1:])}
+            "wind_direction_10m": L(dirn[1:]), "shortwave_radiation": L(sw[1:]),
+            "cloud_cover": L(np.clip(cc[1:], 0, 100))}
 
 
 def main():
@@ -387,12 +412,13 @@ def main():
             print(f"  {model}: FAILED {type(e).__name__}: {e}")
             continue
         print(f"  {model}: run {ref:%Y-%m-%d %H:%M} UTC, {len(lead)} lead times")
+        cells = cell_heights(model, idx)
         for p in pts:
             h = to_hourly(vals[p["id"]], lead, ref)
             prev = merged[p["id"]]
             if prev is None:
                 merged[p["id"]] = {"model": f"ogd-icon-{model}", "ref_time": f"{ref:%Y-%m-%dT%H:%M}",
-                                   "hourly": h}
+                                   "cell_elev": cells.get(p["id"]), "hourly": h}
             else:                                    # finer model first, coarser fills later hours
                 have = set(prev["hourly"]["time"])
                 for i, t in enumerate(h["time"]):

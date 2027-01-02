@@ -149,6 +149,10 @@ HISTORICAL_FORECAST_URL = "https://historical-forecast-api.open-meteo.com/v1/for
 FORCING_FAR_MODEL = "icon_seamless"
 FORCING_MIN_COVERAGE = 0.95        # share of hours a model must actually fill
 
+# When the far end has no weather at all the live run ends earlier instead of
+# stopping -- as long as it still reaches this many hours ahead.
+FORCING_MIN_AHEAD_H = 48
+
 # Incoming longwave (forcing._ilwr): computed hour by hour from the model's total
 # cloud cover (Dilley clear sky + Unsworth cloud, as the ini's generators) instead
 # of MeteoIO's cloud guessed from shortwave, which has none at night. The cloud

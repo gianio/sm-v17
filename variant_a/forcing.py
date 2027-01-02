@@ -502,13 +502,15 @@ def fetch_weather(lat, lon, elev, start, end, models=None):
     return h, label, notes
 
 
-def _overlay_ogd(base, ogd):
+def _overlay_ogd(base, ogd, dz=None):
     """Put MeteoSwiss OGD forecast hours over the Open-Meteo series.
 
     OGD values are at the ICON cell's own height, not at the weather point's
     reference height that Open-Meteo downscales to. So OGD temperature is
     shifted by the mean difference over the hours both have -- the height
-    correction, measured instead of assumed. Returns (merged, hours, dT).
+    correction, measured instead of assumed. Without hours in common (no
+    Open-Meteo at all) the fixed lapse rate over `dz`, the metres from the ICON
+    cell up to the reference height, has to do. Returns (merged, hours, dT).
     """
     if not ogd or not ogd.get("time"):
         return base, 0, 0.0
@@ -524,7 +526,10 @@ def _overlay_ogd(base, ogd):
         b = ogd["temperature_2m"][j]
         if a is not None and b is not None:
             diffs.append(a - b)
-    dT = sum(diffs) / len(diffs) if len(diffs) >= 6 else 0.0
+    if len(diffs) >= 6:
+        dT = sum(diffs) / len(diffs)
+    else:
+        dT = config.TA_LAPSE_K_PER_M * dz if dz is not None else 0.0
     out = {k: list(v) for k, v in base.items()}
     n = 0
     for j, t in enumerate(ogd["time"]):
@@ -642,10 +647,39 @@ def apply_pscale(h, meas_hours, f_meas, f_fc):
     return out
 
 
+# A shorter run instead of none (build_forcing_matrix, min_until): this share
+# of the points without enough weather has to get far enough, and after this
+# many vain second tries in a row the others are not asked for again.
+MIN_REACH_SHARE = 0.9
+SHORT_TRIES = 3
+
+
+def usable_until(h):
+    """The last hour up to which `h` can drive a run: itself complete, with at
+    least FORCING_MIN_COVERAGE of the hours before it. None when there is none."""
+    t = h.get("time") or []
+    cols = [h.get(v) or [None] * len(t) for v in _NEED]
+    last, ok = None, 0
+    for i, ts in enumerate(t):
+        if all(c[i] is not None for c in cols):
+            ok += 1
+            if ok >= config.FORCING_MIN_COVERAGE * (i + 1):
+                last = ts
+    return datetime.strptime(last, "%Y-%m-%dT%H:%M") if last else None
+
+
+def _cut_after(h, until):
+    """`h` without the hours after `until`."""
+    last = until.strftime("%Y-%m-%dT%H:%M")
+    n = sum(1 for t in h["time"] if t <= last)
+    return {k: (v[:n] if isinstance(v, list) else v) for k, v in h.items()}
+
+
 def build_forcing_matrix(wps, runs, target_date, win, meteo_dir: Path | None = None,
                          spinup_days=None, lead_days=None, workers=None, since=None,
                          precip_factor=None, ogd_dir=None, band_temps=None,
-                         archive_dir=None, obs=None, pscale=None):
+                         archive_dir=None, obs=None, pscale=None,
+                         min_until=None, info=None):
     """One fetch per weather point, one lapse-rated .smet per run.
 
     `since`: earliest instant any run starts integrating (live mode: the
@@ -664,6 +698,12 @@ def build_forcing_matrix(wps, runs, target_date, win, meteo_dir: Path | None = N
     `pscale`: {weather_point_id: (f_measured, f_forecast)} from calib.py:
     the measured (CombiPrecip) hours times f_measured, the others times
     f_forecast -- in place of the IMIS factor for those points.
+
+    `min_until` (live): when the far end of the window has no weather -- the
+    MeteoSwiss forecast reaches five days, the sixth hangs on Open-Meteo --
+    the run may end earlier, but not before this. `info["until"]` is then the
+    last hour every point can reach; the caller ends its window there. On
+    31 December and 2 January three live runs stopped instead.
 
     Returns {weather_point_id: model_used} so the export can say what drove it.
     """
@@ -684,7 +724,7 @@ def build_forcing_matrix(wps, runs, target_date, win, meteo_dir: Path | None = N
     from variant_a import obs as obs_mod
     obs = obs or {}
     pscale = pscale or {}
-    meas_t, meas_p, obs_n = {}, {}, {}
+    meas_t, meas_p, obs_n, partial = {}, {}, {}, {}
 
     def one(w):
         cache = meteo_dir / f"{w['id']}.json"
@@ -715,6 +755,8 @@ def build_forcing_matrix(wps, runs, target_date, win, meteo_dir: Path | None = N
                 od = json.loads(of.read_text())
             except Exception:
                 od = None
+        ce = (od or {}).get("cell_elev")
+        dz_cell = None if ce is None else w["ref_elev"] - ce
         own = _skeleton(start, end)
         if ah:
             own, _, _ = _overlay_ogd(own, ah)
@@ -734,12 +776,12 @@ def build_forcing_matrix(wps, runs, target_date, win, meteo_dir: Path | None = N
         else:
             m = None
         if ah:
-            h, n_a, dT_a = _overlay_ogd(h, ah)
+            h, n_a, dT_a = _overlay_ogd(h, ah, dz_cell)
             if n_a:
                 notes.append(f"archive {n_a} h, dT {dT_a:+.1f} K")
                 m = f"archive+{m}" if m else "archive"
         if od and od.get("hourly"):
-            h, n_ogd, dT = _overlay_ogd(h, od.get("hourly"))
+            h, n_ogd, dT = _overlay_ogd(h, od.get("hourly"), dz_cell)
             if n_ogd:
                 notes.append(f"OGD {od.get('model')} {n_ogd} h, dT {dT:+.1f} K")
                 m = f"{od.get('model')}+{m}" if m else str(od.get("model"))
@@ -754,6 +796,7 @@ def build_forcing_matrix(wps, runs, target_date, win, meteo_dir: Path | None = N
                     obs_n[k] = obs_n.get(k, 0) + v
         meas_t[w["id"]] = tm
         meas_p[w["id"]] = measured_precip_hours(ob)
+        partial[w["id"]] = (h, m)
         if _coverage(h) < config.FORCING_MIN_COVERAGE:
             notes.append(f"coverage {_coverage(h)*100:.0f}% with archive, OGD and Open-Meteo")
             h = None
@@ -807,20 +850,54 @@ def build_forcing_matrix(wps, runs, target_date, win, meteo_dir: Path | None = N
             if k % 25 == 0 or k == len(wps):
                 print(f"  forcing {k}/{len(wps)}  {time.time()-t0:.0f}s  "
                       f"{len(failed)} failed", flush=True)
+    # How far the points without enough weather would get: with a shorter
+    # forecast the cycle goes on, so a few more tries are all they are worth.
+    def reach():
+        if min_until is None or not failed:
+            return None
+        ends = [usable_until(partial[wid][0]) if wid in partial else None for wid, _ in failed]
+        ends = [e for e in ends if e is not None and e >= min_until]
+        return min(ends) if len(ends) >= MIN_REACH_SHARE * len(failed) else None
+
     # A second, sequential pass for what failed -- rate limits and handshake
     # timeouts are about the burst, not about the point.
     if failed:
         byid = {w["id"]: w for w in wps}
         print(f"  forcing: retrying {len(failed)} weather points one at a time", flush=True)
-        again = []
-        for wid, _ in failed:
+        again, tries = [], 0
+        short = reach() is not None
+        for k, (wid, notes) in enumerate(failed):
+            if short and tries >= SHORT_TRIES:        # none of the first got more
+                again.extend(failed[k:])
+                break
             time.sleep(_RETRY_PAUSE_S)
             _, h, m, notes = one(byid[wid])
             if h:
                 write(wid, h, m)
+                tries = 0
             else:
                 again.append((wid, notes))
+                tries += 1
         failed = again
+    until = reach()
+    if until is not None:
+        left = []
+        for wid, notes in failed:
+            h, m = partial[wid]
+            e = usable_until(h)
+            if e is None or e < until:
+                left.append((wid, notes))
+                continue
+            h = _cut_after(h, until)
+            (meteo_dir / f"{wid}.json").write_text(json.dumps({
+                "start": start, "end": until.date().isoformat(), "model": m, "hourly": h,
+                "meas_t": sorted(meas_t.get(wid) or []), "meas_p": sorted(meas_p.get(wid) or [])}))
+            write(wid, h, m)
+        print(f"  [forcing] {len(failed) - len(left)} weather points have weather only until "
+              f"{until:%Y-%m-%d %H:%M}: the run ends there")
+        failed = left
+        if info is not None:
+            info["until"] = until
     from collections import Counter
     print(f"  forcing models used: {dict(Counter(used.values()))}")
     if obs_n:

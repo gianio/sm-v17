@@ -464,13 +464,23 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
             calib_files.append(_Pc(args.state_dir) / calib_mod.HS_FILE)
 
     _ts = _time.time()
+    f_info = {}
     used = forcing.build_forcing_matrix(wps, runs, args.date,
                                         (adv_to, adv_to) if args.advance_only else win,
                                         since=since,
                                         precip_factor=factors, ogd_dir=args.ogd_dir,
                                         archive_dir=args.archive_dir, band_temps=band_t,
-                                        obs=obs_blocks, pscale=pscale)
+                                        obs=obs_blocks, pscale=pscale,
+                                        min_until=(now + timedelta(hours=config.FORCING_MIN_AHEAD_H)
+                                                   if args.live and not args.advance_only else None),
+                                        info=f_info)
     _t["forcing"] = _time.time() - _ts
+    planned_end = win[1]
+    if f_info.get("until"):
+        # an hour of margin, so the last step never asks for weather past the end
+        win = (win[0], min(win[1], f_info["until"] - timedelta(hours=1)))
+        print(f"output window shortened to {win[1]:%Y-%m-%d %H:%M} (planned {planned_end:%Y-%m-%d %H:%M}): "
+              f"no complete weather beyond")
     wps = [w for w in wps if w["id"] in used]
     keep = {w["id"] for w in wps}
     runs = [r for r in runs if r["wp"] in keep]
@@ -703,6 +713,9 @@ def _main_matrix(args, grid, win, _t, _t0, _time):
     gate = gates.check(len(runs), results, runs, wps, len(layer_ts), len(manifest["tags"]),
                        manifest.get("_frame_stats", []), summary,
                        n_cold=(len(runs) - len(carried)) if args.live else 0)
+    if win[1] < planned_end:
+        gate["soft"].append(f"shorter forecast: until {win[1]:%Y-%m-%d %H:%M} instead of "
+                            f"{planned_end:%Y-%m-%d %H:%M} (no complete weather beyond)")
     if args.live:
         if not full_season(origin):
             gate["soft"].append("not a full season: some slopes started on the short spin-up "
