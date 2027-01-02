@@ -50,7 +50,7 @@ MASK_XLL, MASK_YLL, MASK_CS = 480000.0, 70000.0, 250.0      # LV03, variant_a/su
 FOREST_CS = 100.0                                           # the same corner, 0..255 = share of forest
 CLOSED = 0.9
 SHELTER_E, SHELTER_C = -4.9, -W.LEE                         # no trace, and no drift in any lee
-SOURCES = """Wind maps of snowmapper: exposure (upper half of a tile) and catch (lower half).
+SOURCES = """Wind maps: exposure (upper half of a tile) and catch (lower half).
 
 Made available under the Open Database License (ODbL) 1.0,
 https://opendatacommons.org/licenses/odbl/1-0/
